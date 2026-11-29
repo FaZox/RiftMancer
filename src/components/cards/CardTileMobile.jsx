@@ -25,9 +25,8 @@ export default function CardTileMobile({ card, name, owned = 0, wished = false, 
       style={{ width, containIntrinsicSize: `${w}px ${Math.round(w * 1.55)}px`, ...style }}>
       <div className={`${holo && !missing ? 'rf-holo rf-holo-on' : ''} relative ${flash ? 'rf-flashcard' : ''}`}>
         <button type="button" onClick={() => onOpen?.(card.id)} aria-label={name} title={name} className="block w-full text-left">
-          <span className="mcard block w-full" style={landscape ? { aspectRatio: '7 / 5' } : undefined}>
-            <img src={thumbSrc(card.id)} alt="" loading="lazy" onError={(e) => handleImageError(e, card.id)} draggable={false}
-              style={landscape ? { objectFit: 'cover' } : undefined} />
+          <span className={`mcard block w-full${landscape ? ' land' : ''}`}>
+            <img src={thumbSrc(card.id)} alt="" loading="lazy" onError={(e) => handleImageError(e, card.id)} draggable={false} />
             {missing && (
               <span className="gn" aria-hidden="true"><b>{num(card)}</b><small>{name}</small></span>
             )}

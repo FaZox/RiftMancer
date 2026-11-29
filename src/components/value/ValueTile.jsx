@@ -33,8 +33,15 @@ export default function ValueTile({ row, name, onOpen, compact = false }) {
     <div className="vt">
       <div {...tilt} className={holo ? 'rf-holo rf-holo-on' : 'rf-holo'}>
         <button type="button" onClick={() => onOpen?.(c.id)} aria-label={name} title={name} className="block w-full text-left">
-          <img src={thumbSrc(c.id)} alt="" loading="lazy" onError={(e) => handleImageError(e, c.id)} draggable={false}
-            className="block w-full h-auto bg-rift-800 rounded-[7px]" style={landscape ? { aspectRatio: '7 / 5', objectFit: 'cover' } : undefined} />
+          {landscape ? (
+            <span className="relative block w-full overflow-hidden bg-rift-800 rounded-[7px]" style={{ aspectRatio: '7 / 5' }}>
+              <img src={thumbSrc(c.id)} alt="" loading="lazy" onError={(e) => handleImageError(e, c.id)} draggable={false}
+                className="absolute top-1/2 left-1/2 max-w-none object-cover" style={{ width: '71.43%', height: '140%', transform: 'translate(-50%,-50%) rotate(90deg)' }} />
+            </span>
+          ) : (
+            <img src={thumbSrc(c.id)} alt="" loading="lazy" onError={(e) => handleImageError(e, c.id)} draggable={false}
+              className="block w-full h-auto bg-rift-800 rounded-[7px]" />
+          )}
         </button>
         <span className="hexq" aria-label={tx('{n} exemplaire(s)', { n: row.n })}>×{row.n}</span>
         {arrow && <span className={`arrow ${row.ch > 0 ? 'up' : 'dn'}`}>{row.ch > 0 ? '▲' : '▼'} {pct1(row.ch)}</span>}
