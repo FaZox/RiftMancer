@@ -14,3 +14,20 @@ export const SECTIONS = [
   { id: 'about', label: tx('À propos'), icon: Info },
 ];
 export const DEV_SECTION = { id: 'dev', label: tx('Développeur'), icon: Wrench };
+
+/**
+ * Mots-clés de la recherche dans les réglages (par section) : la recherche porte
+ * sur le nom, la ligne d'état et ces mots — sans rendre tout le contenu.
+ */
+export const SECTION_KEYWORDS = {
+  sync: 'synchro, sync, pc, ordinateur, téléphone, appairer, appairage, qr code, wifi, réseau, appairé',
+  backup: 'sauvegarde, backup, restaurer, restauration, dossier, copie de sécurité',
+  content: 'cartes, catalogue, mise à jour, mises à jour, traductions, modèles, ia, bannies, liste bannie',
+  scan: 'scanner, caméra, webcam, reconnaissance, langue, foil, sons, apprentissage, corrections, lumière, lampe',
+  price: 'prix, cardmarket, tendance, moyenne 7 jours, prix bas, alerte, alertes, état, pays, vendeur, liens',
+  display: 'langue, langue des cartes, texte, taille, grand, animations, français, anglais, app, interface',
+  game: 'jeu, deck, format, standard, 2v2, objectif, points, compteur, main de départ, mulligan',
+  help: 'aide, visites guidées, explications, rapport, diagnostic, raccourcis, problème, tutoriel',
+  about: 'à propos, version, nouveautés, crédits, licences, agpl, riot, github',
+  dev: 'développeur, dev, banc d’essai, bench, collecte, test',
+};
