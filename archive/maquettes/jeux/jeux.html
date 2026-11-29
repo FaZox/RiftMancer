@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>L'univers Jeux</title>
+<link rel="stylesheet" href="../rift-theme.css"><link rel="stylesheet" href="../parties/shell.css"><link rel="stylesheet" href="jeux.css">
+</head><body>
+<script src="../cards-sample.js"></script><script src="../parties/shell.js"></script><script src="jeux.js"></script>
+<script>
+const KEYS=['qg','meta','tournois','cercle','actus','codex'];
+const st={meta:0,scope:'monde',ttab:'org',res:{},kw:0,hearts:{},flt:'tout'};
+on('data-go',k=>{const i=KEYS.indexOf(k);if(i>=0){pickDesign(i);history.replaceState(null,'','#d'+(i+1));return;}
+  if(k==='decks'||k==='matchs'){location.href='../parties/'+k+'.html';return;}
+  toast(UNCHANGED.includes(k)?'« '+k+' » : design actuel, inchangé':'Maquette : page « '+k+' »');});
+on('data-flip',()=>{location.href='univers.html';});
+
+/* ---------- Méta ---------- */
+on('data-leg',v=>{st.meta=+v;R();});
+on('data-scope',v=>{st.scope=v;R();});
+function dMeta(){
+  const m=META[st.meta], tiers=['S','A','B','C'];
+  const circleMode=st.scope==='cercle';
+  const list=circleMode?CIRCLE.map(p=>({...META.find(x=>x.l.id===p.leg.id),who:p})):null;
+  const mus=META.filter(x=>x!==m).slice(0,5).map(x=>({x,wr:40+mixh(m.l.id+x.l.id)%22}));
+  const miss=m.deck.all.filter(x=>(OWNED.get(x.c.id)?.n||0)<x.q);
+  return `<div class="ph"><h2 class="jx">Méta <small>${circleMode?'ce que joue ton Cercle':'les Légendes qui gagnent en ce moment'}</small></h2><div class="seg"><button data-scope="monde" class="${!circleMode?'on':''}">Monde <small>en ligne</small></button><button data-scope="cercle" class="${circleMode?'on':''}">Mon Cercle <small>local</small></button></div><select class="sel"><option>30 derniers jours</option><option>Depuis la dernière banlist</option></select><div class="grow"></div><span class="src">${circleMode?'tes matchs + sceaux de tes amis':'résultats de tournois · il y a 2 h'}</span></div>
+  <div class="meta"><div class="scroll"><div class="tiers">
+    ${tiers.map(t=>{const ms=META.map((x,i)=>({x,i})).filter(o=>o.x.tier===t);return `<div class="tier"><span class="tl" style="background:${TIERC[t]}">${t}</span><div class="ls">${ms.map(({x,i})=>`<div class="lg2 ${i===st.meta?'on':''}" data-leg="${i}"><span class="ring2">${lhex(x.l)}</span><b>${shortN(x.l)}</b><small>${x.share} % · <span class="${x.tr>=0?'up':'dn'}">${x.tr>=0?'▲':'▼'}${Math.abs(x.tr)}</span></small></div>`).join('')}</div><div style="margin-left:auto;text-align:right;font-size:11.5px;color:var(--r5)">${ms.reduce((s,o)=>s+o.x.share,0).toFixed(1)} %<br>de la méta</div></div>`;}).join('')}
+    ${circleMode?`<div class="bx"><h4>Qui joue quoi dans le Cercle</h4><div style="display:flex;gap:16px;flex-wrap:wrap">${list.map(x=>`<div style="display:flex;align-items:center;gap:8px">${av(x.who,'sm')}${lhex(x.l,'sm')}<span style="font-size:12.5px">${esc(x.who.name)} · ${shortN(x.l)}</span></div>`).join('')}</div></div>`:''}
+    <div><div class="cap">Les 10 cartes les plus jouées <small>en % des decks · ton exemplaire en hexagone</small></div><div class="topcards">${USAGE.map(u=>{const n=OWNED.get(u.c.id)?.n||0;return card(u.c,{z:reg(u.c),extra:`<span class="hexq ${n?'':'miss'}">${n?'×'+n:'0'}</span><span class="pc">${Math.round(u.p)} %</span>`});}).join('')}</div></div>
+  </div></div>
+  <aside class="mside"><div class="hd">${lhex(m.l,'lg')}<div><small>Tier ${m.tier} · ${m.arch}</small><h3>${shortN(m.l)}</h3><small>${subN(m.l)}</small></div></div>
+    <div class="bd">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px"><div class="kpi"><small>Présence</small><b>${m.share} %</b></div><div class="kpi"><small>Victoires</small><b>${m.wr} %</b></div><div class="kpi"><small>Tendance</small><b class="${m.tr>=0?'up':'dn'}">${m.tr>=0?'+':''}${m.tr}</b></div></div>
+      <div><div class="cap">Matchups</div>${mus.map(({x,wr})=>`<div class="mu">${lhex(x.l,'sm')}<div class="bar ${wr>=50?'g':''}"><i style="width:${wr}%"></i></div><b style="font-size:12px;color:${wr>=50?'var(--ok)':'var(--dn)'}">${wr} %</b></div>`).join('')}</div>
+      <div><div class="cap">Liste type <small>grisé = il te manque des exemplaires</small></div><div class="mlist">${m.deck.main.slice(0,15).map(x=>{const n=OWNED.get(x.c.id)?.n||0;return card(x.c,{z:reg(x.c),cls:n>=x.q?'':'miss',extra:`<span class="q">${x.q}</span>`});}).join('')}</div></div>
+    </div>
+    <div class="mfoot"><div style="display:flex;justify-content:space-between;font-size:13px"><span>Tu possèdes <b style="color:var(--r1)">${m.own} / ${m.tot}</b></span><span>Manquantes : <b style="color:var(--dn)">${miss.length} · ${euro(m.deck.missV)}</b></span></div><div class="bar g"><i style="width:${m.own/m.tot*100}%"></i></div><div style="display:flex;gap:8px"><button class="btn j" data-toast="Deck copié dans « Mes decks »">Copier dans mes decks</button><button class="btn w" data-toast="${miss.length} cartes ajoutées aux Souhaits">♥ Manquantes</button></div></div>
+  </aside></div>`;
+}
+
+/* ---------- Tournois ---------- */
+on('data-ttab',v=>{st.ttab=v;R();});
+on('data-res',(v,el)=>{st.res[el.dataset.tb]=v;R();});
+function dTour(){
+  const S=SWISS;
+  const tabs=`<div class="tabs2">${[['org','Organiser une soirée'],['mine','Mes tournois'],['prep','Préparer']].map(([k,l])=>`<button data-ttab="${k}" class="${st.ttab===k?'on':''}">${l}</button>`).join('')}</div>`;
+  let body='';
+  if(st.ttab==='org'){
+    body=`<div class="tour"><div class="clock"><div class="count"><div class="hexbig"><div><b>${S.round}/${S.of}</b><small>ronde</small></div></div></div><div class="t">32:14<small>temps restant · alerte à 5 min sur tous les téléphones</small></div><div style="margin-left:auto;display:flex;gap:8px"><button class="btn" data-toast="Pause">❚❚ Pause</button><button class="btn" data-toast="+5 minutes">+5 min</button><button class="btn j" data-toast="Ronde clôturée · classement mis à jour">Clôturer la ronde</button></div></div>
+      <div><div class="cap">Appariements · ronde ${S.round} <small>suisse · Bo1</small></div>${S.pairs.map(([a,b,res,tb])=>{const r=st.res[tb]??res;return `<div class="pair ${r?'done':''}"><span class="tb">T${tb}</span><div class="pl">${av(a)}<span><b>${esc(a.name)}</b><small>${shortN(a.leg)}</small></span></div><div class="res">${['2-0','2-1','1-2','0-2'].map(x=>`<button data-res="${x}" data-tb="${tb}" class="${r===x?'on':''}">${x}</button>`).join('')}</div><div class="pl r">${av(b)}<span><b>${esc(b.name)}</b><small>${shortN(b.leg)}</small></span></div></div>`;}).join('')}
+        <div class="bx" style="margin-top:12px;border-color:#b48cff55"><h4 style="color:#d4c0ff">Sans serveur, sur le Wi-Fi de la soirée</h4><div class="peers"><span class="peer"><i></i>PC de Hugo · hôte</span>${S.players.slice(1).map(p=>`<span class="peer"><i></i>${esc(p.name)}</span>`).join('')}</div><div style="font-size:12px;color:var(--r4);margin-top:8px">Les téléphones rejoignent l'hôte par QR code (même synchro locale que PC ↔ mobile). Chacun saisit son résultat, l'hôte valide. À la fin, chaque joueur repart avec les résultats dans sa ligue du Cercle.</div></div></div>
+      <div><div class="cap">Classement <small>départage : % victoires adverses</small></div><table class="tbl"><thead><tr><th>#</th><th>Joueur</th><th class="r">Pts</th><th class="r">V-D</th><th class="r">OMW</th></tr></thead><tbody>${S.stand.map((x,k)=>`<tr style="${x.p.id==='me'?'background:#e8834a14':''}"><td style="font:700 14px Cinzel;color:var(--b3)">${k+1}</td><td><span style="display:flex;align-items:center;gap:8px">${av(x.p,'sm')}${esc(x.p.name)} ${lhex(x.p.leg,'sm')}</span></td><td class="r"><b style="color:var(--r1)">${x.pts}</b></td><td class="r">${x.w}-${x.l}</td><td class="r">${x.omw} %</td></tr>`).join('')}</tbody></table>
+        <div class="bx" style="margin-top:14px"><h4>Après la soirée</h4><div style="font-size:12.5px;color:var(--r3);display:grid;gap:6px"><span>♜ Résultats ajoutés aux <b>Matchs</b> de chacun</span><span>◎ <b>Elo de la ligue</b> recalculé</span><span>✦ Le gagnant reçoit le <b>sceau de champion</b> de la soirée</span></div></div></div></div>`;
+  }else if(st.ttab==='mine'){
+    body=`<div class="tl2">${MYEVENTS.map(e=>`<div class="ev"><span class="dt">${e.date}</span><span class="nd"></span><div class="bd2">${lhex(e.deck.leg,'md')}<div style="flex:1"><h5>${esc(e.name)}</h5><small>${esc(e.deck.name)} · ${shortN(e.deck.leg)}${e.note?' — '+esc(e.note):''}</small><div style="display:flex;gap:3px;margin-top:6px">${Array.from({length:e.rec[0]+e.rec[1]},(_,i)=>wlDot(i<e.rec[0])).join('')}</div></div><div class="pl3">${e.place}<sup style="font-size:12px">${e.place===1?'er':'e'}</sup><small>sur ${e.of}</small></div></div><span></span></div>`).join('')}</div>`;
+  }else{
+    const d=DECKS[0];
+    body=`<div class="tour"><div class="bx" style="grid-column:1/-1"><h4>${NEXT.name} <small>${NEXT.day} · ${NEXT.hour} · ${NEXT.where}</small></h4><div style="display:flex;gap:16px;align-items:center">${lhex(d.leg,'lg')}<div style="flex:1"><b style="font:700 18px Cinzel;color:var(--r1)">${esc(d.name)}</b><div class="bar" style="margin:8px 0"><i style="width:60%"></i></div><span style="font-size:12px;color:var(--r4)">Préparation 3 / 5</span></div></div></div>
+      <div class="bx"><h4>Checklist</h4>${[['✓','Deck légal (banlist du 1er déc. vérifiée)'],['✓','Pochettes : 56 + réserve'],['✓','Dés, jetons, marqueurs de points'],['○','Feuille de deck imprimée'],['○','Réviser le matchup '+shortN(META[1].l)]].map(([o,t])=>`<div class="alert"><i style="background:${o==='✓'?'var(--ok)':'var(--r6)'};color:#06241a">${o}</i><span>${t}</span></div>`).join('')}</div>
+      <div class="bx"><h4>Feuille de deck</h4><p style="font-size:12.5px;color:var(--r4);margin-bottom:10px">Générée depuis le deck : Légende, champion, liste principale, runes, champs de bataille. Nom du joueur et date pré-remplis.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn j" data-toast="PDF prêt à imprimer">Exporter en PDF</button><button class="btn" data-toast="Code copié">Copier le code du deck</button></div><div class="cap" style="margin-top:14px">Tes adversaires probables (Cercle)</div><div style="display:flex;gap:10px">${CIRCLE.filter(p=>p.id!=='me').slice(0,4).map(p=>`<div style="text-align:center;font-size:11px">${lhex(p.leg,'md')}<br>${esc(p.name)}</div>`).join('')}</div></div></div>`;
+  }
+  return `<div class="ph"><h2 class="jx">Tournois <small>${NEXT.name} · en cours</small></h2><div class="grow"></div><button class="btn" data-toast="Nouvel événement">＋ Nouvel événement</button></div>${tabs}<div class="scroll">${body}</div>`;
+}
+
+/* ---------- Cercle ---------- */
+function dCercle(){
+  const P=CIRCLE;
+  const legCount=P.map(p=>p.leg);
+  return `<div class="ph"><h2 class="jx">Cercle <small>ta ligue entre amis · saison d'hiver</small></h2><div class="grow"></div><span class="chip">${P.length} joueurs · 6 soirées jouées</span></div>
+  <div class="scroll"><div class="circ">
+    <section class="bx"><h4>Classement <small>Elo · 12 dernières parties</small></h4>${P.map((p,k)=>`<div class="lrow ${p.id==='me'?'me':''}" style="padding:9px 8px"><span class="rk" style="font-size:16px;color:${k===0?'var(--g4)':'var(--r5)'}">${k===0?'♛':k+1}</span>${av(p)}<span class="n"><b style="color:var(--r1)">${esc(p.name)}</b><br><small style="color:var(--r5)">${shortN(p.leg)} · ${p.w} V – ${p.l} D</small></span>${p.streak?`<span class="flame">🔥 ${p.streak}</span>`:''}${spark(p.hist,70,20,p.id==='me'?'#e8834a':undefined)}<b style="font:700 17px Cinzel;color:var(--r1);width:50px;text-align:right">${p.elo}</b></div>`).join('')}</section>
+    <section class="bx"><h4>Rivalités <small>victoires de la ligne contre la colonne</small></h4><div class="mx" style="grid-template-columns:34px repeat(${P.length},1fr)"><div class="h"></div>${P.map(p=>`<div class="h">${av(p,'sm')}</div>`).join('')}${P.map(a=>`<div class="h">${av(a,'sm')}</div>${P.map(b=>{const r=H2H(a,b);if(!r)return '<div style="background:#ffffff06"></div>';const t=r[0]/(r[0]+r[1]||1);return `<div style="background:${t>.5?`rgba(127,214,164,${.15+t*.35})`:t<.5?`rgba(255,138,128,${.15+(1-t)*.35})`:'#2a3a55'}">${r[0]}-${r[1]}</div>`;}).join('')}`).join('')}</div>
+      <div class="cap" style="margin-top:16px">Ta némésis</div>${(()=>{const n=P.filter(p=>p.id!=='me')[1];return `<div style="display:flex;align-items:center;gap:10px">${av(n)}<span style="font-size:12.5px;color:var(--r3)"><b style="color:var(--r1)">${esc(n.name)}</b> t'a battu 4 fois sur 5 avec ${shortN(n.leg)}.</span></div>`;})()}
+      <div class="cap" style="margin-top:16px">Méta du Cercle</div><div style="display:flex;gap:8px;flex-wrap:wrap">${legCount.map(l=>lhex(l,'md')).join('')}</div></section>
+    <section style="display:flex;flex-direction:column;gap:14px">
+      <div class="jseal"><h4>✦ Mon sceau</h4><p>Un petit fichier signé : tes résultats de ligue, tes decks publics, tes doubles et tes souhaits. <b>Pas de serveur</b> : tu l'envoies par message ou Drive, ou tu le montres en QR code à la soirée.</p><div style="display:flex;gap:12px;align-items:center"><div class="qr">${Array.from({length:144},(_,i)=>`<i class="${mixh('q'+i)%2?'o':''}"></i>`).join('')}</div><div style="display:flex;flex-direction:column;gap:8px"><button class="btn sm" data-toast="Fichier .riftsceau exporté">Exporter</button><button class="btn sm" data-toast="Choisis le sceau d'un ami">Importer</button></div></div></div>
+      <div class="bx"><h4>Dernières nouvelles des amis</h4>${PEOPLE.slice(0,4).map((p,k)=>`<div class="alert"><span>${av(p,'sm')}</span><span><b>${esc(p.name)}</b> · sceau du ${['2 déc.','29 nov.','24 nov.','12 nov.'][k]}<br><small style="color:var(--r5)">${['nouveau deck '+shortN(META[3].l),'+3 matchs','2 doubles que tu cherches','—'][k]}</small></span></div>`).join('')}</div>
+      <div class="bx" style="border-color:#c8a84e55"><h4 style="color:var(--g4)">Qui a cette carte ?</h4><div class="qbar"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input placeholder="Une carte qui te manque pour un deck…"></div><div style="font-size:12px;color:var(--r4);margin-top:8px">Cherche dans les doubles des sceaux de tes amis. Le résultat ouvre Échanges ou Prêts (côté Collection).</div></div>
+    </section>
+  </div></div>`;
+}
+
+/* ---------- Actus ---------- */
+on('data-heart',v=>{st.hearts[v]=!st.hearts[v];R();toast(st.hearts[v]?'Ajoutée aux Souhaits':'Retirée des Souhaits');});
+on('data-flt',v=>{st.flt=v;R();});
+function dActus(){
+  const items=NEWS.filter(n=>st.flt==='tout'||n.k===st.flt);
+  return `<div class="ph"><h2 class="jx">Actus <small>ce qui bouge dans Riftbound, filtré pour toi</small></h2><div class="grow"></div><div class="seg">${[['tout','Tout'],['off','Officiel'],['spo','Spoilers'],['ban','Banlist'],['res','Tournois'],['cer','Cercle']].map(([k,l])=>`<button data-flt="${k}" class="${st.flt===k?'on':''}">${l}</button>`).join('')}</div></div>
+  <div class="scroll"><div class="news"><div>
+    ${items.map(n=>`<article class="item"><span class="ic" style="background:${n.col}22;color:${n.col}">${n.ic}</span><div style="flex:1;min-width:0"><div class="meta2"><span class="chip" style="color:${n.col};border-color:${n.col}66;height:20px">${n.tag}</span>${n.d}</div><h5>${esc(n.t)}</h5><p>${esc(n.p)}</p>
+      ${n.cards?`<div class="spo">${n.cards.map(c=>card(c,{z:reg(c)})).join('')}</div>`:''}
+      ${n.spo?`<div class="spo">${n.spo.map(c=>card(c,{z:reg(c),extra:`<button class="heart ${st.hearts[c.id]?'on':''}" data-heart="${c.id}">♥</button>`})).join('')}</div>`:''}
+      <div class="brid">${n.br.map(([k,t])=>`<span class="chip ${k}">${t}</span>`).join('')}</div></div></article>`).join('')}
+    <div style="font-size:11.5px;color:var(--r5);text-align:center">Titres et contenus fictifs pour la maquette.</div></div>
+    <aside style="display:flex;flex-direction:column;gap:14px">
+      <div class="bx"><h4>Calendrier</h4><div class="cal"><div><b>4<small>déc.</small></b><span>${NEXT.name} · ${NEXT.where}</span></div><div><b>1<small>déc.</small></b><span>Banlist en vigueur</span></div><div><b>16<small>janv.</small></b><span>Prélancement de la prochaine extension</span></div><div><b>30<small>janv.</small></b><span>Sortie officielle</span></div></div></div>
+      <div class="bx"><h4>Pour toi <small>calculé sur l'appareil</small></h4><div style="font-size:12.5px;color:var(--r3);display:grid;gap:8px"><span>⚑ 1 deck touché par la banlist</span><span>✦ 3 spoilers pour tes decks</span><span>◆ 2 cartes de tes Souhaits en baisse</span></div></div>
+      <div class="bx"><h4>Sources <small>dernière lecture il y a 1 h</small></h4>${[['Site officiel',1],['Résultats de tournois',1],['Sceaux du Cercle',1],['Flux RSS perso',0]].map(([l,o])=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:5px 0;font-size:12.5px">${l}<span class="toggle ${o?'on':''}"></span></div>`).join('')}</div>
+    </aside></div></div>`;
+}
+
+/* ---------- Codex ---------- */
+on('data-kw',v=>{st.kw=+v;R();});
+function dCodex(){
+  const K=KEYWORDS[st.kw]||KEYWORDS[0];
+  return `<div class="ph"><h2>Codex <small>règles, mots-clés, rulings FR</small></h2><div class="grow"></div><div class="qbar" style="width:440px"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input placeholder="Une règle, un mot-clé, une carte… (ex. « timing »)"></div></div>
+  <div class="codex"><div class="scroll"><div class="cap" style="padding:14px 26px 0">Mots-clés du jeu <small>extraits des cartes · nombre de cartes concernées</small></div><div class="kws">${KEYWORDS.map((k,i)=>`<div class="kw ${i===st.kw?'on':''}" data-kw="${i}"><b>${esc(k.k)}</b><small>${k.n} cartes</small></div>`).join('')}</div>
+    <div style="padding:0 26px 24px"><div class="bx" style="border-color:#c8a84e55"><h4 style="color:var(--g4)">Arbitrage express <small>deux cartes → les rulings qui les concernent</small></h4><div style="display:grid;grid-template-columns:260px 1fr;gap:18px;align-items:center"><div class="duel"><div class="slot">${card(K.cards[0],{z:reg(K.cards[0])})}</div><b style="text-align:center;color:var(--g4);font:700 18px Cinzel">+</b><div class="slot">Glisse ou cherche une 2e carte</div></div><div style="font-size:12.5px;color:var(--r3)">Pensé pour <b>la table</b> : en plein litige, deux cartes, une réponse. Sur téléphone, accessible en un geste depuis le compteur.</div></div></div></div></div>
+  <aside class="cside"><small style="letter-spacing:.16em;text-transform:uppercase;color:var(--r5);font-size:10px">Mot-clé</small><h3>${esc(K.k)}</h3>
+    <div class="rem">${K.rem?fmtTx(K.rem):'<i>Texte de rappel non trouvé sur les cartes.</i>'}<div style="font-size:11px;color:var(--r5);margin-top:6px">Texte de rappel tiré des cartes · traduction FR si disponible</div></div>
+    <div><div class="cap">Cartes avec ce mot-clé <small>${K.n}</small></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">${K.cards.slice(0,6).map(c=>card(c,{z:reg(c)})).join('')}</div></div>
+    <div><div class="cap">Rulings FR liés <small>exemples de mise en page</small></div><div class="qa"><b>Q.</b> Question de timing sur ${esc(K.k)}…<br><b>R.</b> Réponse officielle traduite, avec la source.</div><div class="qa" style="margin-top:6px"><b>Q.</b> Interaction avec un autre mot-clé…<br><b>R.</b> …</div></div>
+  </aside></div>`;
+}
+
+const R0=k=>()=>railJ('jeux',k);
+mountJ({title:'L\'univers Jeux',crumbs:CRUMBS('jeux.html'),
+  intro:'Une proposition par page de l\'univers Jeux, toutes dans le thème validé avec l\'accent <b style="color:var(--b4)">braise</b>. <b>Decks</b> et <b>Matchs</b> passent dans cet univers avec leurs maquettes existantes (rail → liens). <b>Aucun serveur</b> : la méta et les actus viennent d\'internet en lecture, le Cercle passe par des fichiers, des QR codes et le Wi-Fi local. Données simulées.',
+  designs:[
+    {label:'QG',sub:'l\'accueil de l\'univers Jeux',rail:R0('qg'),render:qgPage,notes:`<h3>QG · Salle de guerre</h3><p class="tag">Tout ce qui compte avant la prochaine partie, sur un seul écran.</p><ul><li><b>Deck du moment</b> en bannière : Légende, légalité, manquantes, taux de victoire, et « Lancer une partie » qui ouvre le compteur.</li><li><b>Prochain rendez-vous</b> : compte à rebours, joueurs, checklist de préparation.</li><li><b>Ligue du Cercle</b> en mini-classement.</li><li><b>Alertes</b> : banlist, méta, prêts (lien vers Collection).</li><li><b>Le pont</b> : ce que ta collection permet de jouer, et ce que ça coûterait.</li></ul>`},
+    {label:'Méta',sub:'tier list en hexagones',rail:R0('meta'),render:dMeta,notes:`<h3>Méta · Tier list hexagonale</h3><p class="tag">Les Légendes rangées par tiers S, A, B, C, avec présence et tendance.</p><ul><li>Deux portées : <b>Monde</b> (données en ligne) et <b>Mon Cercle</b> (calculée sur tes matchs et les sceaux de tes amis).</li><li>Clic sur une Légende : présence, victoires, <b>matchups</b> et <b>liste type</b>, grisée là où il te manque des cartes.</li><li><b>Copier dans mes decks</b> et <b>♥ Manquantes</b> vers Souhaits.</li><li>Cartes les plus jouées, avec <b>ton nombre d'exemplaires</b>.</li><li>Source affichée en permanence, avec la date de mise à jour.</li></ul><p class="try">Essaie : clique sur une Légende, puis « Mon Cercle ».</p>`},
+    {label:'Tournois',sub:'organiser · historique · préparer',rail:R0('tournois'),render:dTour,notes:`<h3>Tournois</h3><p class="tag">Trois onglets pour le groupe d'amis.</p><ul><li><b>Organiser</b> : rondes suisses, appariements, minuteur partagé, saisie des scores, classement avec départage.</li><li>Sans serveur : un PC (ou un téléphone) est l'<b>hôte</b>, les autres le rejoignent par QR sur le Wi-Fi, avec la même technique que la synchro PC ↔ mobile.</li><li><b>Mes tournois</b> : frise de tes événements (deck, score, place, notes).</li><li><b>Préparer</b> : checklist, <b>feuille de deck en PDF</b>, adversaires probables.</li></ul><p class="try">Essaie : saisis le score de la table 1.</p>`},
+    {label:'Cercle',sub:'la ligue entre amis, sans serveur',rail:R0('cercle'),render:dCercle,notes:`<h3>Cercle · la ligue</h3><p class="tag">Une page partagée entre les deux univers : ta bande de joueurs.</p><ul><li><b>Classement Elo</b> par saison, séries de victoires, courbes.</li><li><b>Rivalités</b> : matrice des duels et ta némésis.</li><li><b>Sceau</b> : un fichier signé (résultats, decks publics, doubles, souhaits), échangé par message, Drive ou QR. Ça prolonge le système de listes d'amis qui existe déjà.</li><li><b>Qui a cette carte ?</b> cherche dans les doubles des amis et ouvre Échanges ou Prêts côté Collection.</li></ul>`},
+    {label:'Actus',sub:'fil filtré, relié à tes cartes',rail:R0('actus'),render:dActus,notes:`<h3>Actus</h3><p class="tag">Un fil d'actualité qui sait ce que tu possèdes et ce que tu joues.</p><ul><li>Filtres : Officiel, Spoilers, Banlist, Tournois, Cercle.</li><li>Chaque actu porte des <b>pastilles « pour toi »</b> : deck touché, cartes possédées, cartes pour tes decks.</li><li><b>Spoilers</b> : ♥ en un clic vers Souhaits.</li><li>Calendrier (sorties, soirées) et <b>sources activables</b> (lecture en ligne, rien n'est envoyé).</li></ul><p class="try">Essaie : filtre « Spoilers » puis ♥.</p>`},
+    {label:'Codex',sub:'règles et arbitrage express',rail:R0('codex'),render:dCodex,notes:`<h3>Codex</h3><p class="tag">Les rulings FR qui existent déjà, rendus faciles à trouver en partie.</p><ul><li><b>Mots-clés</b> en tuiles, extraits des vraies cartes, avec leur texte de rappel.</li><li>Fiche : définition, cartes concernées, <b>rulings FR</b> liés.</li><li><b>Arbitrage express</b> : deux cartes → les rulings qui les concernent.</li><li>Recherche plein texte sur les règles et les rulings.</li></ul><p class="try">Essaie : clique sur un autre mot-clé.</p>`},
+  ]});
+</script></body></html>

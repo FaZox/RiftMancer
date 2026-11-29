@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Structure : deux univers</title>
+<link rel="stylesheet" href="../rift-theme.css"><link rel="stylesheet" href="../parties/shell.css"><link rel="stylesheet" href="jeux.css">
+</head><body>
+<script src="../cards-sample.js"></script><script src="../parties/shell.js"></script><script src="jeux.js"></script>
+<script>
+const st={u:'collection',home:true,cu:'collection',split:50,added:[]};
+const JEUXIDX={qg:1,meta:2,tournois:3,cercle:4,actus:5,codex:6};
+/* navigation commune aux 3 designs */
+on('data-go',k=>{
+  if(k==='qg'&&DESIGN===0&&st.u==='collection'){flip();return;}
+  if(JEUXIDX[k]){location.href='jeux.html#d'+JEUXIDX[k];return;}
+  if(k==='decks'||k==='matchs'){location.href='../parties/'+k+'.html';return;}
+  if(UNCHANGED.includes(k)){toast('« '+k+' » : design actuel, inchangé');return;}
+  toast('Maquette : page « '+k+' »');
+});
+
+/* ---------- 1 · Le Revers ---------- */
+function flip(){
+  const f=document.querySelector('.flipper');if(!f||f.classList.contains('moving'))return;
+  st.u=st.u==='collection'?'jeux':'collection';
+  document.querySelector('.rail .coin')?.classList.add('spin');
+  f.classList.add('moving');f.classList.toggle('flipped',st.u==='jeux');
+  setTimeout(()=>{document.getElementById('railbox').innerHTML=railJ(st.u,st.u==='jeux'?'qg':'collection');},420);
+  setTimeout(()=>f.classList.remove('moving'),900);
+}
+on('data-flip',()=>{if(DESIGN===0)flip();else if(DESIGN===1){st.cu=st.cu==='collection'?'jeux':'collection';R();}else{st.split=st.split>50?0:100;R();}});
+const d1=()=>`<div class="flipper ${st.u==='jeux'?'flipped':''}"><div class="inner"><div class="face front">${collectionFace()}</div><div class="face back">${qgPage()}</div></div><div class="edge"></div></div>`;
+
+/* ---------- 2 · Le Carrefour ---------- */
+on('data-gate',v=>{st.home=false;st.cu=v;R();});
+on('data-home',()=>{st.home=true;R();});
+function railHome(){
+  const a=(k,l)=>`<a data-go="${k}"><span class="hx">${svg(k)}</span><span>${l}</span></a>`;
+  return `<nav class="rail u-collection"><button class="lg" data-home title="Carrefour" style="box-shadow:0 0 0 3px #fff6"></button><div class="ulab" style="color:var(--r3)">Carrefour</div>
+   <a data-gate="collection" style="color:var(--g4)"><span class="hx" style="background:linear-gradient(160deg,#e8c97355,#a8893a33)">${svg('coinC')}</span><span>Collection</span></a>
+   <a data-gate="jeux" style="color:var(--b4)"><span class="hx" style="background:linear-gradient(160deg,#e8834a55,#7a381633)">${svg('coinJ')}</span><span>Jeux</span></a>
+   <div class="grp">Partagé</div><div class="shared">${SHARED.map(x=>a(...x)).join('')}</div><div class="sp"></div>${a('reglages','Réglages')}</nav>`;
+}
+function d2(){
+  if(!st.home)return st.cu==='jeux'?qgPage():collectionFace();
+  const top=BYV.slice(0,3).map(r=>r.c), d=DECKS[0], meRank=CIRCLE.findIndex(p=>p.id==='me')+1;
+  const fan=(cs)=>`<div class="jfan">${cs.map((c,k)=>`<div style="position:absolute;left:0;top:0;width:100%;height:100%;transform:rotate(${(k-1)*13}deg) translateY(${k===1?-10:6}px);transform-origin:50% 120%">${card(c,{z:reg(c)})}</div>`).join('')}</div>`;
+  const spans=[
+    [thumb(META[0].l),`Tu as <b>${META[0].own}/${META[0].tot}</b> cartes du deck tier S « ${shortN(META[0].l)} »`,'Méta ›'],
+    [thumb(DECKS[1].leg),`« ${esc(DECKS[1].name)} » : <b>${DECKS[1].missing} manquantes · ${euro(DECKS[1].missV)}</b>`,'♥ Souhaits'],
+    [av(PEOPLE[1]),`<b>Hugo</b> cherche 2 de tes doubles et a 1 carte de tes souhaits`,'Échanger ›'],
+    [thumb(NEWS[0].cards[0]),`<b>Banlist :</b> 1 carte de ta collection et 1 deck touchés`,'Voir ›'],
+    [thumb(NEWS[1].spo[0]),`<b>Spoilers :</b> 3 nouvelles cartes iraient dans tes decks`,'♥ ›'],
+    [av(PEOPLE[0]),`<b>Léa</b> a ton deck « ${esc(DECKS[3].name)} » depuis 12 jours`,'Prêts ›'],
+  ];
+  return `<div class="cross">
+    <div class="gate col" data-gate="collection"><div class="glow"></div><span class="enter">ENTRER ›</span>${fan(top)}<h3>Collection</h3><p>Tes cartes, leur valeur, ce qui te manque.</p><div class="row"><div class="kpi"><small>Valeur</small><b>${euro(TOTAL,0)}</b></div><div class="kpi"><small>7 jours</small><b class="up">${pctS(W7P)}</b></div><div class="kpi"><small>Souhaits</small><b>29</b></div></div></div>
+    <div class="bridge"><h4>Le Pont<small>ce qui relie tes cartes et ton jeu</small></h4>${spans.map(([i,t,g])=>`<div class="span">${i}<span>${t}</span></div>`).join('')}<div style="text-align:center;font-size:11.5px;color:var(--r5)">Mis à jour à chaque ouverture · rien n'est envoyé</div></div>
+    <div class="gate jx" data-gate="jeux"><div class="glow"></div><span class="enter">ENTRER ›</span>${fan([d.champ||d.main[0].c,d.leg,META[0].l])}<h3>Jeux</h3><p>Tes decks, la méta, tes soirées et tournois.</p><div class="row"><div class="kpi"><small>Deck du moment</small><b>${Math.round(deckWr(d))} %</b></div><div class="kpi"><small>Soirée</small><b>J-${NEXT.inD}</b></div><div class="kpi"><small>Ligue</small><b>${meRank}e</b></div></div></div>
+  </div>`;
+}
+
+/* ---------- 3 · La Faille ---------- */
+const FD=DECKS[2];
+const POOL=ROWS.filter(r=>['unit','spell','gear'].includes(r.c.t)&&(r.c.d||[]).length&&(r.c.d||[]).every(x=>(FD.leg.d||[]).includes(x))).slice(0,40);
+function railMixed(){
+  const a=(k,l,cls='')=>`<a data-go="${k}" class="${cls} ${k==='decks'?'act':''}"><span class="hx">${svg(k)}</span><span>${l}</span></a>`;
+  return `<nav class="rail u-mixed"><button class="coin" data-flip style="background:linear-gradient(160deg,#d4c0ff,#4b2f80)" title="Ouvrir / refermer la faille">${svg('meta')}</button><div class="ulab" style="color:var(--rift)">La Faille<small>glisse la ligne violette</small></div>
+   <div class="grp" style="color:var(--g5)">Collection</div>${UNI.collection.groups.flatMap(g=>g[1]).map(x=>a(x[0],x[1])).join('')}
+   <div class="grp" style="color:var(--b5)">Jeux</div>${UNI.jeux.groups.flatMap(g=>g[1]).map(x=>a(x[0],x[1],'jx')).join('')}
+   <div class="sp"></div>${a('reglages','Réglages')}</nav>`;
+}
+function d3(){
+  const s=st.split;
+  const cv=Array(8).fill(0).map(()=>[]);[...FD.main.map(x=>x.c),...st.added].forEach(c=>cv[Math.min(7,c.e??0)].push(c));
+  return `<div class="rift">
+    <div class="side l" style="flex:0 0 calc(${s}% - 8px);${s===0?'display:none':''}">
+      <div class="shd"><h3>Collection</h3><span class="keep">● Ma collection — inchangée</span><div class="grow" style="flex:1"></div><span class="chip g">${(FD.leg.d||[]).map(x=>domIco(x,'sm')).join('')} domaines du deck</span></div>
+      <div class="pool">${POOL.map(r=>card(r.c,{extra:`<span class="q">×${r.n}</span>`,z:reg(r)}).replace('data-tilt',`data-tilt draggable="true" data-drag="${r.c.id}"`)).join('')}</div></div>
+    <div class="seam" data-seam title="Glisser · double-clic = moitié/moitié"><span>⇔</span></div>
+    <div class="side r" style="flex:1;${s===100?'display:none':''}">
+      <div class="shd"><h3>Jeux</h3><span style="color:var(--r4);font-size:13px">Deck « ${esc(FD.name)} » · ${shortN(FD.leg)}</span><div style="flex:1"></div><span class="chip j">${FD.main.length+st.added.length} cartes affichées</span></div>
+      <div class="dropz" id="dropz"><em>⇠ Glisse une carte de ta collection à travers la faille pour l'ajouter au deck</em>${st.added.map(c=>card(c)).join('')}</div>
+      <div class="dcols">${cv.map((cs,k)=>`<div class="dcol"><small>${k===7?'7+':k} <span class="en" style="width:16px;height:16px;font-size:9.5px">${k}</span></small>${cs.map(c=>card(c,{z:reg(c)})).join('')}</div>`).join('')}</div></div>
+  </div>`;
+}
+function after3(){
+  const rift=document.querySelector('.rift'),seam=document.querySelector('[data-seam]');if(!rift)return;
+  seam.addEventListener('mousedown',e=>{e.preventDefault();const r=rift.getBoundingClientRect();const mv=ev=>{let p=(ev.clientX-r.left)/r.width*100;p=p<8?0:p>92?100:Math.round(p);const L=rift.querySelector('.side.l'),Rr=rift.querySelector('.side.r');L.style.display=p===0?'none':'';Rr.style.display=p===100?'none':'';L.style.flexBasis=`calc(${p}% - 8px)`;st.split=p;};const up=()=>{removeEventListener('mousemove',mv);removeEventListener('mouseup',up);};addEventListener('mousemove',mv);addEventListener('mouseup',up);});
+  seam.addEventListener('dblclick',()=>{st.split=50;R();});
+  rift.querySelectorAll('[data-drag]').forEach(el=>el.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',el.dataset.drag);el.classList.add('dragging');}));
+  rift.querySelectorAll('[data-drag]').forEach(el=>el.addEventListener('dragend',()=>el.classList.remove('dragging')));
+  const dz=document.getElementById('dropz');
+  dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over');});
+  dz.addEventListener('dragleave',()=>dz.classList.remove('over'));
+  dz.addEventListener('drop',e=>{e.preventDefault();const c=byId[e.dataTransfer.getData('text/plain')];if(c){st.added.push(c);R();toast('« '+c.n+' » ajoutée au deck');}});
+}
+
+mountJ({title:'Structure : Collection et Jeux, deux univers égaux',crumbs:CRUMBS('univers.html'),
+  intro:'Trois façons de faire vivre deux univers à égalité. <b>Collection, Cartes, Souhaits et Scanner gardent exactement leur design actuel</b> : on ne change que la navigation autour. Le côté Jeux prend un second accent, <b style="color:var(--b4)">braise</b>, à côté de l\'or. Données simulées. Clique sur les hexagones du rail.',
+  designs:[
+    {label:'Le Revers',sub:'l\'app se retourne comme une carte',rail:()=>railJ(st.u,st.u==='jeux'?'qg':'collection'),render:d1,notes:`<h3>1 · Le Revers</h3><p class="tag">Recto = Collection, verso = Jeux. Une pièce hexagonale en haut du rail retourne toute l'application.</p><ul><li><b>Clique sur la pièce</b> : l'écran pivote en 3D comme une carte et le rail change de contenu à mi-course.</li><li>Les deux faces gardent la <b>même structure</b> (rail à gauche, page à droite) : on ne se perd pas.</li><li><b>Partagé</b> (Cartes, Cercle, Réglages) existe des deux côtés.</li><li>La face Collection est <b>l'écran actuel, inchangé</b>. Le rappel ici n'est qu'une silhouette.</li><li>Raccourci clavier : <b>Tab</b> ou <b>Ctrl+⇧+R</b> pour retourner.</li><li>Téléphone : la pièce se place dans l'en-tête, en haut à gauche. Le Scanner garde sa place au centre de la barre du bas.</li></ul><p class="try">Essaie : la pièce, puis « QG » sur la face Collection.</p>`},
+    {label:'Le Carrefour',sub:'un accueil commun, deux portes',rail:()=>st.home?railHome():railJ(st.cu,st.cu==='jeux'?'qg':'collection').replace('<button class="coin','<button class="lg" data-home title="Retour au Carrefour" style="margin-bottom:6px"></button><button class="coin'),render:d2,notes:`<h3>2 · Le Carrefour</h3><p class="tag">On arrive sur un accueil commun : deux portes et, entre elles, « Le Pont ».</p><ul><li>À gauche, la porte <b>Collection</b> (or) ; à droite, la porte <b>Jeux</b> (braise), chacune avec ses chiffres clés.</li><li>Au centre, <b>Le Pont</b> liste ce qui relie les deux : cartes méta possédées, manquantes d'un deck, échanges possibles avec le Cercle, banlist, prêts…</li><li>Clic sur une porte : on entre dans l'univers. Le logo en haut du rail ramène au Carrefour.</li><li>Tout est calculé sur l'appareil, sans serveur.</li><li>Téléphone : les portes s'empilent, Le Pont devient une liste horizontale à faire défiler.</li></ul><p class="try">Essaie : entre dans Jeux, puis reviens avec le logo du rail.</p>`},
+    {label:'La Faille',sub:'les deux univers côte à côte',rail:railMixed,render:d3,after:after3,notes:`<h3>3 · La Faille</h3><p class="tag">Le nom de l'app : une faille violette sépare les deux mondes, et on la déplace.</p><ul><li><b>Glisse la ligne violette</b> pour donner plus de place à un univers. Tout à gauche ou tout à droite, l'autre disparaît (double-clic = moitié/moitié).</li><li><b>Glisse une carte</b> de ta collection à travers la faille : elle rejoint le deck.</li><li>Le rail montre les deux univers à la fois, chacun dans sa couleur.</li><li>Idéal sur PC pour construire un deck avec ses propres cartes.</li><li>Téléphone : pas de côte à côte. On passe d'un univers à l'autre d'un balayage horizontal, avec un liseré violet sur le bord.</li></ul><p class="try">Essaie : glisse une carte de gauche dans la zone pointillée.</p>`},
+  ]});
+</script></body></html>

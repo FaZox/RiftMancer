@@ -8,7 +8,7 @@
 .page{grid-template-columns:minmax(0,1fr) 280px}
 .app{height:900px}
 .nav button{min-width:200px}
-:root{--S:../public/sym/}
+:root{--S:../../public/sym/}
 
 /* ---------- icônes réelles de l'app (public/sym) ---------- */
 .ico{width:18px;height:18px;vertical-align:-4px;display:inline-block}
@@ -650,7 +650,7 @@
       <div class="treasure">
         <div class="hero">
           <div class="floaters" id="floaters"></div>
-          <div class="spot" data-open="ogn-030a-298"><div class="c holo always" data-tilt><img src="../public/cards/ogn-030a-298.webp" alt="Jinx"></div><span class="ribbon">★ Pièce maîtresse · 38 €</span></div>
+          <div class="spot" data-open="ogn-030a-298"><div class="c holo always" data-tilt><img src="../../public/cards/ogn-030a-298.webp" alt="Jinx"></div><span class="ribbon">★ Pièce maîtresse · 38 €</span></div>
           <div class="txt">
             <div class="eyebrow">Ta collection</div>
             <h3>932 cartes, 6 extensions</h3>
@@ -727,15 +727,15 @@
   <div class="box">
     <div class="in"><svg viewBox="0 0 24 24"><path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"/></svg><span style="color:var(--r1)">jin</span><span class="caret"></span></div>
     <div class="sec"><p>Dans ma collection</p>
-      <div class="it sel"><img src="../public/cards/thumbs/ogn-030-298.webp" alt="">Jinx<small>Origins #030 · ×2 · Boîte « Fureur »</small></div>
-      <div class="it"><img src="../public/cards/thumbs/ogn-030a-298.webp" alt="">Jinx (showcase)<small>Origins #030a · ×1</small></div>
+      <div class="it sel"><img src="../../public/cards/thumbs/ogn-030-298.webp" alt="">Jinx<small>Origins #030 · ×2 · Boîte « Fureur »</small></div>
+      <div class="it"><img src="../../public/cards/thumbs/ogn-030a-298.webp" alt="">Jinx (showcase)<small>Origins #030a · ×1</small></div>
     </div>
   </div>
 </template>
 
 <script src="cards-sample.js"></script>
 <script>
-const T='../public/cards/thumbs/', F='../public/cards/', S='../public/sym/';
+const T='../../public/cards/thumbs/', F='../../public/cards/', S='../../public/sym/';
 const DOMS=[['fury','Fureur'],['calm','Calme'],['mind','Esprit'],['body','Corps'],['chaos','Chaos'],['order','Ordre']];
 const DOMC={fury:'#e2463a',calm:'#3fb27f',mind:'#3a8fd9',body:'#e8863a',chaos:'#9b5de5',order:'#e3c04a',colorless:'#8a93a6'};
 const DOMN={...Object.fromEntries(DOMS),colorless:'Incolore'};
@@ -1032,7 +1032,7 @@ const ring=(p)=>`<div class="ring"><svg viewBox="0 0 40 40"><circle cx="20" cy="
 const NEW=['ven-sp1-006','rad-sp4-005','sfd-020a-221','ogs-001-024','unl-022a-219','ven-sp6-006','rad-sp1-005','ogn-027a-298','ogn-030-298','ogn-026-298'];
 const SH=[['Derniers ajouts','14 cette semaine',null,NEW,true,'NEW'],...SETS.map(([n,o,t,,code])=>[n,`${o} / ${t}`,o/t,CARDS.filter(c=>c.s===code&&OWN.has(c.id)).map(c=>c.id),false,code])];
 const zCol=Zoom(document.getElementById('appCol'));
-document.getElementById('shelves').innerHTML=SH.map(([t,s,p,ids,isNew,code])=>`<section class="shelf" id="shelf-${code}"><header>${p!=null?ring(p):'<div class="ring" style="display:grid;place-items:center;color:var(--ok);font-size:20px">✦</div>'}${code!=='NEW'?`<img class="pack" src="../public/sets/${code.toLowerCase()}.webp" alt="" onerror="this.remove()">`:''}<h4>${t}<small>${s}</small></h4><button class="more" data-set="${code}">Voir tout →</button></header><div class="row-scroll" data-ids="${ids.slice(0,16).join(',')}">${ids.slice(0,16).map((id,k)=>{const c=byId[id];return card(c,{extra:(isNew?'':`<span class="q">${1+(hash(id)%2)}</span>`)})}).join('')}</div></section>`).join('');
+document.getElementById('shelves').innerHTML=SH.map(([t,s,p,ids,isNew,code])=>`<section class="shelf" id="shelf-${code}"><header>${p!=null?ring(p):'<div class="ring" style="display:grid;place-items:center;color:var(--ok);font-size:20px">✦</div>'}${code!=='NEW'?`<img class="pack" src="../../public/sets/${code.toLowerCase()}.webp" alt="" onerror="this.remove()">`:''}<h4>${t}<small>${s}</small></h4><button class="more" data-set="${code}">Voir tout →</button></header><div class="row-scroll" data-ids="${ids.slice(0,16).join(',')}">${ids.slice(0,16).map((id,k)=>{const c=byId[id];return card(c,{extra:(isNew?'':`<span class="q">${1+(hash(id)%2)}</span>`)})}).join('')}</div></section>`).join('');
 document.getElementById('shelves').addEventListener('click',e=>{const vs=e.target.closest('[data-set]');if(vs){vs.dataset.set==='NEW'?openJournal():openSet(vs.dataset.set);return;}const c=e.target.closest('.c');if(!c)return;const row=c.closest('[data-ids]');zCol.open(row.dataset.ids.split(','),c.dataset.id,c);});
 document.querySelector('.spot').addEventListener('click',e=>zCol.open(['ogn-030a-298',...NEW],'ogn-030a-298',e.currentTarget.querySelector('.c')));
 if(location.hash==='#zoom')setTimeout(()=>document.querySelector('.spot').click(),300);
@@ -1057,7 +1057,7 @@ function drawAtlas(){
   const db=DOMS.map(([d,l])=>{const a=all.filter(c=>c.d.includes(d));return a.length?bar(`<img src="${S}${d}.svg" alt="">`,l,a,DOMC[d]):'';}).join('');
   const q=k=>Math.floor(all.length*k);
   atlas.innerHTML=`<header class="ah" style="--set-art:url(${F}${art}.webp)"><button class="back" data-back>‹ Ma collection</button>
-    <div class="booster" style="--pack:url(../public/sets/${code.toLowerCase()}.webp)"><img src="../public/sets/${code.toLowerCase()}.webp" alt="" onerror="this.parentElement.classList.add('none');this.parentElement.nextElementSibling.classList.remove('none')"></div><div class="emblem none"><div><b>${code}</b><small>extension</small></div></div>
+    <div class="booster" style="--pack:url(../../public/sets/${code.toLowerCase()}.webp)"><img src="../../public/sets/${code.toLowerCase()}.webp" alt="" onerror="this.parentElement.classList.add('none');this.parentElement.nextElementSibling.classList.remove('none')"></div><div class="emblem none"><div><b>${code}</b><small>extension</small></div></div>
     <div><div class="eyebrow">Extension · ${code}</div><h2>${esc(name)}</h2>
       <div class="facts"><span><b>${all.length}</b> cartes</span><span><b>${owned.length}</b> possédées</span><span><b>${miss}</b> manquantes</span><span class="ok">≈ ${Math.round(val)} € de valeur</span></div>
       ${nextP?`<div class="next">⬢ Prochain palier <b>${Math.round(nextP*100)} %</b> : encore <b>${needed}</b> carte${needed>1?'s':''}</div>`:'<div class="next"><b>✦ Extension complète !</b></div>'}</div>
@@ -1145,7 +1145,7 @@ journal.addEventListener('click',e=>{
 (()=>{
   const body=document.getElementById('cbody'), zCar=Zoom(document.getElementById('appCar'));
   const SETORDER=['OGN','OGS','RAD','SFD','UNL','VEN'], SETN={OGN:'Origins',OGS:'Proving Grounds',RAD:'Radiance',SFD:'Spiritforged',UNL:'Unleashed',VEN:'Vendetta'};
-  const PACK=c=>c==='OGS'?null:`../public/sets/${c.toLowerCase()}.webp`;
+  const PACK=c=>c==='OGS'?null:`../../public/sets/${c.toLowerCase()}.webp`;
   const packEl=(code,cls='pk')=>PACK(code)?`<img class="${cls}" src="${PACK(code)}" alt="">`:`<span class="emb">${code}</span>`;
   const WISH=new Set();
   const st={q:'',own:'all',d:new Set(),e:new Set(),m:new Set(),r:new Set(),t:new Set(),s:new Set(),sort:'num',cw:170};

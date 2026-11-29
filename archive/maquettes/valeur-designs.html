@@ -321,7 +321,7 @@
 
 <script src="cards-sample.js"></script>
 <script>
-const T='../public/cards/thumbs/', F='../public/cards/', S='../public/sym/';
+const T='../../public/cards/thumbs/', F='../../public/cards/', S='../../public/sym/';
 const DOMS=[['fury','Fureur'],['calm','Calme'],['mind','Esprit'],['body','Corps'],['chaos','Chaos'],['order','Ordre']];
 const DOMC={fury:'#e2463a',calm:'#3fb27f',mind:'#3a8fd9',body:'#e8863a',chaos:'#9b5de5',order:'#e3c04a',colorless:'#8a93a6'};
 const RARS=[['common','Commune','rarity-common.png','#8a93a6'],['uncommon','Peu commune','rarity-uncommon.png','#3fb27f'],['rare','Rare','rarity-rare.png','#3a8fd9'],['epic','Épique','rarity-epic.png','#9b5de5'],['showcase','Showcase','rarity-special.png','#e8c973']];
@@ -334,7 +334,7 @@ const pctS=v=>v==null?'—':`${v>0?'+':v<0?'−':''}${Math.abs(v).toFixed(1).rep
 const sgnE=v=>`${v>=0?'+':'−'}${euro(Math.abs(v))}`;
 const domIco=(d,cls='')=>`<img class="ico ${cls}" src="${S}${d==='rainbow'?'wild':d}.svg" alt="">`;
 const rarIco=(r,cls='')=>RAF[r]?`<img class="ico ${cls}" src="${S}${RAF[r]}" alt="${RAN[r]}" title="${RAN[r]}">`:'';
-const PACK=c=>c==='OGS'?null:`../public/sets/${c.toLowerCase()}.webp`;
+const PACK=c=>c==='OGS'?null:`../../public/sets/${c.toLowerCase()}.webp`;
 const packImg=(code,cls='pk')=>PACK(code)?`<img class="${cls}" src="${PACK(code)}" alt="">`:`<span class="emb">${code}</span>`;
 const card=(c,{big=false,cls='',extra=''}={})=>`<div class="c${/showcase|epic/.test(c.r)?' holo':''} ${cls}" data-tilt><img loading="lazy" src="${big?F:T}${c.id}.webp" alt="${esc(c.n)}">${extra}</div>`;
 const dc=c=>DOMC[(c.d||[])[0]]||DOMC.colorless;

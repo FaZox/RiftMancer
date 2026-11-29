@@ -289,7 +289,7 @@ body{padding:22px 26px 60px}
 
 <script src="cards-sample.js"></script>
 <script>
-const T='../public/cards/thumbs/', F='../public/cards/', S='../public/sym/';
+const T='../../public/cards/thumbs/', F='../../public/cards/', S='../../public/sym/';
 const DOMC={fury:'#e2463a',calm:'#3fb27f',mind:'#3a8fd9',body:'#e8863a',chaos:'#9b5de5',order:'#e3c04a',colorless:'#8a93a6'};
 const DOMS=[['fury','Fureur'],['calm','Calme'],['mind','Esprit'],['body','Corps'],['chaos','Chaos'],['order','Ordre']];
 const DOMN=Object.fromEntries(DOMS);
@@ -312,7 +312,7 @@ const fmt=t=>esc(t||'').replace(/\[([A-Z][A-Za-z'-]+(?: \d+)?)\]/g,'<span class=
 const card=(c,extra='')=>`<div class="c${/showcase|epic/.test(c.r)?' holo':''}"><img loading="lazy" src="${T}${c.id}.webp" alt="">${extra}</div>`;
 const num=c=>c.no.split('/')[0].split('-').pop();
 const SETS=[['Origins','OGN','ogn-030a-298'],['Proving Grounds','OGS','ogs-001-024'],['Radiance','RAD','rad-sp4-005'],['Spiritforged','SFD','sfd-020a-221'],['Unleashed','UNL','unl-022a-219'],['Vendetta','VEN','ven-sp1-006']].map(([n,code,art])=>{const all=CARDS.filter(c=>c.s===code);return {n,code,art,all,own:all.filter(c=>OWN.has(c.id)).length};});
-const PACK=c=>c==='OGS'?null:`../public/sets/${c.toLowerCase()}.webp`;
+const PACK=c=>c==='OGS'?null:`../../public/sets/${c.toLowerCase()}.webp`;
 const ring=p=>`<div class="ringm"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="none" stroke="#18263c" stroke-width="4"/><circle cx="20" cy="20" r="16" fill="none" stroke="#e8c973" stroke-width="4" stroke-linecap="round" stroke-dasharray="${p*100.5} 100.5"/></svg><span>${Math.round(p*100)}%</span></div>`;
 const I={coll:'<rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/>',cards:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',val:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',scan:'<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16"/>',decks:'<path d="m14 4 6 6-9 9H5v-6z"/>',box:'<path d="M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7"/>',more:'<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',heart:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',filter:'<path d="M4 5h16l-6 8v6l-4-2v-4z"/>'};
 const svg=k=>`<svg viewBox="0 0 24 24">${I[k]}</svg>`;

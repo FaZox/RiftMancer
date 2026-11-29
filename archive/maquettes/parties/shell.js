@@ -1,5 +1,5 @@
 /* Base commune des maquettes « parties ». Données de démo seulement (prix, exemplaires, decks, matchs… simulés). */
-const ROOT='../../public/', T=ROOT+'cards/thumbs/', F=ROOT+'cards/', S=ROOT+'sym/';
+const ROOT='../../../public/', T=ROOT+'cards/thumbs/', F=ROOT+'cards/', S=ROOT+'sym/';
 const DOMS=[['fury','Fureur'],['calm','Calme'],['mind','Esprit'],['body','Corps'],['chaos','Chaos'],['order','Ordre']];
 const DOMC={fury:'#e2463a',calm:'#3fb27f',mind:'#3a8fd9',body:'#e8863a',chaos:'#9b5de5',order:'#e3c04a',colorless:'#8a93a6'};
 const DOMN={...Object.fromEntries(DOMS),colorless:'Incolore'};

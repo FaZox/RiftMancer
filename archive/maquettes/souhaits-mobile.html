@@ -237,7 +237,7 @@ body{padding:22px 26px 60px}
 
 <script src="cards-sample.js"></script>
 <script>
-const T='../public/cards/thumbs/', F='../public/cards/', S='../public/sym/';
+const T='../../public/cards/thumbs/', F='../../public/cards/', S='../../public/sym/';
 const DOMS=[['fury','Fureur'],['calm','Calme'],['mind','Esprit'],['body','Corps'],['chaos','Chaos'],['order','Ordre']];
 const DOMC={fury:'#e2463a',calm:'#3fb27f',mind:'#3a8fd9',body:'#e8863a',chaos:'#9b5de5',order:'#e3c04a',colorless:'#8a93a6'};
 const RAF={common:'rarity-common.png',uncommon:'rarity-uncommon.png',rare:'rarity-rare.png',epic:'rarity-epic.png',showcase:'rarity-special.png'};
@@ -247,7 +247,7 @@ const hash=s=>[...s].reduce((a,ch)=>(a*31+ch.charCodeAt(0))>>>0,7);
 const euro=v=>v==null?'—':v.toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
 const domIco=(d,cls='')=>`<img class="ico ${cls}" src="${S}${d==='rainbow'?'wild':d}.svg" alt="">`;
 const rarIco=r=>RAF[r]?`<img class="ico sm" src="${S}${RAF[r]}" alt="${RAN[r]}">`:'';
-const PACK=c=>c==='OGS'?null:`../public/sets/${c.toLowerCase()}.webp`;
+const PACK=c=>c==='OGS'?null:`../../public/sets/${c.toLowerCase()}.webp`;
 const card=(c,extra='',big=false)=>`<div class="c${/showcase|epic/.test(c.r)?' holo':''}"><img loading="lazy" src="${big?F:T}${c.id}.webp" alt="">${extra}</div>`;
 const dc=c=>DOMC[(c.d||[])[0]]||DOMC.colorless;
 const I={coll:'<rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/>',cards:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',val:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',scan:'<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16"/>',decks:'<path d="m14 4 6 6-9 9H5v-6z"/>',box:'<path d="M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7"/>',more:'<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',filter:'<path d="M4 5h16l-6 8v6l-4-2v-4z"/>'};

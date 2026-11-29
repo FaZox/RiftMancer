@@ -360,7 +360,7 @@
 
 <script src="cards-sample.js"></script>
 <script>
-const T='../public/cards/thumbs/', F='../public/cards/', S='../public/sym/';
+const T='../../public/cards/thumbs/', F='../../public/cards/', S='../../public/sym/';
 const DOMS=[['fury','Fureur'],['calm','Calme'],['mind','Esprit'],['body','Corps'],['chaos','Chaos'],['order','Ordre']];
 const DOMC={fury:'#e2463a',calm:'#3fb27f',mind:'#3a8fd9',body:'#e8863a',chaos:'#9b5de5',order:'#e3c04a',colorless:'#8a93a6'};
 const DOMN={...Object.fromEntries(DOMS),colorless:'Incolore'};
@@ -375,7 +375,7 @@ const rarIco=r=>RAF[r]?`<img class="ico" src="${S}${RAF[r]}" alt="${RAN[r]}" tit
 const mask=f=>`<span class="mask" style="--m:url(${S}${f})"></span>`;
 const fmt=t=>esc(t||'').replace(/\[([A-Z][A-Za-z'-]+(?: \d+)?)\]/g,'<span class="kw">$1</span>').replace(/\[(\d+)\]/g,'<span class="en">$1</span>')
   .replace(/\((fury|calm|mind|body|chaos|order|rainbow)\)/g,(m,d)=>domIco(d,'sm')).replace(/\(might\)/g,mask('might.svg')).replace(/\(exhaust\)/g,mask('exhaust.svg'));
-const PACK=c=>c==='OGS'?null:`../public/sets/${c.toLowerCase()}.webp`;
+const PACK=c=>c==='OGS'?null:`../../public/sets/${c.toLowerCase()}.webp`;
 const packImg=(code,cls='pack')=>PACK(code)?`<img class="${cls}" src="${PACK(code)}" alt="" onerror="this.outerHTML='<span class=emb>${code}</span>'">`:`<span class="emb">${code}</span>`;
 const card=(c,{big=false,cls='',extra=''}={})=>`<div class="c${/showcase|epic/.test(c.r)?' holo':''} ${cls}" data-tilt><img loading="lazy" src="${big?F:T}${c.id}.webp" alt="${esc(c.n)}">${extra}</div>`;
 const dc=c=>DOMC[(c.d||[])[0]]||DOMC.colorless;

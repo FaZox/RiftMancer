@@ -263,7 +263,7 @@ h6.cap small{letter-spacing:0;text-transform:none;font-size:11px}
 
 <script src="cards-sample.js"></script>
 <script>
-const T='../public/cards/thumbs/', F='../public/cards/', S='../public/sym/';
+const T='../../public/cards/thumbs/', F='../../public/cards/', S='../../public/sym/';
 const DOMS=[['fury','Fureur'],['calm','Calme'],['mind','Esprit'],['body','Corps'],['chaos','Chaos'],['order','Ordre']];
 const DOMC={fury:'#e2463a',calm:'#3fb27f',mind:'#3a8fd9',body:'#e8863a',chaos:'#9b5de5',order:'#e3c04a',colorless:'#8a93a6'};
 const RARS=[['common','Commune','rarity-common.png','#8a93a6'],['uncommon','Peu commune','rarity-uncommon.png','#3fb27f'],['rare','Rare','rarity-rare.png','#3a8fd9'],['epic','Épique','rarity-epic.png','#b06bff'],['showcase','Showcase','rarity-special.png','#e8c973']];
@@ -276,7 +276,7 @@ const pctS=v=>v==null||!isFinite(v)?'—':`${v>0?'+':v<0?'−':''}${Math.abs(v).
 const sgnE=(v,d=2)=>`${v>=0?'+':'−'}${euro(Math.abs(v),d)}`;
 const chgC=v=>v==null?'':v>=0?'up':'dn';
 const rarIco=(r,cls='')=>RAF[r]?`<img class="ico ${cls}" src="${S}${RAF[r]}" alt="${RAN[r]}">`:'';
-const PACK=c=>c==='OGS'?null:`../public/sets/${c.toLowerCase()}.webp`;
+const PACK=c=>c==='OGS'?null:`../../public/sets/${c.toLowerCase()}.webp`;
 const card=(c,{big=false,cls=''}={})=>`<div class="c${/showcase|epic/.test(c.r)?' holo':''} ${cls}" data-tilt><img loading="lazy" src="${big?F:T}${c.id}.webp" alt="${esc(c.n)}"></div>`;
 const dc=c=>DOMC[(c.d||[])[0]]||DOMC.colorless;
 const mix=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const A=p(a),B=p(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};

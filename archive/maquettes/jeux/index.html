@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>RiftMancer — Collection + Jeux : maquettes</title>
+<link rel="stylesheet" href="../rift-theme.css"><link rel="stylesheet" href="jeux.css">
+<style>
+.parts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:18px;max-width:1200px}
+.part{border:1px solid #c8a84e44;background:var(--r8);padding:16px 18px;text-decoration:none;color:var(--r3);display:flex;flex-direction:column;gap:8px;transition:border-color .15s,transform .15s}
+.part:hover{border-color:var(--b4);transform:translateY(-3px)}
+.part h3{font:700 18px Cinzel,Georgia,serif;color:var(--g4)}
+.part ol{padding-left:18px;font-size:13px;display:grid;gap:3px}
+.part ol a{color:var(--r3)}.part ol a:hover{color:var(--b4)}
+</style></head><body>
+<h1>Collection + Jeux — maquettes</h1>
+<p class="intro">Refonte de la structure en deux univers égaux. <b>Collection, Cartes, Souhaits et Scanner ne changent pas</b>. Tout reste dans le thème validé, avec un second accent « braise » pour l'univers Jeux. Aucun serveur : lecture en ligne pour la méta et les actus, fichiers, QR et Wi-Fi local entre amis. Données simulées.<br>Lancer depuis la racine du projet : <code>python -m http.server 5181 --bind 127.0.0.1</code>, puis ouvrir <code>/archive/maquettes/jeux/</code>.</p>
+<div class="parts">
+  <div class="part"><h3><a href="univers.html" style="color:inherit;text-decoration:none">1 · Structure ›</a></h3><ol><li><a href="univers.html#d1">Le Revers : l'app se retourne</a></li><li><a href="univers.html#d2">Le Carrefour : accueil commun</a></li><li><a href="univers.html#d3">La Faille : côte à côte</a></li></ol></div>
+  <div class="part"><h3><a href="jeux.html" style="color:inherit;text-decoration:none">2 · L'univers Jeux ›</a></h3><ol><li><a href="jeux.html#d1">QG</a></li><li><a href="jeux.html#d2">Méta</a></li><li><a href="jeux.html#d3">Tournois</a></li><li><a href="jeux.html#d4">Cercle</a></li><li><a href="jeux.html#d5">Actus</a></li><li><a href="jeux.html#d6">Codex</a></li><li><a href="../parties/decks.html">Decks (maquettes existantes)</a></li><li><a href="../parties/matchs.html">Matchs (maquettes existantes)</a></li></ol></div>
+  <div class="part"><h3><a href="mobile.html" style="color:inherit;text-decoration:none">3 · Téléphone ›</a></h3><ol><li><a href="mobile.html">Compteur · Tournoi · Revers</a></li></ol></div>
+</div></body></html>
