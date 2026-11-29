@@ -35,7 +35,7 @@ export default function MoreTab({ scannedCards, collection, org, wishlist, onAdd
   const [sync, setSync] = useState(getSyncState());
   useEffect(() => subscribeSync(setSync), []);
   useEffect(() => { if (!isDesktop) checkPcOffer(); }, []);
-  const openCard = useCallback((cardId) => setZoom(cardId), []);
+  const openCard = useCallback((cardId, opts = {}) => setZoom({ cardId, ...opts }), []);
 
   const activeLoans = org.loans.items.filter(l => !l.returnedAt).length;
   const syncLine = isDesktop
@@ -91,14 +91,16 @@ export default function MoreTab({ scannedCards, collection, org, wishlist, onAdd
         </div>
       ) : (
         <>
-          <div className="px-2 pt-3 pb-1 lg:px-6 lg:pt-5 flex items-center gap-1 flex-shrink-0">
-            <button onClick={() => setSection(null)} aria-label={tx('Retour')} className="w-11 h-11 flex items-center justify-center text-rift-100">
-              <ArrowLeft className="w-5 h-5" />
-            </button>
-            <h1 className="h-title text-[20px]">{current.label}</h1>
-          </div>
+          {section !== 'wishlist' && (
+            <div className="px-2 pt-3 pb-1 lg:px-6 lg:pt-5 flex items-center gap-1 flex-shrink-0">
+              <button onClick={() => setSection(null)} aria-label={tx('Retour')} className="w-11 h-11 flex items-center justify-center text-rift-100">
+                <ArrowLeft className="w-5 h-5" />
+              </button>
+              <h1 className="h-title text-[20px]">{current.label}</h1>
+            </div>
+          )}
           {section === 'wishlist' && (
-            <WishlistView ownedByCard={ownedByCard} wishlist={wishlist} onOpen={openCard} />
+            <WishlistView ownedByCard={ownedByCard} wishlist={wishlist} onOpen={openCard} onBack={() => setSection(null)} notify={showNotification} />
           )}
           {section === 'trades' && (
             <FriendsView scannedCards={scannedCards} collection={collection} org={org} wishlist={wishlist} defaultLanguage={defaultLanguage} onOpen={openCard} notify={showNotification} />
@@ -110,10 +112,13 @@ export default function MoreTab({ scannedCards, collection, org, wishlist, onAdd
       )}
       {zoom && (
         <CardZoom
-          cardId={zoom}
+          cardId={zoom.cardId}
+          list={zoom.list || null}
+          tab={zoom.tab || null}
+          forge={!!zoom.forge}
           stacks={scannedCards}
           byCard={wishlist.byCard}
-          onSetWanted={wishlist.setWanted}
+          onSetWanted={wishlist.setWanted} wishlist={wishlist}
           onAddCopy={onAddCopy}
           onAddCopies={onAddCopies}
           org={org}
