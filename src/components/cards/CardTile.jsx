@@ -15,39 +15,23 @@ export default function CardTile({ card, name, owned = 0, wished = false, width 
   onOpen, onAdd = null, onWish = null, index = null, flash = false, className = '' }) {
   const tilt = useTilt(7);
   const holo = foil || SPECIAL.has(card.rarity);
-  const landscape = card.type === 'battlefield';
   const open = () => onOpen?.(card.id);
   return (
-    <div data-cardid={card.id} data-idx={index ?? undefined} className={`group relative flex-shrink-0 [content-visibility:auto] ${className}`} style={{ width, containIntrinsicSize: `${width}px ${Math.round(width * (landscape ? 1 / 1.4 : 1.55))}px` }}>
+    <div data-cardid={card.id} data-idx={index ?? undefined} className={`group relative flex-shrink-0 [content-visibility:auto] ${className}`} style={{ width, containIntrinsicSize: `${width}px ${Math.round(width * 1.55)}px` }}>
       <div {...(missing ? {} : tilt)} className={`${holo && !missing ? 'rf-holo rf-holo-on' : 'rf-holo'} relative ${flash ? 'rf-flashcard' : ''}`}>
         <button type="button" onClick={open} aria-label={name} title={name} className="block w-full text-left">
           {missing ? (
-            <span className="relative block w-full border border-dashed border-gold-500/50 bg-rift-900/80 overflow-hidden" style={{ aspectRatio: landscape ? '7 / 5' : '5 / 7' }}>
-              {landscape ? (
-                <img src={thumbSrc(card.id)} alt="" loading="lazy" onError={e => handleImageError(e, card.id)} draggable={false}
-                  className="absolute top-1/2 left-1/2 max-w-none object-cover grayscale brightness-[.18] group-hover:brightness-[.65] group-hover:grayscale-[.4] transition-[filter] duration-200"
-                  style={{ width: '71.43%', height: '140%', transform: 'translate(-50%,-50%) rotate(90deg)' }} />
-              ) : (
-                <img src={thumbSrc(card.id)} alt="" loading="lazy" onError={e => handleImageError(e, card.id)} draggable={false}
-                  className="absolute inset-0 w-full h-full object-cover grayscale brightness-[.18] group-hover:brightness-[.65] group-hover:grayscale-[.4] transition-[filter] duration-200" />
-              )}
+            <span className="relative block w-full border border-dashed border-gold-500/50 bg-rift-900/80 overflow-hidden" style={{ aspectRatio: '5 / 7' }}>
+              <img src={thumbSrc(card.id)} alt="" loading="lazy" onError={e => handleImageError(e, card.id)} draggable={false}
+                className="absolute inset-0 w-full h-full object-cover grayscale brightness-[.18] group-hover:brightness-[.65] group-hover:grayscale-[.4] transition-[filter] duration-200" />
               <span className="absolute inset-0 flex flex-col items-center justify-center px-2 text-center group-hover:opacity-0 transition-opacity">
                 <span className="font-display text-[26px] font-bold text-gold-500/70 leading-none">{String(card.collectorNumber || '').replace(/\/.*/, '')}</span>
                 <span className="mt-1 text-[11px] text-rift-400 line-clamp-2">{name}</span>
               </span>
             </span>
           ) : (
-            <>
-            {landscape ? (
-              <span className="relative block w-full overflow-hidden bg-rift-800" style={{ aspectRatio: '7 / 5' }}>
-                <img src={thumbSrc(card.id)} alt="" loading="lazy" onError={e => handleImageError(e, card.id)} draggable={false}
-                  className="absolute top-1/2 left-1/2 max-w-none object-cover" style={{ width: '71.43%', height: '140%', transform: 'translate(-50%,-50%) rotate(90deg)' }} />
-              </span>
-            ) : (
-              <img src={thumbSrc(card.id)} alt="" loading="lazy" onError={e => handleImageError(e, card.id)} draggable={false}
-                className="block w-full h-auto bg-rift-800" />
-            )}
-            </>
+            <img src={thumbSrc(card.id)} alt="" loading="lazy" onError={e => handleImageError(e, card.id)} draggable={false}
+              className="block w-full h-auto bg-rift-800" />
           )}
         </button>
         {owned > 0 && (

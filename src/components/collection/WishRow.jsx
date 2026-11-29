@@ -42,11 +42,10 @@ const WishRow = React.memo(function WishRow({ row, index, prices, first, onOpen,
   const hist = prices ? cardHistory(prices, row.cardId, priceRef(), false, 30) : [];
   const pk = setImage(d.set);
   const rar = rarityIcon(d.rarity);
-  const landscape = d.type === 'battlefield';
   return (
     <div className={`lrow${row.done ? ' done' : ''}${row.hit ? ' hit' : ''}`} style={{ '--dc': dc }} data-idx={index} tabIndex={-1}>
       <button type="button" className="art" onClick={() => onOpen(row.cardId)} aria-label={tx('Voir {nom} en grand', { nom: name })}>
-        <img loading="lazy" src={thumbSrc(row.cardId)} onError={e => handleImageError(e, row.cardId)} alt="" className={landscape ? 'full' : ''} />
+        <img loading="lazy" src={thumbSrc(row.cardId)} onError={e => handleImageError(e, row.cardId)} alt="" />
       </button>
       <div className="mid">
         <h4>

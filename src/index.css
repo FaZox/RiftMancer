@@ -1479,11 +1479,3 @@
 @media (prefers-reduced-motion: reduce) { .mapp .lrm { transition:none !important; } }
 .mapp .statm button i { width:10px; height:11px; clip-path:var(--mhex); background:var(--k, var(--r5)); flex-shrink:0; }
 
-/* Cartes paysage (battlefield) : le fichier est portrait (5:7) comme les autres — on tourne
-   l'image à 90° dans son cadre pour voir la carte ENTIÈRE, jamais recadrée (cover). */
-.mapp .mcard.land { aspect-ratio:7/5; }
-.mapp .mcard.land img { position:absolute; top:50%; left:50%; width:71.43%; height:140%; max-width:none; object-fit:cover; transform:translate(-50%,-50%) rotate(90deg); }
-.wl .lrow .art img.full { top:50%; left:50%; width:50.67%; height:140%; transform:translate(-50%,-50%) rotate(90deg); }
-.wl .lrow:hover .art img.full { transform:translate(-50%,-50%) rotate(90deg) scale(1.06); }
-.mapp .lrm .c.land { aspect-ratio:7/5; }
-.mapp .lrm .c.land img { position:absolute; top:50%; left:50%; width:71.43%; height:140%; max-width:none; object-fit:cover; transform:translate(-50%,-50%) rotate(90deg); }

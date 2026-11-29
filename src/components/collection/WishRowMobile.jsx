@@ -27,7 +27,6 @@ const WishRowMobile = React.memo(function WishRowMobile({ row, prices, open, swi
   const pk = setImage(d.set);
   const rar = rarityIcon(d.rarity);
   const hist = prices ? cardHistory(prices, row.cardId, priceRef(), false, 30) : [];
-  const landscape = d.type === 'battlefield';
   return (
     <div className="swl">
       <div className="acts">
@@ -40,7 +39,7 @@ const WishRowMobile = React.memo(function WishRowMobile({ row, prices, open, swi
         style={{ transform: open ? 'translateX(-124px)' : undefined }}
         onClick={() => { if (open) { swipe.close(); return; } if (!swipe.suppressClick()) onOpen(row.cardId); }}
         aria-label={tx('Régler le souhait {nom}', { nom: name })}>
-        <span className={`c${landscape ? ' land' : ''}`}>
+        <span className="c">
           <img loading="lazy" src={thumbSrc(row.cardId)} onError={e => handleImageError(e, row.cardId)} alt="" />
           <span className={`q${row.done ? ' ok' : ''}`} aria-hidden="true">{row.owned}/{row.want}</span>
         </span>

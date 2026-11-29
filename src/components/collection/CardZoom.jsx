@@ -124,7 +124,6 @@ function CardZoomPc({ cardId: openedId, language: initialLanguage, stacks, wante
   const ownedValue = prices ? owned.reduce((v, s) => v + (unitPrice(prices, cardId, s.foil, priceRef(), s.promo) || 0) * s.quantity, 0) : null;
   const domains = (cardData.domains?.length ? cardData.domains : (cardData.domain ? [cardData.domain] : [])).filter(Boolean);
   const colors = (domains.length ? domains : ['colorless']).map(d => (DOMAIN_COLORS[d] || DOMAIN_COLORS.colorless).hex);
-  const isLandscape = cardData.type === 'battlefield';
   const normalInfo = priceInfo(prices, cardId, false);
   const price = normalInfo.value;
   // Foil price in the chosen reference (only when the card has a foil price)
@@ -153,7 +152,6 @@ function CardZoomPc({ cardId: openedId, language: initialLanguage, stacks, wante
           <RiftStage
             key={cardId /* replays the animation for each card */}
             colors={colors}
-            landscape={isLandscape}
             heightClass={'h-[min(70vh,calc(100vw*1.436))] lg:h-full'} /* phone: the 390 × 560 scene takes the whole width */
             still={!prefs.cardAnimations && cardData.type !== 'legend' /* legends keep their scene */}
             legend={isPrecious}
@@ -189,16 +187,8 @@ function CardZoomPc({ cardId: openedId, language: initialLanguage, stacks, wante
               </>
             )}
           >
-            {isLandscape ? (
-              // Battlefield: the file is stored turned 90° — shown turned back, uncut.
-              <span className="relative block w-full aspect-[7/5] overflow-hidden" role="img" aria-label={name}>
-                <img src={imgSrc} alt="" onError={onImgError} className="absolute top-1/2 left-1/2 max-w-none object-cover"
-                  style={{ width: '71.43%', height: '140%', transform: 'translate(-50%, -50%) rotate(90deg)' }} />
-              </span>
-            ) : (
-              <img src={imgSrc} alt={name} onError={onImgError}
-                className="block w-full h-auto" />
-            )}
+            <img src={imgSrc} alt={name} onError={onImgError}
+              className="block w-full h-auto" />
           </RiftStage>
           {noHd && <p className="px-5 -mt-1 mb-2 text-center text-[12px] text-rift-400">{tx('Image en haute définition après la première synchro')}</p>}
           {/* PC: details on the right of the card */}

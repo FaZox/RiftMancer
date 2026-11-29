@@ -201,7 +201,6 @@ export default function CardReliquary({
   const ownedTotal = owned.reduce((n, s) => n + s.quantity, 0);
   const domains = (cardData.domains?.length ? cardData.domains : (cardData.domain ? [cardData.domain] : [])).filter(Boolean);
   const colors = (domains.length ? domains : ['colorless']).map(d => (DOMAIN_COLORS[d] || DOMAIN_COLORS.colorless).hex);
-  const isLandscape = cardData.type === 'battlefield';
   const ownedValue = prices ? owned.reduce((v, s) => v + (unitPrice(prices, cardId, s.foil, priceRef(), s.promo) || 0) * s.quantity, 0) : null;
   const paidStacks = owned.filter(s => s.paid > 0);
   const paidCount = paidStacks.reduce((n, s) => n + s.quantity, 0);
@@ -480,16 +479,9 @@ export default function CardReliquary({
           })}
           <div className="cardwrap">
             <div ref={cardRef} {...tilt} className="card rf-holo rf-holo-on select-none">
-            {isLandscape ? (
-              <span className="mcard block w-full overflow-hidden" style={{ aspectRatio: '7 / 5' }} role="img" aria-label={name}>
-                <img src={imgSrc} alt="" draggable={false} onError={(e) => { if (imgSrc !== thumbSrc(cardId)) setImgSrc(thumbSrc(cardId)); else handleImageError(e, cardId); }}
-                  className="absolute top-1/2 left-1/2 max-w-none object-cover" style={{ width: '71.43%', height: '140%', transform: 'translate(-50%, -50%) rotate(90deg)' }} />
-              </span>
-            ) : (
-              <span className="mcard block w-full"><img src={imgSrc} alt={name} draggable={false}
-                onError={(e) => { if (imgSrc !== thumbSrc(cardId)) setImgSrc(thumbSrc(cardId)); else handleImageError(e, cardId); }}
-                className="block w-full h-auto" /></span>
-            )}
+            <span className="mcard block w-full"><img src={imgSrc} alt={name} draggable={false}
+              onError={(e) => { if (imgSrc !== thumbSrc(cardId)) setImgSrc(thumbSrc(cardId)); else handleImageError(e, cardId); }}
+              className="block w-full h-auto" /></span>
           </div>
           <Hex ref={setHex(0)} className="sat s1" style={{ width: 54, height: 62 }} label={tx('Énergie')} aria={cardData.energy != null ? tx('Énergie {n}', { n: cardData.energy }) : tx('Énergie : aucune')}>
             {cardData.energy != null ? <span className="men">{cardData.energy}</span> : <span className="text-rift-500 text-lg">—</span>}
@@ -598,14 +590,7 @@ export default function CardReliquary({
             <div ref={cardRef} {...tilt} className="rf-holo rf-holo-on relative select-none cursor-grab active:cursor-grabbing rounded-xl"
               style={{ boxShadow: '0 40px 70px #000e, 0 0 60px color-mix(in srgb, var(--dc) 45%, transparent)' }}
               onPointerDown={onPointerDown} onPointerUp={onPointerUp}>
-              {isLandscape ? (
-                <span className="relative block w-full aspect-[7/5] overflow-hidden rounded-xl" role="img" aria-label={name}>
-                  <img src={imgSrc} alt="" onError={(e) => { if (imgSrc !== thumbSrc(cardId)) setImgSrc(thumbSrc(cardId)); else handleImageError(e, cardId); }} draggable={false}
-                    className="absolute top-1/2 left-1/2 max-w-none object-cover" style={{ width: '71.43%', height: '140%', transform: 'translate(-50%, -50%) rotate(90deg)' }} />
-                </span>
-              ) : (
-                <img src={imgSrc} alt={name} draggable={false} onError={(e) => { if (imgSrc !== thumbSrc(cardId)) setImgSrc(thumbSrc(cardId)); else handleImageError(e, cardId); }} className="block w-full h-auto rounded-xl" />
-              )}
+              <img src={imgSrc} alt={name} draggable={false} onError={(e) => { if (imgSrc !== thumbSrc(cardId)) setImgSrc(thumbSrc(cardId)); else handleImageError(e, cardId); }} className="block w-full h-auto rounded-xl" />
             </div>
 
             {/* the four hexagons, outside the card, no link between them */}
