@@ -1,26 +1,34 @@
-import React, { useMemo, useState } from 'react';
-import { RefreshCw, ArrowUp, ArrowDown, TrendingUp, TrendingDown, Coins, Layers } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { RefreshCw } from 'lucide-react';
 import useValueData from '../../hooks/useValueData.js';
-import { refreshPrices, euro, valueHistory, pct } from '../../lib/prices.js';
-import { getLocalizedName, displayLanguage } from '../../lib/cardLocale.js';
-import { rarityLabel } from '../../data/sampleCards.js';
-import CardImage from '../../components/common/CardImage.jsx';
-import { ChangeBadge } from '../../components/common/PriceHistory.jsx';
-import PriceChart from '../../components/common/PriceChart.jsx';
-import PriceText from '../../components/common/PriceText.jsx';
-import StatusPill from '../../components/common/StatusPill.jsx';
+import { refreshPrices, euro, priceRef } from '../../lib/prices.js';
+import { displayName } from '../../lib/cardLocale.js';
+import { movements } from '../../lib/priceMoves.js';
+import { usePrefs } from '../../lib/uiPrefs.js';
+import { VALUE_SORTS, selectionSummary } from '../../lib/valueView.js';
+import useValueView, { valueSetsOf } from '../../components/value/useValueView.js';
+import ValueTile from '../../components/value/ValueTile.jsx';
+import ValueFilters from '../../components/value/ValueFilters.jsx';
+import ValueHeader from '../../components/value/ValueHeader.jsx';
+import ValueChartDialog from '../../components/value/ValueChartDialog.jsx';
+import useReliquary from '../../components/collection/useReliquary.jsx';
 import StatsView from '../../components/collection/StatsView.jsx';
-import CardZoom from '../../components/collection/CardZoom.jsx';
-import MovementsPanel from '../../components/common/MovementsPanel.jsx';import { tx, locale } from '../../lib/i18n.js';
+import { rarityIcon } from '../../lib/symbols.js';
+import { rarityLabel } from '../../data/sampleCards.js';
+import { tx, locale } from '../../lib/i18n.js';
 
+const WINDOW = 30; // rows each side of the opened one kept for the carousel
+const STEP = 120; // tiles drawn per step while scrolling
 
 /**
- * PC value dashboard: key figures, the value over time, biggest moves, value
- * per set, and every card in a sortable table. « Statistiques » is the second tab.
+ * PC « Valeur » — « Vitrine des cotes » (maquette maquettes/parties/valeur.html,
+ * design 2) : the Atelier grid applied to the collection with its prices — filter
+ * panel on the left, KPI band + 3-month curve on top, results bar, tile grid,
+ * footer with the value of the selection. « Statistiques » stays the second tab.
  */
-export default function ValuePage({ scannedCards, wishlist, onAddCopy }) {
+export default function ValuePage({ scannedCards, wishlist, org, onAddCopy, onAddCopies, onRemoveCopy, onUpdateCard, defaultLanguage }) {
   const [tab, setTab] = useState('value');
-  const [zoom, setZoom] = useState(null);
+  const zoom = useReliquary({ stacks: scannedCards, wishlist, onAddCopy, onAddCopies, onRemoveCopy, onUpdateCard, org, defaultLanguage });
   return (
     <div className="flex-1 min-h-0 flex flex-col">
       <header className="flex-shrink-0 px-8 pt-7 pb-4 flex items-end gap-6 border-b border-gold-500/15">
@@ -30,21 +38,55 @@ export default function ValuePage({ scannedCards, wishlist, onAddCopy }) {
           <button role="tab" aria-selected={tab === 'stats'} onClick={() => setTab('stats')}>{tx('Statistiques')}</button>
         </div>
       </header>
-      {tab === 'value' ? <Dashboard scannedCards={scannedCards} wishItems={wishlist.items} onOpen={setZoom} /> : <StatsView scannedCards={scannedCards} />}
-      {zoom && (
-        <CardZoom cardId={zoom} stacks={scannedCards} byCard={wishlist.byCard}
-          onSetWanted={wishlist.setWanted} onAddCopy={onAddCopy} onClose={() => setZoom(null)} />
-      )}
+      {tab === 'value'
+        ? <Vitrine scannedCards={scannedCards} wishItems={wishlist.items} zoom={zoom} />
+        : <StatsView scannedCards={scannedCards} />}
+      {zoom.element}
     </div>
   );
 }
 
-function Dashboard({ scannedCards, wishItems, onOpen }) {
+function Vitrine({ scannedCards, wishItems, zoom }) {
   const { prices, history, data } = useValueData(scannedCards);
   const [busy, setBusy] = useState(false);
+  const [chartOpen, setChartOpen] = useState(false);
+  const [mvOpen, setMvOpen] = useState(false);
+  const [limit, setLimit] = useState(STEP);
+  const scrollRef = useRef(null);
+  const sentinel = useRef(null);
+  const [prefs] = usePrefs();
+
   const refresh = async () => { setBusy(true); try { await refreshPrices(true); } finally { setBusy(false); } };
 
-  if (!prices) {
+  const nameOf = useCallback((r) => displayName(r.cardData), []);
+  const vv = useValueView(data?.all || [], nameOf);
+
+  const sets = useMemo(() => valueSetsOf(data?.all || []), [data]);
+  const setName = useMemo(() => Object.fromEntries(sets.map(s => [s.set, s.name])), [sets]);
+
+  const mv = useMemo(
+    () => (prices ? movements(prices, scannedCards, wishItems, prefs, priceRef()) : null),
+    [prices, scannedCards, wishItems, prefs],
+  );
+
+  // Progressive rendering: more tiles as the end of the grid comes into view
+  useEffect(() => { setLimit(STEP); scrollRef.current?.scrollTo?.(0, 0); }, [vv.rows]);
+  useEffect(() => {
+    const el = sentinel.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return undefined;
+    const io = new IntersectionObserver((es) => { if (es.some(e => e.isIntersecting)) setLimit(n => n + STEP); }, { root: scrollRef.current, rootMargin: '600px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [vv.rows, limit]);
+
+  const open = useCallback((id) => {
+    const i = vv.rows.findIndex(r => r.cardData.id === id);
+    if (i < 0) return;
+    const list = vv.rows.slice(Math.max(0, i - WINDOW), i + WINDOW + 1).map(r => r.cardData.id);
+    zoom.open(id, { list });
+  }, [vv.rows, zoom]);
+
+  if (!prices || !data) {
     return (
       <div className="flex-1 flex flex-col items-center justify-center gap-4 text-center">
         <p className="text-rift-300">{tx('Les prix Cardmarket ne sont pas encore téléchargés (connexion Internet nécessaire).')}</p>
@@ -52,152 +94,48 @@ function Dashboard({ scannedCards, wishItems, onOpen }) {
       </div>
     );
   }
-  const gain = data.paidCopies ? data.paidValue - data.paid : null;
-  return (
-    <div className="flex-1 min-h-0 overflow-y-auto px-8 py-6 space-y-6 max-w-[1800px]">
-      <MovementsPanel scannedCards={scannedCards} wishItems={wishItems} onOpen={onOpen} />
-      {/* Key figures */}
-      <div className="grid grid-cols-4 gap-4">
-        <Kpi help="value.total" icon={Coins} label={tx('Valeur de la collection')} value={euro(data.total.value)} big
-          sub={`${data.total.priced} exemplaire${data.total.priced > 1 ? 's' : ''} avec un prix${data.total.unpriced ? ` · ${data.total.unpriced} sans prix` : ''}`}
-          extra={data.total.estimated ? tx('dont {estimated} au prix estimé (≈)', { estimated: data.total.estimated }) : null} />
-        <Kpi icon={data.week && data.week.diff < 0 ? TrendingDown : TrendingUp} label={tx('Sur 7 jours')}
-          value={data.week ? `${data.week.diff >= 0 ? '+' : '−'}${euro(Math.abs(data.week.diff))}` : '—'}
-          tone={data.week ? (data.week.diff >= 0 ? 'up' : 'down') : null} sub={data.week ? pct(data.week.pct) : tx('Pas encore assez d’historique')} />
-        <Kpi icon={Layers} label={tx('Cartes différentes estimées')} value={String(new Set(data.all.map(r => r.cardData.id)).size)}
-          sub={data.all[0] ? tx('La plus chère : {getLocalizedName} ({v1}{euro})', { getLocalizedName: getLocalizedName(data.all[0].cardData, displayLanguage()), v1: data.all[0].estimated ? '≈ ' : '', euro: euro(data.all[0].unit) }) : ''} />
-        <Kpi icon={Coins} label={tx('Plus-value')} value={gain == null ? '—' : `${gain >= 0 ? '+' : '−'}${euro(Math.abs(gain))}`}
-          tone={gain == null ? null : gain >= 0 ? 'up' : 'down'}
-          sub={gain == null ? tx('Renseignez le prix payé (Collection → Tableau)') : tx('{paidCopies} exemplaire{v1} : payé {euro}, vaut {euro2}', { paidCopies: data.paidCopies, v1: data.paidCopies > 1 ? 's' : '', euro: euro(data.paid), euro2: euro(data.paidValue) })}
-          extra={data.paidUnpriced ? tx('dont {paidUnpriced} exemplaire{v1} sans prix, non compté{v2}', { paidUnpriced: data.paidUnpriced, v1: data.paidUnpriced > 1 ? 's' : '', v2: data.paidUnpriced > 1 ? 's' : '' }) : null} />
-      </div>
 
-      {/* Value over time + per set */}
-      <div className="grid grid-cols-3 gap-4 items-stretch">
-        <section className="panel col-span-2 p-5 space-y-3">
-          <div className="flex items-center gap-3">
-            <h2 className="font-display text-lg font-bold text-gold-400">{tx('Évolution de la valeur')}</h2>
-            <span className="ml-auto text-sm text-rift-400">
-              {tx('Prix du')} {new Date(prices.priceDate || prices.updatedAt).toLocaleDateString(locale())} · {prices.matched}/{prices.total} {tx('cartes reconnues sur Cardmarket')}
-            </span>
-            <button onClick={refresh} disabled={busy} className="btn-ghost h-9 px-3 text-sm"><RefreshCw className={`w-4 h-4 ${busy ? 'animate-spin' : ''}`} /> {tx('Mettre à jour')}</button>
-          </div>
-          <BigChart history={history} />
-          <p className="text-xs text-rift-500">{tx('Prix tendance Cardmarket, sans distinction FR/EN ; les foils utilisent le prix foil. Un point par jour de mise à jour.')}</p>
-        </section>
-        <section className="panel p-5 space-y-3">
-          <h2 className="font-display text-lg font-bold text-gold-400">{tx('Par extension')}</h2>
-          {data.sets.map(s => (
-            <div key={s.set} className="space-y-1">
-              <div className="flex text-sm"><span className="text-rift-200 mr-auto">{s.name || s.set}</span><span className="font-semibold text-gold-400">{euro(s.v)}</span></div>
-              <div className="h-1.5 bg-rift-700"><div className="h-full bg-gold-500" style={{ width: `${Math.max(2, (s.v / (data.total.value || 1)) * 100)}%` }} /></div>
-              <p className="text-xs text-rift-500">{s.n} {tx('exemplaire')}{s.n > 1 ? 's' : ''} · {Math.round((s.v / (data.total.value || 1)) * 100)} %</p>
-            </div>
+  const sel = selectionSummary(vv.rows, data.total.value);
+  const shown = vv.rows.slice(0, limit);
+  return (
+    <div className="valp">
+      <ValueFilters view={vv.view} setView={vv.setView} setQuery={vv.setQuery} counts={vv.counts} sets={sets} />
+      <div className="m3">
+        <ValueHeader data={data} prices={prices} history={history} mv={mv} mvOpen={mvOpen}
+          onToggleMv={() => setMvOpen(o => !o)} onChart={() => setChartOpen(true)}
+          scannedCards={scannedCards} wishItems={wishItems} onOpen={open} />
+        <div className="rb">
+          <span className="cnt">{vv.rows.length}<small>{tx('cartes · {n} exemplaires', { n: sel.copies.toLocaleString(locale()) })}</small></span>
+          {vv.view.sets.map(s => (
+            <span key={s} className="fchip">{setName[s] || s}<button type="button" onClick={() => vv.setView({ sets: vv.view.sets.filter(x => x !== s) })} aria-label={tx('Retirer le filtre {name}', { name: setName[s] || s })}>×</button></span>
           ))}
-        </section>
+          {vv.view.rarities.map(r => (
+            <span key={r} className="fchip">{rarityIcon(r) && <img src={rarityIcon(r)} alt="" />}{rarityLabel(r)}<button type="button" onClick={() => vv.setView({ rarities: vv.view.rarities.filter(x => x !== r) })} aria-label={tx('Retirer le filtre {name}', { name: rarityLabel(r) })}>×</button></span>
+          ))}
+          <span className="grow" />
+          <select className="sel" value={vv.view.sort} onChange={(e) => vv.setView({ sort: e.target.value })} aria-label={tx('Trier')}>
+            {VALUE_SORTS.map(s => <option key={s.id} value={s.id}>{tx('Tri :')} {s.label}</option>)}
+          </select>
+          <button type="button" className="btn" onClick={refresh} disabled={busy}
+            title={`${prices.matched}/${prices.total} ${tx('cartes reconnues sur Cardmarket')}`}>
+            <RefreshCw className={busy ? 'animate-spin' : ''} /> {tx('Mettre à jour')}
+          </button>
+        </div>
+        <div className="vscroll" ref={scrollRef}>
+          <div className="vgrid" data-help="value.tile">
+            {shown.map(r => <ValueTile key={r.key} row={r} name={nameOf(r)} onOpen={open} />)}
+            {limit < vv.rows.length && <div ref={sentinel} className="h-10 col-span-full" aria-hidden="true" />}
+            {vv.rows.length === 0 && <div className="empty">{tx('Aucune carte ne correspond')}</div>}
+          </div>
+        </div>
+        <div className="foot" data-help="value.selection">
+          <span className="hexn">{sel.copies.toLocaleString(locale())}</span>
+          <p>{tx('Valeur de la sélection')}<b>{euro(sel.value)}</b></p>
+          <p>{tx('Part de la collection')}<b>{Math.round(sel.share * 100)} %</b></p>
+          <span className="note">{tx('Prix tendance Cardmarket · foils au prix foil · ≈ = estimé')}</span>
+        </div>
       </div>
-
-      {/* 7-day moves */}
-      <div className="grid grid-cols-2 gap-4">
-        {[[tx('Plus fortes hausses (7 jours)'), data.up, ArrowUp, 'text-state-ok'], [tx('Plus fortes baisses (7 jours)'), data.down, ArrowDown, 'text-state-bad']].map(([title, list, Icon, color]) => (
-          <section key={title} className="panel p-5 space-y-2">
-            <h2 className={`font-display text-lg font-bold flex items-center gap-2 ${color}`}><Icon className="w-5 h-5" /> {title}</h2>
-            {list.length === 0 ? <p className="text-sm text-rift-500">{tx('Aucune pour l’instant.')}</p> : list.map(c => (
-              <button key={c.key} onClick={() => onOpen(c.cardData.id)} className="w-full flex items-center gap-3 py-1.5 text-left hover:bg-rift-700/40 px-1">
-                <span className={`flex-shrink-0 ${c.cardData.type === 'battlefield' ? 'w-14' : 'w-10'}`}><CardImage cardData={c.cardData} /></span>
-                <span className="flex-1 min-w-0">
-                  <span className="flex items-center gap-2 text-sm font-semibold text-rift-100"><span className="truncate">{getLocalizedName(c.cardData, displayLanguage())}</span>{c.foil && <StatusPill kind="foil" />}</span>
-                  <span className="block text-xs text-rift-500">{c.n} {tx('exemplaire')}{c.n > 1 ? 's' : ''}</span>
-                </span>
-                <PriceText value={c.unit} estimated={c.estimated} className="font-mono text-sm text-rift-200 w-24 text-right" />
-                <span className="w-20 text-right font-semibold text-sm"><ChangeBadge value={c.ch} /></span>
-              </button>
-            ))}
-          </section>
-        ))}
-      </div>
-
-      <AllCardsTable rows={data.all} onOpen={onOpen} />
+      <ValueChartDialog open={chartOpen} onClose={() => setChartOpen(false)} history={history} />
     </div>
-  );
-}
-
-function Kpi({ icon: Icon, label, value, sub, extra, tone, big, help }) {
-  const color = tone === 'up' ? 'text-state-ok' : tone === 'down' ? 'text-state-bad' : 'text-gold-400';
-  return (
-    <div data-help={help} className={`panel p-5 ${big ? 'hex-cut' : ''}`}>
-      <p className="text-sm text-rift-400 flex items-center gap-2"><Icon className="w-4 h-4" /> {label}</p>
-      <p className={`font-display font-bold mt-1 ${big ? 'text-4xl' : 'text-3xl'} ${color}`}>{value}</p>
-      <p className="text-xs text-rift-500 mt-1 truncate" title={sub}>{sub}</p>
-      {extra && <p className="text-xs text-rift-400 mt-0.5 truncate" title={extra}>{extra}</p>}
-    </div>
-  );
-}
-
-/** Value over 1, 3, 6 months or all of it (PriceChart, prices and dates in real pixels). */
-function BigChart({ history }) {
-  return <PriceChart points={valueHistory(history)} height="h-[240px]" label={tx('Valeur de la collection')} showChange={false} />;
-}
-
-const COLS = [
-  ['name', tx('Carte'), 'left'], ['set', tx('Extension'), 'left'], ['rarity', tx('Rareté'), 'left'], ['n', tx('Exemplaires'), 'right'],
-  ['unit', tx('Prix unitaire'), 'right'], ['ch', '7 jours', 'right'], ['v', tx('Total'), 'right'],
-];
-const PAGE = 100;
-
-/** Every owned card with a price, one line per finish; click a column to sort. */
-function AllCardsTable({ rows, onOpen }) {
-  const [sort, setSort] = useState({ key: 'v', dir: -1 });
-  const [shown, setShown] = useState(PAGE);
-  const sorted = useMemo(() => {
-    const val = (r, k) => (k === 'name' ? getLocalizedName(r.cardData, displayLanguage())
-      : k === 'set' ? `${r.cardData.set}${String(r.cardData.collectorNumber || '').padStart(4, '0')}`
-        : k === 'rarity' ? r.cardData.rarity || '' : r[k] ?? -Infinity);
-    return [...rows].sort((a, b) => {
-      const A = val(a, sort.key); const B = val(b, sort.key);
-      return (typeof A === 'string' ? A.localeCompare(B) : A - B) * sort.dir;
-    });
-  }, [rows, sort]);
-  const th = 'sticky top-0 bg-rift-900 py-2.5 px-3 text-xs font-semibold uppercase tracking-wider text-rift-400 border-b border-gold-500/30 cursor-pointer select-none hover:text-rift-100';
-  return (
-    <section className="space-y-3">
-      <h2 className="font-display text-lg font-bold text-gold-400">{tx('Toutes les cartes')} <span className="font-body text-sm font-normal text-rift-400">· {rows.length}</span></h2>
-      <table className="w-full text-sm border-collapse">
-        <thead>
-          <tr>
-            <th className={`${th} w-14`} />
-            {COLS.map(([k, l, align]) => (
-              <th key={k} className={`${th} text-${align}`} aria-sort={sort.key === k ? (sort.dir > 0 ? 'ascending' : 'descending') : 'none'}
-                onClick={() => setSort(s => ({ key: k, dir: s.key === k ? -s.dir : (k === 'name' || k === 'set' ? 1 : -1) }))}>
-                {l}{sort.key === k && (sort.dir > 0 ? ' ▲' : ' ▼')}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {sorted.slice(0, shown).map(r => {
-            const d = r.cardData;
-            const td = 'py-2 px-3 border-b border-rift-700/70';
-            return (
-              <tr key={r.key} onClick={() => onOpen(d.id)} className="cursor-pointer hover:bg-rift-800/60">
-                <td className={td}><span className={`block ${d.type === 'battlefield' ? 'w-14' : 'w-9'}`}><CardImage cardData={d} /></span></td>
-                <td className={`${td} font-semibold text-rift-100`}>
-                  <span className="inline-flex items-center gap-2">{getLocalizedName(d, displayLanguage())}{r.foil && <StatusPill kind="foil" />}{r.promo && <span className="text-xs font-normal text-rift-400">{tx('Promo')}</span>}</span>
-                </td>
-                <td className={`${td} text-rift-300 whitespace-nowrap`}>{d.setName || d.set} <span className="font-mono text-rift-500">#{d.collectorNumber}</span></td>
-                <td className={`${td} text-rift-300`}>{rarityLabel(d.rarity)}</td>
-                <td className={`${td} text-right text-rift-200`}>{r.n}</td>
-                <td className={`${td} text-right`}><PriceText value={r.unit} estimated={r.estimated} className="font-mono text-rift-200" /></td>
-                <td className={`${td} text-right`}><ChangeBadge value={r.ch} /></td>
-                <td className={`${td} text-right font-semibold text-gold-400`}>{euro(r.v)}</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-      {sorted.length > shown && (
-        <div className="text-center"><button onClick={() => setShown(n => n + PAGE)} className="btn-secondary px-6 text-sm">{tx('Afficher plus (')}{sorted.length - shown} {tx('restantes)')}</button></div>
-      )}
-    </section>
   );
 }
