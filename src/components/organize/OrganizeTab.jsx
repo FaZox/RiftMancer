@@ -1,6 +1,6 @@
 import React, { useMemo, useState, useCallback, useEffect } from 'react';
 import {
-  Swords, Package, Users, Plus, CheckCircle, AlertTriangle, Trash2, Pencil, UserPlus, Undo2, ArrowLeft,
+  Swords, Package, Users, Plus, CheckCircle, AlertTriangle, Trash2, UserPlus, Undo2,
   FileInput, UserCheck, Heart,
 } from 'lucide-react';
 import DeckEditor from './DeckEditor.jsx';
@@ -10,11 +10,17 @@ import { ImportDeckDialog } from './DeckDialogs.jsx';
 import MissingForDecks from './MissingForDecks.jsx';
 import { useBackHandler } from '../../lib/backButton.js';
 import CardTile from '../collection/CardTile.jsx';
+import CardTileMobile from '../cards/CardTileMobile.jsx';
 import BinderPages from './BinderPages.jsx';
+import ShelfItem from './ShelfItem.jsx';
+import StoreCardsSheet from './StoreCardsSheet.jsx';
+import BoxFormFields from './BoxFormFields.jsx';
+import Sheet from '../common/Sheet.jsx';
 import { binderPages } from '../../lib/binder.js';
+import { boxSummary, groupCopies } from '../../lib/boxes.js';
 import CardZoom from '../collection/CardZoom.jsx';
 import { getMatcher } from '../../lib/cardMatcher.js';
-import { getLocalizedName, displayLanguage } from '../../lib/cardLocale.js';
+import { getLocalizedName, displayLanguage, displayName } from '../../lib/cardLocale.js';
 import { thumbSrc, handleImageError } from '../../lib/nativeAssets.js';
 import { validateDeck, deckOwnership } from '../../lib/deckRules.js';
 import { compareCollector } from '../../lib/catalog.js';
@@ -42,7 +48,7 @@ function dateFr(ts) {
 export default function OrganizeTab({ collection, org, wishlist, onAddCopy, fixedView, hideHeader, onDeckOpen, showNotification }) {
   const [chosenView, setView] = useState('decks');
   const view = fixedView || chosenView;
-  const [zoom, setZoom] = useState(null);
+  const [zoom, setZoom] = useState(null); // cardId, or { cardId, list }
   const copies = collection.copies;
 
   const ownedByCard = useMemo(() => {
@@ -50,7 +56,8 @@ export default function OrganizeTab({ collection, org, wishlist, onAddCopy, fixe
     for (const c of copies) m.set(c.cardId, (m.get(c.cardId) || 0) + 1);
     return m;
   }, [copies]);
-  const openCard = useCallback((cardId) => setZoom(cardId), []);
+  // list (facultatif) : les cartes affichées, dans l'ordre — le balayage du zoom les parcourt
+  const openCard = useCallback((cardId, list = null) => setZoom(list ? { cardId, list } : cardId), []);
 
   return (
     <div className="relative flex-1 min-h-0 flex flex-col">
@@ -75,9 +82,10 @@ export default function OrganizeTab({ collection, org, wishlist, onAddCopy, fixe
 
       {zoom && (
         <CardZoom
-          cardId={zoom}
+          cardId={typeof zoom === 'string' ? zoom : zoom.cardId}
+          list={typeof zoom === 'string' ? null : zoom.list}
           stacks={collection.stacks}
-          wanted={wishlist.byCard.get(zoom)?.quantity || 0}
+          wanted={wishlist.byCard.get(typeof zoom === 'string' ? zoom : zoom.cardId)?.quantity || 0}
           byCard={wishlist.byCard}
           onSetWanted={wishlist.setWanted}
           onAddCopy={onAddCopy}
@@ -202,71 +210,165 @@ function DecksView({ org, copies, ownedByCard, collection, wishlist, onOpen, onD
   );
 }
 
-// ─── Boxes ───────────────────────────────────────────────────────────────
+// ─── Boxes — « Étagère » (maquette maquettes/parties/mobile.html, B1 / B2) ──
+const boxFormRef = { current: { name: '', kind: 'box', color: 'red' } };
+
+/** BoxFormFields piloté par une ref (les valeurs vivent dans le formulaire). */
+function BoxFormFieldsRef({ refObj, initial }) {
+  const [name, setName] = useState(initial?.name || '');
+  const [kind, setKind] = useState(initial?.kind || 'box');
+  const [color, setColor] = useState(initial?.color || 'red');
+  refObj.current = { name, kind, color };
+  return <BoxFormFields name={name} setName={setName} kind={kind} setKind={setKind} color={color} setColor={setColor} />;
+}
+
 function BoxesView({ org, copies, collection, onOpen }) {
   const { ask } = useDialog();
   const { boxes } = org;
-  const [openId, setOpenId] = useState(null);
+  const { prices } = usePrices();
+  const [openId, setOpenId] = useState(null); // box id, or 'unplaced'
   useBackHandler(!!openId, () => setOpenId(null));
-  const [newName, setNewName] = useState('');
-  const counts = useMemo(() => {
-    const m = new Map();
-    let none = 0;
-    for (const c of copies) {
-      if (c.boxId) m.set(c.boxId, (m.get(c.boxId) || 0) + 1);
-      else if (!c.deckId && !c.loanId) none++;
-    }
-    return { m, none };
-  }, [copies]);
+  const [boxForm, setBoxForm] = useState(null); // null | {} (création) | { box } (édition)
+  const [storeOpen, setStoreOpen] = useState(false);
+  const [setFilter, setSetFilter] = useState(null); // code d'extension, ou null
+  const [setSheet, setSetSheet] = useState(false);
 
-  const open = openId && boxes.byId.get(openId);
-  if (open) {
-    // A binder: its pages pocket by pocket, then the cards without a page
-    const binder = binderPages(copies.filter(c => c.boxId === open.id));
-    const tiles = groupTiles(binder.loose);
+  const summary = useMemo(() => boxSummary(copies, boxes.items, prices), [copies, boxes.items, prices]);
+  const placed = useMemo(() => copies.reduce((n, c) => n + (c.boxId && !c.deleted ? 1 : 0), 0), [copies]);
+
+  const open = openId && openId !== 'unplaced' ? boxes.byId.get(openId) || null : null;
+  const openItem = openId === 'unplaced'
+    ? { box: { id: 'unplaced', name: tx('Sans emplacement') }, kind: null, n: summary.unplaced.n, value: summary.unplaced.value, sets: 0, preview: [] }
+    : summary.items.find(i => i.box.id === openId) || null;
+
+  const binder = useMemo(
+    () => (open ? binderPages(copies.filter(c => c.boxId === open.id)) : { pages: [], loose: [] }),
+    [open, copies],
+  );
+  const contentTiles = useMemo(() => {
+    if (!openId) return [];
+    const cs = openId === 'unplaced' ? summary.unplaced.copies : (binder.pages.length ? binder.loose : copies.filter(x => x.boxId === openId));
+    const ts = groupCopies(cs);
+    return setFilter ? ts.filter(t => t.cardData.set === setFilter) : ts;
+  }, [openId, summary, binder, copies, setFilter]);
+
+  const contentSets = useMemo(() => {
+    if (!openId) return [];
+    const cs = openId === 'unplaced' ? summary.unplaced.copies : copies.filter(x => x.boxId === openId);
+    const m = new Map();
+    for (const t of groupCopies(cs)) if (!m.has(t.cardData.set)) m.set(t.cardData.set, t.cardData.setName || t.cardData.set);
+    return [...m.entries()].map(([set, name]) => ({ set, name }));
+  }, [openId, summary, copies]);
+
+  const openCard = useCallback((id) => {
+    const i = contentTiles.findIndex(t => t.cardData.id === id);
+    const list = i < 0 ? null : contentTiles.slice(Math.max(0, i - 30), i + 31).map(t => t.cardData.id);
+    onOpen(id, list);
+  }, [contentTiles, onOpen]);
+
+  const saveBoxForm = () => {
+    const f = boxFormRef.current;
+    if (!f.name.trim()) return;
+    boxes.save(boxForm.box
+      ? { ...boxForm.box, name: f.name.trim(), kind: f.kind, color: f.kind === 'binder' ? f.color : null }
+      : { name: f.name.trim(), note: '', kind: f.kind, color: f.kind === 'binder' ? f.color : null });
+    setBoxForm(null);
+  };
+
+  // ── Contenu d'un rangement (page B2) ──
+  if (openItem) {
     return (
-      <div className="flex-1 overflow-y-auto pb-20 lg:pb-8">
-        <div className="px-4 pt-3 pb-4 space-y-3 lg:px-8 lg:max-w-[1800px]">
-          <div className="flex items-center gap-2">
-            <button onClick={() => setOpenId(null)} className="p-2 rounded-lg text-rift-300 hover:bg-rift-700" aria-label={tx('Retour')}><ArrowLeft className="w-5 h-5" /></button>
-            <input value={open.name} onChange={e => boxes.save({ ...open, name: e.target.value })}
-              className="flex-1 h-10 px-3 bg-rift-800/60 border border-rift-600/30 rounded-xl text-base font-semibold text-rift-100 focus:outline-none focus:border-gold-500/60" />
-            <button
-              onClick={async () => {
-                if (!(await ask({ title: tx('Supprimer « {name} » ?', { name: open.name }), message: tx('Ses cartes redeviennent « sans emplacement ».'), confirmLabel: tx('Supprimer'), destructive: true }))) return;
-                collection.clearLocation('boxId', open.id); boxes.remove(open.id); setOpenId(null);
-              }}
-              className="p-2 rounded-lg text-state-bad hover:bg-state-bad/10" title={tx('Supprimer la boîte')} aria-label={tx('Supprimer la boîte')}><Trash2 className="w-5 h-5" /></button>
+      <div className="flex-1 min-h-0 flex flex-col">
+        <div className="mh flex-shrink-0">
+          <button type="button" className="bk" onClick={() => setOpenId(null)} aria-label={tx('Retour aux boîtes')}>‹</button>
+          <h2 style={{ fontSize: 20 }}>{open ? open.name : tx('Sans emplacement')}</h2>
+          <button type="button" className="ib" onClick={() => setBoxForm({ box: open || undefined })} aria-label={tx('Modifier le rangement')} title={tx('Modifier le rangement')}>⋯</button>
+        </div>
+        <div className="flex-1 min-h-0 overflow-y-auto">
+          <div className="bhero">
+            <div style={{ pointerEvents: 'none' }}>
+              <ShelfItem item={openItem} unplaced={!open} open={false} onOpen={() => {}} />
+            </div>
+            <div>
+              <div className="kpi"><small>{tx('Contenu')}</small><b>{openItem.n} {tx('cartes')} · {euro(openItem.value)}</b></div>
+              <div style={{ display: 'flex', gap: 6 }}>
+                <button type="button" className="pill" style={{ height: 30 }} onClick={() => setSetSheet(true)}>
+                  {setFilter ? `${setFilter} ▾` : tx('Extension ▾')}
+                </button>
+                {open && <button type="button" className="pill" style={{ height: 30 }} onClick={() => setBoxForm({ box: open })}>{tx('Renommer')}</button>}
+              </div>
+            </div>
           </div>
-          <p className="text-xs text-rift-400">{counts.m.get(open.id) || 0} {tx('exemplaires. Pour ranger des cartes ici : Collection → bouton « Ranger » d’une carte, ou choisir cette boîte comme destination avant de scanner.')}</p>
-          <BinderPages pages={binder.pages} onOpen={onOpen} />
-          {binder.pages.length > 0 && tiles.length > 0 && <h3 className="font-display text-[15px] font-bold text-gold-400 pt-2">{tx('Sans page')}</h3>}
-          <div className="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-8 xl:grid-cols-10 gap-2">
-            {tiles.map(t => <CardTile key={t.cardData.id} cardData={t.cardData} badge={t.n} onOpen={onOpen} />)}
+          {open && openItem.kind === 'binder' && binder.pages.length > 0 && (
+            <div style={{ padding: '0 14px' }}><BinderPages pages={binder.pages} onOpen={openCard} /></div>
+          )}
+          <div className="g3 bx3">
+            {contentTiles.map(t => (
+              <div key={t.cardData.id}>
+                <CardTileMobile card={t.cardData} name={displayName(t.cardData)} owned={t.n} label={false} onOpen={openCard} />
+                <div className="nm" title={displayName(t.cardData)}>{displayName(t.cardData)}</div>
+              </div>
+            ))}
+            {contentTiles.length === 0 && <p className="col-span-full py-10 text-center text-rift-500">{tx('Rangement vide.')}</p>}
           </div>
         </div>
+        <button type="button" className="bigcta flex-shrink-0" data-help="boxes.store" onClick={() => setStoreOpen(true)}>＋ {tx('Ranger des cartes ici')}</button>
+        {boxForm && (
+          <Sheet open onClose={() => setBoxForm(null)} title={boxForm.box ? tx('Modifier le rangement') : tx('Nouvelle boîte')}
+            action={boxForm.box ? <button type="button" onClick={async () => {
+              if (!(await ask({ title: tx('Supprimer « {name} » ?', { name: boxForm.box.name }), message: tx('Ses cartes redeviennent « sans emplacement ».'), confirmLabel: tx('Supprimer'), destructive: true }))) return;
+              collection.clearLocation('boxId', boxForm.box.id); boxes.remove(boxForm.box.id); setOpenId(null); setBoxForm(null);
+            }}>{tx('Supprimer')}</button> : undefined}
+            footer={<button type="button" className="go" onClick={saveBoxForm}>{boxForm.box ? tx('Enregistrer') : tx('Créer')}</button>}>
+            <BoxFormFieldsRef refObj={boxFormRef} initial={boxForm.box || null} />
+          </Sheet>
+        )}
+        {setSheet && (
+          <Sheet open onClose={() => setSetSheet(false)} title={tx('Extension')}
+            footer={<button type="button" className="go" onClick={() => setSetSheet(false)}>{tx('Fermer')}</button>}>
+            <div className="statm">
+              <button type="button" className={!setFilter ? 'on' : ''} onClick={() => { setSetFilter(null); setSetSheet(false); }}>{tx('Toutes les extensions')}</button>
+              {contentSets.map(s => (
+                <button key={s.set} type="button" className={setFilter === s.set ? 'on' : ''} onClick={() => { setSetFilter(s.set); setSetSheet(false); }}>{s.name}</button>
+              ))}
+            </div>
+          </Sheet>
+        )}
+        {storeOpen && open && (
+          <StoreCardsSheet open box={open} copies={copies} collection={collection} onClose={() => setStoreOpen(false)} />
+        )}
       </div>
     );
   }
 
+  // ── L'étagère (B1) ──
   return (
-    <div className="flex-1 overflow-y-auto pb-20 lg:pb-8">
-      <div className="px-4 pt-3 pb-4 space-y-3 lg:px-8 lg:max-w-[1800px]">
-        <div className="flex gap-2">
-          <input value={newName} onChange={e => setNewName(e.target.value)} placeholder={tx('Nouvelle boîte (ex. Boîte 1, Classeur rouge)')}
-            className="flex-1 h-10 px-3 bg-rift-800/60 border border-rift-600/30 rounded-xl text-sm text-rift-100 placeholder-rift-500 focus:outline-none focus:border-gold-500/60" />
-          <button disabled={!newName.trim()} onClick={() => { boxes.save({ name: newName.trim(), note: '' }); setNewName(''); }} className="btn-primary text-xs px-4 rounded-xl"><Plus className="w-4 h-4" /> {tx('Créer')}</button>
-        </div>
-        <p className="text-[11px] text-rift-500">{counts.none} {tx('exemplaire')}{counts.none > 1 ? 's' : ''} {tx('sans emplacement.')}</p>
-        {boxes.items.map(b => (
-          <button key={b.id} onClick={() => setOpenId(b.id)} className="w-full flex items-center gap-3 rounded-xl bg-rift-800/60 border border-rift-600/20 p-3 hover:border-gold-400/40 text-left">
-            <Package className="w-5 h-5 text-gold-400" />
-            <span className="flex-1 text-sm text-rift-100">{b.name}</span>
-            <span className="text-xs font-mono text-rift-300">{counts.m.get(b.id) || 0}</span>
-            <Pencil className="w-3.5 h-3.5 text-rift-500" />
-          </button>
-        ))}
+    <div className="flex-1 min-h-0 flex flex-col">
+      <div className="mh flex-shrink-0">
+        <h2>{tx('Boîtes')} <small>{boxes.items.length} {tx('rangements')}</small></h2>
+        <button type="button" className="ib" style={{ color: 'var(--g4)', borderColor: 'var(--g4)' }} onClick={() => setBoxForm({})}
+          aria-label={tx('Nouvelle boîte')} title={tx('Nouvelle boîte')}>＋</button>
       </div>
+      <div className="flex-1 min-h-0 overflow-y-auto" data-help="boxes.shelf">
+        <div className="crow" style={{ paddingBottom: 6 }}>
+          <span className="pill on">{placed} {tx('rangées')}</span>
+          <span className="pill bad">{summary.unplaced.n} {tx('sans emplacement')}</span>
+        </div>
+        <div className="shelf2">
+          {summary.items.map(it => (
+            <ShelfItem key={it.box.id} item={it} open={openId === it.box.id} onOpen={() => setOpenId(it.box.id)} />
+          ))}
+          <ShelfItem unplaced item={{ box: { id: 'unplaced', name: tx('Sans emplacement') }, kind: null, n: summary.unplaced.n, value: summary.unplaced.value, sets: 0, preview: [] }}
+            onOpen={() => setOpenId('unplaced')} />
+        </div>
+        {summary.items.length === 0 && <p className="px-4 pb-8 text-center text-xs text-rift-500">{tx('Aucune boîte. Crée-en une pour ranger tes cartes.')}</p>}
+      </div>
+      {boxForm && (
+        <Sheet open onClose={() => setBoxForm(null)} title={tx('Nouvelle boîte')}
+          footer={<button type="button" className="go" onClick={saveBoxForm}>{tx('Créer')}</button>}>
+          <BoxFormFieldsRef refObj={boxFormRef} initial={null} />
+        </Sheet>
+      )}
     </div>
   );
 }

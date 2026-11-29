@@ -1,14 +1,21 @@
-import React, { useMemo, useState } from 'react';
-import { Package, Plus, Trash2, Undo2, UserPlus, Users, History, Inbox } from 'lucide-react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
+import { Trash2, Undo2, UserPlus, Users, History } from 'lucide-react';
 import CardTile from '../../components/collection/CardTile.jsx';
+import CardTileAtelier from '../../components/cards/CardTile.jsx';
 import CardZoom from '../../components/collection/CardZoom.jsx';
 import { groupTiles } from '../../components/organize/OrganizeTab.jsx';
 import BinderPages from '../../components/organize/BinderPages.jsx';
+import ShelfItem from '../../components/organize/ShelfItem.jsx';
+import StoreCardsSheet from '../../components/organize/StoreCardsSheet.jsx';
+import BoxFormFields from '../../components/organize/BoxFormFields.jsx';
 import { binderPages } from '../../lib/binder.js';
+import { boxSummary, groupCopies } from '../../lib/boxes.js';
+import useReliquary from '../../components/collection/useReliquary.jsx';
+import { displayName } from '../../lib/cardLocale.js';
 import FriendsView from '../../components/friends/FriendsView.jsx';
 import { usePrices, unitPrice, euro } from '../../lib/prices.js';
 import { offerUndo } from '../../lib/undo.js';
-import { useDialog } from '../../components/common/Dialog.jsx';
+import Dialog, { useDialog } from '../../components/common/Dialog.jsx';
 import { tx, locale } from '../../lib/i18n.js';
 
 const dateFr = (ts) => new Date(ts).toLocaleDateString(locale());
@@ -31,84 +38,153 @@ function Page({ title, sub, children, zoom, setZoom, c }) {
   );
 }
 
-// ─── Boxes: the list on the left, the open box on the right ────────────────
+// ─── Boxes: the « Étagère » (maquette maquettes/parties/boites.html, design 1) ──
+/** Création / modification d'une boîte (nom, type Boîte / Classeur, couleur). */
+function BoxDialog({ box, boxes, onClose, onSaved }) {
+  const [name, setName] = useState(box?.name || '');
+  const [kind, setKind] = useState(box?.kind || 'box');
+  const [color, setColor] = useState(box?.color || 'red');
+  const save = () => {
+    if (!name.trim()) return;
+    const fields = { name: name.trim(), kind, color: kind === 'binder' ? color : null };
+    const b = boxes.save(box ? { ...box, ...fields } : { ...fields, note: '' });
+    onSaved?.(b);
+    onClose();
+  };
+  return (
+    <Dialog open onCancel={onClose} onConfirm={save} confirmLabel={box ? tx('Enregistrer') : tx('Créer')}
+      title={box ? tx('Modifier le rangement') : tx('Nouvelle boîte')}>
+      <BoxFormFields name={name} setName={setName} kind={kind} setKind={setKind} color={color} setColor={setColor} />
+    </Dialog>
+  );
+}
+
 export function BoxesPage({ c }) {
   const { ask } = useDialog();
   const { boxes } = c.org;
   const copies = c.collection.copies;
-  const [zoom, setZoom] = useState(null);
-  const [newName, setNewName] = useState('');
-  const [openId, setOpenId] = useState(null);
   const { prices } = usePrices();
-  const counts = useMemo(() => {
-    const m = new Map(); let none = 0;
-    for (const x of copies) {
-      if (x.boxId) m.set(x.boxId, (m.get(x.boxId) || 0) + 1);
-      else if (!x.deckId && !x.loanId) none++;
-    }
-    return { m, none };
-  }, [copies]);
-  const open = (openId && boxes.byId.get(openId)) || boxes.items[0] || null;
-  const tiles = open ? groupTiles(copies.filter(x => x.boxId === open.id)) : [];
-  // A binder: its pages pocket by pocket, then the cards without a page
-  const binder = open ? binderPages(copies.filter(x => x.boxId === open.id)) : { pages: [], loose: [] };
-  const looseTiles = binder.pages.length ? groupTiles(binder.loose) : tiles;
-  const value = prices ? tiles.reduce((v, t) => v + (unitPrice(prices, t.cardData.id) || 0) * t.n, 0) : null;
-  const create = () => {
-    const b = boxes.save({ name: newName.trim(), note: '' });
-    setNewName(''); setOpenId(b.id);
+  const zoom = useReliquary({ stacks: c.collection.stacks, wishlist: c.wishlist, onAddCopy: c.handleAddCopy, onAddCopies: c.handleAddCopies, onRemoveCopy: c.handleRemoveCopy, onUpdateCard: c.handleUpdateCard, org: c.org, defaultLanguage: c.batchDefaults.language });
+  const [openId, setOpenId] = useState(null); // box id, or 'unplaced'
+  const [sort, setSort] = useState('num'); // 'num' | 'v'
+  const [boxForm, setBoxForm] = useState(null); // null | {} (création) | { box } (édition)
+  const [storeOpen, setStoreOpen] = useState(false);
+  const nameRef = useRef(null);
+
+  const summary = useMemo(() => boxSummary(copies, boxes.items, prices), [copies, boxes.items, prices]);
+  const open = openId && openId !== 'unplaced' ? boxes.byId.get(openId) || null : null;
+  const openItem = openId === 'unplaced'
+    ? { box: { id: 'unplaced', name: tx('Sans emplacement') }, kind: null, n: summary.unplaced.n, value: summary.unplaced.value, sets: 0, preview: [] }
+    : summary.items.find(i => i.box.id === openId) || null;
+
+  // Content of the opened storage: its copies as tiles, sorted
+  const binder = useMemo(
+    () => (open ? binderPages(copies.filter(x => x.boxId === open.id)) : { pages: [], loose: [] }),
+    [open, copies],
+  );
+  const contentTiles = useMemo(() => {
+    if (!openId) return [];
+    const cs = openId === 'unplaced' ? summary.unplaced.copies : (binder.pages.length ? binder.loose : copies.filter(x => x.boxId === openId));
+    const ts = groupCopies(cs).map(t => ({ ...t, v: prices ? (unitPrice(prices, t.cardData.id) || 0) * t.n : 0 }));
+    return sort === 'v' ? [...ts].sort((a, b) => b.v - a.v) : ts;
+  }, [openId, summary, binder, copies, prices, sort]);
+
+  const openCard = useCallback((id) => {
+    const i = contentTiles.findIndex(t => t.cardData.id === id);
+    if (i < 0) { zoom.open(id); return; }
+    const list = contentTiles.slice(Math.max(0, i - 30), i + 31).map(t => t.cardData.id);
+    zoom.open(id, { list });
+  }, [contentTiles, zoom]);
+
+  const removeOpen = async () => {
+    if (!open) return;
+    if (!(await ask({ title: tx('Supprimer « {name} » ?', { name: open.name }), message: tx('Ses cartes redeviennent « sans emplacement ».'), confirmLabel: tx('Supprimer'), destructive: true }))) return;
+    c.collection.clearLocation('boxId', open.id);
+    boxes.remove(open.id);
+    setOpenId(null);
   };
 
   return (
-    <Page title={tx('Boîtes')} sub={tx('{length} boîte{v1} · {none} exemplaire{v3} sans emplacement', { length: boxes.items.length, v1: boxes.items.length > 1 ? 's' : '', none: counts.none, v3: counts.none > 1 ? 's' : '' })} zoom={zoom} setZoom={setZoom} c={c}>
-      <aside className="w-[340px] flex-shrink-0 border-r border-rift-600/40 flex flex-col">
-        <form className="p-4 flex gap-2 border-b border-rift-600/40" onSubmit={e => { e.preventDefault(); if (newName.trim()) create(); }}>
-          <input value={newName} onChange={e => setNewName(e.target.value)} placeholder={tx('Nouvelle boîte (ex. Classeur rouge)')} className="input-field h-10 flex-1" />
-          <button aria-label={tx('Créer')} disabled={!newName.trim()} className="btn-primary h-10 px-3" title={tx('Créer')}><Plus className="w-4 h-4" /></button>
-        </form>
-        <div className="flex-1 overflow-y-auto py-2">
-          {boxes.items.length === 0 && <p className="px-5 py-8 text-sm text-rift-500 text-center">{tx('Aucune boîte. Créez-en une pour ranger vos cartes.')}</p>}
-          {boxes.items.map(b => (
-            <button key={b.id} onClick={() => setOpenId(b.id)}
-              className={`w-full flex items-center gap-3 px-5 h-12 text-left ${open?.id === b.id ? 'bg-gold-500/10 text-gold-400' : 'text-rift-200 hover:bg-rift-800'}`}>
-              <Package className="w-5 h-5 flex-shrink-0" />
-              <span className="flex-1 truncate">{b.name}</span>
-              <span className="text-sm font-mono text-rift-400">{counts.m.get(b.id) || 0}</span>
-            </button>
+    <div className="flex-1 min-h-0 flex flex-col">
+      <header className="flex-shrink-0 px-8 pt-7 pb-4 border-b border-gold-500/15 flex items-center gap-4">
+        <h1 className="h-title text-[26px] leading-none flex items-baseline gap-3">{tx('Boîtes')}
+          <small className="font-body text-[13px] font-normal text-rift-400">
+            {tx('{n} rangements · {m} exemplaires sans emplacement', { n: boxes.items.length, m: summary.unplaced.n })}
+          </small>
+        </h1>
+        <span className="flex-1" />
+        <button type="button" className="btn-primary h-9 px-4 text-sm" onClick={() => setBoxForm({})}>＋ {tx('Nouvelle boîte')}</button>
+      </header>
+      <div className="shelfp flex-1 min-h-0 overflow-y-auto" data-help="boxes.shelf">
+        <div className="shelfwall">
+          {summary.items.map(it => (
+            <ShelfItem key={it.box.id} item={it} open={openId === it.box.id}
+              onOpen={() => setOpenId(openId === it.box.id ? null : it.box.id)} />
           ))}
+          <ShelfItem unplaced open={openId === 'unplaced'}
+            item={{ box: { id: 'unplaced', name: tx('Sans emplacement') }, kind: null, n: summary.unplaced.n, value: summary.unplaced.value, sets: 0, preview: [] }}
+            onOpen={() => setOpenId(openId === 'unplaced' ? null : 'unplaced')} />
+          <div className="bxnew" role="button" tabIndex={0} onClick={() => setBoxForm({})}
+            onKeyDown={(e) => { if (e.key === 'Enter') setBoxForm({}); }}>
+            <div><div style={{ fontSize: 28 }}>＋</div>{tx('Nouvelle boîte')}<br /><small>{tx('ex. Classeur rouge')}</small></div>
+          </div>
         </div>
-      </aside>
-      <section className="flex-1 min-w-0 overflow-y-auto px-8 py-6 space-y-4">
-        {!open ? (
-          <div className="py-24 text-center text-rift-400"><Inbox className="w-12 h-12 mx-auto mb-3 text-rift-500" />{tx('Choisissez ou créez une boîte.')}</div>
-        ) : (
-          <>
-            <div className="flex items-center gap-3">
-              <input value={open.name} onChange={e => boxes.save({ ...open, name: e.target.value })} aria-label={tx('Nom de la boîte')}
-                className="flex-1 min-w-0 h-12 px-2 bg-transparent border border-transparent hover:border-rift-600 focus:border-gold-500/60 focus:outline-none font-display text-2xl font-bold text-gold-400" />
-              <button onClick={async () => {
-                if (!(await ask({ title: tx('Supprimer « {name} » ?', { name: open.name }), message: tx('Ses cartes redeviennent « sans emplacement ».'), confirmLabel: tx('Supprimer'), destructive: true }))) return;
-                c.collection.clearLocation('boxId', open.id); boxes.remove(open.id); setOpenId(null);
-              }} className="btn-ghost h-10 px-3 text-sm text-[#ff8a80]"><Trash2 className="w-4 h-4" /> {tx('Supprimer la boîte')}</button>
+        {summary.items.length === 0 && summary.unplaced.n === 0 && (
+          <div className="content"><p className="py-10 text-center text-rift-400">{tx('Aucune boîte. Crée-en une pour ranger tes cartes.')}</p></div>
+        )}
+        {openItem && (
+          <div className="content">
+            <div className="cbar">
+              {open ? (
+                <input ref={nameRef} className="name" value={open.name} aria-label={tx('Nom de la boîte')}
+                  onChange={e => boxes.save({ ...open, name: e.target.value })} />
+              ) : (
+                <h3 className="cempty" style={{ margin: 0 }}>{tx('Sans emplacement')}</h3>
+              )}
+              <span className="chipg">{openItem.n} {tx('exemplaires')} · {euro(openItem.value)}</span>
+              <span className="grow" />
+              {open && (
+                <>
+                  <select className="sel" value={sort} onChange={e => setSort(e.target.value)} aria-label={tx('Trier')}>
+                    <option value="num">{tx('Extension et numéro')}</option>
+                    <option value="v">{tx('Valeur')}</option>
+                  </select>
+                  <button type="button" className="btn" onClick={() => nameRef.current?.focus()}>{tx('Renommer')}</button>
+                  <button type="button" className="btn" onClick={() => setBoxForm({ box: open })}>{tx('Type / couleur')}</button>
+                  <button type="button" className="btn w" onClick={removeOpen}><Trash2 className="w-3.5 h-3.5" /> {tx('Supprimer la boîte')}</button>
+                </>
+              )}
+              {!open && (
+                <button type="button" className="btn" data-help="boxes.store" onClick={() => setStoreOpen(true)}>＋ {tx('Ranger des cartes ici')}</button>
+              )}
             </div>
-            <p className="text-sm text-rift-300">
-              {counts.m.get(open.id) || 0} {tx('exemplaire')}{(counts.m.get(open.id) || 0) > 1 ? 's' : ''}
-              {value != null && value > 0 && <> · <span className="font-semibold text-gold-400">{euro(value)}</span></>}
-              <span className="text-rift-500"> {tx('· pour ranger ici : Collection → Tableau → colonne « Emplacement », ou « Ranger dans » au Scanner.')}</span>
-            </p>
-            {tiles.length === 0 ? <p className="py-12 text-center text-rift-500">{tx('Cette boîte est vide.')}</p> : (
+            <p className="hint">{tx('Tu peux aussi ranger depuis le zoom d’une carte (Ma collection → emplacement) ou avec « Ranger dans » au Scanner.')}</p>
+            {open && openItem.kind === 'binder' && binder.pages.length > 0 && (
               <>
-                <BinderPages pages={binder.pages} onOpen={setZoom} />
-                {binder.pages.length > 0 && looseTiles.length > 0 && <h3 className="font-display text-[15px] font-bold text-gold-400 pt-2">{tx('Sans page')}</h3>}
-                <div className="grid gap-3" style={GRID}>
-                  {looseTiles.map(t => <CardTile key={t.cardData.id} cardData={t.cardData} badge={t.n} onOpen={setZoom} />)}
-                </div>
+                <BinderPages pages={binder.pages} onOpen={openCard} />
+                {contentTiles.length > 0 && <h3 className="font-display text-[15px] font-bold text-gold-400 pt-3 mb-2">{tx('Sans page')}</h3>}
               </>
             )}
-          </>
+            <div className="cgrid">
+              {contentTiles.map(t => (
+                <div key={t.cardData.id}>
+                  <CardTileAtelier card={t.cardData} name={displayName(t.cardData)} owned={t.n} label={false} width={110} onOpen={openCard} />
+                  <div className="nm" title={displayName(t.cardData)}>{displayName(t.cardData)}</div>
+                </div>
+              ))}
+            </div>
+            {contentTiles.length === 0 && <p className="py-10 text-center text-rift-500">{tx('Rangement vide.')}</p>}
+          </div>
         )}
-      </section>
-    </Page>
+      </div>
+      {zoom.element}
+      {boxForm && <BoxDialog box={boxForm.box || null} boxes={boxes} onClose={() => setBoxForm(null)}
+        onSaved={(b) => setOpenId(b.id)} />}
+      {storeOpen && open && (
+        <StoreCardsSheet open box={open} copies={copies} collection={c.collection} notify={c.showNotification}
+          onClose={() => setStoreOpen(false)} />
+      )}
+    </div>
   );
 }
 
