@@ -15,8 +15,7 @@ Ultra-concis : faits bruts → solution → question si blocage. Aucun remplissa
 ## 🔨 Règle de build automatique après chaque modification
 
 Modification terminée + build OK → lancer automatiquement :
-1. `npm run desktop:exe:test` (installeur TEST avec les changements)
-2. `release/RiftMancer Test Setup <version>.exe` pour l'installer
+1. `npm run desktop:exe:test:install` (installeur TEST avec les changements + installation silencieuse `/S`, aucun clic — `scripts/install-exe.mjs --test`)
 
 Jamais la version production automatiquement.
 

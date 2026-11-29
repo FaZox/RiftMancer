@@ -10,6 +10,7 @@
 |--------|------------------|-------------|
 | **Build PC** | `npm run desktop:exe` | `release/RiftMancer Setup <version>.exe` |
 | **Build PC Test** | `npm run desktop:exe:test` | `release/RiftMancer Test Setup <version>.exe` |
+| **Build + install PC Test (silencieux)** | `npm run desktop:exe:test:install` | idem + install `/S` dans `%LOCALAPPDATA%\Programs\RiftMancer Test` |
 | **Build Android** | `npm run android:apk` | `release/RiftMancer.apk` |
 | **Modèles IA** | YOLO + DINOv2 | `public/models/` |
 | **Cartes** | Images + hashes | `public/cards/`, `public/card-hashes.json` |
@@ -145,6 +146,7 @@ npm run android:apk        # APK Android → release/
 ### Test
 ```bash
 npm run desktop:exe:test   # Installeur PC **test** (dossier séparé)
+npm run desktop:exe:test:install  # idem + installation silencieuse (/S, scripts/install-exe.mjs --test)
 npm run android:apk:test   # APK Android **test** (installe sur le téléphone branché)
 ```
 

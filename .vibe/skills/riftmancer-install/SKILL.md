@@ -47,6 +47,28 @@ description: "Guide d'installation de RiftMancer sur PC (version production et t
 
 Pour tester sans affecter la version production :
 
+### ⚡ Méthode recommandée : build + installation silencieuse (aucun clic)
+
+```powershell
+npm run desktop:exe:test:install
+```
+
+→ Construit l'installeur test (`release/RiftMancer Test Setup <version>.exe`) puis l'installe
+**en silencieux** (`NSIS /S`, via `scripts/install-exe.mjs --test`) dans
+`%LOCALAPPDATA%\Programs\RiftMancer Test`, avec le raccourci « RiftMancer Test » dans le menu Démarrer.
+
+Si l'installeur est déjà généré, l'installation seule suffit :
+```powershell
+node scripts/install-exe.mjs --test
+```
+
+- **Badge ORANGE "TEST"** visible dans l'application
+- **Données séparées** : `%APPDATA%iftmancer-test` (ne mélange pas avec la prod)
+- **Port de sync** : 47322 (au lieu de 47321 pour la prod)
+- Le script vérifie le dossier d'installation et affiche la date du binaire installé.
+
+### 🖱️ Méthode manuelle (si besoin)
+
 1. **Construire la version test** :
    ```bash
    npm run desktop:exe:test
@@ -54,10 +76,8 @@ Pour tester sans affecter la version production :
    → Installeur généré : `release/RiftMancer Test Setup <version>.exe`
 
 2. **Installer** :
-   - Double-clique sur l'installeur **Test**
-   - **Badge ORANGE "TEST"** visible dans l'application
-   - **Données séparées** : `%APPDATA%\riftmancer-test` (ne mélange pas avec la prod)
-   - **Port de sync** : 47322 (au lieu de 47321 pour la prod)
+   - Double-clique sur l'installeur **Test** (ou `start "release\RiftMancer Test Setup <version>.exe"`)
+   - SmartScreen : « Plus d'infos » → « Exécuter quand même » (installeur non signé)
 
 ---
 
@@ -103,3 +123,5 @@ Pour tester sans affecter la version production :
 | `npm run desktop:start` | Lance Electron directement (sans rebuild) |
 | `npm run desktop:exe` | **Génère l'installeur production** |
 | `npm run desktop:exe:test` | Génère l'installeur **test** |
+| `npm run desktop:exe:test:install` | Génère l'installeur **test** + l'installe **en silencieux** (`/S`) |
+| `node scripts/install-exe.mjs --test` | Installe en silencieux l'installeur test déjà généré |

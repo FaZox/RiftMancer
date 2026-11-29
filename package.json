@@ -19,6 +19,7 @@
     "icons": "node scripts/make-icons.mjs",
     "desktop:exe": "node scripts/copy-ort.mjs && npm run build --ignore-scripts && node scripts/make-icons.mjs && node scripts/desktop-exe.mjs",
     "desktop:exe:test": "npm run build && node scripts/make-icons.mjs && node scripts/desktop-exe.mjs --test",
+    "desktop:exe:test:install": "npm run desktop:exe:test && node scripts/install-exe.mjs --test",
     "catalog:enrich": "node scripts/enrich-catalog.mjs",
     "catalog:update": "node scripts/update-catalog.mjs",
     "catalog:base": "node scripts/catalog-base.mjs",
