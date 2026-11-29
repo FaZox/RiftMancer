@@ -41,6 +41,11 @@ const DEFAULTS = {
   scanVolume: 0.5,
   // Scanner « Grille » into a box: note the binder page and pocket of each card
   gridBinder: true,
+  // Scanner « Grille » detection: 'auto' (all the cards found) or 'fixed' (lignes × colonnes, the photo
+  // is taken only when every expected case is filled) + the expected grid
+  gridMode: 'auto',
+  gridRows: 3,
+  gridCols: 3,
   // Weekly copy of the backups in Documents/Riftbound (CORRECTIONS-v3 D): on by default
   weeklyDocCopy: true,
   // Price alerts on the cards you own (lot 9): ±X % over 7 days (0 = off), cards worth more than this (€)
@@ -49,7 +54,7 @@ const DEFAULTS = {
   // First launch done (lot 6 g); null on a new install
   onboardingDone: null,
   // Version of the stored preferences (see migratePrefs)
-  prefsVersion: 5,
+  prefsVersion: 6,
   cm: { country: '12', languages: ['1', '2'], minCondition: '4' },
 };
 
@@ -75,7 +80,8 @@ const subs = new Set();
  * (removeLegacyModelKeys) and, on Android, the models downloaded from the PC
  * (nativeAssets.removeDownloadedModels). v5: the « Rapide » scan mode is
  * gone (it took about 10 % of the cards absent from the catalog): everyone
- * is in Prudent, and the scanMode key is removed.
+ * is in Prudent, and the scanMode key is removed. v6: the « Grille » scan gains
+ * the fixed « lignes × colonnes » mode (gridMode / gridRows / gridCols).
  * @returns {{ prefs: object, migrated: boolean }}
  */
 export function migratePrefs(stored) {
@@ -100,6 +106,11 @@ export function migratePrefs(stored) {
   if (!(p.prefsVersion >= 5)) {
     delete p.scanMode;
     p.prefsVersion = 5;
+    migrated = Object.keys(stored || {}).length > 0;
+  }
+  // v6: grid detection « auto | fixed » + grid size (defaults for everyone)
+  if (!(p.prefsVersion >= 6)) {
+    p.prefsVersion = 6;
     migrated = Object.keys(stored || {}).length > 0;
   }
   return { prefs: { ...DEFAULTS, ...p, cm: { ...DEFAULTS.cm, ...(p.cm || {}) } }, migrated };

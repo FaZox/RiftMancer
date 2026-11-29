@@ -23,6 +23,8 @@ export default function ScannerCamera({
   scanPhase = 'idle', // 'idle' | 'scanning' | 'success' | 'fail' | 'duplicate'
   children, // result card, drawn above the frame
   scanAt, // time of the last result (replays the flash)
+  frameCls = null, // maquette : cadre doré à 2 coins (classe .frame du shell scanner)
+  lineCls = null, // maquette : ligne de scan qui descend et remonte (classe .scanline / .line)
 }) {
   const [dimensions, setDimensions] = useState({ w: 0, h: 0 });
   useEffect(() => {
@@ -94,7 +96,7 @@ export default function ScannerCamera({
           {/* Clear guide area */}
           <div
             key={`${scanPhase}-${scanAt}` /* replays the flash animation on each result */}
-            className={`absolute transition-colors duration-200 ${phaseColor ? 'border-2' : 'border border-gold-500/25'} ${hasDetection ? 'scan-flash' : ''}`}
+            className={`absolute transition-colors duration-200 ${frameCls || ''} ${phaseColor ? 'border-2' : frameCls ? 'border border-transparent' : 'border border-gold-500/25'} ${hasDetection ? 'scan-flash' : ''}`}
             style={{
               left: guideX,
               top: guideY,
@@ -102,9 +104,12 @@ export default function ScannerCamera({
               height: guideH,
               borderColor: phaseColor || undefined,
               boxShadow: `0 0 0 9999px rgba(0, 0, 0, 0.4)${phaseColor ? `, 0 0 24px ${phaseColor}66` : ''}`,
+              transform: frameCls ? 'none' : undefined, // position déjà en px (pas de centrage CSS)
               '--flash': phaseColor || '#e8c973',
             }}
           >
+            {/* Maquette : ligne de scan dorée qui balaie le cadre en continu */}
+            {frameCls && lineCls && <div className={lineCls} />}
             {/* Analysing: a light sweeps the card + a loader in the middle */}
             {scanning && (
               <div className="absolute inset-0 overflow-hidden pointer-events-none">
@@ -117,8 +122,8 @@ export default function ScannerCamera({
                 </div>
               </div>
             )}
-            {/* Corner accents */}
-            {[
+            {/* Corner accents (sauf cadre maquette : ses 2 coins L viennent du CSS) */}
+            {!frameCls && [
               '-top-2 -left-2 border-t-[3px] border-l-[3px]',
               '-top-2 -right-2 border-t-[3px] border-r-[3px]',
               '-bottom-2 -left-2 border-b-[3px] border-l-[3px]',

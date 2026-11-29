@@ -99,7 +99,14 @@ Plan de référence : `maquettes/PLAN-refonte-cartes-collection-zoom.md` (maquet
 - Boosters : `public/sets/<code>.webp` (sonde au démarrage, `src/lib/setImages.js`) ; sans fichier (OGS, promos, version publique) : emblème hexagonal avec le code. `public/sets/` et `maquettes/` sont exclus des versions publiques (`scripts/lib/content.mjs`).
 - Champ `source` (`scan` | `manual` | `trade` | `import`) dans `makeCopy` (`collectionDB.js`) : renseigné par le scanner, l'ajout manuel et les échanges ; affiché dans la Chronique seulement s'il existe.
 
-**Souhaits** : entrée de la barre latérale (♥ + badge) sous Collection, page `src/desktop/pages/WishlistPage.jsx` (enveloppe `WishlistPanel`).
+**Souhaits** : entrée de la barre latérale (♥) sous Collection, page `src/desktop/pages/WishlistPage.jsx` (enveloppe `WishlistPanel`). Le badge du nombre de souhaits n'est pas encore fait. **Refonte « Grand livre » prévue (pas encore implémentée)** : plan PC `maquettes/PLAN-souhaits-grand-livre.md`, plan téléphone `maquettes/PLAN-mobile-souhaits-grand-livre.md`, maquettes `maquettes/souhaits-designs.html` (design 3) et `maquettes/souhaits-mobile.html`.
+
+**Refontes prévues (validées le 2026-11-29, pas encore implémentées)** — chaque plan couvre PC + téléphone. Maquettes : `maquettes/parties/` (index : `maquettes/parties/index.html`, version téléphone : `maquettes/parties/mobile.html`).
+- Valeur « Vitrine des cotes » : `maquettes/PLAN-valeur-vitrine.md`.
+- Scanner (Webcam, Photos, Session, Grille avec option lignes × colonnes) : `maquettes/PLAN-scanner.md`.
+- Boîtes « Étagère » : `maquettes/PLAN-boites-etagere.md`.
+- Réglages « Hexagones » : `maquettes/PLAN-reglages-hexagones.md`.
+- Decks, Matchs, Prêts, Échanges : maquettes gardées pour plus tard, aucun choix fait.
 
 **Retiré côté PC** : vue « Mes cartes » (`CollectionCards.jsx` supprimé), import / export CSV, actions groupées, « Noms en français » dans les pages PC.
 
@@ -303,6 +310,12 @@ npm run release:check            # Vérifie les pré-requis
 - **Reprints** : Même art → choix du set (mémorisé pour la session)
 - **Alternate Arts** : Traité comme carte séparée
 - **Signed Cards** : Regroupé avec la version régulière
+
+### Refonte Scanner (maquettes/parties/scanner.html d1–d4, mobile.html S1–S4)
+- **Modes PC** : `src/desktop/pages/ScanPage.jsx` (classe racine `.scanp`) — Webcam (+ vue **Session** `src/components/scanner/ScanSession.jsx`, activée d'office avec Mains libres), Photos, Grille. Liste « À ajouter » = `.queue` à droite (lignes `PendingRow.jsx` : case, vignette 52 px, EN/FR/CN, ✦, état, − n ＋, ligne orange « pas sûr — laquelle ? »).
+- **Mobile** : `src/components/scan/ScanTab.jsx` (`.mapp`) — caméra plein écran (`.camtop`/`.camside`/`.found`), feuille « À ajouter » repliable/dépliable, photos (`.drop2`), session (`.stage`/`.stack`/`.cnt3`/`.stripm`), grille.
+- **Grille « lignes × colonnes »** : `src/lib/gridScan.js` — `createGridWatcher({ expected: {rows, cols} | null })` ; états `missing` (trous, `gridHoles`) / `toomany` ; `fire` seulement si `count === rows×cols` **et** `gridSlots` donne les bonnes bandes ; `cellLabel(slot, cols)` → « L3·C1 » ; `gridHint(state, count, fx)`. Préférences `gridMode`/`gridRows`/`gridCols` (`uiPrefs.js`, prefsVersion 6). Panneau `GridSetup.jsx` (auto/fixe, steppers 1–5 × 1–6, presets, mini-grille). « Prendre quand même ? » en deux appuis si une case manque. Vérification : `PhotoScanView.jsx` affiche L·C + prix, bloque « Ajouter les n cartes » tant qu'une carte n'est pas identifiée (« Retirer cette case »), pochette classeur = grille fixée (`usePhotoScan.js` renumérote avec `expected.cols`).
+- **CSS** : blocs `.scanp` (PC) et `.mapp` (mobile) en fin de `src/index.css`, portés des maquettes (`--mhex`/`--mcut`, keyframes `scsl`/`scblink`/`scland`, coupés si `rf-calm`).
 
 ---
 

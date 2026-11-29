@@ -127,16 +127,19 @@ test('collection sort by price: unit price both ways, stack value, unpriced last
   assert.equal(priceComparator('name', unit, nameOf), null);
 });
 
-test('preferences v5: « Rapide » is gone — everyone in Prudent, scanMode removed, other choices kept', async () => {
+test('preferences v5/v6: « Rapide » is gone — everyone in Prudent, scanMode removed, other choices kept, grid mode added', async () => {
   const { migratePrefs } = await import('../src/lib/uiPrefs.js');
-  for (const stored of [{ scanMode: 'fast', priceRef: 'low' }, { scanMode: 'fast', prefsVersion: 4, priceRef: 'low' }]) {
+  for (const stored of [{ scanMode: 'fast', priceRef: 'low' }, { scanMode: 'fast', prefsVersion: 4, priceRef: 'low' }, { prefsVersion: 5, priceRef: 'low' }]) {
     const m = migratePrefs(stored);
     assert.equal('scanMode' in m.prefs, false);
-    assert.equal(m.prefs.prefsVersion, 5);
+    assert.equal(m.prefs.prefsVersion, 6);
     assert.equal(m.prefs.priceRef, 'low');
+    assert.equal(m.prefs.gridMode, 'auto');
+    assert.equal(m.prefs.gridRows, 3);
+    assert.equal(m.prefs.gridCols, 3);
     assert.equal(m.migrated, true);
   }
-  const done = migratePrefs({ prefsVersion: 5, priceRef: 'low' });
+  const done = migratePrefs({ prefsVersion: 6, priceRef: 'low' });
   assert.equal(done.migrated, false);
   assert.equal('scanMode' in migratePrefs({}).prefs, false);
 });
@@ -147,7 +150,7 @@ test('preferences v3: the AI engine becomes the default once, then the choice is
   assert.equal(v2.prefs.recognition, 'ai');
   assert.equal(v2.prefs.priceRef, 'avg7', 'v2 choices are kept');
   assert.equal(v2.migrated, true);
-  const chosen = migratePrefs({ prefsVersion: 5, recognition: 'grid16' });
+  const chosen = migratePrefs({ prefsVersion: 6, recognition: 'grid16' });
   assert.equal(chosen.prefs.recognition, 'grid16');
   assert.equal(chosen.migrated, false);
   assert.equal(migratePrefs({}).prefs.recognition, 'ai');
@@ -156,7 +159,7 @@ test('preferences v3: the AI engine becomes the default once, then the choice is
 test('preferences v4: the « Normal / Rapide » detection model choice is removed, other choices kept', async () => {
   const { migratePrefs, removeLegacyModelKeys } = await import('../src/lib/uiPrefs.js');
   const v3 = migratePrefs({ prefsVersion: 3, recognition: 'grid16' });
-  assert.equal(v3.prefs.prefsVersion, 5);
+  assert.equal(v3.prefs.prefsVersion, 6);
   assert.equal(v3.prefs.recognition, 'grid16');
   assert.equal(v3.migrated, true);
   const store = new Map([['riftbound_model_preference', '"quantized"'], ['rb-model-default-v2', '1'], ['other', 'x']]);

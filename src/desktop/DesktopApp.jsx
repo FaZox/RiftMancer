@@ -122,6 +122,12 @@ export default function DesktopApp() {
             onConfirmDuplicate={c.handleConfirmDuplicate}
             onDismissScan={c.handleDismissScan}
             onUpdatePending={c.handleUpdatePending}
+            scannedCards={c.scannedCards}
+            wishlist={c.wishlist}
+            onAddCopy={c.handleAddCopy}
+            onAddCopies={c.handleAddCopies}
+            onRemoveCopy={c.handleRemoveCopy}
+            onUpdateCard={c.handleUpdateCard}
             onManualAdd={c.handleManualAdd}
             onClearScan={c.handleClearScan}
             pendingCards={c.pendingCards}
@@ -157,7 +163,10 @@ export default function DesktopApp() {
           </div>
         )}
 
-        {page === 'value' && <ValuePage scannedCards={c.scannedCards} wishlist={c.wishlist} onAddCopy={c.handleAddCopy} />}
+        {page === 'value' && (
+          <ValuePage scannedCards={c.scannedCards} wishlist={c.wishlist} org={c.org} onAddCopy={c.handleAddCopy} onAddCopies={c.handleAddCopies}
+            onRemoveCopy={c.handleRemoveCopy} onUpdateCard={c.handleUpdateCard} defaultLanguage={c.batchDefaults.language} />
+        )}
 
         {page === 'boxes' && <BoxesPage c={c} />}
         {page === 'loans' && <LoansPage c={c} />}

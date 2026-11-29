@@ -47,8 +47,8 @@ export default function usePhotoScan({ showNotification, onAddCardToExport, onAd
   const gridRef = useRef(false);
 
   /** A picture taken by the grid mode: analysed like an imported photo. */
-  const analyseImage = useCallback((img, name, { grid = false } = {}) => {
-    gridRef.current = grid;
+  const analyseImage = useCallback((img, name, { grid = false, expected = null } = {}) => {
+    gridRef.current = grid ? { expected } : false;
     setFileName(name);
     setDetections([]);
     setSelectedDetection(null);
@@ -143,8 +143,15 @@ export default function usePhotoScan({ showNotification, onAddCardToExport, onAd
       // Grid: pocket of each card (from all the cards found, so an unknown one keeps its pocket), in that order
       let listed = results;
       if (gridRef.current) {
+        const expCols = gridRef.current.expected?.cols || 0;
         const { slots, cols } = gridSlots(results);
-        listed = results.map((d, i) => ({ ...d, slot: slots[i], cols })).sort((a, b) => a.slot - b.slot);
+        // Grille fixée : la pochette est numérotée avec les colonnes attendues (slot = ligne × colonnes + colonne + 1)
+        const slotOf = (i) => {
+          if (!expCols || expCols === cols) return slots[i];
+          const k = slots[i] - 1;
+          return Math.floor(k / cols) * expCols + (k % cols) + 1;
+        };
+        listed = results.map((d, i) => ({ ...d, slot: slotOf(i), cols: expCols || cols })).sort((a, b) => a.slot - b.slot);
       }
       const matched = matcher.ready
         ? listed.filter(isListedDetection)

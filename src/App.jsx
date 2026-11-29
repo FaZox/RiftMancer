@@ -145,6 +145,12 @@ export default function App() {
             autoScanEnabled={autoScan.autoScanEnabled}
             onToggleAutoScan={autoScan.toggleAutoScan}
             handsFree={handsFree}
+            scannedCards={scannedCards}
+            wishlist={wishlist}
+            onAddCopy={handleAddCopy}
+            onAddCopies={handleAddCopies}
+            onRemoveCopy={handleRemoveCopy}
+            onUpdateCard={handleUpdateCard}
           />
         )}
 
@@ -167,7 +173,9 @@ export default function App() {
         )}
 
         {activeTab === 'value' && (
-          <ValueTab scannedCards={scannedCards} wishlist={wishlist} onAddCopy={handleAddCopy} />
+          <ValueTab scannedCards={scannedCards} wishlist={wishlist} org={org} onAddCopy={handleAddCopy}
+            onAddCopies={handleAddCopies} onRemoveCopy={handleRemoveCopy} onUpdateCard={handleUpdateCard}
+            defaultLanguage={batchDefaults.language} />
         )}
 
         {activeTab === 'boxes' && (

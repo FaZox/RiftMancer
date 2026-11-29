@@ -44,27 +44,51 @@ export function sameLayout(a, b, W, H, move = GRID.move) {
 /**
  * The watcher. step({ boxes, sig, W, H }) after each look — boxes: the sharp
  * cards found, sig: grey signature of the frame (cornerCache.frameSignature) →
- *   { state: 'empty' | 'few', count }   nothing to take yet
+ *   { state: 'empty' | 'few', count }   nothing to take yet (auto mode)
+ *   { state: 'missing', count, expected, holes, settled }   fixed grid, cards missing
+ *   { state: 'toomany', count, expected }                    fixed grid, too many cards
  *   { state: 'seen', count }            the page just taken, still in view
  *   { state: 'aiming' | 'settling', count, progress }
  *   { state: 'fire', count }            take the photo now, then captured(sig)
+ *
+ * opts.expected: { rows, cols } | null — null: auto (minCards cards, any
+ * shape). Fixed: the photo is taken only when count === rows × cols AND the
+ * cards form that grid (gridSlots bands).
  */
 export function createGridWatcher(opts = {}) {
   const o = { ...GRID, ...opts };
+  const expected = o.expected && o.expected.rows > 0 && o.expected.cols > 0 ? o.expected : null;
+  const want = expected ? expected.rows * expected.cols : 0;
   let prev = null;
   let stable = 0;
   let seen = null; // signature of the last page taken
   return {
     step({ boxes, sig = null, W, H }) {
       const count = boxes.length;
-      const reset = (state, keep = boxes) => { prev = keep; stable = 0; return { state, count, progress: 0 }; };
+      const reset = (state, keep = boxes, extra = {}) => { prev = keep; stable = 0; return { state, count, progress: 0, ...extra }; };
       if (seen && sig && changedShare(sig, seen) < o.pageChange) return reset('seen', null); // the next page counts from its own first look
       seen = seen && sig ? null : seen; // the picture changed: the next page
-      if (count < o.minCards) return reset(count ? 'few' : 'empty');
+      if (expected) {
+        if (count > want) return reset('toomany', null, { expected });
+        if (count < want) {
+          stable = sameLayout(boxes, prev, W, H, o.move) ? stable + 1 : 0;
+          prev = boxes;
+          const holes = gridHoles(boxes, expected.rows, expected.cols);
+          return { state: 'missing', count, progress: stable / o.stableLooks, expected, holes, settled: stable >= o.stableLooks };
+        }
+        // count === want: the cards must form the expected grid to fire
+        const g = gridSlots(boxes);
+        if (g.rows !== expected.rows || g.cols !== expected.cols) {
+          stable = sameLayout(boxes, prev, W, H, o.move) ? stable + 1 : 0;
+          prev = boxes;
+          return { state: stable ? 'settling' : 'aiming', count, progress: stable / o.stableLooks, expected };
+        }
+      } else if (count < o.minCards) return reset(count ? 'few' : 'empty');
       stable = sameLayout(boxes, prev, W, H, o.move) ? stable + 1 : 0;
       prev = boxes;
-      if (stable >= o.stableLooks) return { state: 'fire', count, progress: 1 };
-      return { state: stable ? 'settling' : 'aiming', count, progress: stable / o.stableLooks };
+      const base = expected ? { expected } : {};
+      if (stable >= o.stableLooks) return { state: 'fire', count, progress: 1, ...base };
+      return { state: stable ? 'settling' : 'aiming', count, progress: stable / o.stableLooks, ...base };
     },
     /** After a photo: this page is « seen » until the picture changes. */
     captured(sig) { seen = sig; prev = null; stable = 0; },
@@ -95,15 +119,25 @@ export function readingOrder(boxes) {
 
 const s = (n) => (n > 1 ? 's' : '');
 
-/** What the screen says while aiming. */
-export function gridHint(state, count = 0) {
+/** What the screen says while aiming. fx (fixed grid): { expected, holes, settled }. */
+export function gridHint(state, count = 0, fx = null) {
+  const expected = fx?.expected || null;
+  const n = expected ? expected.rows * expected.cols : 0;
   switch (state) {
     case 'empty': return tx('Visez une page de classeur ou des cartes posées à plat');
     case 'few': return tx('{count} carte trouvée : cadrez-en au moins 2 (une seule carte : mode Caméra)', { count });
     case 'seen': return tx('Page prise : tournez la page');
     case 'fire': return 'Photo…';
+    case 'missing':
+      if (expected && fx?.settled && fx?.holes?.length) return tx('{count} / {n} — il manque une carte en {cell} : le scan attend', { count, n, cell: cellLabel(fx.holes[0], expected.cols) });
+      if (expected) return tx('{count} / {n} cartes trouvées · cadrez toute la page', { count, n });
+      return tx('{count} carte{s} trouvée{s} · cadrez toute la page', { count, s: s(count) });
+    case 'toomany':
+      return tx('{count} cartes pour {n} cases : vérifie la grille', { count, n });
     case 'aiming':
-    case 'settling': return `${count} carte${s(count)} · ne bougez plus`;
+    case 'settling':
+      if (expected) return count >= n ? tx('{count} / {n} · ne bougez plus', { count: n, n }) : tx('{count} / {n} cartes trouvées · cadrez toute la page', { count, n });
+      return `${count} carte${s(count)} · ne bougez plus`;
     default: return tx('Chargement de l’IA…');
   }
 }
@@ -138,11 +172,26 @@ const median = (arr) => {
  * the card centres (a gap of more than half a card starts a new one), pocket =
  * row × columns + column + 1 — an empty pocket keeps the numbering as long
  * as its column and its row hold another card. boxes: [{ cx, cy, w, h }]
- * → { slots: [1…], cols }.
+ * → { slots: [1…], cols, rows }.
  */
 export function gridSlots(boxes) {
-  if (!boxes.length) return { slots: [], cols: 0 };
+  if (!boxes.length) return { slots: [], cols: 0, rows: 0 };
   const rows = bands(boxes.map(b => b.cy), median(boxes.map(b => b.h)) * 0.5);
   const cols = bands(boxes.map(b => b.cx), median(boxes.map(b => b.w)) * 0.5);
-  return { slots: boxes.map((_, i) => rows.of[i] * cols.n + cols.of[i] + 1), cols: cols.n };
+  return { slots: boxes.map((_, i) => rows.of[i] * cols.n + cols.of[i] + 1), cols: cols.n, rows: rows.n };
+}
+
+/** « L3·C1 » — the case of a pocket (slot 1…rows×cols, cols columns). */
+export function cellLabel(slot, cols) {
+  const i = Math.max(0, (slot | 0) - 1);
+  const c = Math.max(1, cols | 0);
+  return `L${Math.floor(i / c) + 1}·C${(i % c) + 1}`;
+}
+
+/** The empty cases of an expected rows × cols grid: pockets 1…rows×cols with no card. */
+export function gridHoles(boxes, rows, cols) {
+  const n = rows * cols;
+  if (!boxes.length) return Array.from({ length: n }, (_, i) => i + 1);
+  const present = new Set(gridSlots(boxes).slots.filter(sl => sl >= 1 && sl <= n));
+  return Array.from({ length: n }, (_, i) => i + 1).filter(sl => !present.has(sl));
 }

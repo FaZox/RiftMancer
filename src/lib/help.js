@@ -42,6 +42,9 @@ export const HELP = {
   'scan.lang': { label: tx('Langue des cartes'), title: tx('Langue des cartes'), text: tx('La langue imprimée sur les cartes que vous scannez (FR ou EN).') },
   'scan.search': { label: tx('Carte non reconnue'), title: tx('Chercher une carte'), text: tx('Une carte abîmée ou non reconnue ? Cherchez-la par son nom.') },
   'scan.pending': { label: tx('À ajouter'), title: tx('La liste « À ajouter »'), text: tx('Les cartes reconnues attendent ici : vérifiez langue, état, foil ou quantité, puis « Tout ajouter à la collection ».') },
+  'scan.grid.mode': { label: tx('Détection des cartes'), title: tx('Grille : auto ou lignes × colonnes'), text: tx('Auto : la caméra repère toutes les cartes qu’elle trouve. Lignes × colonnes : le scan ne part que quand toutes les cases de la grille sont remplies — s’il en manque une, aucune photo n’est prise et la case manquante est indiquée (L·C).') },
+  'scan.grid.size': { label: tx('Lignes × colonnes'), title: tx('Régler la grille'), text: tx('Steppers 1–5 lignes et 1–6 colonnes, raccourcis (Classeur 3 × 3, 3 × 4, 2 × 2, 2 × 4, 1 × 5) ; le réglage est retenu d’une session à l’autre. En classeur, la pochette notée vient de cette grille.') },
+  'scan.session': { label: tx('Session'), title: tx('La vue Session'), text: tx('La dernière carte scannée se pose en grand sur la pile, avec « nouvelle ! » si vous ne l’aviez pas, les compteurs de session (cartes, valeur ajoutée, justes du 1er coup) et la bande des cartes. Activée d’office avec « Mains libres ».') },
   // Card sheet
   'card.lang': { label: tx('FR / EN'), title: tx('Langue de la fiche'), text: tx('Affichez le nom et le texte en français ou en anglais.') },
   'card.tabs': { label: tx('Infos, prix, exemplaires'), title: tx('Les onglets'), text: tx('Infos (texte, impressions, rulings), Prix (Cardmarket et évolution) et Ma collection (vos exemplaires, promos).') },
@@ -68,8 +71,19 @@ export const HELP = {
   // Decks, value, settings
   'decks.new': { label: tx('Nouveau deck'), title: tx('Créer un deck'), text: tx('Commencez un deck : choisissez la Légende, puis ajoutez des cartes de votre collection ou non.') },
   'value.total': { label: tx('Valeur'), title: tx('Valeur de la collection'), text: tx('La valeur de vos cartes au prix Cardmarket, et son évolution jour après jour.') },
+  'value.filters': { label: tx('Filtres'), title: tx('Les filtres de la vitrine'), text: tx('Recherche, « Afficher » (hausses, baisses, prix payé, foils, sans prix), extensions et raretés : la grille ne montre que ce qui correspond. Retenu entre deux visites.') },
+  'value.chart': { label: tx('Courbe'), title: tx('La courbe de valeur'), text: tx('La valeur de la collection sur 3 mois ; touchez-la pour la grande courbe (1 / 3 / 6 mois, tout).') },
+  'value.tile': { label: tx('Les cartes'), title: tx('Une tuile = une carte et une finition'), text: tx('Prix sur le bord inférieur (« ≈ » = estimé, « sans prix » = inconnu), flèche de variation 7 jours, ×n exemplaires, total et plus-value. Touchez pour ouvrir la fiche.') },
+  'value.selection': { label: tx('Sélection'), title: tx('Valeur de la sélection'), text: tx('Ce que valent les cartes actuellement affichées, et leur part dans la collection.') },
   'content.cards': { label: tx('Nouvelles cartes'), title: tx('Cartes'), text: tx('« Rechercher » trouve les nouvelles cartes et impressions ; rien n’est installé sans votre accord.') },
   'content.prices': { label: tx('Prix'), title: tx('Prix Cardmarket'), text: tx('« Actualiser » télécharge les prix tout de suite, sans attendre la mise à jour quotidienne.') },
+  // Réglages « Hexagones »
+  'settings.grid': { label: tx('Les hexagones'), title: tx('Les sections en hexagones'), text: tx('Chaque réglage est un hexagone avec sa ligne d’état : pastille verte = tout va bien, orange = quelque chose à faire (mise à jour, sauvegarde, appairage…). Touchez pour ouvrir la section.') },
+  'settings.search': { label: tx('Chercher'), title: tx('Chercher un réglage'), text: tx('La recherche porte sur le nom des sections, leur état et leurs mots-clés ; Entrée ouvre le premier résultat.') },
+  // Boîtes « Étagère »
+  'boxes.shelf': { label: tx('L’étagère'), title: tx('Les rangements en objets'), text: tx('Boîtes (3 cartes qui dépassent) et classeurs (couverture colorée), avec le nombre de cartes et leur valeur. Touchez pour ouvrir le contenu.') },
+  'boxes.unplaced': { label: tx('Sans emplacement'), title: tx('Les cartes sans rangement'), text: tx('La tuile rose : les exemplaires qui n’ont ni boîte, ni deck, ni prêt. Ouvrez-la pour les ranger.') },
+  'boxes.store': { label: tx('Ranger ici'), title: tx('Ranger des cartes'), text: tx('Coche les exemplaires sans emplacement à mettre dans ce rangement ; « Annuler » est proposé après.') },
 };
 
 /** Page → the order of its tour (ids missing on screen are skipped). */
@@ -80,10 +94,12 @@ export const TOURS = {
   journal: ['journal.timeline'],
   progress: ['progress.set', 'progress.show', 'progress.wishAll'],
   wishlist: ['wish.summary', 'wish.wanted', 'wish.alert', 'wish.cardmarket', 'wish.empty'],
-  scan: ['scan.modes', 'scan.place', 'scan.lang', 'scan.search', 'scan.pending'],
+  scan: ['scan.modes', 'scan.place', 'scan.lang', 'scan.search', 'scan.pending', 'scan.grid.mode', 'scan.grid.size', 'scan.session'],
   card: ['card.forge', 'card.nav', 'card.swipe', 'card.sheet', 'card.count', 'card.tabs', 'card.lang', 'card.prints', 'card.rulings', 'card.wish'],
   decks: ['decks.new'],
-  value: ['value.total'],
+  value: ['value.total', 'value.filters', 'value.chart', 'value.tile', 'value.selection'],
+  settings: ['settings.grid', 'settings.search'],
+  boxes: ['boxes.shelf', 'boxes.unplaced', 'boxes.store'],
   content: ['content.cards', 'content.prices'],
 };
 
