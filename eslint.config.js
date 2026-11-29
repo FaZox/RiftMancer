@@ -6,7 +6,7 @@ import reactHooks from 'eslint-plugin-react-hooks';
 
 export default [
   {
-    ignores: ['dist/**', 'dist-mobile/**', 'release/**', 'android/**', 'public/**', 'model/**', 'node_modules/**', '.claude/**', 'maquettes/**'],
+    ignores: ['dist/**', 'dist-mobile/**', 'release/**', 'android/**', 'public/**', 'model/**', 'node_modules/**', '.claude/**', 'archive/maquettes/**'],
   },
   js.configs.recommended,
   {
