@@ -44,7 +44,9 @@ export default function Sidebar({ page, onChange, counts = {}, onSettings = () =
         <Icon className="w-5 h-5 flex-shrink-0" strokeWidth={active ? 2.2 : 1.8} />
         <span className="flex-1 text-left">{label}</span>
         {counts[id] > 0 && (
-          <span className="min-w-[26px] h-5 px-1.5 bg-gold-500 text-rift-900 text-[11px] font-bold flex items-center justify-center">
+          <span className={`min-w-[26px] h-5 px-1.5 text-[11px] font-bold flex items-center justify-center ${
+            id === 'wishlist' ? 'bg-[#ff8a80] text-[#2a0b08] [clip-path:var(--mhex)]' : 'bg-gold-500 text-rift-900'
+          }`}>
             {counts[id] > 9999 ? '9999+' : counts[id]}
           </span>
         )}

@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import PageLoading from '../components/PageLoading.jsx';
 import ErrorBoundary from '../components/common/ErrorBoundary.jsx';
 import StartupError from '../components/common/StartupError.jsx';
@@ -37,6 +37,12 @@ const TradesPage = lazy(() => import('./pages/OrganizePages.jsx').then(m => ({ d
 export default function DesktopApp() {
   const c = useAppController();
   const { activeTab: page, setActiveTab: setPage } = c;
+  // coral badge of « Souhaits »: the number of wishes still to obtain
+  const wishTodo = useMemo(() => {
+    const owned = new Map();
+    for (const s of c.scannedCards) owned.set(s.cardData.id, (owned.get(s.cardData.id) || 0) + s.quantity);
+    return c.wishlist.items.filter(i => !i.deleted && (i.quantity | 0) > (owned.get(i.cardId) || 0)).length;
+  }, [c.scannedCards, c.wishlist.items]);
   const [settingsSection, setSettingsSection] = useState(null); // B.3: status zone → a settings section
   const [searchMode, setSearchMode] = useState(null); // lot 6 e: 'search' | 'add' | null
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
@@ -79,7 +85,7 @@ export default function DesktopApp() {
         navigate={(p, opts = {}) => { if (p === 'settings') setSettingsSection({ section: opts.setting, n: Date.now() }); setPage(p); }} />
       {shortcutsOpen && <ShortcutsDialog onClose={() => setShortcutsOpen(false)} />}
       <Sidebar page={page} onChange={setPage} onSearch={() => setSearchMode('search')} onSettings={(section) => { setSettingsSection({ section, n: Date.now() }); setPage('settings'); }}
-        counts={{ collection: c.collection.totalCopies, scan: c.pendingCards.length, wishlist: c.wishlist.items.length }} />
+        counts={{ collection: c.collection.totalCopies, scan: c.pendingCards.length, wishlist: wishTodo }} />
 
       <main className="flex-1 min-w-0 flex flex-col relative">
         <NoCards />
@@ -102,7 +108,7 @@ export default function DesktopApp() {
 
         {page === 'wishlist' && (
           <WishlistPage scannedCards={c.scannedCards} wishlist={c.wishlist} org={c.org} onAddCopy={c.handleAddCopy} onAddCopies={c.handleAddCopies}
-            onRemoveCopy={c.handleRemoveCopy} onUpdateCard={c.handleUpdateCard} defaultLanguage={c.batchDefaults.language} />
+            onRemoveCopy={c.handleRemoveCopy} onUpdateCard={c.handleUpdateCard} defaultLanguage={c.batchDefaults.language} setPage={setPage} />
         )}
 
         {page === 'cards' && (
