@@ -32,7 +32,7 @@ function Page({ title, sub, children, zoom, setZoom, c }) {
       <div className="flex-1 min-h-0 flex">{children}</div>
       {zoom && (
         <CardZoom cardId={zoom} stacks={c.collection.stacks} byCard={c.wishlist.byCard}
-          onSetWanted={c.wishlist.setWanted} onAddCopy={c.handleAddCopy} onClose={() => setZoom(null)} />
+          onSetWanted={c.wishlist.setWanted} wishlist={c.wishlist} onAddCopy={c.handleAddCopy} onClose={() => setZoom(null)} />
       )}
     </div>
   );

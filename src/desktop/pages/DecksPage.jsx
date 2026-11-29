@@ -36,7 +36,7 @@ export default function DecksPage({ collection, org, wishlist, onAddCopy }) {
 
   const zoomView = zoom && (
     <CardZoom cardId={zoom} stacks={collection.stacks} byCard={wishlist.byCard}
-      onSetWanted={wishlist.setWanted} onAddCopy={onAddCopy} onClose={() => setZoom(null)} />
+      onSetWanted={wishlist.setWanted} wishlist={wishlist} onAddCopy={onAddCopy} onClose={() => setZoom(null)} />
   );
 
   if (missing) {

@@ -39,7 +39,7 @@ export default function ValueTab({ scannedCards, wishlist, onAddCopy, onAddCopie
           stacks={scannedCards}
           wanted={wishlist.byCard.get(zoom.cardId)?.quantity || 0}
           byCard={wishlist.byCard}
-          onSetWanted={wishlist.setWanted}
+          onSetWanted={wishlist.setWanted} wishlist={wishlist}
           onAddCopy={onAddCopy}
           onAddCopies={onAddCopies}
           onRemoveCopy={onRemoveCopy}

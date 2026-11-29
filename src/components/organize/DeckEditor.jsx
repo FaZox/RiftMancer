@@ -268,7 +268,7 @@ export default function DeckEditor({ deck, decks, org, copies, ownedByCard, coll
         // above the « Ajouter » window (same z-index otherwise)
         <div className="relative z-[60]">
         <CardZoom cardId={zoomId} stacks={collection.stacks} byCard={wishlist.byCard}
-          onSetWanted={wishlist.setWanted} onAddCopy={() => {}} onClose={() => setZoomId(null)}
+          onSetWanted={wishlist.setWanted} wishlist={wishlist} onAddCopy={() => {}} onClose={() => setZoomId(null)}
           deckControls={deckZoomControls(ed, deck, ed.m.getCardData(zoomId), addTo === 'side' && picker === 'cards')} />
         </div>
       )}

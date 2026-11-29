@@ -8,6 +8,8 @@ import ErrataNote from '../common/ErrataNote.jsx';
 import ReliquaryRulings from './ReliquaryRulings.jsx';
 import ReliquaryPrice from './ReliquaryPrice.jsx';
 import AddCopiesPanel from './AddCopiesPanel.jsx';
+import WishPane from './WishPane.jsx';
+import { offerUndo } from '../../lib/undo.js';
 import { PurchaseEditor } from './PurchaseEditor.jsx';
 import Sheet from '../common/Sheet.jsx';
 import { usePcInterface } from '../../lib/pcInterface.js';
@@ -48,7 +50,7 @@ const Hex = React.forwardRef(function Hex({ label, aria, className = '', style, 
 export default function CardReliquary({
   cardId: openedId, language: initialLanguage, stacks, wanted, byCard, onSetWanted, onAddCopy, onAddCopies = null,
   onRemoveCopy = null, onUpdateCard = null, onClose, onPrev = null, onNext = null, position = null, deckControls = null,
-  list = null, forge = false, org = null, defaultLanguage = 'English',
+  list = null, forge = false, org = null, defaultLanguage = 'English', tab: initialTab = null, wishlist = null,
 }) {
   const mobile = !usePcInterface;
   useHelpPage('card');
@@ -56,7 +58,7 @@ export default function CardReliquary({
   useEffect(() => { setCardId(openedId); }, [openedId]);
   const cardData = getMatcher().getCardData(cardId);
   const [language, setLanguage] = useState(displayLanguage(initialLanguage) === 'English' ? 'English' : 'French');
-  const [tab, setTab] = useState('infos');
+  const [tab, setTab] = useState(initialTab || 'infos');
   const [forgeOpen, setForgeOpen] = useState(!!forge && !!onAddCopies);
   const [dosFull, setDosFull] = useState(false); // mobile: dossier sheet expanded
   const [deckFor, setDeckFor] = useState(false); // mobile: « + Deck » sheet
@@ -100,7 +102,7 @@ export default function CardReliquary({
   // ─── Image: thumbnail at once, HD as soon as loaded ────────────────────────
   const [noHd, setNoHd] = useState(false);
   useEffect(() => {
-    setTab(t => (t === 'mine' && forgeOpen ? t : 'infos'));
+    setTab(t => (t === 'mine' && forgeOpen) ? t : ((t === 'wish' && (byCard?.get(cardId)?.quantity || 0) > 0) ? 'wish' : 'infos'));
     setNoHd(false);
     if (preloaded.current.id === cardId && preloaded.current.src) { setImgSrc(preloaded.current.src); return undefined; }
     setImgSrc(thumbSrc(cardId));
@@ -227,7 +229,21 @@ export default function CardReliquary({
     });
   };
 
+  const toggleWish = () => {
+    const next = currentWanted > 0 ? 0 : 1;
+    onSetWanted(cardId, next);
+    if (next > 0) setTab('wish');
+    else if (tab === 'wish') setTab('infos');
+  };
+  const removeWish = () => {
+    const rec = byCard?.get(cardId);
+    onSetWanted(cardId, 0);
+    if (tab === 'wish') setTab('infos');
+    if (rec && wishlist?.restoreWish) offerUndo({ message: tx('♥ {nom} retirée des souhaits', { nom: name }), run: () => wishlist.restoreWish(rec) });
+  };
+
   const TABS = [
+    ...(currentWanted > 0 ? [{ id: 'wish', label: `♥ ${tx('Souhait')}`, wish: true }] : []),
     { id: 'infos', label: tx('Infos') },
     { id: 'mine', label: tx('Ma collection'), n: ownedTotal },
     { id: 'price', label: tx('Prix') },
@@ -276,10 +292,10 @@ export default function CardReliquary({
   const rarityLbl = rarityLabel(cardData.rarity);
   const ztab = (t) => (
     <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}
-      className={`relative px-3.5 pt-2.5 pb-[11px] font-bold text-[13px] tracking-[.02em] flex items-center gap-[7px] ${tab === t.id ? 'text-gold-400' : 'text-rift-400 hover:text-rift-100'}`}>
+      className={`relative px-3.5 pt-2.5 pb-[11px] font-bold text-[13px] tracking-[.02em] flex items-center gap-[7px] ${tab === t.id ? (t.wish ? 'text-[#ff8a80]' : 'text-gold-400') : 'text-rift-400 hover:text-rift-100'}`}>
       {t.label}
       {t.n ? <i ref={t.id === 'mine' ? badgeRef : undefined} className={`hexagon not-italic min-w-[18px] h-5 px-[3px] bg-gold-500/20 text-gold-400 text-[11px] grid place-items-center ${t.id === 'mine' && bump ? 'rf-bump' : ''}`}>{t.n}</i> : null}
-      <span className={`absolute left-2.5 right-2.5 -bottom-px h-0.5 bg-gold-400 transition-transform duration-200 ${tab === t.id ? 'scale-x-100' : 'scale-x-0'}`} />
+      <span className={`absolute left-2.5 right-2.5 -bottom-px h-0.5 transition-transform duration-200 ${t.wish ? 'bg-[#ff8a80]' : 'bg-gold-400'} ${tab === t.id ? 'scale-x-100' : 'scale-x-0'}`} />
     </button>
   );
   const zbtn = 'h-[38px] px-4 border border-rift-600 text-rift-300 font-bold text-[12.5px] hex-cut-sm hover:border-gold-500/60';
@@ -294,6 +310,19 @@ export default function CardReliquary({
 
   const tabPanels = (
     <>
+{tab === 'wish' && currentWanted > 0 && (
+  <WishPane
+    cardData={cardData}
+    wish={byCard?.get(cardId) || null}
+    owned={ownedTotal}
+    unit={prices ? unitPrice(prices, cardId, false, priceRef()) : null}
+    onWanted={onSetWanted}
+    onMaxPrice={(id, v) => wishlist?.setMaxPrice(id, v)}
+    onPriority={(id, p) => wishlist?.setPriority(id, p)}
+    onRemove={removeWish}
+    onForge={() => (onAddCopies ? setForgeOpen(true) : onAddCopy(cardId, language))}
+  />
+)}
 {tab === 'infos' && (
   <>
     <div className="relative border border-gold-500/25 px-5 py-[18px] text-[15px] leading-[1.7] text-rift-100" style={{ background: 'linear-gradient(180deg,#111c2ef0,#0d1626f0)' }}>
@@ -371,7 +400,7 @@ export default function CardReliquary({
   <div className="text-rift-500 py-[30px] text-center">{tx('Tu n’as pas encore cette carte.')}
     <div className="flex gap-2 mt-3 justify-center flex-wrap">
       <button type="button" className={zbtnP} onClick={() => (onAddCopies ? setForgeOpen(true) : onAddCopy(cardId, language))}>+ {tx('Ajouter un exemplaire')}</button>
-      <button type="button" className={zbtn} onClick={() => onSetWanted(cardId, currentWanted > 0 ? currentWanted : 1)}>♥ {tx('Ajouter aux souhaits')}</button>
+      <button type="button" className={zbtn} onClick={toggleWish}>♥ {tx('Ajouter aux souhaits')}</button>
     </div>
   </div>
 ))}
@@ -381,7 +410,7 @@ export default function CardReliquary({
     {showPaid && owned.length > 0 && onUpdateCard && (
       <div className="mb-4"><PurchaseEditor key={cardId} owned={owned} paid={paidAvg} paidAt={paidDate} onSave={(paid, paidAt) => { owned.forEach(s => onUpdateCard(s, { ...s, paid, paidAt })); setShowPaid(false); }} /></div>
     )}
-    <ReliquaryPrice prices={prices} cardId={cardId} cardData={cardData} paidAvg={paidAvg} hasOwned={owned.length > 0 && !!onUpdateCard} onEditPaid={() => setShowPaid(s => !s)} />
+    <ReliquaryPrice prices={prices} cardId={cardId} cardData={cardData} paidAvg={paidAvg} hasOwned={owned.length > 0 && !!onUpdateCard} onEditPaid={() => setShowPaid(s => !s)} threshold={byCard?.get(cardId)?.maxPrice > 0 ? byCard.get(cardId).maxPrice : null} />
   </>
 )}
 
@@ -418,7 +447,7 @@ export default function CardReliquary({
     const lowEnd = isNative && ((androidMajor != null && Number(androidMajor) < 10) || ((navigator.hardwareConcurrency || 8) <= 4));
     const raysOn = !lowEnd;
     const ztabM = (t) => (
-      <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)} className={tab === t.id ? 'on' : ''}>
+      <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)} className={`${tab === t.id ? 'on' : ''}${t.wish ? ' wt' : ''}`}>
         {t.label}
         {t.n ? <i ref={t.id === 'mine' ? badgeRef : undefined} className={t.id === 'mine' && bump ? 'rf-bump' : ''}>{t.n}</i> : null}
       </button>
@@ -434,7 +463,7 @@ export default function CardReliquary({
             {rarityIcon(cardData.rarity) && <img src={rarityIcon(cardData.rarity)} alt="" />}
             <span className="truncate">{cardData.setName} · {cardData.code?.split('/')[0] || cardData.collectorNumber}</span>
           </div>
-          <button type="button" className={`hrt ${currentWanted > 0 ? 'on' : ''}`} onClick={() => onSetWanted(cardId, currentWanted > 0 ? 0 : 1)}
+          <button type="button" className={`hrt ${currentWanted > 0 ? 'on' : ''}`} onClick={toggleWish}
             aria-pressed={currentWanted > 0} aria-label={currentWanted > 0 ? tx('Retirer des souhaits') : tx('Ajouter aux souhaits')} data-help="card.wish">♥</button>
         </div>
 
@@ -635,7 +664,7 @@ export default function CardReliquary({
                 <button type="button" onClick={() => setForgeOpen(o => !o)} aria-pressed={forgeOpen} data-help="card.forge"
                   className={`${idSpan} !border-gold-400 !text-rift-900 font-extrabold hover:brightness-110`} style={{ background: 'linear-gradient(160deg,#e8c973,#a8893a)' }}>＋ {tx('Ma collection')}</button>
               )}
-              <button type="button" onClick={() => onSetWanted(cardId, currentWanted > 0 ? 0 : 1)} aria-pressed={currentWanted > 0} data-help="card.wish"
+              <button type="button" onClick={toggleWish} aria-pressed={currentWanted > 0} data-help="card.wish"
                 aria-label={currentWanted > 0 ? tx('Retirer des souhaits') : tx('Ajouter aux souhaits')}
                 className={`${idSpan} ${onAddCopies ? '' : 'ml-auto'} !border-[#ff8a8066] !text-[#ff8a80]`}>
                 <Heart className={`w-3.5 h-3.5 ${currentWanted > 0 ? 'fill-[#ff8a80]' : ''}`} aria-hidden="true" /> {tx('Souhaits')}

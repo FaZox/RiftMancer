@@ -238,7 +238,7 @@ export function DeckWorkspace({ deck, decks, org, copies, collection, wishlist, 
       {dialog === 'lend' && <LendDeckDialog deck={deck} count={lendable.length} people={org.people} onLend={ed.lendDeck} onClose={() => setDialog(null)} />}
       {zoomId && (
         <CardZoom cardId={zoomId} stacks={collection.stacks} byCard={wishlist.byCard}
-          onSetWanted={wishlist.setWanted} onAddCopy={() => {}} onClose={() => setZoomId(null)}
+          onSetWanted={wishlist.setWanted} wishlist={wishlist} onAddCopy={() => {}} onClose={() => setZoomId(null)}
           deckControls={deckZoomControls(ed, deck, m.getCardData(zoomId), toSide && pick === 'cards')} />
       )}
     </div>

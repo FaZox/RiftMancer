@@ -87,7 +87,7 @@ export default function OrganizeTab({ collection, org, wishlist, onAddCopy, fixe
           stacks={collection.stacks}
           wanted={wishlist.byCard.get(typeof zoom === 'string' ? zoom : zoom.cardId)?.quantity || 0}
           byCard={wishlist.byCard}
-          onSetWanted={wishlist.setWanted}
+          onSetWanted={wishlist.setWanted} wishlist={wishlist}
           onAddCopy={onAddCopy}
           onClose={() => setZoom(null)}
         />

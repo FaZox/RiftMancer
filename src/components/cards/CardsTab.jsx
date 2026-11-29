@@ -110,7 +110,7 @@ export default function CardsTab({ scannedCards, wishlist, org, onAddCopy, onAdd
           forge={zoom.forge}
           stacks={scannedCards}
           byCard={wishlist.byCard}
-          onSetWanted={wishlist.setWanted}
+          onSetWanted={wishlist.setWanted} wishlist={wishlist}
           onAddCopy={onAddCopy}
           onAddCopies={onAddCopies}
           onRemoveCopy={onRemoveCopy}

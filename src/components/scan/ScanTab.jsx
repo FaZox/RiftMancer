@@ -298,7 +298,7 @@ export default function ScanTab({
             stacks={scannedCards}
             wanted={wishlist.byCard.get(zoom.cardId)?.quantity || 0}
             byCard={wishlist.byCard}
-            onSetWanted={wishlist.setWanted}
+            onSetWanted={wishlist.setWanted} wishlist={wishlist}
             onAddCopy={onAddCopy}
             onAddCopies={onAddCopies}
             onRemoveCopy={onRemoveCopy}
@@ -402,7 +402,7 @@ export default function ScanTab({
             stacks={scannedCards}
             wanted={wishlist.byCard.get(zoom.cardId)?.quantity || 0}
             byCard={wishlist.byCard}
-            onSetWanted={wishlist.setWanted}
+            onSetWanted={wishlist.setWanted} wishlist={wishlist}
             onAddCopy={onAddCopy}
             onAddCopies={onAddCopies}
             onRemoveCopy={onRemoveCopy}

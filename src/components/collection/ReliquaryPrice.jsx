@@ -12,11 +12,12 @@ const Fact = ({ k, children, ok }) => (
 );
 
 /** 30-day curve of the mock-up (.chart): gold area, last point, max / min / « aujourd'hui » labels. */
-function Chart({ points }) {
+function Chart({ points, threshold = null }) {
   if (points.length < 2) {
     return <div className="h-[150px] border border-rift-600 bg-[#0a1220aa] my-2.5 mb-3.5 grid place-items-center text-[12px] text-rift-500">{tx('L’historique se remplit jour après jour.')}</div>;
   }
-  const vs = points.map(p => p.v); const mx = Math.max(...vs); const mn = Math.min(...vs);
+  const vs = points.map(p => p.v);
+  const mx = Math.max(...vs, threshold ?? 0) * 1.05; const mn = Math.min(...vs, threshold ?? Infinity) * 0.95; // the alert line is inside the scale
   const y = (v) => (130 - ((v - mn) / (mx - mn || 1)) * 110).toFixed(1);
   const path = points.map((p, k) => `${((k / (points.length - 1)) * 400).toFixed(1)},${y(p.v)}`).join(' L');
   return (
@@ -26,6 +27,13 @@ function Chart({ points }) {
         <path d={`M${path} L400,150 L0,150Z`} fill="url(#rfZg)" />
         <path d={`M${path}`} fill="none" stroke="#e8c973" strokeWidth="2" vectorEffect="non-scaling-stroke" />
         <circle cx="400" cy={y(vs.at(-1))} r="4" fill="#e8c973" />
+        {threshold != null && (
+          <>
+            <rect x="0" y={y(threshold)} width="400" height={150 - Number(y(threshold))} fill="#7fd6a414" />
+            <line x1="0" x2="400" y1={y(threshold)} y2={y(threshold)} stroke="#7fd6a4" strokeDasharray="6 5" vectorEffect="non-scaling-stroke" />
+            <text x="8" y={Number(y(threshold)) - 6} fill="#7fd6a4" fontSize="11">{tx('ton alerte {montant}', { montant: euro(threshold) })}</text>
+          </>
+        )}
       </svg>
       <span className="absolute left-2 top-1.5 text-[11px] text-rift-500">{euro(mx)}</span>
       <span className="absolute left-2 bottom-1.5 text-[11px] text-rift-500">{euro(mn)}</span>
@@ -35,7 +43,7 @@ function Chart({ points }) {
 }
 
 /** « Prix » tab, like the mock-up: big price + 30-day trend, curve, Foil / Mon achat / Plus-value, actions. */
-export default function ReliquaryPrice({ prices, cardId, cardData, paidAvg, hasOwned, onEditPaid }) {
+export default function ReliquaryPrice({ prices, cardId, cardData, paidAvg, hasOwned, onEditPaid, threshold = null }) {
   const hasNormal = hasFinishPrice(prices, cardId, false);
   const hasFoil = hasFinishPrice(prices, cardId, true);
   const [foilPick, setFoil] = useState(false);
@@ -66,7 +74,7 @@ export default function ReliquaryPrice({ prices, cardId, cardData, paidAvg, hasO
       {info.estimated && <p className="text-[13px] text-state-warn mb-1">{ESTIMATE_LABEL[info.estimated]} {tx(': pas de prix non foil sur Cardmarket.')}</p>}
       {promoInfo?.value != null && <p className="text-[13px] text-rift-300">{tx('Promo :')} <PriceText value={promoInfo.value} estimated={promoInfo.estimated} className="font-semibold text-gold-400" /></p>}
       {priceVolatile(prices, cardId) && <p className="text-xs text-state-warn">{tx('⚠ Prix instable : la tendance (')}{euro(prices.cards[cardId][0])}{tx(') s’écarte de plus de 30 % de la moyenne des ventes sur 7 jours (')}{euro(prices.cards[cardId][3])}{tx('). Carte peu échangée.')}</p>}
-      <Chart points={pts} />
+      <Chart points={pts} threshold={threshold} />
       <div className="grid grid-cols-3 gap-2.5">
         <Fact k={tx('Foil')}>{foilPrice != null ? euro(foilPrice) : '—'}</Fact>
         <Fact k={tx('Mon achat')}>{paidAvg != null ? euro(paidAvg) : '—'}</Fact>
