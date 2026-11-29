@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Prêts</title>
+<link rel="stylesheet" href="../rift-theme.css"><link rel="stylesheet" href="shell.css">
+<style>
+.av{width:var(--s,44px);height:calc(var(--s,44px)*1.12);clip-path:var(--hex);background:var(--k);display:grid;place-items:center;font:700 calc(var(--s,44px)*.42) Cinzel;color:#0a1220;flex-shrink:0}
+/* 1 · Cartes de prêt */
+.lhero{display:flex;gap:18px;align-items:center;padding:20px 28px;border-bottom:1px solid var(--line)}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:18px;padding:20px 28px 30px}
+.loan{border:1px solid #2a3a55;background:#0b1322;padding:14px 16px;position:relative}
+.loan.late{border-color:#ff8a8077;box-shadow:0 0 0 1px #ff8a8033 inset}
+.loan .hd{display:flex;gap:12px;align-items:center}
+.loan .hd b{font:700 17px Cinzel;color:var(--r1);display:block}
+.loan .hd small{font-size:12px;color:var(--r5)}
+.loan .fan{display:flex;padding:14px 0 6px 10px;min-height:120px}
+.loan .fan .c{width:72px;margin-left:-22px;box-shadow:0 8px 14px #000b;transition:transform .2s}
+.loan .fan .c:hover{transform:translateY(-8px);z-index:5}
+.loan .ft{display:flex;align-items:center;gap:8px;margin-top:6px}
+.loan .ft .grow{flex:1}
+.days{font:700 13px Cinzel;color:var(--g4)}
+.days.late{color:var(--dn)}
+/* 2 · Chronologie */
+.tlw{padding:18px 28px 28px}
+.tlh{display:grid;grid-template-columns:160px minmax(0,1fr);font-size:11px;color:var(--r5);margin-bottom:6px}
+.tlh .m{display:flex;justify-content:space-between}
+.tlr{display:grid;grid-template-columns:160px minmax(0,1fr);align-items:center;min-height:58px;border-bottom:1px solid #2a3a5544}
+.tlr .who{display:flex;gap:10px;align-items:center;font:700 14px Cinzel;color:var(--r1)}
+.track{position:relative;height:58px;background:repeating-linear-gradient(90deg,#ffffff05 0 1px,transparent 1px 16.66%)}
+.seg2{position:absolute;top:12px;height:34px;border:1px solid var(--k);background:color-mix(in srgb,var(--k) 22%,#0b1322);display:flex;align-items:center;gap:4px;padding:0 6px;overflow:hidden;cursor:pointer}
+.seg2.open{border-right:3px solid var(--k);background:linear-gradient(90deg,color-mix(in srgb,var(--k) 25%,#0b1322),color-mix(in srgb,var(--k) 45%,#0b1322))}
+.seg2.late{border-color:var(--dn);background:linear-gradient(90deg,#3a1418,#5a1a20)}
+.seg2 img{height:26px;border-radius:2px}
+.seg2 span{font-size:11.5px;color:var(--r1);white-space:nowrap;margin-left:4px}
+.today{position:absolute;top:0;bottom:0;width:2px;background:var(--g4);box-shadow:0 0 10px var(--g4)}
+/* 3 · Par personne */
+.pp{display:grid;grid-template-columns:270px minmax(0,1fr);flex:1;min-height:0}
+.plist{border-right:1px solid #c8a84e33;background:#0b1322;padding:12px;overflow:auto;scrollbar-width:none}
+.pli{display:flex;gap:10px;align-items:center;padding:9px;border:1px solid transparent;cursor:pointer;margin-bottom:4px}
+.pli.on{border-color:#c8a84e66;background:#c8a84e12}
+.pli b{font:700 14px Cinzel;color:var(--r1);display:block}
+.pli small{font-size:11.5px;color:var(--r5)}
+.pli .n{margin-left:auto}
+.phead{display:flex;gap:16px;align-items:center;padding:20px 26px;border-bottom:1px solid var(--line)}
+.phead h2{font:700 28px Cinzel;color:var(--r1)}
+.lent{padding:16px 26px}
+.lent .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:16px 12px}
+.lent .it .nm{font-size:11px;color:var(--r3);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hrow{display:grid;grid-template-columns:110px minmax(0,1fr) 110px 90px;gap:10px;padding:8px 0;border-bottom:1px solid #2a3a5544;font-size:13px;color:var(--r3);align-items:center}
+</style></head><body>
+<script src="../cards-sample.js"></script><script src="shell.js"></script>
+<script>
+const st={p:0};
+const cur=LOANS.filter(l=>!l.back), lentN=cur.reduce((s,l)=>s+l.cards.length,0), lentV=cur.reduce((s,l)=>s+loanV(l),0);
+const age=l=>(l.back??DAYS-1)-l.day;
+const av=(p,s=44)=>`<span class="av" style="--k:${p.col};--s:${s}px">${p.name[0]}</span>`;
+on('data-p',v=>{st.p=+v;R();});
+
+function d1(){
+  return `<div class="ph"><h2>Prêts<small>${lentN} cartes prêtées en ce moment</small></h2><span class="grow"></span><button class="btn">Personnes</button><button class="btn p">＋ Prêter des cartes</button></div>
+  <div class="scroll"><div class="lhero"><div class="medal3"><div><b>${lentN}</b><small>Prêtées</small></div></div><div class="medal3"><div><b>${euro(lentV,0)}</b><small>Valeur</small></div></div><div class="medal3 ${cur.some(l=>age(l)>30)?'dn':''}"><div><b>${cur.filter(l=>age(l)>30).length}</b><small>+30 jours</small></div></div><div class="medal3"><div><b>${new Set(cur.map(l=>l.p)).size}</b><small>Personnes</small></div></div>
+      <p style="font-size:12.5px;color:var(--r5);max-width:420px;margin-left:16px">Pour prêter : depuis le zoom d'une carte (Ma collection → Prêter) ou depuis un deck (« Prêter le deck »). Les cartes prêtées restent dans ta collection, marquées « prêtées ».</p></div>
+    <div class="lgrid">${cur.map((l,k)=>`<div class="loan ${age(l)>30?'late':''}"><div class="hd">${av(l.p)}<div><b>${esc(l.p.name)}</b><small>${l.deck?`Deck « ${esc(l.deck.name)} »`:`${l.cards.length} carte${l.cards.length>1?'s':''}`} · ${euro(loanV(l),0)}</small></div><span style="flex:1"></span><span class="days ${age(l)>30?'late':''}">${age(l)} j</span></div>
+      <div class="fan">${l.cards.slice(0,7).map(c=>card(c,{z:reg(c)})).join('')}</div>
+      <div class="ft"><small style="color:var(--r5)">prêté le ${dshort(dateOf(l.day))}</small><span class="grow"></span><button class="btn sm">Rappeler</button><button class="btn sm p" data-toast="✓ Marqué comme rendu">Rendu</button></div></div>`).join('')}</div>
+    <div style="padding:0 28px 28px"><div class="cap">Historique</div><table class="tbl"><thead><tr><th>Personne</th><th>Cartes</th><th>Prêté le</th><th>Rendu le</th><th class="r">Durée</th></tr></thead><tbody>${LOANS.filter(l=>l.back).map(l=>`<tr><td>${esc(l.p.name)}</td><td>${l.cards.map(c=>thumb(c,reg(c))).join(' ')}</td><td>${dshort(dateOf(l.day))}</td><td>${dshort(dateOf(l.back))}</td><td class="r">${age(l)} j</td></tr>`).join('')}</tbody></table></div></div>`;
+}
+
+function d2(){
+  const span=90, x=d=>((d-(DAYS-span))/span*100);
+  const people=[...new Set(LOANS.map(l=>l.p))];
+  return `<div class="ph"><h2>Prêts<small>chronologie · 3 derniers mois</small></h2><span class="grow"></span><div class="seg"><button>1 mois</button><button class="on">3 mois</button><button>Tout</button></div><button class="btn p">＋ Prêter</button></div>
+  <div class="scroll"><div class="tlw"><div class="tlh"><span></span><div class="m">${[0,1,2,3].map(i=>`<span>${dshort(dateOf(DAYS-span+i*30))}</span>`).join('')}</div></div>
+    ${people.map(p=>`<div class="tlr"><div class="who">${av(p,34)}${esc(p.name)}</div><div class="track">${LOANS.filter(l=>l.p===p).map(l=>{const a=Math.max(0,x(l.day)),b=x(l.back??DAYS-1);return `<div class="seg2 ${l.back?'':'open'} ${!l.back&&age(l)>30?'late':''}" style="left:${a}%;width:${Math.max(6,b-a)}%;--k:${p.col}" title="${l.cards.length} cartes">${l.cards.slice(0,3).map(c=>`<img src="${T}${c.id}.webp" data-z="${reg(c)}">`).join('')}<span>${l.deck?'Deck '+esc(l.deck.name):l.cards.length+' cartes'} · ${euro(loanV(l),0)}${l.back?' · rendu':''}</span></div>`;}).join('')}<div class="today" style="left:100%"></div></div></div>`).join('')}
+    <div style="display:flex;gap:16px;margin-top:14px;font-size:12px;color:var(--r4)"><span><span class="dot" style="--k:var(--g4)"></span> en cours</span><span><span class="dot" style="--k:#8a93a6"></span> rendu</span><span><span class="dot" style="--k:var(--dn)"></span> plus de 30 jours</span><span style="margin-left:auto">Trait doré = aujourd'hui</span></div>
+    <div class="panel" style="margin-top:18px"><h4>En ce moment <small>${lentN} cartes · ${euro(lentV)}</small></h4><div style="display:flex;gap:10px;flex-wrap:wrap">${cur.flatMap(l=>l.cards.map(c=>`<div style="width:84px;position:relative">${card(c,{z:reg(c),extra:`<span class="hexq" style="background:${l.p.col}">${l.p.name[0]}</span>`})}</div>`)).join('')}</div></div></div></div>`;
+}
+
+function d3(){
+  const p=PEOPLE[st.p], ls=LOANS.filter(l=>l.p===p), now=ls.filter(l=>!l.back);
+  return `<div class="pp"><aside class="plist"><div class="qbar" style="margin-bottom:10px"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input placeholder="Chercher une personne…"></div>
+      ${PEOPLE.map((x,k)=>{const n=LOANS.filter(l=>l.p===x&&!l.back).reduce((s,l)=>s+l.cards.length,0);return `<div class="pli ${k===st.p?'on':''}" data-p="${k}">${av(x,36)}<div><b>${esc(x.name)}</b><small>${n?n+' cartes chez elle / lui':'rien en cours'}</small></div>${n?`<span class="n hexb">${n}</span>`:''}</div>`;}).join('')}
+      <button class="btn" style="width:100%;justify-content:center;margin-top:8px">＋ Ajouter une personne</button></aside>
+    <section style="display:flex;flex-direction:column;min-height:0"><div class="phead">${av(p,64)}<div><h2>${esc(p.name)}</h2><div style="display:flex;gap:6px">${now.length?`<span class="chip g">${now.reduce((s,l)=>s+l.cards.length,0)} cartes prêtées · ${euro(now.reduce((s,l)=>s+loanV(l),0))}</span>`:'<span class="chip ok">rien en cours</span>'}${now.some(l=>l.deck)?`<span class="chip b">deck « ${esc(now.find(l=>l.deck).deck.name)} »</span>`:''}</div></div><span style="flex:1"></span><button class="btn p">＋ Lui prêter des cartes</button><button class="btn">Tout est rendu</button><button class="btn w">Retirer</button></div>
+      <div class="scroll"><div class="lent"><div class="cap">Chez ${esc(p.name)} en ce moment</div>${now.length?now.map(l=>`<div style="margin-bottom:14px"><div style="font-size:12.5px;color:var(--r4);margin-bottom:8px">${l.deck?`Deck « ${esc(l.deck.name)} » · `:''}prêté le ${dshort(dateOf(l.day))} · <b class="${age(l)>30?'dn':''}">${age(l)} jours</b> <button class="btn sm" style="margin-left:8px" data-toast="✓ Rendu">Rendu</button></div><div class="grid">${l.cards.map(c=>`<div class="it">${card(c,{z:reg(c)})}<div class="nm">${esc(c.n)}</div></div>`).join('')}</div></div>`).join(''):'<p class="empty">Aucun prêt en cours.</p>'}
+        <div class="cap" style="margin-top:16px">Historique avec ${esc(p.name)}</div>${ls.filter(l=>l.back).map(l=>`<div class="hrow"><span>${dshort(dateOf(l.day))}</span><span>${l.cards.map(c=>thumb(c,reg(c))).join(' ')}</span><span>rendu le ${dshort(dateOf(l.back))}</span><span style="text-align:right">${age(l)} j</span></div>`).join('')||'<p style="color:var(--r5);font-size:13px">Rien pour l\'instant.</p>'}</div></div></section></div>`;
+}
+
+mount({part:'prets',title:'Prêts',
+  intro:'Trois propositions pour <b>Prêts</b>. Elles gardent : personnes, cartes ou deck entier prêtés, date de prêt, « Rendu », historique, et le rappel de la façon de prêter (zoom d\'une carte ou « Prêter le deck »).',
+  designs:[
+    {label:'Cartes de prêt',sub:'une fiche par prêt en cours',render:d1,notes:`<h3>1 · Cartes de prêt</h3><p class="tag">Ce qui est dehors, en un coup d'œil.</p><ul><li>Médailles : cartes prêtées, valeur, prêts de plus de 30 jours, personnes.</li><li>Une <b>fiche par prêt</b> : avatar hexagonal de la personne, cartes en éventail, nombre de jours (rouge au-delà de 30), Rappeler / <b>Rendu</b>.</li><li>Historique des prêts rendus en tableau.</li></ul>`},
+    {label:'Chronologie',sub:'qui a quoi, depuis quand',render:d2,notes:`<h3>2 · Chronologie</h3><p class="tag">Une frise par personne sur 3 mois.</p><ul><li>Chaque prêt est une barre de la couleur de la personne, avec les miniatures et la valeur ; rouge si plus de 30 jours ; trait doré = aujourd'hui.</li><li>En dessous, toutes les cartes dehors, marquées de l'initiale de la personne.</li></ul>`},
+    {label:'Par personne',sub:'liste + fiche de la personne',render:d3,notes:`<h3>3 · Par personne</h3><p class="tag">Organisé autour des gens.</p><ul><li>À gauche, les personnes avec le nombre de cartes chez elles.</li><li>À droite, la fiche : ce qu'elle a en ce moment (en cartes), « Lui prêter », « Tout est rendu », et l'historique avec elle.</li></ul>`},
+  ]});
+</script></body></html>

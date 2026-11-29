@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>RiftMancer — maquettes des autres parties (PC)</title>
+<link rel="stylesheet" href="../rift-theme.css">
+<style>
+.parts{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:18px;max-width:1300px}
+.part{border:1px solid #c8a84e44;background:var(--r8);padding:16px 18px;text-decoration:none;color:var(--r3);display:flex;flex-direction:column;gap:8px;transition:border-color .15s,transform .15s}
+.part:hover{border-color:var(--g4);transform:translateY(-3px)}
+.part h3{font:700 18px Cinzel,Georgia,serif;color:var(--g4)}
+.part ol{padding-left:18px;font-size:13px;display:grid;gap:3px}
+.part ol a{color:var(--r3)}
+.part ol a:hover{color:var(--g4)}
+</style></head><body>
+<h1>Maquettes des autres parties — PC</h1>
+<p class="intro">Trois maquettes par partie, dans le thème de la refonte (Collection, Cartes, Souhaits). Chaque page a un sélecteur « 1 · 2 · 3 » en haut ; la barre latérale de la maquette permet aussi de passer d'une partie à l'autre. Données simulées. Lancer depuis la racine du projet : <code>python -m http.server 5181 --bind 127.0.0.1</code>.</p>
+<p class="intro"><b>Choix du 29/11/2026</b> : Valeur · Vitrine des cotes, Scanner · les 3, Boîtes · Étagère, Réglages · Hexagones — version téléphone : <a href="mobile.html" style="color:var(--g4)">mobile.html</a>. Les autres maquettes sont gardées pour plus tard.</p>
+<div class="parts" id="parts"></div>
+<script>
+const P=[['valeur','Valeur',['Salle des comptes','Vitrine des cotes','Courbe et mouvements']],['decks','Decks',['Râtelier','Atelier de deck','Vitrine de Légende']],['matchs','Matchs',['Registre','Matchups','Compteur de partie']],['scanner','Scanner',['Webcam et liste','Photos','Session','Grille (auto ou lignes × colonnes)']],['boites','Boîtes',['Étagère','Classeur','Plan de rangement']],['prets','Prêts',['Cartes de prêt','Chronologie','Par personne']],['echanges','Échanges et amis',['Table d\'échange','Listes d\'amis','Historique']],['reglages','Réglages',['Hexagones','Panneau latéral','Une seule page']]];
+document.getElementById('parts').innerHTML=P.map(([k,l,d])=>`<div class="part"><h3><a href="${k}.html" style="color:inherit;text-decoration:none">${l} ›</a></h3><ol>${d.map((x,i)=>`<li><a href="${k}.html#d${i+1}">${x}</a></li>`).join('')}</ol></div>`).join('');
+</script></body></html>

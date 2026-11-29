@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Échanges et amis</title>
+<link rel="stylesheet" href="../rift-theme.css"><link rel="stylesheet" href="shell.css">
+<style>
+.av{width:var(--s,44px);height:calc(var(--s,44px)*1.12);clip-path:var(--hex);background:var(--k);display:grid;place-items:center;font:700 calc(var(--s,44px)*.42) Cinzel;color:#0a1220;flex-shrink:0}
+/* 1 · Table d'échange */
+.table3{display:grid;grid-template-columns:minmax(0,1fr) 230px minmax(0,1fr);gap:0;flex:1;min-height:0}
+.tside{display:flex;flex-direction:column;min-height:0;padding:16px 20px}
+.tside h3{font:700 20px Cinzel;display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.tside h3 small{font:400 12.5px "Source Sans 3";color:var(--r5);margin-left:auto}
+.tside.give h3{color:var(--dn)}.tside.get h3{color:var(--up)}
+.tray{flex:1;border:1px dashed #c8a84e55;background:#0b132288;padding:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:16px 12px;align-content:start;overflow:auto;scrollbar-width:none}
+.tray .it{position:relative}
+.tray .it .nm{font-size:11px;color:var(--r3);margin-top:4px;display:flex;justify-content:space-between}
+.tray .it .nm b{color:var(--g4)}
+.tray .it .rm{position:absolute;top:-6px;left:-6px;z-index:4;width:22px;height:24px;clip-path:var(--hex);background:#ff8a80;color:#2a0b08;font-weight:800;font-size:12px}
+.tray .addt{border:1px dashed #c8a84e66;aspect-ratio:744/1039;border-radius:7px;display:grid;place-items:center;color:var(--g4);font-size:26px;cursor:pointer}
+.scale{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;border-left:1px solid #2a3a5588;border-right:1px solid #2a3a5588;background:radial-gradient(circle at 50% 40%,#e8c97314,transparent 70%);padding:16px}
+.scale svg{width:190px;height:150px}
+.scale .beam{transition:transform .6s cubic-bezier(.2,.8,.2,1);transform-origin:95px 40px}
+.scale .diff{font:700 26px Cinzel;color:var(--r1);text-align:center}
+.scale .diff small{display:block;font:600 12px "Source Sans 3"}
+.who2{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+/* 2 · Listes d'amis */
+.fr{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:18px;padding:20px 28px 30px}
+.fcard{border:1px solid #2a3a55;background:#0b1322;padding:14px 16px}
+.fcard .hd{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.fcard .hd b{font:700 17px Cinzel;color:var(--r1);display:block}
+.fcard .hd small{font-size:12px;color:var(--r5)}
+.match2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.match2 h6{font-size:10px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;margin-bottom:6px}
+.minis{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.minis .c{width:100%}
+.mine{display:flex;gap:14px;align-items:center;padding:16px 28px;border-bottom:1px solid var(--line)}
+.mine .box{flex:1;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center}
+/* 3 · Historique */
+.ledger{padding:18px 28px 28px;display:flex;flex-direction:column;gap:14px}
+.trade{border:1px solid #2a3a55;background:#0b1322;display:grid;grid-template-columns:200px minmax(0,1fr) 40px minmax(0,1fr) 170px;gap:14px;align-items:center;padding:14px 16px}
+.trade .side{display:flex;gap:6px}
+.trade .side .c{width:62px}
+.trade .side.give .c img{filter:saturate(.7)}
+.trade .arrow{font-size:22px;color:var(--g4);text-align:center}
+.trade .val{text-align:right;font-size:12.5px;color:var(--r4)}
+.trade .val b{display:block;font:700 18px Cinzel}
+.trade h5{font:700 15px Cinzel;color:var(--r1)}
+.trade h5 small{display:block;font:400 12px "Source Sans 3";color:var(--r5)}
+</style></head><body>
+<script src="../cards-sample.js"></script><script src="shell.js"></script>
+<script>
+const GIVE0=DOUBLES.map(x=>x.r).filter(r=>r.unit>=3).slice(0,3).map(r=>r.c);
+const GET0=(()=>{let left=GIVE0.reduce((s,c)=>s+(OWNED.get(c.id)?.unit??priceOf(c)),0);const out=[];for(const c of CARDS.filter(c=>!OWNED.has(c.id)&&/rare|epic|showcase/.test(c.r)).sort((a,b)=>priceOf(b)-priceOf(a))){if(out.length<3&&priceOf(c)<=left+0.5){out.push(c);left-=priceOf(c);}}return out;})();
+const st={give:GIVE0,get:GET0,p:1};
+const av=(p,s=44)=>`<span class="av" style="--k:${p.col};--s:${s}px">${p.name[0]}</span>`;
+const vOf=c=>OWNED.get(c.id)?.unit??priceOf(c);
+on('data-rmg',v=>{st.give.splice(+v,1);R();});on('data-rmr',v=>{st.get.splice(+v,1);R();});
+on('data-addg',()=>{const c=DOUBLES[mixh(String(st.give.length+st.get.length))%DOUBLES.length].r.c;st.give.push(c);R();});
+on('data-addr',()=>{const c=CARDS.filter(c=>!OWNED.has(c.id)&&/rare|epic/.test(c.r))[mixh(String(st.get.length*7+3))%40];st.get.push(c);R();});
+
+function d1(){
+  const g=st.give.reduce((s,c)=>s+vOf(c),0), r=st.get.reduce((s,c)=>s+vOf(c),0), diff=r-g, gap=Math.abs(diff)/Math.max(g,r,1);
+  const ang=Math.max(-14,Math.min(14,(g-r)/Math.max(g,r,1)*30));
+  const tile=(c,k,kind)=>`<div class="it">${card(c,{z:reg(c)})}<button class="rm" data-rm${kind}="${k}">×</button><div class="nm"><span>${kind==='g'?'×'+(OWNED.get(c.id)?.n||1):''}</span><b>${euro(vOf(c))}</b></div></div>`;
+  return `<div class="ph"><h2>Échange<small>préparer un échange équilibré</small></h2><span class="grow"></span><div class="who2">${av(PEOPLE[st.p],32)}<select class="sel">${PEOPLE.map((p,k)=>`<option ${k===st.p?'selected':''}>${esc(p.name)}</option>`).join('')}<option>+ Nouvelle personne…</option></select></div><button class="btn" data-toast="Échange enregistré dans l'historique">Enregistrer l'échange</button></div>
+  <div class="table3"><section class="tside give"><h3>▲ Je donne<small>${st.give.length} cartes · mes doubles</small></h3><div class="tray">${st.give.map((c,k)=>tile(c,k,'g')).join('')}<div class="addt" data-addg>＋</div></div></section>
+    <div class="scale"><svg viewBox="0 0 190 150"><polygon points="95,30 101,40 101,130 89,130 89,40" fill="#c8a84e"/><polygon points="65,130 125,130 135,144 55,144" fill="#c8a84e"/><g class="beam" style="transform:rotate(${ang}deg)"><line x1="20" y1="40" x2="170" y2="40" stroke="#e8c973" stroke-width="5" stroke-linecap="round"/><path d="M0,80 Q20,96 40,80 Z" fill="#2a1014" stroke="#ff8a80"/><line x1="20" y1="40" x2="4" y2="80" stroke="#c8a84e88"/><line x1="20" y1="40" x2="36" y2="80" stroke="#c8a84e88"/><path d="M150,80 Q170,96 190,80 Z" fill="#0f2a20" stroke="#7fd6a4"/><line x1="170" y1="40" x2="154" y2="80" stroke="#c8a84e88"/><line x1="170" y1="40" x2="186" y2="80" stroke="#c8a84e88"/></g></svg>
+      <div style="display:flex;justify-content:space-between;width:100%;font:700 15px Cinzel"><span class="dn">${euro(g)}</span><span class="up">${euro(r)}</span></div>
+      <div class="diff ${gap<.1?'up':'dn'}">${sgnE(diff)}<small>${gap<.1?'✓ équilibré (moins de 10 % d\'écart)':diff>0?'tu reçois plus que tu ne donnes':'tu donnes plus que tu ne reçois'}</small></div>
+      <p style="font-size:11.5px;color:var(--r5);text-align:center">Prix Cardmarket du jour. Un échange enregistré ne touche pas à ta collection : applique-le quand il est fait.</p></div>
+    <section class="tside get"><h3>▼ Je reçois<small>${st.get.length} cartes · ses doubles / mes souhaits</small></h3><div class="tray">${st.get.map((c,k)=>tile(c,k,'r')).join('')}<div class="addt" data-addr>＋</div></div></section></div>`;
+}
+
+function d2(){
+  return `<div class="ph"><h2>Amis<small>${FRIENDS.length} listes d'amis</small></h2><span class="grow"></span><button class="btn">Importer la liste d'un ami…</button><button class="btn p">Exporter ma liste</button></div>
+  <div class="scroll"><div class="mine"><div class="medal3"><div><b>${DOUBLES.reduce((s,d)=>s+d.extra,0)}</b><small>Doubles</small></div></div><div class="medal3"><div><b>29</b><small>Souhaits</small></div></div>
+      <div class="box"><span class="cap" style="margin:0">Mon nom dans la liste</span><input value="Alex" style="height:34px;background:#0a1220;border:1px solid var(--r6);color:var(--r1);padding:0 10px;max-width:220px"><span class="cap" style="margin:0">Mes doubles · garder</span><div class="seg" style="max-width:220px"><button>1</button><button class="on">2</button><button>3</button><button>4</button></div></div>
+      <p style="font-size:12px;color:var(--r5);max-width:340px">Les listes s'échangent par fichier : chacun exporte ses doubles et ses souhaits. Rien n'est envoyé automatiquement.</p></div>
+    <div class="fr">${FRIENDS.map(f=>`<div class="fcard"><div class="hd">${av(f)}<div><b>${esc(f.name)}</b><small>liste mise à jour il y a ${f.updated} j</small></div><span style="flex:1"></span><button class="btn sm p" data-goto="0">Préparer un échange</button></div>
+      <div class="match2"><div><h6 class="up">Tu as en double, ${esc(f.name)} cherche · ${f.wants.length}</h6><div class="minis">${f.wants.slice(0,6).map(x=>card(x.r.c,{z:reg(x.r),extra:`<span class="hexq">+${x.extra}</span>`})).join('')||'<span style="color:var(--r5);font-size:12px">Rien pour l\'instant.</span>'}</div></div>
+        <div><h6 class="dn">${esc(f.name)} a en double, tu cherches · ${f.has.length}</h6><div class="minis">${f.has.slice(0,6).map(c=>card(c,{z:reg(c)})).join('')||'<span style="color:var(--r5);font-size:12px">Rien pour l\'instant.</span>'}</div></div></div>
+      <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:12.5px;color:var(--r4)"><span>Valeur possible : <b class="up">${euro(f.wants.reduce((s,x)=>s+(x.r.unit||0),0))}</b> ↔ <b class="dn">${euro(f.has.reduce((s,c)=>s+priceOf(c),0))}</b></span><a style="color:var(--g4);cursor:pointer">Voir toute sa liste ›</a></div></div>`).join('')}</div></div>`;
+}
+on('data-goto',v=>{DESIGN=+v;document.querySelectorAll('#nav button').forEach((x,k)=>x.setAttribute('aria-pressed',k===DESIGN));R();});
+
+function d3(){
+  const rows=TRADES.map(t=>{const gv=t.give.reduce((s,c)=>s+vOf(c),0),rv=t.get.reduce((s,c)=>s+priceOf(c),0);return {...t,gv,rv};});
+  const tot=rows.reduce((s,t)=>s+t.rv-t.gv,0);
+  return `<div class="ph"><h2>Échanges<small>${TRADES.length} échanges enregistrés</small></h2><span class="grow"></span><span class="chip ${tot>=0?'ok':'bad'}">Bilan aujourd'hui : ${sgnE(tot)}</span><button class="btn">Partager mes doubles</button><button class="btn p" data-goto="0">＋ Nouvel échange</button></div>
+  <div class="scroll"><div class="ledger">${rows.map(t=>`<div class="trade"><div style="display:flex;gap:10px;align-items:center">${av(t.p,38)}<h5>${esc(t.p.name)}<small>Échange du ${dshort(dateOf(t.day))}</small></h5></div>
+      <div class="side give">${t.give.map(c=>card(c,{z:reg(c)})).join('')}</div><div class="arrow">⇄</div><div class="side">${t.get.map(c=>card(c,{z:reg(c)})).join('')}</div>
+      <div class="val">Donné ${euro(t.gv)} · reçu ${euro(t.rv)}<b class="${chgC(t.rv-t.gv)}">${sgnE(t.rv-t.gv)}</b>${t.applied?'<span class="chip ok">✓ appliqué à la collection</span>':'<button class="btn sm p" data-toast="Collection mise à jour">Appliquer à ma collection</button>'}</div></div>`).join('')}
+    <p style="font-size:12px;color:var(--r5)">Valeurs au prix d'aujourd'hui ; un échange appliqué garde aussi les valeurs figées au moment de l'échange (dans son détail).</p></div></div>`;
+}
+
+mount({part:'echanges',title:'Échanges et amis',
+  intro:'Trois propositions pour <b>Échanges et amis</b>. Elles gardent : calculateur « je donne / je reçois » au prix Cardmarket (équilibré sous 10 %), enregistrer un échange puis l\'appliquer à la collection, mes doubles (nombre à garder), listes d\'amis par fichier (export / import), correspondances doubles ↔ souhaits, historique.',
+  designs:[
+    {label:'Table d\'échange',sub:'je donne ⇄ je reçois',render:d1,notes:`<h3>1 · Table d'échange</h3><p class="tag">Le calculateur en grand.</p><ul><li>Deux plateaux de cartes : <b>Je donne</b> (mes doubles) et <b>Je reçois</b>, ＋ pour ajouter, × pour retirer, prix sur chaque carte.</li><li>Au centre, une <b>balance</b> qui penche selon la valeur, la différence en €, et « ✓ équilibré » sous 10 % d'écart.</li><li>Personne choisie en haut, « Enregistrer l'échange ».</li></ul><p class="try">Essayez : ＋ et × des deux côtés.</p>`},
+    {label:'Listes d\'amis',sub:'qui peut m\'aider, qui j\'aide',render:d2,notes:`<h3>2 · Listes d'amis</h3><p class="tag">Les correspondances d'abord.</p><ul><li>En haut : mes doubles, mes souhaits, mon nom, combien j'en garde, export / import.</li><li>Une fiche par ami : <b>ce que j'ai en double et qu'il cherche</b>, <b>ce qu'il a en double et que je cherche</b>, en vraies cartes, avec la valeur possible.</li><li>« Préparer un échange » ouvre la table pré-remplie.</li></ul>`},
+    {label:'Historique',sub:'le registre des échanges',render:d3,notes:`<h3>3 · Historique</h3><p class="tag">Le registre des échanges passés.</p><ul><li>Une ligne par échange : personne, date, cartes données ⇄ reçues, valeurs et différence.</li><li>« Appliquer à ma collection » pour ceux pas encore appliqués.</li><li>Bilan global d'aujourd'hui en haut.</li></ul>`},
+  ]});
+</script></body></html>

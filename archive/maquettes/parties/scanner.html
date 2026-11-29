@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Scanner</title>
+<link rel="stylesheet" href="../rift-theme.css"><link rel="stylesheet" href="shell.css">
+<style>
+.ai{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ok)}
+.ai i{width:9px;height:10px;clip-path:var(--hex);background:var(--ok);box-shadow:0 0 8px var(--ok);animation:blinkai 1.6s infinite}
+@keyframes blinkai{50%{opacity:.4}}
+/* 1 · Webcam + file */
+.wc{display:grid;grid-template-columns:minmax(0,1fr) 400px;flex:1;min-height:0}
+.cam{position:relative;background:#05080f;display:flex;flex-direction:column}
+.cam .view{flex:1;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 45%,#2a2418,#0a0b0e 75%)}
+.cam .view .table{position:absolute;inset:0;background:repeating-linear-gradient(115deg,#2a2015 0 18px,#241b12 18px 36px);opacity:.5}
+.cam .view .held{position:absolute;left:50%;top:48%;width:220px;transform:translate(-50%,-50%) rotate(-3deg);box-shadow:0 20px 40px #000c}
+.cam .frame{position:absolute;left:50%;top:48%;width:260px;aspect-ratio:744/1039;transform:translate(-50%,-50%)}
+.cam .frame:before,.cam .frame:after{content:"";position:absolute;width:40px;height:40px;border:3px solid var(--g4);filter:drop-shadow(0 0 6px var(--g4))}
+.cam .frame:before{left:-6px;top:-6px;border-right:0;border-bottom:0}.cam .frame:after{right:-6px;bottom:-6px;border-left:0;border-top:0}
+.cam .scanline{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--g4),transparent);box-shadow:0 0 12px var(--g4);animation:sl 2.2s ease-in-out infinite}
+@keyframes sl{0%,100%{top:4%}50%{top:94%}}
+.cam .found{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);background:#0f2a20ee;border:1px solid #7fd6a4;color:var(--ok);padding:8px 16px;font-weight:700;font-size:14px;clip-path:var(--cut);white-space:nowrap}
+.cam .bar{display:flex;gap:10px;align-items:center;padding:12px 18px;border-top:1px solid #2a3a5588;background:#0a1220}
+.queue{border-left:1px solid #c8a84e33;background:#0b1322;display:flex;flex-direction:column;min-height:0}
+.queue .hd{padding:14px 16px;border-bottom:1px solid #2a3a5588}
+.queue .hd h3{font:700 18px Cinzel;color:var(--r1);display:flex;align-items:baseline;gap:8px}
+.queue .hd h3 small{font:400 12px "Source Sans 3";color:var(--r5)}
+.qi{display:grid;grid-template-columns:22px 52px minmax(0,1fr);gap:10px;padding:10px 14px;border-bottom:1px solid #2a3a5544;align-items:start}
+.qi .c{width:52px}
+.qi b{font:700 13.5px Cinzel;color:var(--r1);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qi small{font-size:11.5px;color:var(--r5)}
+.qi .opts{display:flex;gap:4px;margin-top:6px;flex-wrap:wrap}
+.qi .opts button{height:24px;padding:0 7px;border:1px solid var(--r6);font-size:11px;font-weight:700;color:var(--r4)}
+.qi .opts button.on{border-color:var(--g4);color:var(--g4);background:#c8a84e14}
+.qi .opts .stp{display:flex;align-items:center;gap:2px;margin-left:auto}
+.qi .opts .stp span{min-width:18px;text-align:center;color:var(--g4);font-weight:700;font-size:12px}
+.qi.unsure{background:linear-gradient(90deg,#3a2a1033,transparent)}
+.queue .ft{margin-top:auto;padding:12px 14px;border-top:1px solid #c8a84e55;display:flex;flex-direction:column;gap:8px;background:linear-gradient(180deg,#111c2ef5,#0a1220)}
+/* 2 · Photos */
+.ph2{display:grid;grid-template-columns:minmax(0,1fr) 360px;flex:1;min-height:0}
+.dropz{margin:18px 22px 0;border:2px dashed #c8a84e66;background:#0b132288;padding:18px;display:flex;align-items:center;gap:18px}
+.dropz .big{width:64px;height:72px;clip-path:var(--hex);background:#c8a84e22;display:grid;place-items:center;font-size:28px;color:var(--g4)}
+.photos{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;padding:18px 22px 26px}
+.photo{position:relative;border:1px solid #2a3a55;background:#141414;aspect-ratio:4/3;overflow:hidden}
+.photo .bgp{position:absolute;inset:0;background:repeating-linear-gradient(115deg,#2a2015 0 18px,#241b12 18px 36px)}
+.photo .pc{position:absolute;width:23%;box-shadow:0 8px 14px #000a}
+.photo .box{position:absolute;border:2px solid var(--ok);box-shadow:0 0 10px #7fd6a488;pointer-events:none}
+.photo .box.q{border-color:#ffb84d;box-shadow:0 0 10px #ffb84d88}
+.photo .box span{position:absolute;left:-2px;top:-20px;background:var(--ok);color:#06241a;font:800 10px "Source Sans 3";padding:1px 5px;white-space:nowrap}
+.photo .box.q span{background:#ffb84d}
+.photo .cap2{position:absolute;left:0;right:0;bottom:0;padding:6px 10px;background:#0a1220e6;display:flex;justify-content:space-between;font-size:12px;color:var(--r3)}
+.res{border-left:1px solid #c8a84e33;background:#0b1322;display:flex;flex-direction:column;min-height:0}
+/* 3 · Pile de session */
+.pile{display:grid;grid-template-columns:minmax(0,1fr) 330px;flex:1;min-height:0}
+.stage{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:radial-gradient(420px 360px at 50% 45%,color-mix(in srgb,var(--dc) 26%,transparent),transparent 70%)}
+.stack{position:relative;width:250px;aspect-ratio:744/1039}
+.stack .c{position:absolute;inset:0}
+.stack .c:nth-child(1){transform:rotate(-8deg) translate(-26px,8px);filter:brightness(.5)}
+.stack .c:nth-child(2){transform:rotate(5deg) translate(22px,4px);filter:brightness(.65)}
+.stack .c:nth-child(3){box-shadow:0 30px 60px #000d,0 0 50px color-mix(in srgb,var(--dc) 50%,transparent);animation:land .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes land{from{transform:translateY(-60px) scale(1.15);opacity:0}}
+.stage .nm{text-align:center}
+.stage .nm b{font:700 24px Cinzel;color:var(--r1);display:block}
+.stage .nm small{font-size:13px;color:var(--r4)}
+.stage .acts{display:flex;gap:8px}
+.counters{display:flex;gap:12px}
+.strip{display:flex;gap:6px;padding:10px 20px;border-top:1px solid #2a3a5588;overflow-x:auto;scrollbar-width:none;background:#0a1220}
+.strip img{width:46px;border-radius:3px;cursor:zoom-in}
+.sside{border-left:1px solid #c8a84e33;background:#0b1322;padding:16px;display:flex;flex-direction:column;gap:14px;overflow:auto;scrollbar-width:none}
+.optrow{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--r3)}
+.optrow span{flex:1}
+.lng{display:flex;gap:8px}
+.lng button{width:54px;height:60px;clip-path:var(--hex);background:#2a3a55;display:grid;place-items:center;font:700 15px Cinzel;color:var(--r3)}
+.lng button.on{background:linear-gradient(160deg,var(--g4),var(--g6));color:var(--r9)}
+/* 4 · Grille */
+.gr{display:grid;grid-template-columns:minmax(0,1fr) 360px;flex:1;min-height:0}
+.gview{position:relative;flex:1;overflow:hidden;background:radial-gradient(circle at 50% 45%,#2a2418,#0a0b0e 75%);display:grid;place-items:center}
+.gview .tbl{position:absolute;inset:0;background:repeating-linear-gradient(115deg,#2a2015 0 18px,#241b12 18px 36px);opacity:.5}
+.page9{position:relative;display:grid;gap:8px;padding:14px;background:linear-gradient(160deg,#1b2638,#121a28);border-radius:6px;box-shadow:0 26px 50px #000c;transform:rotate(-1.5deg)}
+.page9 .slot{position:relative;width:92px}
+.page9 .slot .c{width:100%}
+.page9 .slot.empty .c{visibility:hidden}
+.page9 .slot.empty:after{content:"";position:absolute;inset:0;border:1px dashed #ffffff22;border-radius:6px}
+.page9 .slot .mark{position:absolute;inset:-4px;border:2px solid transparent;border-radius:8px;z-index:3;pointer-events:none}
+.page9 .slot.ok .mark{border-color:var(--ok);box-shadow:0 0 12px #7fd6a488}
+.page9 .slot.wait .mark{border-color:#ffb84d;border-style:dashed;animation:blinkai 1s infinite}
+.page9 .slot.miss .mark{border-color:var(--dn);border-style:dashed}
+.page9 .slot .tag{position:absolute;left:-4px;top:-20px;z-index:4;font:800 9.5px "Source Sans 3";padding:1px 5px;white-space:nowrap;max-width:100px;overflow:hidden;text-overflow:ellipsis}
+.page9 .slot.ok .tag{background:var(--ok);color:#06241a}.page9 .slot.wait .tag{background:#ffb84d;color:#2a1a04}.page9 .slot.miss .tag{background:var(--dn);color:#2a0b08}
+.gview .hud{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);padding:9px 16px;font-weight:800;font-size:14px;clip-path:var(--cut);white-space:nowrap;z-index:5}
+.gview .hud.ok{background:#0f2a20ee;border:1px solid #7fd6a4;color:var(--ok)}
+.gview .hud.wait{background:#3a2a10ee;border:1px solid #ffb84d;color:#ffb84d}
+.gview .lines{position:absolute;inset:0;pointer-events:none;z-index:2}
+.gside{border-left:1px solid #c8a84e33;background:#0b1322;padding:16px;display:flex;flex-direction:column;gap:14px;overflow:auto;scrollbar-width:none}
+.dmode{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dmode button{border:1px solid var(--r6);background:#0a1220aa;padding:10px;text-align:left;font-size:12px;color:var(--r4);line-height:1.35}
+.dmode button b{display:block;font:700 14px Cinzel;color:var(--r1);margin-bottom:3px}
+.dmode button.on{border-color:var(--g4);background:#c8a84e14}
+.dmode button.on b{color:var(--g4)}
+.rc{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;font-size:13px;color:var(--r3)}
+.stp3{display:flex;align-items:center;gap:6px}
+.stp3 button{width:34px;height:38px;clip-path:var(--hex);background:#c8a84e22;color:var(--g4);font-size:18px;font-weight:800}
+.stp3 b{width:44px;height:50px;clip-path:var(--hex);background:linear-gradient(160deg,var(--g4),var(--g6));display:grid;place-items:center;font:700 22px Cinzel;color:var(--r9)}
+.presets{display:flex;gap:6px;flex-wrap:wrap}
+.presets button{height:30px;padding:0 10px;border:1px solid var(--r6);font-size:12px;font-weight:700;color:var(--r4)}
+.presets button.on{border-color:var(--g4);color:var(--g4);background:#c8a84e14}
+.expect{border:1px solid #c8a84e55;background:linear-gradient(180deg,#152238,#0d1626);padding:12px 14px;display:flex;align-items:center;gap:12px}
+.expect .n{width:54px;height:62px;clip-path:var(--hex);background:linear-gradient(160deg,var(--g4),var(--g6));display:grid;place-items:center;font:700 24px Cinzel;color:var(--r9);flex-shrink:0}
+.expect p{font-size:12.5px;color:var(--r4);line-height:1.45}.expect p b{color:var(--r1)}
+.prog{height:8px;background:#18263c;position:relative}.prog i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--g6),var(--ok));transition:width .3s}
+.mini9{display:grid;gap:4px}
+.mini9 i{aspect-ratio:744/1039;border:1px solid #2a3a55;background:#0a1220;display:grid;place-items:center;font:700 9px "Source Sans 3";color:var(--r5);font-style:normal}
+.mini9 i.ok{background:#0f2a20;border-color:#7fd6a466;color:var(--ok)}.mini9 i.wait{border-color:#ffb84d;color:#ffb84d}.mini9 i.miss{border-color:#ff8a8066;color:var(--dn)}
+</style></head><body>
+<script src="../cards-sample.js"></script><script src="shell.js"></script>
+<script>
+const QUEUE=[BYV[3],BYV[9],ROWS[20],ROWS[44],ROWS[71],ROWS[90],ROWS[130]].map((r,k)=>({c:r.c,lang:k%3===1?'FR':'EN',foil:k===2,q:1+(k===3),unsure:k===4,on:true}));
+const st={mode:'webcam',lang:'EN',sess:[ROWS[12],ROWS[33],ROWS[57],ROWS[80],ROWS[101],BYV[7],BYV[2]].map(r=>r.c),hands:true,auto:true};
+const boxSel=`<select class="sel" style="width:100%">${BOXES.map(b=>`<option>${esc(b.name)}</option>`).join('')}<option selected>Aucun emplacement</option></select>`;
+const qItem=(x,k)=>`<div class="qi ${x.unsure?'unsure':''}"><input type="checkbox" ${x.on?'checked':''}>${card(x.c,{z:reg(x.c)})}<div><b>${esc(x.c.n)}</b><small>${esc(x.c.s)} · ${esc(x.c.no.split('/')[0].split('-').pop())} ${rarIco(x.c.r,'sm')} ${x.unsure?'<span style="color:#ffb84d">· pas sûr — <a style="color:var(--g4);cursor:pointer">laquelle ?</a></span>':'· reconnue'}</small>
+  <div class="opts">${['EN','FR','CN'].map(l=>`<button class="${x.lang===l?'on':''}">${l}</button>`).join('')}<button class="${x.foil?'on':''}">✦ Foil</button><button>NM</button><span class="stp"><button>−</button><span>${x.q}</span><button>＋</button></span></div></div></div>`;
+const qFoot=()=>`<div class="ft"><div class="cap" style="margin:0">Ranger dans</div>${boxSel}<button class="btn p" style="justify-content:center;height:44px" data-toast="✓ ${QUEUE.length} cartes ajoutées à la collection">Tout ajouter à la collection (${QUEUE.reduce((s,x)=>s+x.q,0)})</button><button class="btn sm" style="justify-content:center">Vider la liste</button></div>`;
+
+function d1(){
+  const held=BYV[3].c;
+  return `<div class="ph"><h2>Scanner<small>webcam</small></h2><span class="ai"><i></i>IA prête</span><span class="grow"></span><div class="seg"><button class="on">Webcam</button><button>Photos</button><button>Grille</button></div><div class="seg">${['EN','FR','CN'].map(l=>`<button class="${st.lang===l?'on':''}" data-lang="${l}">${l}</button>`).join('')}</div></div>
+  <div class="wc"><div class="cam"><div class="view"><div class="table"></div><div class="held">${card(held,{big:true})}</div><div class="frame"><div class="scanline"></div></div><div class="found">✓ ${esc(held.n)} · ${euro(priceOf(held))}</div></div>
+      <div class="bar"><button class="btn">Arrêter la webcam</button><span class="optrow" style="flex:0 0 auto">Scan automatique <span class="toggle ${st.auto?'on':''}" data-tg="auto"></span></span><span class="optrow" style="flex:0 0 auto">Mains libres <span class="toggle ${st.hands?'on':''}" data-tg="hands"></span></span><span style="flex:1"></span><button class="btn">Carte non reconnue ? La chercher</button></div></div>
+    <aside class="queue"><div class="hd"><h3>À ajouter<small>${QUEUE.length} cartes · décoche celles à ne pas ajouter</small></h3></div><div class="scroll">${QUEUE.map(qItem).join('')}</div>${qFoot()}</aside></div>`;
+}
+on('data-lang',v=>{st.lang=v;R();});on('data-tg',v=>{st[v]=!st[v];R();});
+
+function d2(){
+  const ph=[[BYV[1],BYV[5],ROWS[30]],[ROWS[50],ROWS[66],ROWS[77],ROWS[88],ROWS[99],ROWS[111]],[BYV[11]],[ROWS[140],ROWS[150]]];
+  const pos=[[8,12],[38,10],[68,14],[8,52],[38,50],[68,54]];
+  return `<div class="ph"><h2>Scanner<small>photos</small></h2><span class="ai"><i></i>IA prête</span><span class="grow"></span><div class="seg"><button>Webcam</button><button class="on">Photos</button><button>Grille</button></div><button class="btn p" data-toast="Analyse de 4 photos…">Tout analyser et ajouter (4)</button></div>
+  <div class="ph2"><div class="scroll"><div class="dropz"><span class="big">⇪</span><div><b style="font:700 16px Cinzel;color:var(--r1)">Glisse tes photos ici</b><p style="font-size:12.5px;color:var(--r4)">Une ou plusieurs photos, avec une ou plusieurs cartes sur chacune (une page de classeur aussi).</p></div><span style="flex:1"></span><button class="btn">Choisir des photos</button></div>
+      <div class="photos">${ph.map((cs,k)=>`<div class="photo"><div class="bgp"></div>${cs.map((r,i)=>{const [x,y]=pos[i];return `<div class="pc" style="left:${x+3}%;top:${y}%;transform:rotate(${(mixh(r.c.id)%9)-4}deg)">${card(r.c,{z:reg(r)})}</div><div class="box ${k===1&&i===4?'q':''}" style="left:${x+2}%;top:${y-1.5}%;width:25%;height:${cs.length>3?'44%':'46%'}"><span>${k===1&&i===4?'? pas sûr':esc(r.c.n.split(',')[0])}</span></div>`;}).join('')}<div class="cap2"><span>photo_${k+1}.jpg</span><span>${k===3?'<span style="color:var(--g4)">à analyser</span>':`<span class="up">${cs.length} reconnue${cs.length>1?'s':''}</span>`}</span></div></div>`).join('')}</div></div>
+    <aside class="res queue"><div class="hd"><h3>À ajouter<small>${QUEUE.length} cartes</small></h3></div><div class="scroll">${QUEUE.map(qItem).join('')}</div>${qFoot()}</aside></div>`;
+}
+
+function d3(){
+  const last=st.sess[st.sess.length-1], prev=st.sess.slice(-3);
+  const v=st.sess.reduce((s,c)=>s+priceOf(c),0);
+  return `<div class="ph"><h2>Scanner<small>session en cours</small></h2><span class="ai"><i></i>IA prête · webcam</span><span class="grow"></span><div class="counters"><div class="kpi"><small>Cette session</small><b>${st.sess.length} cartes</b></div><div class="kpi"><small>Valeur ajoutée</small><b class="up">+${euro(v)}</b></div><div class="kpi"><small>Justes du 1er coup</small><b>97 %</b></div></div></div>
+  <div class="pile"><div style="display:flex;flex-direction:column;min-height:0"><div class="stage" style="flex:1;--dc:${dc(last)}"><div class="stack">${prev.map(c=>card(c,{big:true})).join('')}</div>
+      <div class="nm"><b>${esc(last.n)}</b><small>${esc(last.sn)} · ${esc(last.no)} · ${euro(priceOf(last))} ${OWNED.has(last.id)?`· tu en as ${OWNED.get(last.id).n}`:'· <span class="up">nouvelle !</span>'}</small></div>
+      <div class="acts"><button class="btn">Pas la bonne carte</button><button class="btn">✦ Foil</button><button class="btn">FR</button><button class="btn p" data-next>Scanner la suivante ▶</button></div></div>
+    <div class="strip">${st.sess.slice().reverse().map(c=>`<img src="${T}${c.id}.webp" data-z="${reg(c)}" title="${esc(c.n)}">`).join('')}</div></div>
+    <aside class="sside"><div><div class="cap">Langue des cartes</div><div class="lng">${['EN','FR','CN'].map(l=>`<button class="${st.lang===l?'on':''}" data-lang="${l}">${l}</button>`).join('')}</div></div>
+      <div class="optrow"><span>Scan automatique</span><span class="toggle ${st.auto?'on':''}" data-tg="auto"></span></div>
+      <div class="optrow"><span>Mains libres (la carte suivante se scanne seule)</span><span class="toggle ${st.hands?'on':''}" data-tg="hands"></span></div>
+      <div class="optrow"><span>Sons du scan</span><span class="toggle on"></span></div>
+      <div><div class="cap">Ranger les cartes scannées dans</div>${boxSel}</div>
+      <div class="panel"><div class="cap">Session</div><div style="font-size:13px;color:var(--r4);line-height:1.7">${st.sess.length} reconnues · 1 corrigée · 0 annulée<br>dont <b class="up">${st.sess.filter(c=>!OWNED.has(c.id)).length||2} nouvelles cartes</b></div></div>
+      <button class="btn p" style="justify-content:center;height:44px" data-toast="✓ Session ajoutée à la collection">Terminer et ajouter (${st.sess.length})</button><button class="btn sm" style="justify-content:center">Ajouter une carte à la main</button></aside></div>`;
+}
+on('data-next',()=>{const c=ROWS[(mixh(String(st.sess.length))%ROWS.length)].c;st.sess.push(c);R();});
+
+/* ---------- 4 · Grille ---------- */
+const GCARDS=[BYV[6],ROWS[15],ROWS[28],BYV[14],ROWS[47],ROWS[63],ROWS[82],ROWS[97],BYV[21],ROWS[118],ROWS[136],ROWS[152],ROWS[160],ROWS[171],ROWS[180],ROWS[190]].map(r=>r.c);
+Object.assign(st,{gMode:'manual',rows:3,cols:3,hole:true,gStep:0});
+let gTimer=null;
+const cellName=i=>`L${Math.floor(i/st.cols)+1}·C${i%st.cols+1}`;
+function gridState(){
+  const n=st.rows*st.cols, holeAt=st.hole?Math.min(n-1,Math.floor(n*0.75)):-1;
+  const present=[...Array(n).keys()].filter(i=>i!==holeAt);
+  const order=st.gMode==='auto'?present:[...Array(n).keys()];
+  const done=order.slice(0,st.gStep);
+  const finished=st.gStep>=order.length;
+  const ok=st.gMode==='auto'?finished:(finished&&holeAt<0);
+  const blocked=st.gMode==='manual'&&finished&&holeAt>=0;
+  return {n,holeAt,present,order,done:new Set(done),finished,ok,blocked};
+}
+function d4(){
+  const g=gridState(), sz=Math.max(58,Math.min(96,Math.floor(560/Math.max(st.cols,st.rows*0.9))));
+  const slots=[...Array(g.n).keys()].map(i=>{const empty=i===g.holeAt, c=GCARDS[i%GCARDS.length];
+    let cls='';if(g.done.has(i))cls=empty?'miss':'ok';else if(st.gMode==='manual'&&!g.finished&&i===g.order[st.gStep])cls='wait';else if(st.gMode==='manual'&&g.finished&&empty)cls='miss';
+    if(st.gMode==='auto'&&empty)cls='';
+    const tag=cls==='ok'?esc(c.n.split(',')[0]):cls==='miss'?`${cellName(i)} : vide`:cls==='wait'?'recherche…':'';
+    return `<div class="slot ${empty?'empty':''} ${cls}" style="width:${sz}px">${card(c)}<span class="mark"></span>${tag?`<span class="tag">${tag}</span>`:''}</div>`;}).join('');
+  const foundN=[...g.done].filter(i=>i!==g.holeAt).length, want=st.gMode==='auto'?g.present.length:g.n;
+  const hud=g.ok?`<div class="hud ok">✓ ${foundN} carte${foundN>1?'s':''} ${st.gMode==='auto'?'repérées':'trouvées sur '+g.n} — photo prise</div>`
+    :g.blocked?`<div class="hud wait">${foundN} / ${g.n} — il manque une carte en ${cellName(g.holeAt)} : le scan attend</div>`
+    :`<div class="hud wait">Recherche… ${foundN}${st.gMode==='manual'?' / '+g.n:''}</div>`;
+  const list=[...g.done].filter(i=>i!==g.holeAt).map(i=>{const c=GCARDS[i%GCARDS.length];return `<div style="display:grid;grid-template-columns:46px 36px 1fr auto;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid #2a3a5544;font-size:12.5px"><span class="chip" style="height:22px;padding:0 5px;font-size:10.5px">${cellName(i)}</span>${thumb(c,reg(c))}<span style="color:var(--r1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(c.n)}</span><span style="color:var(--g4);font-weight:700">${euro(priceOf(c))}</span></div>`;}).join('');
+  return `<div class="ph"><h2>Scanner<small>grille · page de classeur ou plusieurs cartes</small></h2><span class="ai"><i></i>IA prête</span><span class="grow"></span><div class="seg"><button>Webcam</button><button>Photos</button><button class="on">Grille</button></div><div class="seg">${['EN','FR','CN'].map(l=>`<button class="${st.lang===l?'on':''}" data-lang="${l}">${l}</button>`).join('')}</div></div>
+  <div class="gr"><div style="display:flex;flex-direction:column;min-height:0"><div class="gview"><div class="tbl"></div><div class="page9" style="grid-template-columns:repeat(${st.cols},auto)">${slots}</div>${hud}</div>
+      <div class="cam" style="flex:0"><div class="bar"><span class="optrow" style="flex:0 0 auto">Simuler une pochette vide <span class="toggle ${st.hole?'on':''}" data-hole></span></span><span style="flex:1"></span><button class="btn" data-regrid>⟳ Rescanner la page</button>${g.blocked?'<button class="btn" data-gmode="auto">Passer en auto pour cette page</button>':''}<button class="btn p" ${g.ok?'':'disabled style="opacity:.4;cursor:not-allowed"'} data-toast="✓ ${foundN} cartes ajoutées à la liste">Ajouter les ${foundN} cartes</button></div></div></div>
+    <aside class="gside"><div><div class="cap">Détection des cartes</div><div class="dmode"><button class="${st.gMode==='auto'?'on':''}" data-gmode="auto"><b>Auto</b>La caméra repère toutes les cartes qu'elle trouve, quel que soit leur nombre.</button><button class="${st.gMode==='manual'?'on':''}" data-gmode="manual"><b>Lignes × colonnes</b>Tu indiques la grille : le scan ne part que quand il a trouvé <u>toutes</u> les cartes.</button></div></div>
+      ${st.gMode==='manual'?`<div><div class="cap">Grille attendue</div><div class="rc">Lignes<div class="stp3"><button data-rows="-1">−</button><b>${st.rows}</b><button data-rows="1">＋</button></div></div><div class="rc" style="margin-top:8px">Colonnes<div class="stp3"><button data-cols="-1">−</button><b>${st.cols}</b><button data-cols="1">＋</button></div></div>
+        <div class="presets" style="margin-top:10px">${[[3,3,'Classeur 3 × 3'],[3,4,'3 × 4'],[2,2,'2 × 2'],[2,4,'2 × 4'],[1,5,'1 × 5']].map(([r,c,l])=>`<button class="${st.rows===r&&st.cols===c?'on':''}" data-preset="${r}|${c}">${l}</button>`).join('')}</div></div>
+        <div class="expect"><span class="n">${g.n}</span><p><b>${g.n} cartes attendues</b> (${st.rows} × ${st.cols}). Si une seule manque ou n'est pas reconnue, la photo n'est <b>pas prise</b> : remets la carte ou corrige la grille.</p></div>`
+      :`<div class="expect"><span class="n">${g.present.length}</span><p><b>${g.present.length} cartes repérées</b> sur la page. Les pochettes vides sont ignorées ; la photo est prise dès que toutes les cartes visibles sont reconnues.</p></div>`}
+      <div><div class="cap">Progression <small>${foundN} / ${want}</small></div><div class="prog"><i style="width:${want?foundN/want*100:0}%"></i></div>
+        <div class="mini9" style="grid-template-columns:repeat(${st.cols},1fr);margin-top:10px;max-width:${st.cols*44}px">${[...Array(g.n).keys()].map(i=>{const empty=i===g.holeAt;let cls=g.done.has(i)?(empty?'miss':'ok'):(st.gMode==='manual'&&!g.finished&&i===g.order[st.gStep]?'wait':(st.gMode==='manual'&&g.finished&&empty?'miss':''));if(st.gMode==='auto'&&empty)cls='';return `<i class="${cls}">${cls==='ok'?'✓':cls==='miss'?'✕':cls==='wait'?'…':''}</i>`;}).join('')}</div></div>
+      <div><div class="cap">Reconnues <small>dans l'ordre de la page</small></div>${list||'<p style="font-size:12.5px;color:var(--r5)">…</p>'}</div>
+      <div><div class="cap">Ranger dans</div>${boxSel}</div></aside></div>`;
+}
+function gridTick(){clearInterval(gTimer);if(DESIGN!==3)return;gTimer=setInterval(()=>{const g=gridState();if(g.finished||DESIGN!==3){clearInterval(gTimer);return;}st.gStep++;R();},380);}
+on('data-gmode',v=>{st.gMode=v;st.gStep=0;R();gridTick();});
+on('data-rows',v=>{st.rows=Math.max(1,Math.min(5,st.rows+ +v));st.gStep=0;R();gridTick();});
+on('data-cols',v=>{st.cols=Math.max(1,Math.min(6,st.cols+ +v));st.gStep=0;R();gridTick();});
+on('data-preset',v=>{const [r,c]=v.split('|');st.rows=+r;st.cols=+c;st.gStep=0;R();gridTick();});
+on('data-hole',()=>{st.hole=!st.hole;st.gStep=0;R();gridTick();});
+on('data-regrid',()=>{st.gStep=0;R();gridTick();});
+document.addEventListener('click',e=>{if(e.target.closest('#nav button[data-d="3"]')){st.gStep=0;R();gridTick();}});
+
+mount({part:'scanner',title:'Scanner',
+  intro:'Trois propositions pour le <b>Scanner</b> PC. Elles gardent : IA (état), webcam / photos / grille, scan automatique, mains libres, langue des cartes, liste « À ajouter » (langue, état, foil, quantité, décocher), « Ranger dans », carte non reconnue → recherche, Tout ajouter.',
+  designs:[
+    {label:'Webcam et liste',sub:'la caméra + la file à valider',render:d1,notes:`<h3>1 · Webcam et liste</h3><p class="tag">Le flux actuel, dans le nouveau style.</p><ul><li>Grande vue caméra avec <b>cadre doré</b> et ligne de scan ; bandeau vert « ✓ carte reconnue · prix ».</li><li>À droite, la liste <b>À ajouter</b> : chaque carte avec EN/FR/CN, foil, état, quantité ; les cartes incertaines en orange avec « laquelle ? ».</li><li>Pied : Ranger dans + <b>Tout ajouter</b>.</li></ul>`},
+    {label:'Photos',sub:'déposer des photos, voir ce qui est reconnu',render:d2,notes:`<h3>2 · Photos</h3><p class="tag">Pour scanner une pile ou une page de classeur en photo.</p><ul><li>Zone de dépôt, puis chaque photo avec des <b>cadres verts</b> sur les cartes reconnues (orange si incertaine) et leur nom.</li><li>« à analyser » tant que ce n'est pas fait ; <b>Tout analyser et ajouter</b>.</li><li>Même liste À ajouter à droite.</li></ul>`},
+    {label:'Session',sub:'la dernière carte en grand',render:d3,notes:`<h3>3 · Session</h3><p class="tag">Pour scanner beaucoup, vite, en mains libres.</p><ul><li>La <b>dernière carte</b> se pose en grand sur la pile, avec son prix et « nouvelle ! » si tu ne l'avais pas.</li><li>Actions rapides : pas la bonne carte, foil, langue, suivante.</li><li>Compteurs de session (cartes, <b>valeur ajoutée</b>, justes du 1er coup) et bande des cartes scannées.</li><li>Réglages à droite : langue en hexagones, scan auto, mains libres, sons, ranger dans.</li></ul><p class="try">Essayez : « Scanner la suivante ».</p>`},
+    {label:'Grille',sub:'auto ou lignes × colonnes',render:d4,after:()=>{if(!gTimer)gridTick();},notes:`<h3>4 · Grille</h3><p class="tag">Pour scanner une page de classeur ou plusieurs cartes posées en grille.</p><ul><li>Deux modes de <b>détection</b> :<br>– <b>Auto</b> : la caméra repère toutes les cartes qu'elle trouve, les pochettes vides sont ignorées ;<br>– <b>Lignes × colonnes</b> : tu indiques la grille (steppers + raccourcis 3 × 3, 3 × 4, 2 × 2…) ; le scan <b>ne part que s'il trouve toutes les cartes attendues</b>.</li><li>Chaque emplacement est encadré : <b>vert</b> reconnu, <b>orange</b> en recherche, <b>rouge</b> vide ou non reconnu, avec sa position L·C.</li><li>S'il en manque une : « 8 / 9 — il manque une carte en L3·C1 : le scan attend », bouton Ajouter grisé, proposition de passer en auto.</li><li>À droite : progression, mini-grille, cartes reconnues dans l'ordre de la page avec leur prix, Ranger dans.</li></ul><p class="try">Essayez : la pochette vide on / off, 3 × 4, puis le mode Auto.</p>`},
+  ]});
+</script></body></html>

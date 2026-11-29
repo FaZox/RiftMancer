@@ -19,7 +19,7 @@ export const PUBLIC_EXCLUDED = [
   ['model/distractors/', 'images d’arrière-plan de licence inconnue'],
   ['model/manual-cards/', 'image d’une carte (Riot Games)'],
   ['docs/maquettes/', 'maquettes avec des captures de cartes'],
-  ['maquettes/', 'maquettes de design avec des images de cartes et de boosters'],
+  ['archive/maquettes/', 'maquettes de design archivées, avec des images de cartes et de boosters'],
   ['CLAUDE.md', 'notes de travail de Claude Code (privées)'],
 ];
 

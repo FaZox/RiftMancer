@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>RiftMancer — maquettes mobiles (validées)</title>
+<link rel="stylesheet" href="rift-theme.css">
+<style>
+body{padding:22px 26px 60px}
+.intro{max-width:1100px}
+.wall{display:flex;flex-wrap:wrap;gap:34px 28px;align-items:flex-start;margin-top:18px}
+.ph-wrap{display:flex;flex-direction:column;gap:10px;width:390px}
+.ph-wrap h3{font:700 15px Cinzel,Georgia,serif;color:var(--g4);letter-spacing:.04em}
+.ph-wrap p.d{font-size:12.5px;color:var(--r4);line-height:1.45;min-height:54px}
+.phone{position:relative;width:390px;height:844px;border-radius:46px;background:var(--r9);box-shadow:0 0 0 10px #1a1f2b,0 0 0 11px #3a4155,0 30px 60px #000c;overflow:hidden;display:flex;flex-direction:column}
+.sbar{height:44px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 28px;font:600 14px "Source Sans 3";color:var(--r1);position:relative;z-index:30}
+.sbar:after{content:"";position:absolute;left:50%;top:10px;width:110px;height:30px;border-radius:16px;background:#000;transform:translateX(-50%)}
+.scr{flex:1;overflow:auto;scrollbar-width:none;position:relative}
+.scr::-webkit-scrollbar{display:none}
+/* barre d'onglets mobile */
+.tabbar{flex-shrink:0;height:84px;padding:6px 6px 22px;display:grid;grid-template-columns:repeat(7,1fr);align-items:end;background:#070a12f2;border-top:1px solid #c8a84e33;position:relative;z-index:20}
+.tabbar a{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9.5px;color:var(--r5);font-weight:600;position:relative}
+.tabbar a svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8}
+.tabbar a .hx{width:34px;height:30px;display:grid;place-items:center;clip-path:var(--hex)}
+.tabbar a.on{color:var(--g4)}
+.tabbar a.on .hx{background:linear-gradient(160deg,#e8c97340,#a8893a22);box-shadow:inset 0 0 0 1px var(--g4)}
+.tabbar a.on:before{content:"";position:absolute;top:-8px;width:18px;height:3px;background:var(--g4);box-shadow:0 0 8px var(--g4);border-radius:2px}
+.tabbar .scanb{width:58px;height:64px;clip-path:var(--hex);background:linear-gradient(160deg,var(--g4),var(--g6));display:grid;place-items:center;color:var(--r9);margin-top:-26px;animation:pulse 2.6s ease-in-out infinite}
+.tabbar .scanb svg{width:24px;height:24px;stroke:var(--r9);stroke-width:2.2}
+/* en-tête d'écran */
+.mh{display:flex;align-items:center;gap:10px;padding:6px 18px 10px}
+.mh h2{font:700 24px Cinzel,Georgia,serif;color:var(--g4);letter-spacing:.04em}
+.mh .ib{margin-left:auto;width:38px;height:38px;border:1px solid var(--r6);display:grid;place-items:center;color:var(--r3);background:var(--r8)}
+.mh .ib svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.8}
+.mh .ib+.ib{margin-left:0}
+.back{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px 0 10px;border:1px solid #c8a84e77;background:#0a1220d9;color:var(--g4);font:700 13px "Source Sans 3";clip-path:var(--cut)}
+/* carte + effets (repris de la maquette PC) */
+.c{position:relative;aspect-ratio:744/1039;border-radius:6px}
+.c img{width:100%;height:100%;object-fit:cover;border-radius:6px;display:block}
+.c .q{top:-6px;right:-6px;min-width:22px;height:24px;font-size:10.5px}
+.ico{width:16px;height:16px;vertical-align:-3px;display:inline-block}
+.ico.sm{width:13px;height:13px}
+.ico.lg{width:22px;height:22px}
+.mask{display:inline-block;width:15px;height:15px;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;vertical-align:-3px}
+.en{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#f4f1ea;color:#0a1220;font:800 11px "Source Sans 3";vertical-align:-4px}
+.kw{display:inline-block;background:#c8a84e26;color:var(--g4);font-weight:700;font-size:.86em;padding:0 4px;border:1px solid #c8a84e55}
+/* 1 · Trésor mobile */
+.mhero{position:relative;padding:4px 18px 16px;display:grid;grid-template-columns:128px 1fr;gap:16px;align-items:center}
+.mhero:before{content:"";position:absolute;inset:-40px 0 0;background:radial-gradient(260px 200px at 22% 40%,#e8c97326,transparent 70%);pointer-events:none}
+.mhero .spot{position:relative}
+.mhero .spot .c{box-shadow:0 18px 30px #000c,0 0 30px #e8c97344}
+.mhero .rib{position:absolute;bottom:-10px;left:50%;transform:translateX(-50%);background:var(--g5);color:var(--r9);font:800 9px "Source Sans 3";letter-spacing:.1em;text-transform:uppercase;padding:2px 9px;clip-path:var(--cut);white-space:nowrap}
+.mhero .eb{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--g4)}
+.mhero h3{font:700 22px Cinzel,Georgia,serif;color:var(--r1);line-height:1.1;margin:3px 0 4px}
+.mhero p{font-size:12px;color:var(--r4)}
+.mhero p b{color:var(--ok)}
+.medals4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:0 14px 16px}
+.medal4{height:76px;clip-path:var(--hex);background:linear-gradient(160deg,#e8c97366,#a8893a22 40%,#111c2e 41%);display:grid;place-items:center;position:relative}
+.medal4:before{content:"";position:absolute;inset:2px;clip-path:var(--hex);background:linear-gradient(180deg,#18263c,#0d1626)}
+.medal4 div{position:relative;text-align:center}
+.medal4 b{display:block;font:700 16px Cinzel,Georgia,serif;color:var(--g4);line-height:1.1}
+.medal4.ok b{color:var(--ok)}
+.medal4 small{font-size:8.5px;color:var(--r4);letter-spacing:.06em;text-transform:uppercase}
+.sect{display:flex;align-items:center;gap:10px;padding:6px 18px 8px}
+.sect h4{font:700 16px Cinzel,Georgia,serif;color:var(--r1)}
+.sect h4 small{display:block;font:400 11.5px "Source Sans 3";color:var(--r5)}
+.sect .link{margin-left:auto;font-size:12px;color:var(--g4);font-weight:700}
+.vtall{margin-left:auto;height:34px;padding:0 14px;border:1px solid var(--g4);background:#c8a84e1a;color:var(--g4);font:800 13px "Source Sans 3";clip-path:var(--cut);white-space:nowrap}
+.hscroll{display:flex;gap:12px;overflow-x:auto;padding:4px 18px 16px;scrollbar-width:none;scroll-snap-type:x mandatory}
+.hscroll::-webkit-scrollbar{display:none}
+.hscroll>*{scroll-snap-align:start;flex-shrink:0}
+.mp{width:74px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.mp .hx{width:66px;height:76px;position:relative}
+.mp .shell{position:absolute;inset:0;clip-path:var(--hex);background:linear-gradient(160deg,var(--g4),var(--g6) 55%,#5a4520)}
+.mp .inner{position:absolute;inset:2px;clip-path:var(--hex);background:#0b1322;overflow:hidden}
+.mp .fill{position:absolute;left:-30%;right:-30%;bottom:0;background:linear-gradient(180deg,#e8c973d9,#a8893aa6)}
+.mp .fill:before{content:"";position:absolute;left:0;right:0;top:-6px;height:12px;background:radial-gradient(ellipse 12px 6px at 12px 6px,#e8c973d9 98%,transparent) repeat-x;background-size:24px 12px;animation:wave 2.4s linear infinite}
+.mp .art{position:absolute;inset:2px;clip-path:var(--hex);background-size:cover;background-position:center 28%;opacity:.28;mix-blend-mode:luminosity}
+.mp .pct{position:absolute;inset:0;display:grid;place-items:center;font:700 16px Cinzel,Georgia,serif;color:var(--r1);text-shadow:0 1px 4px #000}
+.mp b{font-size:10.5px;color:var(--r3);white-space:nowrap}
+.mp small{font-size:9.5px;color:var(--r5);margin-top:-3px}
+.mp.done .shell{animation:glow 2s ease-in-out infinite}
+.spark{margin:0 18px 16px;border:1px solid #c8a84e33;background:#0a1220aa;padding:10px 12px;display:flex;align-items:center;gap:12px}
+.spark small{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--r5);display:block}
+.spark b{font:700 16px Cinzel,Georgia,serif;color:var(--ok)}
+.spark svg{flex:1;height:36px}
+.shelfrow .c{width:96px}
+.ringm{width:44px;height:44px;position:relative;flex-shrink:0}
+.ringm svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ringm span{position:absolute;inset:0;display:grid;place-items:center;font:800 11.5px "Source Sans 3";color:var(--g4)}
+.packm{height:42px;transform:rotate(-8deg);filter:drop-shadow(0 3px 5px #000a)}
+.searchm{margin:0 18px 14px;height:44px;border:1px solid #c8a84e66;background:#0a1220;display:flex;align-items:center;gap:10px;padding:0 14px;color:var(--r5);font-size:14px;clip-path:var(--cut)}
+.searchm svg{width:18px;height:18px;stroke:var(--g4);fill:none;stroke-width:2}
+/* 2 · Extension mobile */
+.ahm{position:relative;padding:8px 18px 16px;overflow:hidden}
+.ahm:before{content:"";position:absolute;inset:0;background:var(--set-art) center 25%/cover;opacity:.18;filter:blur(2px);mask:linear-gradient(180deg,#000,transparent)}
+.ahm>*{position:relative}
+.ahm .row{display:grid;grid-template-columns:92px 1fr 86px;gap:12px;align-items:center;margin-top:12px}
+.ahm .pack{width:92px;transform:rotate(-7deg);filter:drop-shadow(0 12px 16px #000c);animation:floatB 5s ease-in-out infinite}
+.ahm .eb{font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--g4)}
+.ahm h2{font:700 26px Cinzel,Georgia,serif;color:var(--r1);line-height:1.05}
+.ahm .facts{font-size:11.5px;color:var(--r4);margin-top:4px;line-height:1.5}
+.ahm .facts b{color:var(--r1)}.ahm .facts .ok{color:var(--ok)}
+.bp{width:86px;height:98px;position:relative}
+.bp .shell{position:absolute;inset:0;clip-path:var(--hex);background:linear-gradient(160deg,var(--g4),var(--g6) 55%,#5a4520)}
+.bp .inner{position:absolute;inset:3px;clip-path:var(--hex);background:#0b1322;overflow:hidden}
+.bp .fill{position:absolute;left:-30%;right:-30%;bottom:0;background:linear-gradient(180deg,#e8c973d9,#a8893aa6)}
+.bp .fill:before{content:"";position:absolute;left:0;right:0;top:-7px;height:14px;background:radial-gradient(ellipse 14px 7px at 14px 7px,#e8c973d9 98%,transparent) repeat-x;background-size:28px 14px;animation:wave 2.4s linear infinite}
+.bp .pct{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-shadow:0 2px 6px #000}
+.bp .pct b{font:700 24px Cinzel,Georgia,serif;color:var(--r1);line-height:1}
+.bp .pct small{font-size:8.5px;color:var(--r3);letter-spacing:.1em;text-transform:uppercase}
+.nextm{margin-top:12px;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--r3);border:1px solid #c8a84e44;padding:7px 10px;background:#0a1220aa}
+.nextm b{color:var(--g4)}
+.ribm{padding:0 18px 12px}
+.ribm p{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--r5);margin-bottom:5px}
+.ribbon{display:flex;height:22px;gap:1px}
+.ribbon i{flex:1;background:#18263c}
+.ribbon i.own{background:linear-gradient(180deg,#f3dc9a,#a8893a)}
+.stickm{position:sticky;top:0;z-index:5;background:#0a1220f2;backdrop-filter:blur(4px);padding:10px 14px;display:flex;gap:6px;align-items:center;border-bottom:1px solid #2a3a5588;border-top:1px solid #2a3a5588}
+.segm{display:flex;border:1px solid var(--r6);height:34px;flex:1}
+.segm button{flex:1;font-size:11.5px;font-weight:700;color:var(--r4)}
+.segm button+button{border-left:1px solid var(--r6)}
+.segm button.on{background:#c8a84e22;color:var(--g4)}
+.segm small{color:var(--r5);font-weight:500;margin-left:3px}
+.fbt{height:34px;padding:0 12px;border:1px solid var(--g4);color:var(--g4);font-weight:800;font-size:12px;display:flex;align-items:center;gap:6px;background:#c8a84e14}
+.fbt i{font-style:normal;min-width:18px;height:20px;clip-path:var(--hex);background:var(--g4);color:var(--r9);display:grid;place-items:center;font-size:10px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 10px;padding:14px 14px 20px}
+.sockm{position:relative}
+.sockm .lb{display:flex;justify-content:space-between;font-size:10px;color:var(--r5);margin-top:4px}
+.sockm .lb b{color:var(--r3);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:72%}
+.sockm.miss .c{outline:1.5px dashed #c8a84e55;outline-offset:-1px}
+.sockm.miss .c img{filter:grayscale(1) brightness(.22)}
+.sockm.miss .gn{position:absolute;inset:0 0 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;padding:4px}
+.sockm.miss .gn b{font:700 20px Cinzel;color:#c8a84e88}
+.sockm.miss .gn small{font-size:9.5px;color:var(--r4)}
+.sockm .addm{position:absolute;right:-4px;bottom:16px;width:26px;height:30px;clip-path:var(--hex);background:var(--g5);color:var(--r9);font-weight:800;display:grid;place-items:center;z-index:3}
+/* 3 · Chronique mobile */
+.jstm{display:flex;gap:8px;padding:0 18px 12px;overflow-x:auto;scrollbar-width:none}
+.jstm div{border:1px solid #c8a84e44;background:#0a1220aa;padding:6px 12px;flex-shrink:0}
+.jstm b{display:block;font:700 18px Cinzel;color:var(--r1)}
+.jstm b.ok{color:var(--ok)}
+.jstm small{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--r5)}
+.perm{display:flex;gap:5px;padding:0 18px 12px}
+.perm button{height:28px;padding:0 11px;border:1px solid var(--r6);color:var(--r4);font-weight:700;font-size:11.5px;clip-path:var(--cut)}
+.perm button.on{background:var(--g4);color:var(--r9);border-color:var(--g4)}
+.actm{padding:0 18px 14px}
+.actm .bars{display:flex;align-items:flex-end;gap:4px;height:60px;border-bottom:1px solid #c8a84e55}
+.actm .bars i{flex:1;background:linear-gradient(180deg,var(--g4),#a8893a55);border-radius:2px 2px 0 0;min-height:2px}
+.actm .bars i.z{background:#18263c}
+.tlm{position:relative;padding:6px 14px 20px 50px}
+.tlm:before{content:"";position:absolute;left:26px;top:0;bottom:0;width:2px;background:linear-gradient(180deg,var(--g4),#c8a84e33)}
+.daym{position:relative;margin-bottom:20px}
+.daym .node{position:absolute;left:-36px;top:0;width:24px;height:28px;clip-path:var(--hex);background:linear-gradient(160deg,var(--g4),var(--g6));display:grid;place-items:center;font:800 10px "Source Sans 3";color:var(--r9)}
+.daym h4{font:700 15px Cinzel;color:var(--r1)}
+.daym h4 small{font:400 11.5px "Source Sans 3";color:var(--r5);margin-left:6px}
+.daym .ch{display:flex;gap:5px;flex-wrap:wrap;margin:5px 0 8px}
+.daym .ch span{height:21px;display:inline-flex;align-items:center;padding:0 7px;border:1px solid var(--r6);font-size:11px;color:var(--r3)}
+.daym .ch .ok{color:var(--ok);border-color:#7fd6a455}.daym .ch .src{color:var(--g4);border-color:#c8a84e55}
+.daym .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.daym .pep .c{outline:2px solid var(--g4);outline-offset:2px}
+/* 4 · Cartes (Atelier) mobile */
+.qm{margin:0 14px 10px;height:46px;border:1px solid #c8a84e88;background:#0a1220;display:flex;align-items:center;gap:10px;padding:0 14px;clip-path:var(--cut)}
+.qm svg{width:18px;height:18px;stroke:var(--g4);fill:none;stroke-width:2;flex-shrink:0}
+.qm span{flex:1;color:var(--r5);font-size:14px}
+.qm .k{font:600 11.5px "Source Sans 3";color:var(--g4)}
+.crow{display:flex;gap:6px;padding:0 14px 10px;overflow-x:auto;scrollbar-width:none;align-items:center}
+.crow .tk{height:28px;flex-shrink:0}
+.tk{display:inline-flex;align-items:center;gap:5px;padding:0 4px 0 8px;font-size:11.5px;font-weight:600;border:1px solid #c8a84e77;color:var(--g4);background:#ffffff08;white-space:nowrap}
+.tk b{opacity:.7;font-weight:400;font-size:14px;padding:0 3px}
+.ctm{position:relative}
+.ctm .nm{font-size:10px;color:var(--r3);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctm .nm small{color:var(--r5)}
+.ctm .wm{position:absolute;top:5px;left:5px;width:20px;height:22px;clip-path:var(--hex);background:#ff8a80;color:#2a0b08;font-size:10px;display:grid;place-items:center;z-index:2}
+/* feuille du bas */
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:40;background:linear-gradient(180deg,#141f33,#0d1626);border-top:1px solid #c8a84e88;border-radius:22px 22px 0 0;box-shadow:0 -20px 50px #000c;max-height:86%;display:flex;flex-direction:column}
+.sheet .grab{width:44px;height:5px;border-radius:3px;background:#c8a84e88;margin:9px auto 4px;flex-shrink:0}
+.sheet h5{font:700 17px Cinzel;color:var(--g4);padding:4px 18px 8px;display:flex;align-items:center}
+.sheet h5 a{margin-left:auto;font:600 12px "Source Sans 3";color:var(--r4);text-decoration:underline}
+.sheet .sb{overflow:auto;padding:0 18px 12px;scrollbar-width:none}
+.sheet .sf{padding:12px 18px 26px;border-top:1px solid #2a3a5588;display:flex;gap:10px;align-items:center}
+.sheet .sf .go{flex:1;height:48px;background:linear-gradient(160deg,var(--g4),var(--g6));color:var(--r9);font:800 15px "Source Sans 3";clip-path:var(--cut)}
+.sheet h6{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--r5);font-weight:600;margin:12px 0 7px;display:flex;align-items:center;gap:6px}
+.sheet h6 .mask{width:13px;height:13px;color:var(--r3)}
+.dim{position:absolute;inset:0;background:#04070dbb;z-index:35}
+.setsm{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.setsm button{flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:9.5px;font-weight:700;color:var(--r4);opacity:.55}
+.setsm button img{height:58px}
+.setsm button .emb{width:40px;height:46px;clip-path:var(--hex);background:linear-gradient(160deg,var(--g4),var(--g6));display:grid;place-items:center;font:700 10px Cinzel;color:var(--r9);margin:6px 0}
+.setsm button.on{opacity:1;color:var(--g4)}
+.domm{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.domm button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:9.5px;color:var(--r4);padding:5px 0;border:1px solid transparent}
+.domm button img{width:26px;height:26px;opacity:.4}
+.domm button.on{border-color:#c8a84e66;background:#c8a84e12;color:var(--r1)}.domm button.on img{opacity:1}
+.nums{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
+.nums .ec{height:34px;border-radius:50%;background:#18263c;border:1px solid #f4f1ea44;color:var(--r3);font:800 13px "Source Sans 3";aspect-ratio:1;justify-self:center}
+.nums .ec.on{background:#f4f1ea;color:var(--r9)}
+.nums .mh2{height:36px;width:32px;clip-path:var(--hex);background:#18263c;color:var(--r3);font:800 13px "Source Sans 3";justify-self:center}
+.nums .mh2.on{background:linear-gradient(160deg,var(--g4),var(--g6));color:var(--r9)}
+.gemm{display:flex;gap:14px}.gemm button{opacity:.35}.gemm button.on{opacity:1;transform:scale(1.15)}.gemm img{width:24px;height:24px}
+.typm{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.typm button{display:flex;align-items:center;gap:8px;height:36px;padding:0 10px;border:1px solid var(--r6);font-size:12.5px;color:var(--r3)}
+.typm button small{margin-left:auto;color:var(--r5);font-size:11px}
+.typm button.on{border-color:var(--g4);color:var(--g4);background:#c8a84e14}
+/* 5 · Zoom mobile */
+.zm{position:absolute;inset:0;z-index:25;display:flex;flex-direction:column;background:radial-gradient(330px 380px at 50% 34%,color-mix(in srgb,var(--dc) 32%,transparent),transparent 70%),#05080f}
+.zm .rays{position:absolute;left:50%;top:32%;width:620px;height:620px;transform:translate(-50%,-50%);background:repeating-conic-gradient(color-mix(in srgb,var(--dc) 14%,transparent) 0 4deg,transparent 4deg 18deg);mask:radial-gradient(circle,#000 0,transparent 62%);animation:spin 60s linear infinite}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.zm .ztop{position:relative;display:flex;align-items:center;gap:10px;padding:4px 16px 0;z-index:3}
+.zm .ztop .x{width:38px;height:44px;clip-path:var(--hex);background:#ffffff14;color:var(--r1);font-size:15px}
+.zm .ztop .eb{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--g4);display:flex;align-items:center;gap:6px}
+.zm .ztop .hrt{margin-left:auto;width:38px;height:44px;clip-path:var(--hex);background:#ff8a8033;color:#ff8a80;font-size:16px}
+.zm .stage{position:relative;height:388px;display:flex;align-items:center;justify-content:center;perspective:1000px}
+.zm .card{width:218px;position:relative;z-index:3}
+.zm .card .c{box-shadow:0 26px 44px #000e,0 0 40px color-mix(in srgb,var(--dc) 50%,transparent);border-radius:10px}
+.zm .card .c img{border-radius:10px}
+.zm .ghost{position:absolute;top:50%;width:170px;opacity:.35;filter:brightness(.55);z-index:1}
+.zm .ghost.l{left:-128px;transform:translateY(-50%) rotateY(32deg)}
+.zm .ghost.r{right:-128px;transform:translateY(-50%) rotateY(-32deg)}
+.zm .ghost img{width:100%;border-radius:8px;display:block}
+.sat{position:absolute;width:54px;height:62px;clip-path:var(--hex);background:linear-gradient(160deg,var(--g4),var(--g6));display:grid;place-items:center;z-index:4;filter:drop-shadow(0 6px 10px #000)}
+.sat>div{position:absolute;inset:2px;clip-path:var(--hex);background:radial-gradient(circle at 50% 35%,#1e2e48,#0a1220);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.sat b{font:700 18px Cinzel;color:var(--r1);display:flex;align-items:center;gap:2px;line-height:1}
+.sat b .mask{width:17px;height:17px}
+.sat small{font-size:7px;letter-spacing:.1em;text-transform:uppercase;color:var(--g4);margin-top:1px}
+.sat .en{width:26px;height:26px;font-size:14px;vertical-align:0}
+.sat.s1{left:16px;top:58px}.sat.s2{right:16px;top:58px}.sat.s3{left:16px;bottom:58px}.sat.s4{right:16px;bottom:58px}
+.zm .pager{position:relative;z-index:3;display:flex;justify-content:center;align-items:center;gap:14px;font:600 12px Cinzel;color:var(--r4);margin-top:-6px}
+.zm .pager b{color:var(--g4);font-size:14px}
+.zm .pager .sw{font:500 10.5px "Source Sans 3";color:var(--r5)}
+.zm .ctas{position:relative;z-index:3;display:flex;gap:8px;padding:12px 16px 0}
+.zm .ctas .add{flex:1;height:46px;background:linear-gradient(160deg,var(--g4),var(--g6));color:var(--r9);font:800 14.5px "Source Sans 3";clip-path:var(--cut)}
+.zm .ctas .dk{height:46px;padding:0 14px;border:1px solid var(--r6);color:var(--r3);font-weight:700;font-size:13px;clip-path:var(--cut);background:#0a1220aa}
+.dos{position:absolute;left:0;right:0;bottom:0;z-index:6;background:linear-gradient(180deg,#141f33,#0d1626);border-top:1px solid #c8a84e88;border-radius:22px 22px 0 0;box-shadow:0 -14px 40px #000c;height:268px;display:flex;flex-direction:column;transition:height .3s}
+.dos.full{height:78%}
+.dos .grab{width:44px;height:5px;border-radius:3px;background:#c8a84e88;margin:8px auto 2px;cursor:pointer}
+.dos h3{font:700 20px Cinzel;color:var(--r1);padding:4px 18px 0}
+.dos .idl{display:flex;gap:5px;flex-wrap:wrap;padding:6px 18px 8px}
+.dos .idl span{height:24px;display:inline-flex;align-items:center;gap:5px;padding:0 8px;border:1px solid var(--r6);font-size:11px;font-weight:600;color:var(--r3);background:#0a1220aa}
+.dos .tabsm{display:flex;border-bottom:1px solid var(--r6);padding:0 8px;overflow-x:auto;scrollbar-width:none}
+.dos .tabsm button{padding:8px 10px 9px;font-size:12px;font-weight:700;color:var(--r4);position:relative;white-space:nowrap;display:flex;gap:5px;align-items:center}
+.dos .tabsm button.on{color:var(--g4)}
+.dos .tabsm button.on:after{content:"";position:absolute;left:8px;right:8px;bottom:-1px;height:2px;background:var(--g4)}
+.dos .tabsm i{font-style:normal;min-width:16px;height:18px;clip-path:var(--hex);background:#c8a84e33;color:var(--g4);font-size:9.5px;display:grid;place-items:center}
+.dos .db{flex:1;overflow:auto;padding:12px 18px 20px;font-size:13.5px;line-height:1.6;color:var(--r1);scrollbar-width:none}
+.dos .db .ot{border:1px solid #c8a84e44;background:#0a1220;padding:12px 14px}
+.dos .facts2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+.dos .facts2 div{border:1px solid var(--r6);padding:6px 9px;font-size:12px}
+.dos .facts2 small{display:block;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--r5)}
+/* 6 · Forge mobile */
+.lngm{display:flex;gap:12px}
+.lngm .l{width:66px;height:74px;clip-path:var(--hex);background:#2a3a55;display:grid;place-items:center}
+.lngm .l>div{width:62px;height:70px;clip-path:var(--hex);background:#0d1626;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.lngm .l b{font:700 18px Cinzel;color:var(--r3)}.lngm .l small{font-size:9.5px;color:var(--r5)}
+.lngm .l.on{background:linear-gradient(160deg,var(--g4),var(--g6))}.lngm .l.on b{color:var(--g4)}
+.qtym{display:flex;align-items:center;gap:14px}
+.qtym .qb{width:42px;height:42px;border-radius:50%;border:1px solid var(--g6);color:var(--g4);font-size:22px;font-weight:700}
+.qtym .qn{width:62px;height:70px;clip-path:var(--hex);background:linear-gradient(160deg,var(--g4),var(--g6));display:grid;place-items:center;font:700 28px Cinzel;color:var(--r9)}
+.qtym .qk{display:flex;gap:4px;margin-left:auto}
+.qtym .qk button{height:30px;padding:0 9px;border:1px solid var(--r6);color:var(--r4);font-weight:700;font-size:12px}
+.qtym .qk button.on{border-color:var(--g4);color:var(--g4)}
+.finm{display:flex;gap:8px}.finm button{flex:1;height:38px;border:1px solid var(--r6);color:var(--r3);font-weight:700;font-size:13px}
+.finm button.on{border-color:var(--g4);color:var(--g4);background:#c8a84e18}
+.finm button.foil{background:linear-gradient(110deg,#ff5fa233,#ffd86b33,#6bffb833,#6bc7ff33,#b06bff33)}
+.condm{display:flex;gap:4px;flex-wrap:wrap}.condm button{height:32px;min-width:42px;border:1px solid var(--r6);color:var(--r4);font:700 12px "JetBrains Mono",monospace}
+.condm button.on{background:var(--g4);color:var(--r9);border-color:var(--g4)}
+.placem{height:40px;border:1px solid var(--r6);display:flex;align-items:center;justify-content:space-between;padding:0 12px;color:var(--r3);font-size:13.5px;background:#0a1220}
+/* notes */
+.vnote{margin-top:30px;max-width:1240px;background:var(--r8);border:1px solid var(--line);padding:18px 22px;color:var(--r3);font-size:13.5px}
+.vnote h3{font:700 16px Cinzel;color:var(--g4);margin-bottom:8px}
+.vnote ul{padding-left:18px;display:grid;gap:6px}
+.vnote b{color:var(--r1)}
+.vnote .q{color:var(--g4)}
+</style>
+</head>
+<body>
+<h1>Maquettes mobiles — validées</h1>
+<p class="intro">Même design que la version PC validée, <b>adapté au téléphone</b> (écran de 390 × 844, une main, pas de survol). Sept écrans validés ci-dessous : la Collection et ses deux pages, Cartes, le zoom et ses deux feuilles. Les vraies cartes, icônes et boosters de l'app sont utilisés ; les quantités, prix et dates sont simulés.</p>
+<div class="wall" id="wall"></div>
+<div class="vnote">
+  <h3>Ce qui change par rapport au PC</h3>
+  <ul>
+    <li><b>Barre d'onglets du bas</b> gardée (Collection · Cartes · Valeur · <b>Scanner</b> · Decks · Boîtes · Plus), restylée comme le rail PC : onglet actif dans un hexagone doré, <b>Scanner = gros hexagone doré qui pulse</b> au centre.</li>
+    <li><b>Pas de survol</b> : le <b>＋</b> devient un petit hexagone doré au coin des cartes manquantes ; le reste se fait au toucher.</li>
+    <li><b>Filtres de Cartes</b> (Atelier) : le panneau de gauche devient une <b>feuille qui monte du bas</b> (bouton « Filtres » avec le nombre de filtres actifs). Les filtres actifs restent visibles en étiquettes qui défilent sous la recherche.</li>
+    <li><b>Zoom Reliquaire</b> plein écran : la carte au centre, les <b>4 hexagones juste au bord</b> (2 de chaque côté), les cartes voisines qui dépassent des bords ; <b>balayer à gauche / à droite</b> = carte suivante avec l'effet Portail. Le dossier devient une <b>feuille du bas</b> qu'on tire vers le haut pour lire tous les onglets.</li>
+    <li><b>« ＋ Ma collection »</b> : grand bouton doré sous la carte, qui ouvre le panneau d'ajout en feuille du bas.</li>
+    <li><b>Souhaits sur mobile (validé)</b> : un <b>♥ dans l'en-tête de Collection</b> avec le nombre de souhaits, et une entrée <b>Souhaits</b> dans « Plus ». La barre du bas ne change pas.</li>
+  </ul>
+</div>
+
+<script src="cards-sample.js"></script>
+<script>
+const T='../public/cards/thumbs/', F='../public/cards/', S='../public/sym/';
+const DOMC={fury:'#e2463a',calm:'#3fb27f',mind:'#3a8fd9',body:'#e8863a',chaos:'#9b5de5',order:'#e3c04a',colorless:'#8a93a6'};
+const DOMS=[['fury','Fureur'],['calm','Calme'],['mind','Esprit'],['body','Corps'],['chaos','Chaos'],['order','Ordre']];
+const DOMN=Object.fromEntries(DOMS);
+const TYPES=[['unit','Unité'],['spell','Sort'],['gear','Équipement'],['legend','Légende'],['rune','Rune'],['battlefield','Champ de bataille']];
+const TYN=Object.fromEntries(TYPES);
+const RARS=[['common','Commune','rarity-common.png'],['uncommon','Peu commune','rarity-uncommon.png'],['rare','Rare','rarity-rare.png'],['epic','Épique','rarity-epic.png'],['showcase','Showcase','rarity-special.png']];
+const RAN=Object.fromEntries(RARS.map(r=>[r[0],r[1]])), RAF=Object.fromEntries(RARS.map(r=>[r[0],r[2]]));
+const esc=s=>String(s??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const hash=s=>[...s].reduce((a,ch)=>(a*31+ch.charCodeAt(0))>>>0,7);
+const byId=Object.fromEntries(CARDS.map(c=>[c.id,c]));
+const PCT={OGN:.32,OGS:1,RAD:.35,SFD:.34,UNL:.34,VEN:.32};
+const OWN=new Set(CARDS.filter(c=>(hash(c.id+'o')%1000)/1000<(PCT[c.s]??.3)).map(c=>c.id).concat(['ogn-030a-298','ven-sp1-006','rad-sp4-005']));
+const priceOf=c=>{const b={common:.1,uncommon:.25,rare:1.6,epic:6,showcase:22}[c.r]||.5;return +(b*(0.6+(hash(c.id)%100)/80)).toFixed(2);};
+const domIco=(d,cls='')=>`<img class="ico ${cls}" src="${S}${d==='rainbow'?'wild':d}.svg" alt="">`;
+const rarIco=(r,cls='')=>RAF[r]?`<img class="ico ${cls}" src="${S}${RAF[r]}" alt="">`:'';
+const mask=(f,cls='')=>`<span class="mask ${cls}" style="--m:url(${S}${f})"></span>`;
+const typeIco=c=>mask(c.st.includes('champion')?'type-champion.png':`type-${c.t}.png`);
+const mightIco=()=>mask('might.svg');
+const fmt=t=>esc(t||'').replace(/\[([A-Z][A-Za-z'-]+(?: \d+)?)\]/g,'<span class="kw">$1</span>').replace(/\[(\d+)\]/g,'<span class="en">$1</span>').replace(/\((fury|calm|mind|body|chaos|order|rainbow)\)/g,(m,d)=>domIco(d,'sm')).replace(/\(might\)/g,mightIco()).replace(/\(exhaust\)/g,mask('exhaust.svg'));
+const card=(c,extra='')=>`<div class="c${/showcase|epic/.test(c.r)?' holo':''}"><img loading="lazy" src="${T}${c.id}.webp" alt="">${extra}</div>`;
+const num=c=>c.no.split('/')[0].split('-').pop();
+const SETS=[['Origins','OGN','ogn-030a-298'],['Proving Grounds','OGS','ogs-001-024'],['Radiance','RAD','rad-sp4-005'],['Spiritforged','SFD','sfd-020a-221'],['Unleashed','UNL','unl-022a-219'],['Vendetta','VEN','ven-sp1-006']].map(([n,code,art])=>{const all=CARDS.filter(c=>c.s===code);return {n,code,art,all,own:all.filter(c=>OWN.has(c.id)).length};});
+const PACK=c=>c==='OGS'?null:`../public/sets/${c.toLowerCase()}.webp`;
+const ring=p=>`<div class="ringm"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="none" stroke="#18263c" stroke-width="4"/><circle cx="20" cy="20" r="16" fill="none" stroke="#e8c973" stroke-width="4" stroke-linecap="round" stroke-dasharray="${p*100.5} 100.5"/></svg><span>${Math.round(p*100)}%</span></div>`;
+const I={coll:'<rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/>',cards:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',val:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',scan:'<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16"/>',decks:'<path d="m14 4 6 6-9 9H5v-6z"/>',box:'<path d="M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7"/>',more:'<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',heart:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',filter:'<path d="M4 5h16l-6 8v6l-4-2v-4z"/>'};
+const svg=k=>`<svg viewBox="0 0 24 24">${I[k]}</svg>`;
+const tabbar=on=>`<nav class="tabbar">${[['coll','Collection'],['cards','Cartes'],['val','Valeur'],['scan','Scanner'],['decks','Decks'],['box','Boîtes'],['more','Plus']].map(([k,l])=>k==='scan'?`<a><span class="scanb">${svg('scan')}</span></a>`:`<a class="${on===k?'on':''}"><span class="hx">${svg(k)}</span>${l}</a>`).join('')}</nav>`;
+const phone=(inner,tab)=>`<div class="phone"><div class="sbar"><span>9:41</span><span>▮▮▮ ◉</span></div>${inner}${tab?tabbar(tab):''}</div>`;
+const SCREENS=[];
+
+/* 1 · Collection — Salle du trésor */
+(()=>{const mp=s=>{const p=s.own/s.all.length;return `<div class="mp${p>=1?' done':''}"><div class="hx"><div class="shell"></div><div class="inner"><div class="fill" style="height:${Math.max(p*100,5)}%"></div></div><div class="art" style="background-image:url(${T}${s.art}.webp)"></div><div class="pct">${Math.round(p*100)}%</div></div><b>${s.n}</b><small>${s.own}/${s.all.length}</small></div>`;};
+  const NEW=['ven-sp1-006','rad-sp4-005','sfd-020a-221','ogs-001-024','unl-022a-219','ven-sp6-006'];
+  const shelf=(t,sub,ids,p,code)=>`<div class="sect">${p!=null?ring(p):''}${code&&PACK(code)?`<img class="packm" src="${PACK(code)}" alt="">`:''}<h4>${t}<small>${sub}</small></h4><button class="vtall">Voir tout →</button></div><div class="hscroll shelfrow">${ids.slice(0,8).map(id=>card(byId[id],p!=null?`<span class="q">${1+hash(id)%3}</span>`:'')).join('')}</div>`;
+  const inner=`<div class="scr"><div class="mh"><h2>Collection</h2><button class="ib" title="Souhaits" style="color:#ff8a80;width:auto;padding:0 10px;gap:5px;display:flex">${svg('heart')}<span style="font-weight:800;font-size:12px">35</span></button><button class="ib">${svg('cards')}</button></div>
+    <div class="mhero"><div class="spot">${card(byId['ogn-030a-298'])}<span class="rib">★ Pièce maîtresse · 38 €</span></div><div><div class="eb">Ta collection</div><h3>932 cartes</h3><p>6 extensions · +14 cette semaine · valeur <b>+42 €</b></p></div></div>
+    <div class="medals4">${[['932','Cartes'],['467','Différentes'],['1 284€','Valeur',1],['33%','Complète']].map(([v,l,ok])=>`<div class="medal4 ${ok?'ok':''}"><div><b>${v}</b><small>${l}</small></div></div>`).join('')}</div>
+    <div class="sect"><h4>Extensions<small>touche un portail pour l'ouvrir</small></h4><span class="link">♥ Manquantes</span></div>
+    <div class="hscroll">${SETS.map(mp).join('')}</div>
+    <div class="spark"><div><small>Valeur · 30 j</small><b>+42 €</b></div><svg viewBox="0 0 200 36" preserveAspectRatio="none"><path d="M0,30 L20,28 40,29 60,25 80,26 100,20 120,22 140,15 160,13 180,9 200,5" fill="none" stroke="#7fd6a4" stroke-width="2"/></svg></div>
+    ${shelf('Derniers ajouts','14 cette semaine',NEW,null)}
+    ${SETS.slice(0,2).map(s=>shelf(s.n,`${s.own} / ${s.all.length}`,s.all.filter(c=>OWN.has(c.id)).map(c=>c.id),s.own/s.all.length,s.code)).join('')}
+  </div>`;
+  SCREENS.push(['1 · Collection — Salle du trésor','Le héros tient sur l\'écran : pièce maîtresse + total, 4 médaillons en ligne. Les 6 portails et les étagères défilent à l\'horizontale (au doigt). ♥ Souhaits dans l\'en-tête. Gros bouton « Voir tout ».',phone(inner,'coll')]);
+})();
+
+/* 2 · Page d'extension */
+(()=>{const s=SETS[0], all=[...s.all].sort((a,b)=>a.nb-b.nb||a.id.localeCompare(b.id)), p=s.own/all.length;
+  const inner=`<div class="scr"><div class="ahm" style="--set-art:url(${F}${s.art}.webp)"><button class="back">‹ Ma collection</button>
+    <div class="row"><img class="pack" src="${PACK(s.code)}" alt=""><div><div class="eb">Extension · ${s.code}</div><h2>${s.n}</h2><div class="facts"><b>${all.length}</b> cartes · <b>${s.own}</b> possédées<br><b>${all.length-s.own}</b> manquantes · <span class="ok">≈ 1 080 €</span></div></div>
+    <div class="bp"><div class="shell"></div><div class="inner"><div class="fill" style="height:${p*100}%"></div></div><div class="pct"><b>${Math.round(p*100)}%</b><small>complète</small></div></div></div>
+    <div class="nextm">⬢ Prochain palier <b>50 %</b> : encore <b>63</b> cartes</div></div>
+    <div class="ribm"><p>Ruban de complétion · touche pour aller à la carte</p><div class="ribbon">${all.map(c=>`<i class="${OWN.has(c.id)?'own':''}"></i>`).join('')}</div></div>
+    <div class="stickm"><div class="segm"><button class="on">Toutes<small>${all.length}</small></button><button>Possédées</button><button>Manq.</button></div><button class="fbt">${svg('filter').replace('<svg','<svg style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2"')}Filtres</button></div>
+    <div class="g3">${all.slice(0,24).map(c=>{const o=OWN.has(c.id);return `<div class="sockm ${o?'':'miss'}">${card(c,o?`<span class="q">${1+hash(c.id)%3}</span>`:'')}${o?'':`<div class="gn"><b>${num(c)}</b><small>${esc(c.n)}</small></div><span class="addm">＋</span>`}<div class="lb"><b>${esc(c.n)}</b><span>${num(c)}</span></div></div>`;}).join('')}</div>
+    <div style="padding:0 14px 20px"><button class="vtall" style="width:100%;margin:0;height:44px;color:#ff8a80;border-color:#ff8a8077;background:#ff8a8014">♥ Ajouter les ${all.length-s.own} manquantes aux souhaits</button></div>
+  </div>`;
+  SCREENS.push(['2 · Page d\'extension (Atlas)','Booster flottant, portail et chiffres en tête ; le ruban tient en pleine largeur. Barre collante Toutes / Possédées / Manquantes + Filtres (feuille du bas : raretés, domaines). Grille de 3 alvéoles ; ＋ doré au coin des manquantes.',phone(inner,'coll')]);
+})();
+
+/* 3 · Derniers ajouts */
+(()=>{const pool=CARDS.filter(c=>OWN.has(c.id)).sort((a,b)=>hash(a.id+'j')-hash(b.id+'j'));let k=0;
+  const days=[['Aujourd’hui','vendredi 27 nov.',5,'⌖ Scanner'],['Hier','jeudi 26 nov.',3,'⇄ Échange avec Léo'],['Mardi 24 novembre','',4,'＋ Ajout manuel']].map(([t,s,n,src])=>{const cards=pool.slice(k,k+n);k+=n;return {t,s,n,src,cards,v:cards.reduce((a,c)=>a+priceOf(c),0)};});
+  days[0].cards.unshift(byId['ven-sp1-006']);
+  const bars=[2,0,6,0,3,1,0,0,4,0,2,5,3,6];
+  const inner=`<div class="scr"><div class="mh" style="padding-top:8px"><button class="back">‹ Ma collection</button></div>
+    <div style="padding:0 18px 10px"><div style="font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--ok)">✦ Chronique de la collection</div><h2 style="font:700 28px Cinzel;color:var(--r1)">Derniers ajouts</h2></div>
+    <div class="perm"><button class="on">7 jours</button><button>30 jours</button><button>3 mois</button><button>Tout</button></div>
+    <div class="jstm"><div><b>+25</b><small>cartes</small></div><div><b>14</b><small>nouvelles</small></div><div><b class="ok">+377 €</b><small>de valeur</small></div><div><b>4</b><small>jours actifs</small></div></div>
+    <div class="actm"><div style="font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--r5);margin-bottom:5px">Activité · 14 jours</div><div class="bars">${bars.map(b=>`<i class="${b?'':'z'}" style="height:${b?b/6*100:3}%"></i>`).join('')}</div></div>
+    <div class="tlm">${days.map(d=>{const top=d.cards.reduce((a,c)=>priceOf(c)>priceOf(a)?c:a,d.cards[0]);return `<div class="daym"><div class="node">${d.cards.length}</div><h4>${d.t}<small>${d.s}</small></h4><div class="ch"><span>+${d.cards.length} cartes</span><span class="ok">+${d.v.toFixed(2).replace('.',',')} €</span><span class="src">${d.src}</span></div><div class="cards">${d.cards.map(c=>`<div class="${c===top&&priceOf(c)>3?'pep':''}">${card(c)}</div>`).join('')}</div></div>`;}).join('')}</div>
+  </div>`;
+  SCREENS.push(['3 · Derniers ajouts (Chronique)','Périodes et compteurs en haut (les compteurs défilent au doigt), histogramme compact, frise verticale avec un hexagone par jour et 4 cartes par ligne. Aucune inscription sur les cartes ; la plus chère du jour a juste un contour or.',phone(inner,'coll')]);
+})();
+
+/* 4 · Cartes — Atelier */
+(()=>{const list=CARDS.filter(c=>c.d.includes('fury')&&c.m!=null&&c.m>=4).slice(0,15);
+  const inner=`<div class="scr"><div class="mh"><h2>Cartes</h2><button class="ib">${svg('more')}</button></div>
+    <div class="qm">${svg('cards')}<span>Nom, mot-clé ou effet…</span><span class="k">${list.length} cartes</span></div>
+    <div class="crow"><button class="fbt">${svg('filter').replace('<svg','<svg style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2"')}Filtres <i>2</i></button><span class="tk">${domIco('fury','sm')}Fureur<b>×</b></span><span class="tk">${mightIco()}4+<b>×</b></span><span class="tk" style="border-style:dashed;color:var(--r4)">Toutes ▾</span></div>
+    <div class="g3" style="padding-top:6px">${list.map(c=>{const o=OWN.has(c.id);return `<div class="ctm">${card(c,o?`<span class="q">${1+hash(c.id)%3}</span>`:'')}${hash(c.id)%7===0?'<span class="wm">♥</span>':''}<div class="nm">${esc(c.n)} <small>${num(c)}</small></div></div>`;}).join('')}</div>
+  </div>`;
+  SCREENS.push(['4 · Cartes (Atelier)','Recherche en haut, puis une ligne qui défile : bouton « Filtres » (avec le nombre actifs) + les filtres actifs en étiquettes. Grille de 3 cartes, toutes en couleur, quantité sur les possédées, noms complets. Toucher = zoom.',phone(inner,'cards')]);
+})();
+
+/* 5 · Cartes — feuille de filtres */
+(()=>{const list=CARDS.slice(40,55);
+  const inner=`<div class="scr"><div class="mh"><h2>Cartes</h2></div><div class="qm">${svg('cards')}<span>Nom, mot-clé ou effet…</span></div><div class="g3">${list.map(c=>`<div class="ctm">${card(c)}</div>`).join('')}</div></div>
+    <div class="dim"></div>
+    <div class="sheet"><div class="grab"></div><h5>Filtres <a>Tout effacer</a></h5><div class="sb">
+      <h6>Possession</h6><div class="segm" style="height:36px"><button class="on">Toutes</button><button>Possédées</button><button>Manquantes</button></div>
+      <h6>Extensions</h6><div class="setsm">${SETS.map((s,i)=>`<button class="${i===0?'on':''}">${PACK(s.code)?`<img src="${PACK(s.code)}" alt="">`:`<span class="emb">${s.code}</span>`}${s.code}</button>`).join('')}</div>
+      <h6>Domaines</h6><div class="domm">${DOMS.map(([v,l],i)=>`<button class="${i===0?'on':''}"><img src="${S}${v}.svg" alt="">${l}</button>`).join('')}</div>
+      <h6><span class="en" style="width:14px;height:14px;font-size:8px">⚡</span>Énergie</h6><div class="nums">${[0,1,2,3,4,5,6,'7+'].map(v=>`<button class="ec">${v}</button>`).join('')}</div>
+      <h6>${mightIco()} Puissance</h6><div class="nums">${[0,1,2,3,4,5,6,'7+'].map(v=>`<button class="mh2 ${v===4||v===5||v===6||v==='7+'?'on':''}">${v}</button>`).join('')}</div>
+      <h6>Rareté</h6><div class="gemm">${RARS.map(([v,l,f])=>`<button><img src="${S}${f}" alt="${l}"></button>`).join('')}</div>
+      <h6>Type</h6><div class="typm">${TYPES.map(([v,l])=>`<button>${mask(`type-${v}.png`)}${l}<small>${CARDS.filter(c=>c.t===v).length}</small></button>`).join('')}</div>
+      <h6>Tri</h6><div class="placem">Extension et numéro <span>▾</span></div>
+    </div><div class="sf"><button class="go">Voir 15 cartes</button></div></div>`;
+  SCREENS.push(['5 · Cartes — feuille de filtres','Le panneau de l\'Atelier PC devient une feuille du bas : possession, boosters (qui défilent), runes, ronds d\'énergie, hexagones de puissance, gemmes, types, tri. Le bouton du bas montre le nombre de résultats en direct.',phone(inner,'cards')]);
+})();
+
+/* 6 · Zoom Reliquaire */
+(()=>{const c=byId['ogn-030-298']||CARDS.find(x=>x.b==='Jinx'), L=byId['ogn-029-298']||CARDS[28], R=byId['ogn-031-298']||CARDS[31];
+  const inner=`<div class="zm" style="--dc:${DOMC[c.d[0]]}"><div class="sbar" style="background:none"><span>9:41</span><span>▮▮▮ ◉</span></div><div class="rays"></div>
+    <div class="ztop"><button class="x">✕</button><div class="eb">${rarIco(c.r,'sm')} ${c.sn} · ${c.no}</div><button class="hrt">♥</button></div>
+    <div class="stage"><div class="ghost l"><img src="${T}${L.id}.webp" alt=""></div><div class="ghost r"><img src="${T}${R.id}.webp" alt=""></div>
+      <div class="sat s1"><div><span class="en">${c.e}</span><small>Énergie</small></div></div><div class="sat s2"><div><b>${mightIco()}${c.m}</b><small>Puiss.</small></div></div>
+      <div class="sat s3"><div>${rarIco(c.r,'lg')}<small>${RAN[c.r]}</small></div></div><div class="sat s4"><div>${domIco(c.d[0],'lg')}<small>${DOMN[c.d[0]]}</small></div></div>
+      <div class="card"><div class="c holo always"><img src="${F}${c.id}.webp" alt=""></div></div></div>
+    <div class="pager">‹ <b>3</b> / 16 › <span class="sw">← balaie →</span></div>
+    <div class="ctas"><button class="add">＋ Ma collection</button><button class="dk">+ Deck</button></div>
+    <div class="dos" id="dos"><div class="grab" title="Tirer vers le haut"></div><h3>${esc(c.n)}</h3>
+      <div class="idl"><span>${typeIco(c)} Unité · Champion</span><span>${domIco(c.d[0],'sm')} ${DOMN[c.d[0]]}</span><span><span class="en">${c.e}</span> Énergie</span><span>${mightIco()} ${c.m}</span></div>
+      <div class="tabsm"><button class="on">Infos</button><button>Ma collection<i>2</i></button><button>Prix</button><button>Impressions<i>2</i></button><button>Rulings</button></div>
+      <div class="db"><div class="ot">${fmt(c.tx)}</div><div class="facts2"><div><small>Rareté</small>${rarIco(c.r,'sm')} ${RAN[c.r]}</div><div><small>Illustration</small>${esc(c.il||'—')}</div></div></div></div>
+  </div>`;
+  SCREENS.push(['6 · Zoom Reliquaire','Plein écran, lumière du domaine. Carte au centre, 4 hexagones juste au bord (2 de chaque côté), voisines qui dépassent des bords. Balayer = carte suivante (effet Portail). « ＋ Ma collection » en grand. Le dossier est une feuille du bas : tirer la poignée pour l\'agrandir (essaie : clic sur la poignée).',phone(inner)]);
+})();
+
+/* 7 · Panneau « Ajouter à ma collection » */
+(()=>{const c=byId['ogn-030-298']||CARDS[30];
+  const inner=`<div class="zm" style="--dc:${DOMC[c.d[0]]}"><div class="sbar" style="background:none"><span>9:41</span><span>▮▮▮ ◉</span></div><div class="rays"></div>
+    <div class="ztop"><button class="x">✕</button><div class="eb">${c.sn} · ${c.no}</div></div>
+    <div class="stage" style="height:300px"><div class="card" style="width:170px"><div class="c holo always"><img src="${F}${c.id}.webp" alt=""></div></div></div></div>
+    <div class="dim" style="z-index:36;background:#04070d88"></div>
+    <div class="sheet" style="z-index:41"><div class="grab"></div><h5>＋ Ajouter à ma collection</h5><div class="sb">
+      <div style="font-size:12.5px;color:var(--r4);margin:-4px 0 4px">${esc(c.n)} · ${c.no}</div>
+      <h6>Langue</h6><div class="lngm">${[['EN','Anglais'],['FR','Français',1],['CN','Chinois']].map(([s,l,on])=>`<div class="l ${on?'on':''}"><div><b>${s}</b><small>${l}</small></div></div>`).join('')}</div>
+      <h6>Quantité</h6><div class="qtym"><button class="qb">−</button><div class="qn">2</div><button class="qb">+</button><div class="qk"><button>×1</button><button class="on">×2</button><button>×3</button></div></div>
+      <h6>Finition</h6><div class="finm"><button>Normale</button><button class="on foil">✦ Foil</button></div>
+      <h6>État</h6><div class="condm">${['MT','NM','EX','GD','LP','PL','PO'].map(k=>`<button class="${k==='NM'?'on':''}">${k}</button>`).join('')}</div>
+      <h6>Ranger dans</h6><div class="placem">Sans emplacement <span>▾</span></div>
+    </div><div class="sf"><button style="color:var(--r4);text-decoration:underline">Annuler</button><button class="go">Ajouter <span class="en" style="width:22px;height:22px;font-size:12px">2</span> × Français · foil</button></div></div>`;
+  SCREENS.push(['7 · Ajouter à ma collection','Même panneau que sur PC, en feuille du bas : langue (3 hexagones), quantité (gros boutons au pouce), finition, état, rangement. Après validation, les mini-cartes s\'envolent vers l\'onglet « Ma collection » du zoom.',phone(inner)]);
+})();
+
+document.getElementById('wall').innerHTML=SCREENS.map(([t,d,html])=>`<div class="ph-wrap"><h3>${t}</h3><p class="d">${d}</p>${html}</div>`).join('');
+document.addEventListener('click',e=>{const g=e.target.closest('#dos .grab');if(g)g.parentElement.classList.toggle('full');
+  const tb=e.target.closest('.tabsm button');if(tb)tb.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===tb));
+  const sg=e.target.closest('.segm button,.perm button');if(sg)sg.parentElement.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===sg));});
+</script>
+</body>
+</html>

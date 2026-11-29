@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>RiftMancer — Valeur (PC) : 4 designs créatifs</title>
+<link rel="stylesheet" href="rift-theme.css">
+<style>
+.page{grid-template-columns:minmax(0,1fr) 280px}
+.app{height:900px}
+.nav button{min-width:200px}
+.ico{width:18px;height:18px;vertical-align:-4px;display:inline-block}
+.ico.sm{width:14px;height:14px;vertical-align:-2px}
+.rail a .rbadge{position:absolute;left:40px;top:5px;min-width:18px;height:20px;padding:0 3px;clip-path:var(--hex);background:#ff8a80;color:#2a0b08;font:800 10px "Source Sans 3";display:grid;place-items:center}
+.rail:hover a .rbadge{left:auto;right:14px;top:12px}
+:root{--up:#7fd6a4;--dn:#ff8a80}
+.up{color:var(--up)}.dn{color:var(--dn)}
+.seg{display:flex;border:1px solid var(--r6);height:32px}
+.seg button{padding:0 11px;font-weight:700;font-size:12px;color:var(--r4)}
+.seg button+button{border-left:1px solid var(--r6)}
+.seg button.on{background:#c8a84e22;color:var(--g4)}
+.btn{height:34px;padding:0 14px;border:1px solid var(--r6);color:var(--r3);font-weight:700;font-size:12.5px;clip-path:var(--cut);display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.btn:hover{border-color:var(--g5);color:var(--g4)}
+.btn.p{background:linear-gradient(160deg,var(--g4),var(--g6));color:var(--r9);border:0}
+.scroll{flex:1;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--r6) transparent;min-height:0;position:relative}
+h6.cap{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--r5);font-weight:600;margin-bottom:7px;display:flex;justify-content:space-between;align-items:baseline}
+h6.cap small{letter-spacing:0;text-transform:none;font-size:11px}
+#gtip{position:fixed;z-index:100;pointer-events:none;display:none;background:#0d1626f2;border:1px solid #c8a84e88;padding:6px;width:150px;box-shadow:0 10px 30px #000c}
+#gtip img{width:100%;border-radius:4px;display:block}
+#gtip b{display:block;font:700 12.5px Cinzel;color:var(--r1);margin-top:5px;line-height:1.2}
+#gtip span{display:flex;justify-content:space-between;font-size:11.5px;color:var(--r4);margin-top:2px}
+.toast{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);background:#0f2a20;border:1px solid #7fd6a488;color:var(--ok);padding:10px 16px;font-weight:600;font-size:13px;z-index:40;clip-path:var(--cut);animation:tin .3s}
+@keyframes tin{from{opacity:0;transform:translate(-50%,10px)}}
+
+/* ================= 1 · L'OBSERVATOIRE ================= */
+.obs{display:grid;grid-template-columns:minmax(0,1fr) 300px;flex:1;min-height:0}
+.sky{position:relative;overflow:hidden;background:radial-gradient(500px 400px at 30% 30%,#3a2a5a33,transparent 70%),radial-gradient(600px 500px at 75% 70%,#1d4a5a33,transparent 70%),radial-gradient(circle at 50% 50%,#101a30,#05080f 75%)}
+.sky:before{content:"";position:absolute;inset:0;background-image:radial-gradient(1px 1px at 10% 20%,#fff8,transparent),radial-gradient(1px 1px at 80% 10%,#fff6,transparent),radial-gradient(1px 1px at 30% 80%,#fff5,transparent),radial-gradient(1px 1px at 60% 40%,#fff4,transparent),radial-gradient(1px 1px at 90% 70%,#fff6,transparent),radial-gradient(1px 1px at 15% 60%,#fff4,transparent);background-size:300px 300px}
+.sky svg{position:absolute;inset:0;width:100%;height:100%}
+.sky .astro{animation:spin2 240s linear infinite;transform-origin:400px 400px}
+@keyframes spin2{to{transform:rotate(360deg)}}
+.star{cursor:pointer;transition:opacity .3s}
+.star circle.sc{animation:twinkle var(--tw,3s) ease-in-out infinite;animation-delay:var(--td,0s)}
+@keyframes twinkle{50%{opacity:.55}}
+.star:hover circle.sc{stroke:#fff;stroke-width:1.5}
+.star.dim{opacity:.1}
+.star .halo{fill:none;stroke-width:1.2;animation:pulseH 2.4s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulseH{from{transform:scale(1);opacity:.9}to{transform:scale(2.6);opacity:0}}
+.sky .title{position:absolute;left:24px;top:20px;z-index:2}
+.sky .title .eb{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--g4)}
+.sky .title h2{font:700 26px Cinzel;color:var(--r1);letter-spacing:.04em}
+.sky .title p{font-size:12px;color:var(--r5);max-width:300px}
+.oside{background:#0b1322;border-left:1px solid #c8a84e33;padding:18px 18px 24px;display:flex;flex-direction:column;gap:16px;overflow:auto;scrollbar-width:none}
+.oside .tot small{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--r5)}
+.oside .tot b{display:block;font:700 32px Cinzel;color:var(--r1);line-height:1.1}
+.oside .opts{display:grid;gap:5px}
+.oside .opts button{display:flex;align-items:center;gap:9px;height:34px;padding:0 10px;border:1px solid var(--r6);font-size:12.5px;color:var(--r3);text-align:left}
+.oside .opts button i{width:10px;height:10px;border-radius:50%;background:var(--k);box-shadow:0 0 8px var(--k)}
+.oside .opts button.on{border-color:var(--g4);color:var(--g4);background:#c8a84e14}
+.rings{display:grid;gap:4px;font-size:12px;color:var(--r4)}
+.rings div{display:flex;align-items:center;gap:8px}
+.rings i{width:22px;height:0;border-top:1px dashed #c8a84e88}
+.spiral svg{width:100%;height:230px}
+
+/* ================= 2 · LE ROYAUME ================= */
+.realm{display:grid;grid-template-columns:minmax(0,1fr) 290px;flex:1;min-height:0}
+.map{position:relative;overflow:hidden;background:radial-gradient(circle at 50% 40%,#132038,#070b14 80%)}
+.map:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,#ffffff05 0 1px,transparent 1px 40px),repeating-linear-gradient(90deg,#ffffff05 0 1px,transparent 1px 40px)}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.map .hx{cursor:pointer;transition:filter .15s}
+.map .hx:hover{filter:brightness(1.6) drop-shadow(0 0 4px #fff)}
+.map .prov text{font-family:Cinzel,Georgia,serif;pointer-events:none}
+.map .provhit{fill:transparent;cursor:zoom-in}
+.map .mt{position:absolute;left:22px;top:18px;z-index:2;pointer-events:none}
+.map .mt .eb{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--g4)}
+.map .mt h2{font:700 26px Cinzel;color:var(--r1)}
+.map .back{position:absolute;right:18px;top:18px;z-index:3}
+.map .compass{position:absolute;right:22px;bottom:18px;width:84px;height:84px;opacity:.7;pointer-events:none}
+.rside{background:#0b1322;border-left:1px solid #c8a84e33;padding:18px;display:flex;flex-direction:column;gap:14px;overflow:auto;scrollbar-width:none}
+.rside .tot b{display:block;font:700 30px Cinzel;color:var(--r1)}
+.rside .tot small{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--r5)}
+.provl{display:grid;gap:6px}
+.provl button{display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;padding:6px 8px;border:1px solid var(--r6);background:#0a1220aa;text-align:left}
+.provl button:hover{border-color:var(--g5)}
+.provl button.on{border-color:var(--g4);background:#c8a84e14}
+.provl img{height:38px;transform:rotate(-8deg);justify-self:center}
+.provl .emb{width:30px;height:34px;clip-path:var(--hex);background:linear-gradient(160deg,var(--g4),var(--g6));display:grid;place-items:center;font:700 9px Cinzel;color:var(--r9);justify-self:center}
+.provl b{font:700 13px Cinzel;color:var(--r1);display:block}
+.provl small{font-size:11px;color:var(--r5)}
+.provl .v{text-align:right;font:700 14px Cinzel;color:var(--g4)}.provl .v small{display:block;font:700 11px "Source Sans 3"}
+.lgd{display:flex;flex-wrap:wrap;gap:5px 12px;font-size:11.5px;color:var(--r4)}
+.lgd span{display:inline-flex;align-items:center;gap:5px}
+.lgd i{width:11px;height:12px;clip-path:var(--hex);background:var(--k)}
+
+/* ================= 3 · LA MACHINE À REMONTER LE TEMPS ================= */
+.tm{flex:1;display:flex;flex-direction:column;min-height:0;background:radial-gradient(800px 300px at 50% 0,#e8c97314,transparent 70%)}
+.tmtop{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end;padding:22px 30px 10px}
+.tmtop .eb{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--g4)}
+.odo{display:flex;align-items:flex-end;font:700 60px/1 Cinzel,Georgia,serif;color:var(--r1);height:62px;overflow:hidden;margin-top:6px}
+.odo .dg{display:inline-block;height:1em;overflow:hidden;width:.62em;text-align:center}
+.odo .dg>span{display:flex;flex-direction:column;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.odo .dg>span>i{font-style:normal;height:1em;display:block}
+.odo .sp{width:.25em}
+.odo .eur{font-size:.5em;color:var(--g4);margin-left:.15em;align-self:flex-end;padding-bottom:.1em}
+.tmtop .when{font:700 17px Cinzel;color:var(--g4);margin-top:6px}
+.tmtop .when small{font:400 13px "Source Sans 3";color:var(--r4);margin-left:8px}
+.delta{text-align:right}
+.delta small{display:block;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--r5)}
+.delta b{font:700 24px Cinzel}
+.ctrls{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-top:8px}
+.play{width:46px;height:52px;clip-path:var(--hex);background:linear-gradient(160deg,var(--g4),var(--g6));color:var(--r9);font-size:17px;font-weight:800}
+.tline{margin:0 30px;position:relative;height:150px;cursor:ew-resize;user-select:none;touch-action:none;border-bottom:1px solid #c8a84e55}
+.tline svg{position:absolute;inset:0;width:100%;height:100%}
+.tline .beam{position:absolute;top:-6px;bottom:-18px;width:2px;margin-left:-1px;background:linear-gradient(#fff0,#fff,#e8c973);box-shadow:0 0 14px #e8c973,0 0 30px #e8c97388;pointer-events:none}
+.tline .knob{position:absolute;bottom:-34px;width:30px;height:34px;margin-left:-15px;clip-path:var(--hex);background:linear-gradient(160deg,#fff,var(--g4));pointer-events:none;filter:drop-shadow(0 0 8px #e8c973)}
+.tline .past{position:absolute;top:0;bottom:0;right:0;background:#04070d88;pointer-events:none}
+.months{display:flex;justify-content:space-between;margin:22px 30px 0;font-size:11px;color:var(--r5)}
+.tmbody{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;padding:16px 30px 20px}
+.race{position:relative;border:1px solid #c8a84e33;background:#0b1322aa;padding:12px 14px;overflow:hidden}
+.race h5{font:700 16px Cinzel;color:var(--r1);margin-bottom:8px;display:flex;align-items:baseline;gap:10px}
+.race h5 small{font:400 12px "Source Sans 3";color:var(--r5)}
+.lanes{position:relative;height:420px}
+.bar{position:absolute;left:0;right:0;height:38px;display:grid;grid-template-columns:24px 30px minmax(0,1fr);gap:8px;align-items:center;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .4s;cursor:zoom-in}
+.bar .rk{font:700 14px Cinzel;color:var(--r5);text-align:center}
+.bar img{width:30px;border-radius:3px}
+.bar .tr{position:relative;height:30px}
+.bar .fl{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,color-mix(in srgb,var(--dc) 55%,#0b1322),color-mix(in srgb,var(--dc) 85%,#fff));transition:width .5s cubic-bezier(.2,.8,.2,1);clip-path:polygon(0 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,0 100%)}
+.bar .lb{position:absolute;left:10px;top:0;bottom:0;display:flex;align-items:center;gap:10px;font-size:12.5px;color:#fff;text-shadow:0 1px 3px #000;white-space:nowrap;font-weight:700}
+.bar .lb span{font:700 13px Cinzel;color:var(--g3)}
+.day{border:1px solid #c8a84e33;background:#0b1322aa;padding:12px 14px;display:flex;flex-direction:column;gap:12px;overflow:auto;scrollbar-width:none}
+.day h5{font:700 16px Cinzel;color:var(--r1)}
+.day .fact{font-size:13px;color:var(--r4);line-height:1.5}
+.day .fact b{color:var(--r1)}
+.day .adds{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.day .adds img{width:100%;border-radius:3px;cursor:zoom-in}
+.day .quote{border-left:2px solid #c8a84e88;padding-left:10px;font-size:13px;color:var(--r3);font-style:italic}
+
+/* ================= 4 · LA GAZETTE DU RIFT ================= */
+.gz{flex:1;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--r6) transparent;background:radial-gradient(900px 500px at 50% 0,#1c2438,#0b1120 70%)}
+.paper{max-width:1080px;margin:18px auto 40px;padding:20px 30px 30px;background:linear-gradient(180deg,#151d2e,#111827);border:1px solid #c8a84e55;box-shadow:0 30px 60px #000a,inset 0 0 0 6px #111827,inset 0 0 0 7px #c8a84e33;position:relative}
+.mast{text-align:center;border-bottom:3px double #c8a84e88;padding-bottom:8px}
+.mast .row{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--r5);letter-spacing:.06em}
+.mast .row button{color:var(--g4);font-weight:700;font-size:12px}
+.mast .row button:disabled{opacity:.3;cursor:default}
+.mast h1{font:700 50px Cinzel,Georgia,serif;letter-spacing:.12em;color:var(--g4);margin:4px 0 0;text-shadow:0 2px 0 #0008}
+.mast .sub{display:flex;justify-content:space-between;border-top:1px solid #c8a84e55;margin-top:6px;padding-top:5px;font-size:11.5px;color:var(--r4);font-style:italic}
+.headline{text-align:center;padding:16px 20px 12px;border-bottom:1px solid #c8a84e44}
+.headline h2{font:700 34px Cinzel,Georgia,serif;color:var(--r1);line-height:1.15}
+.headline p{font-size:15px;color:var(--r4);font-style:italic;margin-top:6px}
+.cols{display:grid;grid-template-columns:2fr 1fr;gap:0}
+.cols>*{padding:16px 18px}
+.cols>*+*{border-left:1px solid #c8a84e33}
+.cols3{display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid #c8a84e44}
+.cols3>*{padding:14px 18px}
+.cols3>*+*{border-left:1px solid #c8a84e33}
+.kick{font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--g4);border-bottom:1px solid #c8a84e44;padding-bottom:4px;margin-bottom:10px;display:flex;justify-content:space-between}
+.une{display:grid;grid-template-columns:200px 1fr;gap:16px}
+.une .c{cursor:zoom-in}
+.art{font-size:14px;line-height:1.65;color:var(--r3);text-align:justify}
+.art:first-letter{float:left;font:700 46px/0.9 Cinzel;color:var(--g4);margin:4px 8px 0 0}
+.art b{color:var(--r1)}
+.art a{color:var(--g4);cursor:zoom-in;text-decoration:underline;text-underline-offset:2px}
+.une h3{font:700 22px Cinzel;color:var(--r1);margin-bottom:6px;line-height:1.15}
+.meteo{text-align:center}
+.meteo svg{width:120px;height:96px}
+.meteo b{display:block;font:700 18px Cinzel;color:var(--r1)}
+.meteo p{font-size:12.5px;color:var(--r4);font-style:italic}
+.fc{display:grid;gap:4px;margin-top:10px;text-align:left}
+.fc div{display:grid;grid-template-columns:26px 1fr 22px 62px;gap:6px;align-items:center;font-size:12.5px;color:var(--r3);border-bottom:1px dotted #c8a84e33;padding:3px 0}
+.fc img{height:24px;transform:rotate(-8deg)}
+.fc .e{font:700 8px Cinzel;color:var(--g4)}
+.fc span:last-child{text-align:right;font-weight:700}
+.cours{width:100%;border-collapse:collapse;font-size:12.5px}
+.cours td{padding:5px 2px;border-bottom:1px dotted #c8a84e33;color:var(--r3)}
+.cours td:last-child,.cours td:nth-child(3){text-align:right;font-variant-numeric:tabular-nums}
+.cours svg{width:60px;height:18px;vertical-align:middle}
+.chute{display:grid;grid-template-columns:70px 1fr;gap:10px}
+.chute img{width:70px;border-radius:4px;cursor:zoom-in;filter:grayscale(.4)}
+.chute h4{font:700 15px Cinzel;color:var(--r1)}
+.chute p{font-size:12.5px;color:var(--r4);line-height:1.5}
+.oracle{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:14px 18px 18px;border-top:1px solid #c8a84e44}
+.ocard{perspective:900px;cursor:pointer;text-align:center}
+.ocard .in{position:relative;aspect-ratio:744/1039;transition:transform .8s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d;max-width:170px;margin:0 auto}
+.ocard.open .in{transform:rotateY(180deg)}
+.ocard .face,.ocard .back{position:absolute;inset:0;backface-visibility:hidden;border-radius:10px}
+.ocard .back{background:radial-gradient(circle at 50% 45%,#1d2d4a,#0a1220 70%);box-shadow:inset 0 0 0 5px #0a1220,inset 0 0 0 7px var(--g5),inset 0 0 0 12px #0a1220,inset 0 0 0 13px #c8a84e66,0 14px 30px #000c;display:grid;place-items:center}
+.ocard .back:before{content:"";position:absolute;width:58%;aspect-ratio:1;border-radius:50%;border:2px dashed #c8a84e66;animation:spin3 14s linear infinite}
+@keyframes spin3{to{transform:rotate(360deg)}}
+.ocard .back i{width:34%;aspect-ratio:.87;clip-path:var(--hex);background:linear-gradient(160deg,var(--g4),var(--g6));box-shadow:0 0 20px var(--g4)}
+.ocard .back b{position:absolute;bottom:10%;font:700 13px Cinzel;letter-spacing:.2em;color:var(--g4)}
+.ocard .face{transform:rotateY(180deg);overflow:hidden;box-shadow:0 14px 30px #000c,0 0 30px #e8c97355}
+.ocard .face img{width:100%;height:100%;object-fit:cover}
+.ocard h5{font:700 15px Cinzel;color:var(--g4);margin-top:10px}
+.ocard p{font-size:12.5px;color:var(--r4);min-height:38px;line-height:1.45}
+.ocard p b{color:var(--r1)}
+.annonces div{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px dotted #c8a84e33;font-size:12.5px;color:var(--r3)}
+.annonces img{width:30px;border-radius:2px}
+.annonces b{color:var(--r1)}
+.chiffre{text-align:center}
+.chiffre>b{display:block;font:700 54px Cinzel;color:var(--g4);line-height:1}
+.chiffre p b{color:var(--r1)}
+.chiffre p{font-size:13px;color:var(--r4);margin-top:6px;line-height:1.5}
+.colophon{text-align:center;font-size:11px;color:var(--r5);border-top:3px double #c8a84e66;margin-top:4px;padding-top:8px;font-style:italic}
+
+/* ================= ZOOM ================= */
+@property --dc{syntax:"<color>";inherits:true;initial-value:#e8c973}
+.zoom{position:absolute;inset:0;z-index:30;display:none;grid-template-columns:minmax(0,44%) minmax(0,1fr);overflow:hidden}
+.zoom.open{display:grid}
+.zoom .bg{position:absolute;inset:0;background:radial-gradient(700px 520px at 23% 55%,color-mix(in srgb,var(--dc) 30%,transparent),transparent 70%),#04070de8;backdrop-filter:blur(6px)}
+.altar{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.altar .orbit{width:310px;position:relative;z-index:2}
+.altar .c{box-shadow:0 40px 70px #000e,0 0 60px color-mix(in srgb,var(--dc) 45%,transparent);border-radius:12px;animation:rise .45s cubic-bezier(.2,.8,.2,1)}
+.altar .c img{border-radius:12px}
+@keyframes rise{from{transform:translateY(40px) scale(.85);opacity:0}}
+.altar .pager{display:flex;align-items:center;gap:14px;margin-top:18px;color:var(--r4);font-size:12.5px;z-index:2}
+.altar .pager button{width:40px;height:46px;clip-path:var(--hex);background:#c8a84e2a;color:var(--g4);font-size:18px}
+.dossier{position:relative;padding:34px 40px 24px 10px;display:flex;flex-direction:column}
+.dossier .x{position:absolute;top:18px;right:22px;width:40px;height:46px;clip-path:var(--hex);background:#ffffff10;color:var(--r3);font-size:16px}
+.dossier .eyebrow{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--g4)}
+.dossier h2{font:700 34px Cinzel;color:var(--r1);margin:6px 0 12px}
+.ztabs{display:flex;gap:4px;border-bottom:1px solid var(--r6);margin-bottom:16px}
+.ztabs span{padding:10px 14px 11px;font-weight:700;font-size:13px;color:var(--r4)}
+.ztabs span.on{color:var(--g4);box-shadow:inset 0 -2px 0 var(--g4)}
+.price-hero{display:flex;align-items:flex-end;gap:16px;margin-bottom:8px}
+.price-hero b{font:700 40px Cinzel;color:var(--r1);line-height:1}
+.pfacts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.pfacts div{border:1px solid var(--r6);background:#0a1220aa;padding:9px 12px}
+.pfacts small{display:block;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--r5)}
+.pfacts b{font-size:15px;color:var(--r1)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<h1>Valeur (PC) — 4 designs créatifs</h1>
+<p class="intro">Deuxième série, plus audacieuse. Chaque design raconte la valeur de la collection autrement : un <b>ciel</b>, un <b>royaume</b>, une <b>machine à remonter le temps</b>, un <b>journal</b>. Les données de base de la page actuelle y sont toutes (valeur, 7 jours, plus-value, courbe, extensions, hausses / baisses, date des prix). Tout est cliquable ; clic sur une carte = <b>zoom Reliquaire</b> (onglet Prix). La première série reste dans <code>valeur-designs.html</code>.</p>
+<div class="nav" id="nav">
+  <button data-d="obs" aria-pressed="true"><b>1 · L'Observatoire</b><small>chaque carte est une étoile</small></button>
+  <button data-d="realm" aria-pressed="false"><b>2 · Le Royaume</b><small>une carte en hexagones</small></button>
+  <button data-d="time" aria-pressed="false"><b>3 · La Machine à remonter le temps</b><small>rejoue 6 mois de valeur</small></button>
+  <button data-d="gazette" aria-pressed="false"><b>4 · La Gazette du Rift</b><small>le journal de ta semaine</small></button>
+</div>
+
+<section class="page on">
+  <div class="app" id="app">
+    <nav class="rail">
+      <div class="lg"></div>
+      <a><span class="hx"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span>Cartes</span></a>
+      <a><span class="hx"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg></span><span>Collection</span></a>
+      <a><span class="hx"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/></svg></span><span>Souhaits</span><b class="rbadge">29</b></a>
+      <a class="act"><span class="hx"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span>Valeur</span></a>
+      <a><span class="hx"><svg viewBox="0 0 24 24"><path d="m14 4 6 6-9 9H5v-6z"/></svg></span><span>Decks</span></a>
+      <a><span class="hx"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM6 21h12M12 13v8"/></svg></span><span>Matchs</span></a>
+      <a><span class="hx"><svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4zM3 12l9 4 9-4M3 17l9 4 9-4"/></svg></span><span>Organiser</span></a>
+      <div class="sp"></div>
+      <button class="scan" title="Scanner"><svg viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16"/></svg></button>
+      <a><span class="hx"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg></span><span>Réglages</span></a>
+    </nav>
+    <div class="main" id="main"></div>
+    <div class="zoom" id="zoom"></div>
+  </div>
+  <aside class="notes" id="notes"></aside>
+</section>
+<div id="gtip"></div>
+
+<script src="cards-sample.js"></script>
+<script>
+const T='../public/cards/thumbs/', F='../public/cards/', S='../public/sym/';
+const DOMS=[['fury','Fureur'],['calm','Calme'],['mind','Esprit'],['body','Corps'],['chaos','Chaos'],['order','Ordre']];
+const DOMC={fury:'#e2463a',calm:'#3fb27f',mind:'#3a8fd9',body:'#e8863a',chaos:'#9b5de5',order:'#e3c04a',colorless:'#8a93a6'};
+const RARS=[['common','Commune','rarity-common.png','#8a93a6'],['uncommon','Peu commune','rarity-uncommon.png','#3fb27f'],['rare','Rare','rarity-rare.png','#3a8fd9'],['epic','Épique','rarity-epic.png','#b06bff'],['showcase','Showcase','rarity-special.png','#e8c973']];
+const RAN=Object.fromEntries(RARS.map(r=>[r[0],r[1]])), RAF=Object.fromEntries(RARS.map(r=>[r[0],r[2]])), RAC=Object.fromEntries(RARS.map(r=>[r[0],r[3]]));
+const esc=s=>String(s??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const hash=s=>[...s].reduce((a,ch)=>(a*31+ch.charCodeAt(0))>>>0,7);
+const mixh=s=>{let h=hash(s);h^=h>>>16;h=Math.imul(h,0x85ebca6b);h^=h>>>13;h=Math.imul(h,0xc2b2ae35);h^=h>>>16;return h>>>0;};
+const euro=(v,d=2)=>v==null?'—':v.toLocaleString('fr-FR',{style:'currency',currency:'EUR',minimumFractionDigits:d,maximumFractionDigits:d});
+const pctS=v=>v==null||!isFinite(v)?'—':`${v>0?'+':v<0?'−':''}${Math.abs(v).toFixed(1).replace('.',',')} %`;
+const sgnE=(v,d=2)=>`${v>=0?'+':'−'}${euro(Math.abs(v),d)}`;
+const chgC=v=>v==null?'':v>=0?'up':'dn';
+const rarIco=(r,cls='')=>RAF[r]?`<img class="ico ${cls}" src="${S}${RAF[r]}" alt="${RAN[r]}">`:'';
+const PACK=c=>c==='OGS'?null:`../public/sets/${c.toLowerCase()}.webp`;
+const card=(c,{big=false,cls=''}={})=>`<div class="c${/showcase|epic/.test(c.r)?' holo':''} ${cls}" data-tilt><img loading="lazy" src="${big?F:T}${c.id}.webp" alt="${esc(c.n)}"></div>`;
+const dc=c=>DOMC[(c.d||[])[0]]||DOMC.colorless;
+const mix=(a,b,t)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const A=p(a),B=p(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,'0')).join('');};
+const SETN={};CARDS.forEach(c=>SETN[c.s]=c.sn);
+const SETORD=[...new Set(CARDS.map(c=>c.s))];
+
+/* ---------- collection simulée (même modèle que la 1ʳᵉ série) ---------- */
+const DAYS=180;
+const PCT={OGN:.32,OGS:1,RAD:.35,SFD:.34,UNL:.34,VEN:.32};
+const FORCED=['ogn-030a-298','ven-sp1-006','rad-sp4-005','sfd-020a-221','unl-022a-219','ogn-027a-298','ogn-014-298'];
+const priceOf=c=>{const base={common:.1,uncommon:.25,rare:1.6,epic:6,showcase:22}[c.r]||.5;return +(base*(0.6+(hash(c.id)%100)/80)).toFixed(2);};
+const ROWS=CARDS.filter(c=>FORCED.includes(c.id)||(hash(c.id+'o')%1000)/1000<(PCT[c.s]??.3)).map(c=>{
+  const h=hash(c.id+'n'), foil=/rare|epic/.test(c.r)&&h%7===0;
+  const n=c.r==='common'?1+h%4:c.r==='uncommon'?1+h%3:1+(h%5===0?1:0);
+  const unit=hash(c.id+'u')%60===0&&!FORCED.includes(c.id)?null:+(priceOf(c)*(foil?2.2:1)).toFixed(2);
+  const drift=((hash(c.id+'dr')%61)-30)/100;
+  let hist=[];
+  if(unit!=null){let v=unit/(1+drift);for(let i=0;i<DAYS;i++){v=v*(1+((hash(c.id+'h'+i)%21)-10)/300)+((unit/(1+drift*(1-i/DAYS)))-v)*.08;hist.push(+v.toFixed(2));}hist[DAYS-1]=unit;}
+  const added=FORCED.includes(c.id)?40:hash(c.id+'a')%DAYS;
+  const paid=hash(c.id+'p')%10<3&&unit!=null?+(unit*(0.55+(hash(c.id+'pp')%80)/100)).toFixed(2):null;
+  const chAt=(d,k)=>unit!=null&&d-k>=0?(hist[d]-hist[d-k])/hist[d-k]*100:null;
+  return {c,n,foil,unit,hist,added,paid,chAt,ch7:chAt(DAYS-1,7),ch30:chAt(DAYS-1,30),v:unit!=null?unit*n:0};
+});
+const priced=ROWS.filter(r=>r.unit!=null);
+const valAt=d=>priced.reduce((s,r)=>s+(r.added<=d?r.hist[d]*r.n:0),0);
+const VHIST=Array.from({length:DAYS},(_,d)=>valAt(d));
+const TOTAL=VHIST[DAYS-1], W7=VHIST[DAYS-1]-VHIST[DAYS-8], W7P=W7/VHIST[DAYS-8]*100;
+const PAIDR=ROWS.filter(r=>r.paid!=null), PAID=PAIDR.reduce((s,r)=>s+r.paid*r.n,0), PAIDV=PAIDR.reduce((s,r)=>s+r.v,0), GAIN=PAIDV-PAID;
+const BYV=[...priced].sort((a,b)=>b.v-a.v);
+const SETS=SETORD.map(s=>{const rs=priced.filter(r=>r.c.s===s);const hist=Array.from({length:DAYS},(_,d)=>rs.reduce((a,r)=>a+(r.added<=d?r.hist[d]*r.n:0),0));return {s,name:SETN[s],rows:rs,v:hist[DAYS-1],hist,ch7:(hist[DAYS-1]-hist[DAYS-8])/(hist[DAYS-8]||1)*100};}).filter(x=>x.rows.length);
+const dateOf=i=>{const d=new Date(2026,10,28);d.setDate(d.getDate()-(DAYS-1-i));return d;};
+const dlong=d=>d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const dshort=d=>d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
+const spark=(h,w=60,hh=18,col)=>{const mn=Math.min(...h),mx=Math.max(...h),r=mx-mn||1;return `<svg viewBox="0 0 ${w} ${hh}" preserveAspectRatio="none"><polyline points="${h.map((v,k)=>`${(k/(h.length-1)*w).toFixed(1)},${(hh-2-(v-mn)/r*(hh-4)).toFixed(1)}`).join(' ')}" fill="none" stroke="${col||(h[h.length-1]>=h[0]?'#7fd6a4':'#ff8a80')}" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`;};
+
+/* ---------- état commun ---------- */
+let DESIGN='obs', CUR=[], ZI=-1;
+const reg=r=>{let k=CUR.indexOf(r);if(k<0){CUR.push(r);k=CUR.length-1;}return k;};
+const st={obsSize:'v', obsHi:'all', realmMode:'dom', realmProv:null, day:DAYS-1, playing:false, speed:1, week:0, oracle:new Set()};
+
+/* ================= 1 · L'OBSERVATOIRE ================= */
+function obs(){
+  CUR=[];
+  const C=400, RING={showcase:105,epic:160,rare:215,uncommon:275,common:335};
+  const k=SETS.length, span=360/k;
+  const vmax=st.obsSize==='v'?BYV[0].v:Math.max(...priced.map(r=>r.unit));
+  const top20=new Set(BYV.slice(0,20));
+  const pos=new Map();
+  const stars=priced.map(r=>{
+    const si=SETS.findIndex(s=>s.s===r.c.s), a0=si*span-90, h=mixh(r.c.id+'s'), h2=mixh(r.c.id+'r');
+    const ang=(a0+5+(h%1000)/1000*(span-10))*Math.PI/180, rad=RING[r.c.r]+(h2%44-22);
+    const x=C+Math.cos(ang)*rad, y=C+Math.sin(ang)*rad; pos.set(r,[x,y]);
+    const val=st.obsSize==='v'?r.v:r.unit, sz=1.3+Math.sqrt(val/vmax)*9.5;
+    const hi=st.obsHi==='all'||(st.obsHi==='up'&&r.ch7>3)||(st.obsHi==='dn'&&r.ch7<-3)||(st.obsHi==='top'&&top20.has(r));
+    const move=Math.abs(r.ch7)>8&&r.unit>.5;
+    return `<g class="star ${hi?'':'dim'}" data-z="${reg(r)}" data-tip="${CUR.length-1}">
+      ${move?`<circle class="halo" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(sz+2).toFixed(1)}" stroke="${r.ch7>0?'#7fd6a4':'#ff8a80'}"/>`:''}
+      <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(sz*2.6).toFixed(1)}" fill="url(#glow-${(r.c.d||['colorless'])[0]})" opacity=".55"/>
+      <circle class="sc" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${sz.toFixed(1)}" fill="${mix(dc(r.c),'#ffffff',.35)}" style="--tw:${2+h%4}s;--td:${(h%30)/10}s"/></g>`;}).join('');
+  const glows=Object.entries(DOMC).map(([d,c])=>`<radialGradient id="glow-${d}"><stop offset="0" stop-color="${c}" stop-opacity=".9"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join('');
+  const rings=Object.entries(RING).map(([r,R])=>`<circle cx="${C}" cy="${C}" r="${R}" fill="none" stroke="#c8a84e" stroke-opacity=".18" stroke-dasharray="2 6"/>`).join('');
+  const sectors=SETS.map((s,i)=>{const a=(i*span-90)*Math.PI/180, am=((i+.5)*span-90)*Math.PI/180;
+    const lx=C+Math.cos(am)*380, ly=C+Math.sin(am)*380;
+    return `<line x1="${C+Math.cos(a)*70}" y1="${C+Math.sin(a)*70}" x2="${C+Math.cos(a)*372}" y2="${C+Math.sin(a)*372}" stroke="#c8a84e" stroke-opacity=".22"/>
+      ${PACK(s.s)?`<image href="${PACK(s.s)}" x="${lx-16}" y="${ly-26}" width="32" height="44" transform="rotate(-8 ${lx} ${ly})"/>`:`<polygon points="${[0,1,2,3,4,5].map(j=>{const t=(60*j-90)*Math.PI/180;return `${lx+Math.cos(t)*18},${ly+Math.sin(t)*18}`;}).join(' ')}" fill="#c8a84e"/><text x="${lx}" y="${ly+4}" text-anchor="middle" font-family="Cinzel" font-size="10" font-weight="700" fill="#0a1220">${s.s}</text>`}
+      <text x="${lx}" y="${ly+(ly>C?34:30)}" text-anchor="middle" font-family="Cinzel" font-size="12" font-weight="700" fill="#e8c973">${euro(s.v,0)}</text>`;}).join('');
+  const topPts=BYV.slice(0,9).map(r=>pos.get(r)).sort((a,b)=>Math.atan2(a[1]-C,a[0]-C)-Math.atan2(b[1]-C,b[0]-C));
+  const constel=`<polygon points="${topPts.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')}" fill="#e8c97308" stroke="#e8c973" stroke-opacity=".45" stroke-dasharray="3 5"/>`;
+  const core=`<polygon points="${[0,1,2,3,4,5].map(j=>{const t=(60*j-90)*Math.PI/180;return `${C+Math.cos(t)*66},${C+Math.sin(t)*66}`;}).join(' ')}" fill="url(#sun)" stroke="#f3dc9a" stroke-width="2"/>
+    <text x="${C}" y="${C-14}" text-anchor="middle" font-family="Source Sans 3" font-size="9.5" letter-spacing="2" fill="#0a1220">TA COLLECTION</text>
+    <text x="${C}" y="${C+8}" text-anchor="middle" font-family="Cinzel" font-size="19" font-weight="700" fill="#0a1220">${euro(TOTAL,0)}</text>
+    <text x="${C}" y="${C+26}" text-anchor="middle" font-family="Source Sans 3" font-size="11" font-weight="700" fill="${W7>=0?'#0f5a36':'#8e1f19'}">${sgnE(W7,0)} · 7 j</text>`;
+  // spirale du temps
+  const mn=Math.min(...VHIST), mx=Math.max(...VHIST);
+  const sp=VHIST.map((v,d)=>{const a=d/DAYS*Math.PI*2*1.5-Math.PI/2, R=26+d/DAYS*40+(v-mn)/(mx-mn)*50;return [115+Math.cos(a)*R,115+Math.sin(a)*R];});
+  return `<div class="obs"><div class="sky"><div class="title"><div class="eb">Valeur · l'Observatoire</div><h2>Ton ciel de cartes</h2></div>
+    <svg viewBox="-30 -10 860 820" preserveAspectRatio="xMidYMid meet"><defs>${glows}<radialGradient id="sun"><stop offset="0" stop-color="#fff6d8"/><stop offset=".6" stop-color="#e8c973"/><stop offset="1" stop-color="#a8893a"/></radialGradient><radialGradient id="sunhalo"><stop offset="0" stop-color="#e8c973" stop-opacity=".5"/><stop offset="1" stop-color="#e8c973" stop-opacity="0"/></radialGradient></defs>
+      <g class="astro">${rings}<circle cx="${C}" cy="${C}" r="372" fill="none" stroke="#c8a84e" stroke-opacity=".5"/><circle cx="${C}" cy="${C}" r="366" fill="none" stroke="#c8a84e" stroke-opacity=".2" stroke-dasharray="1 9" stroke-width="6"/></g>
+      ${sectors}${constel}<circle cx="${C}" cy="${C}" r="130" fill="url(#sunhalo)"/>${stars}${core}</svg></div>
+    <aside class="oside"><div class="tot"><small>Valeur de la collection</small><b>${euro(TOTAL)}</b><span class="${chgC(W7)}" style="font-weight:700">${sgnE(W7)} · ${pctS(W7P)} sur 7 j</span><div style="font-size:12px;color:var(--r4);margin-top:4px">Plus-value <span style="font-weight:700" class="${chgC(GAIN)}">${sgnE(GAIN)}</span> sur ${PAIDR.length} cartes</div></div>
+      <p style="font-size:12px;color:var(--r4);line-height:1.5">Chaque étoile est une carte possédée : <b style="color:var(--r1)">éclat = valeur</b>, couleur = domaine, anneau = rareté, secteur = extension. Les étoiles qui <b style="color:var(--r1)">pulsent</b> ont bougé de plus de 8 % en 7 jours.</p>
+      <div><h6 class="cap">Éclat des étoiles</h6><div class="seg"><button style="flex:1" class="${st.obsSize==='v'?'on':''}" data-os="v">Valeur totale</button><button style="flex:1" class="${st.obsSize==='u'?'on':''}" data-os="u">Prix unitaire</button></div></div>
+      <div><h6 class="cap">Mettre en lumière</h6><div class="opts">${[['all','Tout le ciel','#e8c973'],['top','Mes 20 plus précieuses','#fff6d8'],['up','En hausse · 7 j','#7fd6a4'],['dn','En baisse · 7 j','#ff8a80']].map(([k,l,c])=>`<button class="${st.obsHi===k?'on':''}" data-oh="${k}" style="--k:${c}"><i></i>${l}</button>`).join('')}</div></div>
+      <div><h6 class="cap">Anneaux · rareté</h6><div class="rings">${RARS.slice().reverse().map(([k,l])=>`<div><i></i>${rarIco(k,'sm')} ${l}</div>`).join('')}<div style="color:var(--r5);font-size:11px">du centre (showcase) vers le bord (commune) · secteurs = extensions</div></div></div>
+      <div class="spiral"><h6 class="cap">Spirale du temps <small>6 mois</small></h6><svg viewBox="0 0 230 230"><polyline points="${sp.map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="url(#spg)" stroke-width="2.5" stroke-linecap="round"/><defs><linearGradient id="spg"><stop offset="0" stop-color="#3a8fd9"/><stop offset="1" stop-color="#e8c973"/></linearGradient></defs><circle cx="${sp[DAYS-1][0]}" cy="${sp[DAYS-1][1]}" r="5" fill="#e8c973"/><text x="115" y="119" text-anchor="middle" font-family="Cinzel" font-size="11" fill="#8a93a6">juin → nov.</text></svg><p style="font-size:11.5px;color:var(--r5)">Un tour = 4 mois. Plus la spirale s'écarte, plus ta collection vaut.</p></div>
+      <div style="font-size:11.5px;color:var(--r5)">Prix du 28/11/2026 · 1 392 / 1 408 reconnues<br><button class="btn" data-refresh style="margin-top:8px">⟳ Mettre à jour</button></div>
+    </aside></div>`;
+}
+
+/* ================= 2 · LE ROYAUME ================= */
+const HS=13.5, SQ=Math.sqrt(3);
+const DIRS=[[1,0],[1,-1],[0,-1],[-1,0],[-1,1],[0,1]];
+function spiralHex(n){const out=[[0,0]];for(let R=1;out.length<n;R++){let q=DIRS[4][0]*R,r=DIRS[4][1]*R;for(let d=0;d<6;d++)for(let j=0;j<R;j++){out.push([q,r]);q+=DIRS[d][0];r+=DIRS[d][1];}}return out.slice(0,n);}
+const hexPts=(x,y,s)=>[0,1,2,3,4,5].map(i=>{const a=(60*i-30)*Math.PI/180;return `${(x+s*Math.cos(a)).toFixed(1)},${(y+s*Math.sin(a)).toFixed(1)}`;}).join(' ');
+const PROVC=[[200,225],[610,210],[1020,225],[200,665],[610,680],[1020,665]];
+let realmVB=[0,0,1220,890];
+function realm(){
+  CUR=[];
+  const mode=st.realmMode;
+  const provs=SETS.map((s,i)=>{
+    const [cx,cy]=PROVC[i%6], rows=[...s.rows].sort((a,b)=>b.v-a.v), cells=spiralHex(rows.length), vmax=rows[0].v;
+    const hx=rows.map((r,k)=>{const [q,rr]=cells[k], x=cx+HS*SQ*(q+rr/2), y=cy+HS*1.5*rr;
+      const t=Math.sqrt(r.v/vmax);
+      let fill;
+      if(mode==='dom')fill=mix('#0b1322',dc(r.c),.25+t*.75);
+      else if(mode==='move'){const p=r.ch7||0,a=Math.min(1,Math.abs(p)/20);fill=Math.abs(p)<1?'#1a2436':mix('#1a2436',p>0?'#2fa36f':'#c0363e',.3+a*.7);}
+      else fill=mix('#0b1322',RAC[r.c.r],.3+t*.7);
+      const i2=reg(r);
+      if(k<7&&mode!=='move'){const cid=`hc-${s.s}-${k}`,IW=HS*4.4,IH=IW*1039/744;return `<g class="hx" data-z="${i2}" data-tip="${i2}"><clipPath id="${cid}"><polygon points="${hexPts(x,y,HS-.6)}"/></clipPath><image href="${T}${r.c.id}.webp" x="${x-IW/2}" y="${y-IH*.3}" width="${IW}" height="${IH}" clip-path="url(#${cid})"/><polygon points="${hexPts(x,y,HS-.6)}" fill="none" stroke="${k===0?'#f3dc9a':'#c8a84e'}" stroke-width="${k===0?2.2:1}"/></g>`;}
+      return `<polygon class="hx" points="${hexPts(x,y,HS-.6)}" fill="${fill}" stroke="#05080f" stroke-width=".8" data-z="${i2}" data-tip="${i2}"/>`;}).join('');
+    const R=Math.max(...cells.map(([q,rr])=>Math.hypot(HS*SQ*(q+rr/2),HS*1.5*rr)))+HS;
+    const capital=rows[0], [kx,ky]=[cx,cy];
+    return `<g class="prov"><circle cx="${cx}" cy="${cy}" r="${R+10}" fill="${mix('#0b1322','#c8a84e',.06)}" stroke="#c8a84e" stroke-opacity=".35" stroke-dasharray="4 6"/>${hx}
+      <g transform="translate(${cx},${cy-R-30})"><path d="M-92,-14 L92,-14 L100,0 L92,14 L-92,14 L-100,0 Z" fill="#0a1220ee" stroke="#c8a84e"/><text y="5" text-anchor="middle" font-size="13" font-weight="700" fill="#ece6d6">${esc(s.name)}</text></g>
+      <text x="${cx}" y="${cy+R+24}" text-anchor="middle" font-size="15" font-weight="700" fill="#e8c973">${euro(s.v,0)} <tspan font-size="12" fill="${s.ch7>=0?'#7fd6a4':'#ff8a80'}" font-family="Source Sans 3">${s.ch7>=0?'▲':'▼'} ${pctS(s.ch7)}</tspan></text>
+      <circle class="provhit" cx="${cx}" cy="${cy}" r="${R+10}" data-prov="${s.s}" style="display:${st.realmProv?'none':'block'};fill:transparent;pointer-events:none"/></g>`;}).join('');
+  const legend=mode==='dom'?DOMS.map(([d,l])=>`<span style="--k:${DOMC[d]}"><i></i>${l}</span>`).join(''):mode==='move'?`<span style="--k:#c0363e"><i></i>baisse</span><span style="--k:#1a2436"><i></i>stable</span><span style="--k:#2fa36f"><i></i>hausse (7 j)</span>`:RARS.map(([k,l,f,c])=>`<span style="--k:${c}"><i></i>${l}</span>`).join('');
+  return `<div class="realm"><div class="map"><div class="mt"><div class="eb">Valeur · le Royaume</div><h2>${st.realmProv?esc(SETN[st.realmProv]):'Ton royaume vaut '+euro(TOTAL,0)}</h2></div>
+    ${st.realmProv?`<button class="btn back" data-prov="">‹ Tout le royaume</button>`:''}
+    <svg id="realmsvg" viewBox="${realmVB.join(' ')}" preserveAspectRatio="xMidYMid meet"><defs><clipPath id="hexclip" clipPathUnits="objectBoundingBox"><polygon points="0.933,0.25 0.933,0.75 0.5,1 0.067,0.75 0.067,0.25 0.5,0"/></clipPath></defs>${provs}</svg>
+    <svg class="compass" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="#c8a84e" stroke-opacity=".5"/><polygon points="50,8 57,50 50,92 43,50" fill="#c8a84e"/><polygon points="8,50 50,43 92,50 50,57" fill="#c8a84e88"/><text x="50" y="22" text-anchor="middle" font-family="Cinzel" font-size="10" fill="#0a1220" font-weight="700">N</text></svg></div>
+    <aside class="rside"><div class="tot"><small>Valeur du royaume</small><b>${euro(TOTAL)}</b><span class="${chgC(W7)}" style="font-weight:700">${sgnE(W7)} · ${pctS(W7P)} sur 7 j</span></div>
+      <div><h6 class="cap">Couleur des terres</h6><div class="seg"><button style="flex:1" class="${mode==='dom'?'on':''}" data-rm="dom">Domaine</button><button style="flex:1" class="${mode==='move'?'on':''}" data-rm="move">Variation</button><button style="flex:1" class="${mode==='rar'?'on':''}" data-rm="rar">Rareté</button></div><div class="lgd" style="margin-top:8px">${legend}</div></div>
+      <div><h6 class="cap">Provinces <small>clic = s'y rendre</small></h6><div class="provl">${[...SETS].sort((a,b)=>b.v-a.v).map(s=>`<button class="${st.realmProv===s.s?'on':''}" data-prov="${s.s}">${PACK(s.s)?`<img src="${PACK(s.s)}" alt="">`:`<span class="emb">${s.s}</span>`}<span><b>${esc(s.name)}</b><small>${s.rows.length} cartes · capitale : ${esc(s.rows.slice().sort((a,b)=>b.v-a.v)[0].c.n.split(',')[0])}</small></span><span class="v">${euro(s.v,0)}<small class="${chgC(s.ch7)}">${pctS(s.ch7)}</small></span></button>`).join('')}</div></div>
+      <p style="font-size:11.5px;color:var(--r5);line-height:1.5">Chaque hexagone est une carte. La <b style="color:var(--g4)">capitale</b> (au centre, cerclée d'or) est la carte la plus précieuse de la province ; plus on s'éloigne du centre, moins la carte vaut. Les 7 plus précieuses montrent leur illustration.</p>
+      <div style="font-size:11.5px;color:var(--r5)">Plus-value <b class="${chgC(GAIN)}">${sgnE(GAIN)}</b> · prix du 28/11/2026<br><button class="btn" data-refresh style="margin-top:8px">⟳ Mettre à jour</button></div>
+    </aside></div>`;
+}
+function goProv(code){
+  const svg=document.getElementById('realmsvg');let to=[0,0,1220,890];
+  if(code){const i=SETS.findIndex(s=>s.s===code),[cx,cy]=PROVC[i%6];to=[cx-230,cy-200,460,400];}
+  const from=[...realmVB],t0=performance.now();st.realmProv=code||null;
+  const step=now=>{const k=Math.min(1,(now-t0)/600),e=1-Math.pow(1-k,3);realmVB=from.map((v,i)=>v+(to[i]-v)*e);const s=document.getElementById('realmsvg');if(s)s.setAttribute('viewBox',realmVB.join(' '));if(k<1)requestAnimationFrame(step);};
+  render();requestAnimationFrame(step);
+}
+
+/* ================= 3 · LA MACHINE À REMONTER LE TEMPS ================= */
+let playT=null;
+function timeM(){
+  CUR=[];
+  const mn=Math.min(...VHIST)*.9, mx=Math.max(...VHIST)*1.03, W=1000, H=150;
+  const pts=VHIST.map((v,d)=>`${(d/(DAYS-1)*W).toFixed(1)},${(H-(v-mn)/(mx-mn)*(H-8)).toFixed(1)}`).join(' ');
+  const adds=Array.from({length:DAYS},(_,d)=>ROWS.filter(r=>r.added===d).length), amax=Math.max(...adds);
+  const ticks=adds.map((n,d)=>n?`<rect x="${(d/(DAYS-1)*W-1.5).toFixed(1)}" y="${H-n/amax*26}" width="3" height="${n/amax*26}" fill="#3a8fd9" opacity=".7"/>`:'').join('');
+  const months=[];for(let d=0;d<DAYS;d+=30)months.push(`<span>${dateOf(d).toLocaleDateString('fr-FR',{month:'long'})}</span>`);
+  return `<div class="tm"><div class="tmtop"><div><div class="eb">Valeur · la Machine à remonter le temps</div><div class="odo" id="odo"></div><div class="when" id="when"></div></div>
+      <div><div class="delta" id="delta"></div><div class="ctrls"><div class="seg">${[1,4].map(s=>`<button class="${st.speed===s?'on':''}" data-speed="${s}">×${s}</button>`).join('')}</div><button class="btn" data-today>Aujourd'hui</button><button class="play" data-play title="Rejouer les 6 mois">${st.playing?'❚❚':'▶'}</button></div></div></div>
+    <div class="tline" id="tline"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><defs><linearGradient id="tg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e8c973" stop-opacity=".45"/><stop offset="1" stop-color="#e8c973" stop-opacity="0"/></linearGradient></defs><polygon points="0,${H} ${pts} ${W},${H}" fill="url(#tg)"/><polyline points="${pts}" fill="none" stroke="#e8c973" stroke-width="2" vector-effect="non-scaling-stroke"/>${ticks}</svg><div class="past" id="past"></div><div class="beam" id="beam"></div><div class="knob" id="knob"></div></div>
+    <div class="months">${months.join('')}<span>aujourd'hui</span></div>
+    <div class="tmbody"><div class="race"><h5>La course des cartes<small>les 10 plus précieuses ce jour-là · les barres bleues sous la courbe = jours d'ajout</small></h5><div class="lanes" id="lanes"></div></div>
+      <div class="day" id="dayp"></div></div></div>`;
+}
+const laneEls=new Map();
+function updTime(){
+  const d=st.day, v=VHIST[d];
+  // compteur
+  const s=euro(v).replace(/\s?€/,'').replace(/ | /g,' ');
+  const odo=document.getElementById('odo');if(!odo)return;
+  if(odo.dataset.len!=String(s.length)){odo.dataset.len=s.length;odo.innerHTML=[...s].map(ch=>/\d/.test(ch)?`<span class="dg"><span>${[...Array(10).keys()].map(n=>`<i>${n}</i>`).join('')}</span></span>`:ch===' '?'<span class="sp"></span>':`<span>${ch}</span>`).join('')+'<span class="eur">€</span>';}
+  let di=0;odo.querySelectorAll('.dg>span').forEach(c=>{});[...s].forEach((ch,i)=>{const el=odo.children[i];if(/\d/.test(ch)&&el.classList.contains('dg'))el.firstChild.style.transform=`translateY(-${+ch}em)`;});
+  const ago=DAYS-1-d;
+  document.getElementById('when').innerHTML=`${dlong(dateOf(d))}<small>${ago?`il y a ${ago} jour${ago>1?'s':''}`:'aujourd\'hui'}</small>`;
+  const diff=VHIST[DAYS-1]-v;
+  document.getElementById('delta').innerHTML=ago?`<small>Depuis ce jour</small><b class="${chgC(diff)}">${sgnE(diff,0)}</b>`:`<small>7 derniers jours</small><b class="${chgC(W7)}">${sgnE(W7,0)}</b>`;
+  const x=d/(DAYS-1)*100;
+  document.getElementById('beam').style.left=x+'%';document.getElementById('knob').style.left=x+'%';document.getElementById('past').style.left=x+'%';
+  // course
+  const lanes=document.getElementById('lanes');
+  const top=priced.filter(r=>r.added<=d).map(r=>({r,v:r.hist[d]*r.n})).sort((a,b)=>b.v-a.v).slice(0,10);
+  const max=top[0]?.v||1, ids=new Set(top.map(t=>t.r.c.id));
+  laneEls.forEach((el,id)=>{if(!ids.has(id)){el.style.opacity=0;el.style.transform=`translateY(${10*42}px)`;}});
+  top.forEach((t,k)=>{let el=laneEls.get(t.r.c.id);
+    if(!el||!lanes.contains(el)){el=document.createElement('div');el.className='bar';el.style.setProperty('--dc',dc(t.r.c));el.dataset.z=reg(t.r);el.style.transform=`translateY(${10*42}px)`;el.style.opacity=0;
+      el.innerHTML=`<span class="rk"></span><img src="${T}${t.r.c.id}.webp" alt=""><span class="tr"><span class="fl"></span><span class="lb">${esc(t.r.c.n)} <span></span></span></span>`;lanes.appendChild(el);laneEls.set(t.r.c.id,el);el.getBoundingClientRect();}
+    el.dataset.z=reg(t.r);el.style.opacity=1;el.style.transform=`translateY(${k*42}px)`;el.querySelector('.rk').textContent=k+1;
+    el.querySelector('.fl').style.width=Math.max(18,t.v/max*100)+'%';el.querySelector('.lb span').textContent=euro(t.v);});
+  // ce jour-là
+  const added=ROWS.filter(r=>r.added===d), copies=ROWS.filter(r=>r.added<=d).reduce((a,r)=>a+r.n,0);
+  const lead=top[0];
+  const best=priced.filter(r=>r.added<=d-30).map(r=>({r,p:(r.hist[d]-r.hist[d-30])/r.hist[d-30]*100})).sort((a,b)=>b.p-a.p)[0];
+  document.getElementById('dayp').innerHTML=`<h5>Ce jour-là</h5>
+    <p class="fact">Ta collection comptait <b>${copies} exemplaires</b> pour <b>${euro(v,0)}</b>.${lead?` La plus précieuse était <a data-z="${reg(lead.r)}" style="color:var(--g4);cursor:zoom-in">${esc(lead.r.c.n)}</a> (${euro(lead.v)}).`:''}</p>
+    ${best?`<p class="quote">Sur les 30 jours précédents, <b>${esc(best.r.c.n)}</b> avait pris ${pctS(best.p)}.</p>`:''}
+    <div><h6 class="cap">Ajoutées ce jour-là <small>${added.length||'aucune'}</small></h6><div class="adds">${added.slice(0,10).map(r=>`<img src="${T}${r.c.id}.webp" alt="" data-z="${reg(r)}" title="${esc(r.c.n)}">`).join('')}</div></div>
+    <p class="fact" style="font-size:12px;color:var(--r5)">Astuce : fais glisser la lumière sur la courbe, ou ▶ pour revoir les 6 mois en accéléré. Flèches ← → : jour par jour.</p>`;
+}
+function setDay(d){st.day=Math.max(0,Math.min(DAYS-1,Math.round(d)));updTime();}
+function togglePlay(){st.playing=!st.playing;clearInterval(playT);if(st.playing){if(st.day>=DAYS-1)st.day=0;playT=setInterval(()=>{if(st.day>=DAYS-1){togglePlay();return;}setDay(st.day+st.speed);},110);}const b=document.querySelector('[data-play]');if(b)b.textContent=st.playing?'❚❚':'▶';}
+
+/* ================= 4 · LA GAZETTE DU RIFT ================= */
+function gazette(){
+  CUR=[];
+  const w=st.week, end=DAYS-1-7*w, start=end-7;
+  const val=VHIST[end], dv=val-VHIST[start], dp=dv/VHIST[start]*100;
+  const ch=r=>(r.hist[end]-r.hist[start])/r.hist[start]*100;
+  const own=priced.filter(r=>r.added<=start&&r.unit>=.5);
+  const ups=[...own].sort((a,b)=>ch(b)-ch(a)), downs=[...own].sort((a,b)=>ch(a)-ch(b));
+  const hero=ups[0], fall=downs[0];
+  const heroGain=(hero.hist[end]-hero.hist[start])*hero.n;
+  const edDate=dateOf(end);
+  const sets=SETS.map(s=>({...s,p:(s.hist[end]-s.hist[start])/(s.hist[start]||1)*100,ve:s.hist[end]}));
+  const weather=dp>2?'sun':dp<-2?'storm':'cloud';
+  const icon={sun:`<svg viewBox="0 0 120 96"><circle cx="60" cy="48" r="22" fill="#e8c973"/>${[...Array(10)].map((_,i)=>{const a=i*36*Math.PI/180;return `<line x1="${60+Math.cos(a)*30}" y1="${48+Math.sin(a)*30}" x2="${60+Math.cos(a)*40}" y2="${48+Math.sin(a)*40}" stroke="#e8c973" stroke-width="4" stroke-linecap="round"/>`;}).join('')}</svg>`,
+    cloud:`<svg viewBox="0 0 120 96"><circle cx="76" cy="36" r="16" fill="#e8c973"/><path d="M30 70 a16 16 0 0 1 4-31 a22 22 0 0 1 42 4 a14 14 0 0 1 6 27 Z" fill="#a9b1c2"/></svg>`,
+    storm:`<svg viewBox="0 0 120 96"><path d="M28 58 a16 16 0 0 1 4-31 a22 22 0 0 1 42 4 a14 14 0 0 1 6 27 Z" fill="#6b7488"/><polygon points="58,58 46,82 58,78 52,96 72,66 60,70 68,58" fill="#ff8a80"/></svg>`}[weather];
+  const wIco=p=>p>2?'☀':p<-2?'⛈':'⛅';
+  const best=PAIDR.filter(r=>r.paid*r.n>=1).map(r=>({r,g:(r.v-r.paid*r.n)/(r.paid*r.n)*100})).sort((a,b)=>b.g-a.g)[0];
+  const vol=[...own].map(r=>({r,s:r.hist.slice(end-30,end+1).reduce((a,v,i,arr)=>i?a+Math.abs(v-arr[i-1])/arr[i-1]:0,0)})).sort((a,b)=>b.s-a.s)[0];
+  const pep=[...own].filter(r=>r.added<=end-30).map(r=>({r,p:(r.hist[end]-r.hist[end-30])/r.hist[end-30]*100})).sort((a,b)=>b.p-a.p)[0];
+  const oracle=[['pep','La Pépite',pep.r,`<b>${esc(pep.r.c.n)}</b> a pris <b class="up">${pctS(pep.p)}</b> en 30 jours. Elle n'a pas fini de briller.`],
+    ['sell','La Tentation',best.r,`Payée ${euro(best.r.paid)}, <b>${esc(best.r.c.n)}</b> vaut <b>${euro(best.r.unit)}</b> : <b class="up">${pctS(best.g)}</b>. Le moment de l'échanger ?`],
+    ['watch','L\'Orage',vol.r,`<b>${esc(vol.r.c.n)}</b> est la plus agitée de ta collection ce mois-ci. Garde un œil dessus.`]];
+  const commons=priced.filter(r=>r.c.r==='common'), comV=commons.reduce((a,r)=>a+r.hist[end]*r.n,0), comN=commons.reduce((a,r)=>a+r.n,0);
+  const topNow=[...priced].sort((a,b)=>b.hist[end]*b.n-a.hist[end]*a.n)[0];
+  const wish=CARDS.filter(c=>!ROWS.some(r=>r.c.id===c.id)&&/rare|epic|showcase/.test(c.r)&&hash(c.id+'ad')%40===0).slice(0,4);
+  return `<div class="gz"><article class="paper">
+    <header class="mast"><div class="row"><button data-week="${w+1}" ${w>=3?'disabled':''}>‹ Édition précédente</button><span>N° ${48-w} · ${dlong(edDate)}</span><button data-week="${w-1}" ${w<=0?'disabled':''}>Édition suivante ›</button></div>
+      <h1>La Gazette du Rift</h1><div class="sub"><span>Le journal de ta collection</span><span>Cours Cardmarket du ${edDate.toLocaleDateString('fr-FR')}</span><span>Valeur : <b style="color:var(--r1);font-style:normal">${euro(val)}</b></span></div></header>
+    <div class="headline"><h2>${dv>=0?`Ta collection gagne ${euro(dv,0)} : ${esc(hero.c.n.split(',')[0])} mène la charge`:`Semaine rouge : ${sgnE(dv,0)}, ${esc(fall.c.n.split(',')[0])} dans la tourmente`}</h2>
+      <p>${pctS(dp)} en sept jours · ${own.length} cartes cotées suivies · plus-value totale ${sgnE(GAIN,0)}</p></div>
+    <div class="cols"><section><div class="kick"><span>À la une</span><span>${dshort(dateOf(start))} → ${dshort(edDate)}</span></div>
+        <div class="une"><div data-z="${reg(hero)}">${card(hero.c,{big:true})}</div><div><h3>${esc(hero.c.n)} s'envole de ${pctS(ch(hero))}</h3>
+          <p class="art">Coup de théâtre cette semaine chez ${esc(hero.c.sn)} : <a data-z="${reg(hero)}">${esc(hero.c.n)}</a> passe de ${euro(hero.hist[start])} à <b>${euro(hero.hist[end])}</b>. Avec tes ${hero.n} exemplaire${hero.n>1?'s':''}, c'est <b>${sgnE(heroGain)}</b> pour ta collection. Derrière, <a data-z="${reg(ups[1])}">${esc(ups[1].c.n)}</a> (${pctS(ch(ups[1]))}) et <a data-z="${reg(ups[2])}">${esc(ups[2].c.n)}</a> (${pctS(ch(ups[2]))}) complètent le podium. Au total, ta collection ${dv>=0?'gagne':'perd'} <b>${euro(Math.abs(dv),0)}</b> et termine la semaine à <b>${euro(val,0)}</b>.</p></div></div></section>
+      <section class="meteo"><div class="kick"><span>Météo du marché</span></div>${icon}<b>${weather==='sun'?'Grand soleil':weather==='storm'?'Orages':'Éclaircies'}</b><p>${weather==='sun'?'Les cotes montent sur presque tout le Rift.':weather==='storm'?'Vents contraires, gardez vos cartes au sec.':'Un ciel partagé, quelques averses locales.'}</p>
+        <div class="fc">${sets.map(s=>`<div>${PACK(s.s)?`<img src="${PACK(s.s)}" alt="">`:`<span class="e">${s.s}</span>`}<span>${esc(s.name)}</span><span>${wIco(s.p)}</span><span class="${chgC(s.p)}">${pctS(s.p)}</span></div>`).join('')}</div></section></div>
+    <div class="cols3"><section><div class="kick"><span>Le cours des extensions</span></div><table class="cours">${sets.map(s=>`<tr><td>${esc(s.name)}</td><td>${spark(s.hist.slice(start,end+1))}</td><td>${euro(s.ve,0)}</td><td class="${chgC(s.p)}">${pctS(s.p)}</td></tr>`).join('')}</table></section>
+      <section><div class="kick"><span>La chute de la semaine</span></div><div class="chute"><img src="${T}${fall.c.id}.webp" alt="" data-z="${reg(fall)}"><div><h4>${esc(fall.c.n)}</h4><p>Dégringolade de <b class="dn">${pctS(ch(fall))}</b> : ${euro(fall.hist[start])} → ${euro(fall.hist[end])}. Suivie de près par <a data-z="${reg(downs[1])}" style="color:var(--g4);cursor:zoom-in">${esc(downs[1].c.n)}</a> (${pctS(ch(downs[1]))}).</p></div></div></section>
+      <section class="chiffre"><div class="kick"><span>Le chiffre de la semaine</span></div><b>${comN}</b><p>exemplaires de <b>communes</b> valent ensemble <b>${euro(comV,0)}</b>… ${comV<topNow.hist[end]*topNow.n?`moins que ta seule <b>${esc(topNow.c.n)}</b> (${euro(topNow.hist[end]*topNow.n,0)}).`:`autant que ${Math.round(comV/(topNow.hist[end]*topNow.n))} fois ta <b>${esc(topNow.c.n)}</b>.`}</p></section></div>
+    <div class="kick" style="margin:14px 18px 0"><span>L'Oracle · tire les trois cartes</span><span>clic = retourner</span></div>
+    <div class="oracle">${oracle.map(([k,t,r,txt])=>`<div class="ocard ${st.oracle.has(k)?'open':''}" data-oracle="${k}" data-txt="${esc(txt+` <a data-z="${reg(r)}" style="color:var(--g4);cursor:zoom-in">Voir ›</a>`)}"><div class="in"><div class="back"><i></i><b>ORACLE</b></div><div class="face"><img src="${T}${r.c.id}.webp" alt=""></div></div><h5>${t}</h5><p>${st.oracle.has(k)?txt+` <a data-z="${reg(r)}" style="color:var(--g4);cursor:zoom-in">Voir ›</a>`:'?'}</p></div>`).join('')}</div>
+    <div class="cols3"><section class="annonces" style="grid-column:span 2"><div class="kick"><span>Petites annonces · tes souhaits sous ton prix</span></div>${wish.map(c=>`<div><img src="${T}${c.id}.webp" alt=""><span><b>${esc(c.n)}</b> · ${esc(c.sn)} — cherchée ≤ ${euro(priceOf(c)*1.1)}, cote <b class="up">${euro(priceOf(c))}</b></span></div>`).join('')}</section>
+      <section><div class="kick"><span>Le bilan</span></div><p class="art" style="font-size:13px">Tu as noté le prix payé de <b>${PAIDR.length}</b> cartes : payées <b>${euro(PAID,0)}</b>, elles valent <b>${euro(PAIDV,0)}</b> (<span class="${chgC(GAIN)}">${sgnE(GAIN,0)}</span>).</p><button class="btn" data-refresh style="margin-top:8px">⟳ Mettre à jour les cours</button></section></div>
+    <div class="colophon">Imprimé par RiftMancer · cours tendance Cardmarket · 1 392 / 1 408 cartes reconnues · une nouvelle édition chaque semaine</div>
+  </article></div>`;
+}
+
+/* ================= ZOOM ================= */
+function renderZoom(){
+  const z=document.getElementById('zoom');
+  if(ZI<0||!CUR[ZI]){z.classList.remove('open');z.innerHTML='';return;}
+  const r=CUR[ZI], c=r.c; z.style.setProperty('--dc',dc(c));
+  const h=r.hist.length?r.hist.slice(-92):[0,0], mn=Math.min(...h)*.95, mx=Math.max(...h)*1.05||1, y=v=>(170-(v-mn)/(mx-mn)*160).toFixed(1);
+  const pts=h.map((v,k)=>`${(k/(h.length-1)*600).toFixed(1)},${y(v)}`).join(' ');
+  const g=r.paid!=null?r.v-r.paid*r.n:null;
+  z.innerHTML=`<div class="bg" data-zx></div>
+    <div class="altar"><div class="orbit">${card(c,{big:true,cls:'always'})}</div><div class="pager"><button data-zn="-1">‹</button>${ZI+1} / ${CUR.length}<button data-zn="1">›</button></div></div>
+    <div class="dossier"><button class="x" data-zx>✕</button><div class="eyebrow">${rarIco(c.r,'sm')} ${esc(c.sn)} · ${esc(c.no)}</div><h2>${esc(c.n)}</h2>
+      <div class="ztabs"><span>Infos</span><span>Ma collection</span><span class="on">Prix</span><span>Impressions</span><span>Rulings</span></div>
+      ${r.unit==null?'<p style="color:var(--r5)">Pas de prix Cardmarket.</p>':`<div class="price-hero"><b>${euro(r.unit)}</b><span class="${chgC(r.ch7)}" style="font-weight:700">${pctS(r.ch7)} · 7 j</span></div>
+      <svg viewBox="0 0 600 175" preserveAspectRatio="none" style="width:100%;height:180px;border:1px solid var(--r6);background:#0a1220aa">${r.paid!=null?`<line x1="0" x2="600" y1="${y(r.paid)}" y2="${y(r.paid)}" stroke="#3a8fd9" stroke-dasharray="6 5"/>`:''}<polyline points="${pts}" fill="none" stroke="#e8c973" stroke-width="2.2"/></svg>
+      <div class="pfacts"><div><small>Exemplaires</small><b>×${r.n}${r.foil?' foil':''}</b></div><div><small>Valeur totale</small><b>${euro(r.v)}</b></div><div><small>Payé</small><b>${r.paid!=null?euro(r.paid*r.n):'—'}</b></div><div><small>Plus-value</small><b class="${g==null?'':chgC(g)}">${g==null?'—':sgnE(g)}</b></div></div>`}</div>`;
+  z.classList.add('open');
+}
+
+/* ================= notes ================= */
+const NOTES={
+  obs:`<h3>1 · L'Observatoire</h3><p class="tag">Ta collection vue comme un ciel étoilé autour d'un soleil d'or.</p><ul>
+    <li>Au centre, un <b>soleil hexagonal</b> avec la valeur totale et la variation 7 j.</li>
+    <li>Chaque carte possédée est une <b>étoile</b> : <b>éclat = valeur</b> (ou prix unitaire), <b>couleur = domaine</b>, <b>anneau = rareté</b> (showcase près du soleil), <b>secteur = extension</b> (avec son booster et sa valeur au bord).</li>
+    <li>Les étoiles qui ont bougé de plus de 8 % en 7 j <b>pulsent</b> en vert ou en rouge. Les 9 plus précieuses forment <b>ta constellation</b>.</li>
+    <li>« Mettre en lumière » éteint le reste du ciel : tes 20 plus précieuses, les hausses, les baisses.</li>
+    <li>La courbe devient une <b>spirale du temps</b> : 6 mois enroulés, qui s'écarte quand la valeur monte.</li></ul>`,
+  realm:`<h3>2 · Le Royaume</h3><p class="tag">Une carte de fantasy en hexagones, le motif de l'app.</p><ul>
+    <li>Chaque extension est une <b>province</b>, chaque carte un <b>hexagone</b>. La <b>capitale</b> (au centre, cerclée d'or) est la plus précieuse ; plus on s'éloigne, moins ça vaut.</li>
+    <li>Les 7 hexagones du cœur montrent l'<b>illustration</b> de la carte.</li>
+    <li>3 façons de colorer les terres : <b>domaine</b>, <b>variation 7 j</b> (carte de chaleur), <b>rareté</b>.</li>
+    <li>Sous chaque province : sa valeur et sa tendance. Clic sur une province (liste de droite) = <b>la caméra s'y rend</b>.</li></ul>`,
+  time:`<h3>3 · La Machine à remonter le temps</h3><p class="tag">La courbe devient un outil : on se promène dans le passé de sa collection.</p><ul>
+    <li>Un <b>compteur à rouleaux</b> géant affiche la valeur du jour choisi.</li>
+    <li>On fait <b>glisser un faisceau de lumière</b> sur la courbe (souris, ou ← →). Les barres bleues = jours où tu as ajouté des cartes.</li>
+    <li><b>▶ Rejouer</b> : les 6 mois défilent en accéléré (×1 / ×4) et la <b>course des cartes</b> (top 10) se réordonne en direct.</li>
+    <li>« Ce jour-là » : combien d'exemplaires, la plus précieuse, les cartes ajoutées ce jour-là, et l'écart avec aujourd'hui.</li></ul>`,
+  gazette:`<h3>4 · La Gazette du Rift</h3><p class="tag">Un journal hebdomadaire écrit à partir de tes données.</p><ul>
+    <li><b>Grand titre</b> généré (« Ta collection gagne 67 € : Jhin mène la charge »), un article <b>À la une</b> sur la plus forte hausse, avec liens vers les cartes.</li>
+    <li><b>Météo du marché</b> (soleil, éclaircies, orage) globale et par extension ; <b>cours des extensions</b> façon bourse ; <b>chute de la semaine</b> ; <b>chiffre de la semaine</b>.</li>
+    <li><b>L'Oracle</b> : trois cartes à retourner — la Pépite (plus forte hausse sur 30 j), la Tentation (meilleure plus-value), l'Orage (la plus agitée).</li>
+    <li><b>Petites annonces</b> = tes souhaits sous ton prix d'alerte. On feuillette les <b>éditions précédentes</b> (‹ ›).</li></ul>`};
+const COMMON=`<h3 style="margin-top:16px">Commun</h3><ul><li>Survol d'une carte = aperçu (image, prix, 7 j) ; clic = <b>zoom Reliquaire</b>, onglet Prix.</li><li>Valeur, 7 jours, plus-value, date des prix et « Mettre à jour » restent visibles.</li><li>Animations coupées si « réduire les animations ».</li></ul>`;
+
+/* ================= rendu & événements ================= */
+function render(){
+  clearInterval(playT);if(DESIGN!=='time')st.playing=false;
+  laneEls.clear();
+  document.getElementById('main').innerHTML={obs,realm,time:timeM,gazette}[DESIGN]();
+  document.getElementById('notes').innerHTML=NOTES[DESIGN]+COMMON;
+  if(DESIGN==='time')updTime();
+  if(ZI>=0)renderZoom();
+}
+let toastT;
+const toast=t=>{document.querySelector('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.textContent=t;document.getElementById('app').appendChild(d);clearTimeout(toastT);toastT=setTimeout(()=>d.remove(),2200);};
+document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;DESIGN=b.dataset.d;document.querySelectorAll('#nav button').forEach(x=>x.setAttribute('aria-pressed',x===b));ZI=-1;renderZoom();render();});
+document.getElementById('app').addEventListener('click',e=>{
+  const t=e.target,g=s=>t.closest(`[${s}]`);let el;
+  if(g('data-refresh')){toast('✓ Prix Cardmarket à jour (28/11/2026)');return;}
+  if(el=g('data-os')){st.obsSize=el.dataset.os;render();return;}
+  if(el=g('data-oh')){st.obsHi=el.dataset.oh;render();return;}
+  if(el=g('data-rm')){st.realmMode=el.dataset.rm;render();return;}
+  if(el=g('data-prov')){goProv(el.dataset.prov===st.realmProv?'':el.dataset.prov);return;}
+  if(g('data-play')){togglePlay();return;}
+  if(el=g('data-speed')){st.speed=+el.dataset.speed;document.querySelectorAll('[data-speed]').forEach(b=>b.classList.toggle('on',b===el));return;}
+  if(g('data-today')){if(st.playing)togglePlay();setDay(DAYS-1);return;}
+  if(el=g('data-week')){st.week=+el.dataset.week;st.oracle.clear();render();return;}
+  if(el=g('data-oracle')){if(!t.closest('a')){const k=el.dataset.oracle,open=!st.oracle.has(k);open?st.oracle.add(k):st.oracle.delete(k);el.classList.toggle('open',open);el.querySelector('p').innerHTML=open?el.dataset.txt:'?';return;}}
+  if(el=g('data-zn')){ZI=(ZI+ +el.dataset.zn+CUR.length)%CUR.length;renderZoom();return;}
+  if(g('data-zx')){ZI=-1;renderZoom();return;}
+  if(el=g('data-z')){if(el.closest('.zoom'))return;ZI=+el.dataset.z;document.getElementById('gtip').style.display='none';renderZoom();return;}
+});
+/* faisceau du temps */
+let drag=false;
+document.addEventListener('pointerdown',e=>{const tl=e.target.closest('#tline');if(!tl)return;drag=true;if(st.playing)togglePlay();const r=tl.getBoundingClientRect();setDay((e.clientX-r.left)/r.width*(DAYS-1));});
+document.addEventListener('pointermove',e=>{if(!drag)return;const tl=document.getElementById('tline');if(!tl)return;const r=tl.getBoundingClientRect();setDay((e.clientX-r.left)/r.width*(DAYS-1));});
+document.addEventListener('pointerup',()=>drag=false);
+document.addEventListener('keydown',e=>{
+  if(ZI>=0){if(e.key==='Escape'){ZI=-1;renderZoom();}if(e.key==='ArrowRight'){ZI=(ZI+1)%CUR.length;renderZoom();}if(e.key==='ArrowLeft'){ZI=(ZI-1+CUR.length)%CUR.length;renderZoom();}return;}
+  if(DESIGN==='time'&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();setDay(st.day+(e.key==='ArrowRight'?1:-1)*(e.shiftKey?7:1));}
+});
+/* aperçu au survol + tilt */
+const gtip=document.getElementById('gtip');
+document.addEventListener('mousemove',e=>{
+  const tEl=e.target.closest('[data-tip]');
+  if(tEl&&!document.getElementById('zoom').classList.contains('open')){const r=CUR[+tEl.dataset.tip];if(r){gtip.innerHTML=`<img src="${T}${r.c.id}.webp" alt=""><b>${esc(r.c.n)}</b><span>${euro(r.unit)} ×${r.n}</span><span><span>${euro(r.v)}</span><span class="${chgC(r.ch7)}">${pctS(r.ch7)} · 7 j</span></span>`;gtip.style.display='block';const x=e.clientX+18,y=e.clientY-40;gtip.style.left=Math.min(innerWidth-170,x)+'px';gtip.style.top=Math.max(8,Math.min(innerHeight-280,y))+'px';}}
+  else gtip.style.display='none';
+  const c=e.target.closest('[data-tilt]');document.querySelectorAll('[data-tilt].tilting').forEach(x=>{if(x!==c){x.classList.remove('tilting');x.style.transform='';}});
+  if(!c)return;const rr=c.getBoundingClientRect(),xx=(e.clientX-rr.left)/rr.width,yy=(e.clientY-rr.top)/rr.height,k=c.closest('.altar')?10:14;
+  c.classList.add('tilting');c.style.transform=`rotateY(${(xx-.5)*k}deg) rotateX(${(.5-yy)*k}deg) translateZ(8px)`;c.style.setProperty('--hx',(xx*100)+'%');c.style.setProperty('--hy',(yy*100)+'%');
+});
+render();
+</script>
+</body>
+</html>

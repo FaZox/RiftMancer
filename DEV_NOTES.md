@@ -78,7 +78,8 @@ RiftMancer/
 ```
 
 ### Interface PC : Cartes, Collection, Souhaits, fiche carte (refonte 2026-11)
-Plan de référence : `maquettes/PLAN-refonte-cartes-collection-zoom.md` (maquette : `maquettes/reference-cartes-collection-zoom.html`). Android suit le même design depuis la branche `feat/refonte-mobile` (plan `maquettes/PLAN-mobile-cartes-collection-zoom.md`, maquette `maquettes/mobile-reference.html`) — voir la section « Interface mobile » ci-dessous.
+Les maquettes et plans de design sont archivés dans `archive/maquettes/` (exclus de la version publique, comme avant).
+Plan de référence : `archive/maquettes/PLAN-refonte-cartes-collection-zoom.md` (maquette : `archive/maquettes/reference-cartes-collection-zoom.html`). Android suit le même design depuis la branche `feat/refonte-mobile` (plan `archive/maquettes/PLAN-mobile-cartes-collection-zoom.md`, maquette `archive/maquettes/mobile-reference.html`) — voir la section « Interface mobile » ci-dessous.
 
 **Cartes « Atelier »** — `src/desktop/pages/CardsPage.jsx`
 - Panneau de filtres toujours visible, 262 px : `src/components/cards/AtelierFilters.jsx` (recherche, possession, boosters, runes, ronds d'énergie, hexagones de **puissance**, gemmes, types avec nombres). Chaque bouton écrit dans la ligne de recherche (`src/lib/cardQuery.js` : `toggleOption`, `setSelection`) : syntaxe et filtres restent une seule chose.
@@ -97,10 +98,10 @@ Plan de référence : `maquettes/PLAN-refonte-cartes-collection-zoom.md` (maquet
 - `CollectionTreasure.jsx` (pièce maîtresse, médaillons, 6 portails, courbe 30 j, étagères), `CollectionSetPage.jsx` (page d'extension : booster, palier, barres, ruban, alvéoles vides), `CollectionJournal.jsx` (Chronique). Pièces communes : `CollectionParts.jsx`. Plus d'onglets « Mes cartes » / « Progression » / « Souhaits ». Le Trésor reste monté derrière les autres vues (le défilement est conservé).
 - `requestOpen({ kind: 'set', code })` (`navRequest.js`) ouvre directement une page d'extension.
 - Logique pure et testée : `src/lib/collectionStats.js` (`setProgress`, `nextMilestone`, `masterpiece`, `collectionSummary`, `recentAdds`, `activity`, `setArt`) → `tests/collectionStats.test.mjs`.
-- Boosters : `public/sets/<code>.webp` (sonde au démarrage, `src/lib/setImages.js`) ; sans fichier (OGS, promos, version publique) : emblème hexagonal avec le code. `public/sets/` et `maquettes/` sont exclus des versions publiques (`scripts/lib/content.mjs`).
+- Boosters : `public/sets/<code>.webp` (sonde au démarrage, `src/lib/setImages.js`) ; sans fichier (OGS, promos, version publique) : emblème hexagonal avec le code. `public/sets/` et `archive/maquettes/` sont exclus des versions publiques (`scripts/lib/content.mjs`).
 - Champ `source` (`scan` | `manual` | `trade` | `import`) dans `makeCopy` (`collectionDB.js`) : renseigné par le scanner, l'ajout manuel et les échanges ; affiché dans la Chronique seulement s'il existe.
 
-**Souhaits « Grand livre »** (refonte 2026-11-29, PC + téléphone) : plan PC `maquettes/PLAN-souhaits-grand-livre.md`, plan téléphone `maquettes/PLAN-mobile-souhaits-grand-livre.md`, maquettes `maquettes/souhaits-designs.html` (design 3) et `maquettes/souhaits-mobile.html`.
+**Souhaits « Grand livre »** (refonte 2026-11-29, PC + téléphone) : plan PC `archive/maquettes/PLAN-souhaits-grand-livre.md`, plan téléphone `archive/maquettes/PLAN-mobile-souhaits-grand-livre.md`, maquettes `archive/maquettes/souhaits-designs.html` (design 3) et `archive/maquettes/souhaits-mobile.html`.
 - Entrée de la barre latérale (♥) sous Collection ; **badge corail `#ff8a80`** = nombre de souhaits encore à obtenir (`wishTodo` dans `DesktopApp.jsx`, masqué à 0).
 - Page PC : `src/desktop/pages/WishlistPage.jsx` (enveloppe, racine `.wl`) → `WishlistLedger.jsx` (panneau `WishlistFilters.jsx` 250 px + barre de résultats + lignes `src/components/collection/WishRow.jsx` + panier collé). `CollectionWishlist.jsx` (ex-`WishlistPanel`) et `AlertInput` **supprimés**. État retenu dans `localStorage` (`riftmancer.wishView`, `loadWishView`/`saveWishView`). Rendu progressif (120 lignes/pas, `IntersectionObserver`), clavier Ctrl F / ↑ ↓ / Entrée / Suppr.
 - Logique pure testée : `src/lib/wishlistView.js` (`wishRows`, `WISH_STATUSES`/`matchStatus`/`statusCounts`, `filterWishRows`, `WISH_SORTS`/`sortWishRows`, `wishSets`, `wishBasket`, `gaugeGeometry`, `alertFromDiscount`, `wishText`, view) → `tests/wishlistView.test.mjs`. Champ `priority` (1|2|3, absent = 2) du souhait + `setPriority` / `restoreWish` dans `useWishlist.js` ; la synchro passe les champs inconnus tels quels (cas testé dans `tests/syncmodes.test.cjs`).
@@ -111,10 +112,10 @@ Plan de référence : `maquettes/PLAN-refonte-cartes-collection-zoom.md` (maquet
 - Aide : ancres `wish.filters/status/priority/row/basket/swipe`, `card.wishtab` (`src/lib/help.js`).
 
 **Refontes prévues (validées le 2026-11-29) — chaque plan couvre PC + téléphone. Déjà implémentées : Valeur « Vitrine des cotes », Boîtes « Étagère », Réglages « Hexagones », Scanner, Souhaits « Grand livre » (voir sections).
-- Valeur « Vitrine des cotes » : `maquettes/PLAN-valeur-vitrine.md`.
-- Scanner (Webcam, Photos, Session, Grille avec option lignes × colonnes) : `maquettes/PLAN-scanner.md`.
-- Boîtes « Étagère » : `maquettes/PLAN-boites-etagere.md`.
-- Réglages « Hexagones » : `maquettes/PLAN-reglages-hexagones.md`.
+- Valeur « Vitrine des cotes » : `archive/maquettes/PLAN-valeur-vitrine.md`.
+- Scanner (Webcam, Photos, Session, Grille avec option lignes × colonnes) : `archive/maquettes/PLAN-scanner.md`.
+- Boîtes « Étagère » : `archive/maquettes/PLAN-boites-etagere.md`.
+- Réglages « Hexagones » : `archive/maquettes/PLAN-reglages-hexagones.md`.
 - Decks, Matchs, Prêts, Échanges : maquettes gardées pour plus tard, aucun choix fait.
 
 **Retiré côté PC** : vue « Mes cartes » (`CollectionCards.jsx` supprimé), import / export CSV, actions groupées, « Noms en français » dans les pages PC.
@@ -122,7 +123,7 @@ Plan de référence : `maquettes/PLAN-refonte-cartes-collection-zoom.md` (maquet
 **Aide** (`src/lib/help.js`) : nouvelles ancres `collection.hero/portals/shelves`, `set.*`, `journal.timeline`, `card.forge/nav`, `cards.facets/size` ; les anciennes ancres restent (Android).
 
 ### Interface mobile (Android, refonte 2026-11 — branche `feat/refonte-mobile`)
-Plan : `maquettes/PLAN-mobile-cartes-collection-zoom.md`, maquette : `maquettes/mobile-reference.html` (7 écrans 390 × 844). Toutes les classes de la maquette sont scopées sous `.mapp` (coquille de `src/App.jsx`) dans `src/index.css` — la version PC n'est pas concernée. Aperçu comparatif PC : `maquettes/preview-mobile-app.html` (servir la racine + `npx vite preview`).
+Plan : `archive/maquettes/PLAN-mobile-cartes-collection-zoom.md`, maquette : `archive/maquettes/mobile-reference.html` (7 écrans 390 × 844). Toutes les classes de la maquette sont scopées sous `.mapp` (coquille de `src/App.jsx`) dans `src/index.css` — la version PC n'est pas concernée. Aperçu comparatif PC : `archive/maquettes/preview-mobile-app.html` (servir la racine + `npx vite preview`).
 
 - **Barre du bas** : `src/components/BottomTabBar.jsx` — 7 onglets en hexagones 34 × 30, actif doré + trait lumineux, Scanner = hexagone doré 58 × 64 qui dépasse de 26 px et pulse (2,6 s, coupé si `rf-calm`).
 - **Feuilles du bas** : `src/components/common/Sheet.jsx` (branche téléphone : coins 22 px, bord or, poignée or, fond `#141f33 → #0d1626`, pied avec gros bouton doré, `env(safe-area-inset-bottom)`, prop `action` = lien « Tout effacer » en tête).
@@ -321,7 +322,7 @@ npm run release:check            # Vérifie les pré-requis
 - **Alternate Arts** : Traité comme carte séparée
 - **Signed Cards** : Regroupé avec la version régulière
 
-### Refonte Scanner (maquettes/parties/scanner.html d1–d4, mobile.html S1–S4)
+### Refonte Scanner (archive/maquettes/parties/scanner.html d1–d4, mobile.html S1–S4)
 - **Modes PC** : `src/desktop/pages/ScanPage.jsx` (classe racine `.scanp`) — Webcam (+ vue **Session** `src/components/scanner/ScanSession.jsx`, activée d'office avec Mains libres), Photos, Grille. Liste « À ajouter » = `.queue` à droite (lignes `PendingRow.jsx` : case, vignette 52 px, EN/FR/CN, ✦, état, − n ＋, ligne orange « pas sûr — laquelle ? »).
 - **Mobile** : `src/components/scan/ScanTab.jsx` (`.mapp`) — caméra plein écran (`.camtop`/`.camside`/`.found`), feuille « À ajouter » repliable/dépliable, photos (`.drop2`), session (`.stage`/`.stack`/`.cnt3`/`.stripm`), grille.
 - **Grille « lignes × colonnes »** : `src/lib/gridScan.js` — `createGridWatcher({ expected: {rows, cols} | null })` ; états `missing` (trous, `gridHoles`) / `toomany` ; `fire` seulement si `count === rows×cols` **et** `gridSlots` donne les bonnes bandes ; `cellLabel(slot, cols)` → « L3·C1 » ; `gridHint(state, count, fx)`. Préférences `gridMode`/`gridRows`/`gridCols` (`uiPrefs.js`, prefsVersion 6). Panneau `GridSetup.jsx` (auto/fixe, steppers 1–5 × 1–6, presets, mini-grille). « Prendre quand même ? » en deux appuis si une case manque. Vérification : `PhotoScanView.jsx` affiche L·C + prix, bloque « Ajouter les n cartes » tant qu'une carte n'est pas identifiée (« Retirer cette case »), pochette classeur = grille fixée (`usePhotoScan.js` renumérote avec `expected.cols`).

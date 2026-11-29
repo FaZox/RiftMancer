@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Matchs</title>
+<link rel="stylesheet" href="../rift-theme.css"><link rel="stylesheet" href="shell.css">
+<style>
+/* 1 · Registre */
+.mhero{display:grid;grid-template-columns:auto minmax(0,1fr) 420px;gap:28px;align-items:center;padding:22px 28px;border-bottom:1px solid var(--line);position:relative}
+.mhero:before{content:"";position:absolute;inset:0;background:radial-gradient(400px 220px at 10% 50%,#7fd6a41a,transparent 70%);pointer-events:none}
+.mhero>*{position:relative}
+.ring{width:150px;height:150px;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring b{font:700 34px Cinzel;color:var(--r1);line-height:1}
+.ring small{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--r5)}
+.mhero .meds{display:flex;gap:12px;flex-wrap:wrap}
+.form5{border:1px solid #c8a84e55;background:linear-gradient(180deg,#152238,#0d1626);padding:14px 16px}
+.form5 h4{font:700 16px Cinzel;color:var(--g4);margin-bottom:10px}
+.form5 .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.form5 .res{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.form5 .res button{height:52px;font:800 16px "Source Sans 3";clip-path:var(--cut)}
+.form5 .res .w{background:linear-gradient(160deg,#7fd6a4,#2f8a5f);color:#06241a}
+.form5 .res .l{background:#2a1014;border:1px solid #ff8a8077;color:var(--dn)}
+.form5 small{display:block;font-size:11.5px;color:var(--r5);margin-top:8px}
+.hist{padding:14px 28px 26px}
+.mrow{display:grid;grid-template-columns:70px 44px minmax(0,1fr) 40px minmax(0,1fr) 120px 90px;gap:12px;align-items:center;padding:8px 10px;border-bottom:1px solid #2a3a5555;font-size:13px;color:var(--r3)}
+.mrow:hover{background:#ffffff05}
+.mrow .av{display:block;width:40px;height:46px;clip-path:var(--hex);background-size:cover;background-position:center 18%}
+.mrow b{color:var(--r1);font-weight:600}
+.mrow .vs{font:700 12px Cinzel;color:var(--r5);text-align:center}
+.mrow .res{font-weight:800;text-align:right}
+.mrow .gm{display:flex;gap:3px}
+.mrow .gm i{width:14px;height:16px;clip-path:var(--hex)}
+.dayh{font:700 13px Cinzel;color:var(--g4);padding:14px 10px 4px;border-bottom:1px solid #c8a84e33}
+/* 2 · Matchups */
+.mu{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px;padding:18px 26px 26px}
+.mx{border-collapse:separate;border-spacing:3px;font-size:12px}
+.mx th{font-weight:600;color:var(--r4);padding:4px}
+.mx th.op{writing-mode:vertical-rl;transform:rotate(180deg);height:120px;text-align:left;white-space:nowrap;font-size:11.5px}
+.mx th.op img,.mx th.me img{width:28px;height:32px;clip-path:var(--hex);object-fit:cover;object-position:center 18%;vertical-align:middle}
+.mx th.me{text-align:left;white-space:nowrap;padding-right:10px}
+.mx td{width:56px;height:46px;text-align:center;color:#fff;font-weight:800;cursor:pointer;position:relative}
+.mx td small{display:block;font-weight:500;font-size:10px;opacity:.8}
+.mx td.few{opacity:.45}
+.mx td.empty{background:#111a2a}
+.mx td:hover{outline:2px solid var(--g4)}
+.legbar{display:grid;grid-template-columns:36px minmax(0,1fr) 120px 60px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid #2a3a5544;font-size:12.5px}
+.legbar img{width:36px;height:40px;clip-path:var(--hex);object-fit:cover;object-position:center 18%}
+.legbar .t{height:8px;background:#ff8a8055;position:relative}.legbar .t i{position:absolute;inset:0 auto 0 0;background:var(--up)}
+/* 3 · Compteur */
+.ctr{display:grid;grid-template-columns:minmax(0,1fr) 300px;flex:1;min-height:0}
+.board{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;position:relative;background:radial-gradient(500px 360px at 30% 50%,color-mix(in srgb,var(--c1) 22%,transparent),transparent 70%),radial-gradient(500px 360px at 70% 50%,color-mix(in srgb,var(--c2) 22%,transparent),transparent 70%)}
+.goal{font:700 13px Cinzel;letter-spacing:.2em;color:var(--r4)}
+.goal b{color:var(--g4)}
+.duel{display:grid;grid-template-columns:1fr 80px 1fr;gap:10px;align-items:center;width:min(760px,92%)}
+.side2{display:flex;flex-direction:column;align-items:center;gap:10px}
+.side2 .who{display:flex;align-items:center;gap:10px}
+.side2 .who .c{width:64px}
+.side2 .who b{font:700 16px Cinzel;color:var(--r1)}
+.side2 .who small{display:block;font-size:12px;color:var(--r4)}
+.score{width:190px;height:216px;clip-path:var(--hex);background:linear-gradient(160deg,var(--g4),var(--g6));display:grid;place-items:center;position:relative}
+.score>div{position:absolute;inset:4px;clip-path:var(--hex);background:radial-gradient(circle at 50% 35%,#1e2e48,#0a1220);display:grid;place-items:center}
+.score b{font:700 92px Cinzel;color:var(--r1);line-height:1}
+.score.win{animation:glow 1.6s ease-in-out infinite}
+.pips8{display:flex;gap:4px}
+.pips8 i{width:16px;height:18px;clip-path:var(--hex);background:#2a3a55}
+.pips8 i.on{background:var(--k)}
+.pm{display:flex;gap:10px}
+.pm button{width:60px;height:66px;clip-path:var(--hex);font:800 26px "Source Sans 3"}
+.pm .m{background:#ffffff14;color:var(--r3)}.pm .p{background:linear-gradient(160deg,var(--g4),var(--g6));color:var(--r9)}
+.vsm{font:700 22px Cinzel;color:var(--r5);text-align:center}
+.manches{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--r4)}
+.manches i{width:22px;height:24px;clip-path:var(--hex);background:#2a3a55;display:inline-block}
+.manches i.w{background:var(--up)}.manches i.l{background:var(--dn)}
+.cside{border-left:1px solid #c8a84e33;background:#0b1322;padding:16px;display:flex;flex-direction:column;gap:14px;overflow:auto;scrollbar-width:none}
+.log{font-size:12.5px;color:var(--r4);display:grid;gap:3px;max-height:220px;overflow:auto;scrollbar-width:none}
+.log div{display:flex;justify-content:space-between;border-bottom:1px dotted #2a3a5588;padding:2px 0}
+</style></head><body>
+<script src="../cards-sample.js"></script><script src="shell.js"></script>
+<script>
+const st={deck:0,opp:3,cell:null,s:[5,3],log:[['Toi',1],['Adversaire',1],['Toi',2],['Toi',2],['Adversaire',2]],games:[1],goal:8};
+const W=MATCHES.filter(m=>m.win).length, L=MATCHES.length-W, WR=W/MATCHES.length;
+const hexAv=c=>`<span class="av" style="background-image:url(${T}${c.id}.webp)"></span>`;
+const col=p=>p==null?'':`background:${p>=.5?`color-mix(in srgb,#2fa36f ${Math.round(30+(p-.5)*140)}%,#1a2436)`:`color-mix(in srgb,#c0363e ${Math.round(30+(.5-p)*140)}%,#1a2436)`}`;
+
+function d1(){
+  const streak=(()=>{let n=0;for(const m of MATCHES){if(m.win)n++;else break;}return n;})();
+  const byDay={};MATCHES.forEach(m=>{(byDay[m.day]=byDay[m.day]||[]).push(m);});
+  return `<div class="scroll"><div class="mhero">
+    <div class="ring"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" fill="none" stroke="#2a1014" stroke-width="4"/><circle cx="20" cy="20" r="16" fill="none" stroke="#7fd6a4" stroke-width="4" stroke-dasharray="${WR*100.5} 100.5"/></svg><span><b>${Math.round(WR*100)}%</b><small>victoires</small></span></div>
+    <div><div style="font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--g4)">Tes matchs</div><h3 style="font:700 30px Cinzel;color:var(--r1);margin:2px 0 12px">${MATCHES.length} parties · ${W} V · ${L} D</h3>
+      <div class="meds"><div class="medal3 ok"><div><b>${streak}</b><small>Série</small></div></div><div class="medal3"><div><b>${MATCHES.filter(m=>m.first&&m.win).length}/${MATCHES.filter(m=>m.first).length}</b><small>En premier</small></div></div><div class="medal3"><div><b>${MATCHES.filter(m=>m.event).length}</b><small>Événements</small></div></div><div class="medal3"><div><b>${DECKS[0].name.split(' ')[0]}</b><small>Deck n°1</small></div></div></div></div>
+    <div class="form5"><h4>Nouveau match</h4><div class="row"><select class="sel">${DECKS.map(d=>`<option>${esc(d.name)} · ${esc(d.leg.n.split(',')[0])}</option>`).join('')}</select><select class="sel">${OPP.slice(0,14).map(o=>`<option>contre ${esc(o.n)}</option>`).join('')}</select></div>
+      <div class="row"><div class="seg"><button class="on" style="flex:1">Bo1</button><button style="flex:1">Bo3</button></div><div class="seg"><button class="on" style="flex:1">En premier</button><button style="flex:1">En second</button></div></div>
+      <div class="res"><button class="w" data-toast="✓ Victoire enregistrée">Victoire</button><button class="l" data-toast="Défaite enregistrée">Défaite</button></div><small>Un appui enregistre le match. Bo3, événement ou notes : ✎ dans l'historique, ou le compteur de points.</small></div></div>
+  <div class="hist"><div style="display:flex;gap:10px;align-items:center"><h3 style="font:700 18px Cinzel;color:var(--r1)">Historique</h3><span style="flex:1"></span><select class="sel"><option>Tous les decks</option>${DECKS.map(d=>`<option>${esc(d.name)}</option>`).join('')}</select><button class="btn sm">Exporter CSV</button></div>
+    ${Object.entries(byDay).sort((a,b)=>b[0]-a[0]).slice(0,8).map(([day,ms])=>`<div class="dayh">${dlong(dateOf(+day))}${ms.some(m=>m.event)?` · ${ms.find(m=>m.event).event}`:''}</div>${ms.map(m=>`<div class="mrow"><span class="${m.win?'up':'dn'}" style="font-weight:800">${m.win?'Victoire':'Défaite'}</span>${hexAv(m.deck.leg)}<span><b>${esc(m.deck.name)}</b><br><small style="color:var(--r5)">${esc(m.deck.leg.n)}</small></span><span class="vs">VS</span><span>${thumb(m.opp,reg(m.opp))} ${esc(m.opp.n)}</span><span class="gm">${m.games.map(g=>`<i style="background:${g?'var(--up)':'var(--dn)'}"></i>`).join('')} <small style="color:var(--r5);margin-left:6px">${m.bo3?'Bo3':'Bo1'} · ${m.first?'1er':'2nd'}</small></span><span class="res"><button class="btn sm">✎</button></span></div>`).join('')}`).join('')}</div></div>`;
+}
+
+function d2(){
+  const mine=DECKS.slice(0,5).map(d=>d.leg), opps=[...new Set(MATCHES.map(m=>m.opp))].slice(0,9);
+  const cell=(me,op)=>{const ms=MATCHES.filter(m=>m.deck.leg===me&&m.opp===op);if(!ms.length)return null;return {n:ms.length,w:ms.filter(m=>m.win).length};};
+  const perOpp=opps.map(op=>{const ms=MATCHES.filter(m=>m.opp===op);return {op,n:ms.length,w:ms.filter(m=>m.win).length};}).sort((a,b)=>b.n-a.n);
+  const sel=st.cell?MATCHES.filter(m=>m.deck.leg.id===st.cell[0]&&m.opp.id===st.cell[1]):[];
+  return `<div class="ph"><h2>Matchups<small>ma Légende × Légende adverse</small></h2><span class="grow"></span><div class="seg"><button class="on">Tout</button><button>30 jours</button><button>Tournois</button></div><div class="seg"><button class="on">Par Légende</button><button>Par deck</button><button>Par version</button></div></div>
+  <div class="scroll"><div class="mu"><div class="panel"><table class="mx"><thead><tr><th></th>${opps.map(o=>`<th class="op"><img src="${T}${o.id}.webp" alt=""> ${esc(o.n.split(',')[0])}</th>`).join('')}<th class="op">Total</th></tr></thead><tbody>
+      ${mine.map(me=>{const tot=MATCHES.filter(m=>m.deck.leg===me);return `<tr><th class="me"><img src="${T}${me.id}.webp" alt=""> ${esc(me.n.split(',')[0])}</th>${opps.map(op=>{const c=cell(me,op);return c?`<td class="${c.n<3?'few':''}" style="${col(c.w/c.n)}" data-cell="${me.id}|${op.id}">${Math.round(c.w/c.n*100)}%<small>${c.w}-${c.n-c.w}</small></td>`:'<td class="empty"></td>';}).join('')}<td style="${col(tot.filter(m=>m.win).length/(tot.length||1))}">${tot.length?Math.round(tot.filter(m=>m.win).length/tot.length*100)+'%':'—'}<small>${tot.length} p.</small></td></tr>`;}).join('')}</tbody></table>
+      <p style="font-size:11.5px;color:var(--r5);margin-top:10px">Case pâle : moins de 3 parties, chiffre peu fiable. « En premier / second » compte chaque manche des Bo3. Clic sur une case = les parties.</p>
+      ${sel.length?`<div style="margin-top:12px"><div class="cap">${sel.length} parties</div>${sel.map(m=>`<div style="display:flex;gap:10px;font-size:12.5px;color:var(--r3);padding:4px 0;border-bottom:1px dotted #2a3a55"><span class="${m.win?'up':'dn'}" style="font-weight:800;width:70px">${m.win?'Victoire':'Défaite'}</span>${dshort(dateOf(m.day))} · ${esc(m.deck.name)} · ${m.bo3?'Bo3':'Bo1'}${m.event?' · '+m.event:''}</div>`).join('')}</div>`:''}</div>
+    <div><div class="panel"><h4>Contre chaque Légende</h4>${perOpp.map(p=>`<div class="legbar"><img src="${T}${p.op.id}.webp" alt=""><span style="color:var(--r1)">${esc(p.op.n.split(',')[0])}</span><span class="t"><i style="width:${p.w/p.n*100}%"></i></span><span style="text-align:right;color:var(--r4)">${p.w}-${p.n-p.w}</span></div>`).join('')}</div>
+      <div class="panel" style="margin-top:14px"><h4>Par deck</h4>${DECKS.slice(0,5).map(d=>{const ms=MATCHES.filter(m=>m.deck===d),w=ms.filter(m=>m.win).length;return `<div class="legbar"><img src="${T}${d.leg.id}.webp" alt=""><span style="color:var(--r1)">${esc(d.name)}</span><span class="t"><i style="width:${w/(ms.length||1)*100}%"></i></span><span style="text-align:right;color:var(--r4)">${w}-${ms.length-w}</span></div>`;}).join('')}</div></div></div></div>`;
+}
+on('data-cell',v=>{st.cell=v.split('|');R();});
+
+function d3(){
+  const me=DECKS[st.deck], op=OPP[st.opp], [a,b]=st.s, g=st.goal;
+  const pips=(n,k)=>`<div class="pips8" style="--k:${k}">${Array.from({length:g},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div>`;
+  return `<div class="ctr" style="--c1:${dc(me.leg)};--c2:${dc(op)}"><div class="board">
+    <div class="goal">OBJECTIF <b>${g} POINTS</b> · MANCHE ${st.games.length+1} · BO3</div>
+    <div class="duel"><div class="side2"><div class="who">${card(me.leg)}<div><b>Toi</b><small>${esc(me.name)}</small><small>● commence</small></div></div><div class="score ${a>=g?'win':''}"><div><b>${a}</b></div></div>${pips(a,'#e8c973')}<div class="pm"><button class="m" data-pt="0|-1">−</button><button class="p" data-pt="0|1">＋</button></div></div>
+      <div class="vsm">VS</div>
+      <div class="side2"><div class="who">${card(op)}<div><b>Adversaire</b><small>${esc(op.n)}</small></div></div><div class="score ${b>=g?'win':''}"><div><b>${b}</b></div></div>${pips(b,'#ff8a80')}<div class="pm"><button class="m" data-pt="1|-1">−</button><button class="p" data-pt="1|1">＋</button></div></div></div>
+    <div class="manches">Manches : ${st.games.map(x=>`<i class="${x?'w':'l'}"></i>`).join('')}<i></i><i></i></div>
+    ${a>=g||b>=g?`<div style="display:flex;gap:10px"><button class="btn p" data-endgame="${a>=g?1:0}">${a>=g?'Manche gagnée':'Manche perdue'} — valider</button><button class="btn" data-pt="r|0">Annuler le dernier point</button></div>`:'<button class="btn sm" data-pt="r|0">Annuler le dernier point</button>'}</div>
+  <aside class="cside"><div><div class="cap">Partie</div><div class="seg"><button class="on" style="flex:1">1v1</button><button style="flex:1">2v2</button><button style="flex:1">Chacun pour soi</button></div></div>
+    <div><div class="cap">Mon deck</div><select class="sel" style="width:100%" data-cdeck>${DECKS.map((d,k)=>`<option value="${k}" ${k===st.deck?'selected':''}>${esc(d.name)}</option>`).join('')}</select></div>
+    <div><div class="cap">Légende adverse</div><select class="sel" style="width:100%" data-copp>${OPP.slice(0,16).map((o,k)=>`<option value="${k}" ${k===st.opp?'selected':''}>${esc(o.n)}</option>`).join('')}</select></div>
+    <div><div class="cap">Objectif</div><div class="seg"><button style="flex:1" class="${g===8?'on':''}" data-goal="8">8 (1v1)</button><button style="flex:1" class="${g===11?'on':''}" data-goal="11">11 (2v2)</button></div></div>
+    <div><div class="cap">Historique des points <small>${st.log.length}</small></div><div class="log">${st.log.slice().reverse().map(([w,m],i)=>`<div><span>${w}</span><span>+1 · manche ${m}</span></div>`).join('')}</div></div>
+    <div><div class="cap">Notes</div><textarea style="width:100%;height:60px;background:#0a1220;border:1px solid var(--r6);color:var(--r3);padding:8px;font:13px 'Source Sans 3'" placeholder="Tournoi, soirée en boutique…"></textarea></div>
+    <button class="btn p" data-toast="Match enregistré ✓" style="justify-content:center">Enregistrer le match</button><button class="btn" data-reset style="justify-content:center">Nouvelle partie</button></aside></div>`;
+}
+on('data-pt',v=>{const [s,d]=v.split('|');if(s==='r'){const last=st.log.pop();if(last)st.s[last[0]==='Toi'?0:1]--;}else{const i=+s;st.s[i]=Math.max(0,Math.min(st.goal,st.s[i]+ +d));if(+d>0)st.log.push([i?'Adversaire':'Toi',st.games.length+1]);}R();});
+on('data-endgame',v=>{st.games.push(+v);st.s=[0,0];R();});
+on('data-goal',v=>{st.goal=+v;R();});
+on('data-reset',()=>{st.s=[0,0];st.games=[];st.log=[];R();});
+document.addEventListener('change',e=>{if(e.target.dataset.cdeck!=null){st.deck=+e.target.value;R();}if(e.target.dataset.copp!=null){st.opp=+e.target.value;R();}});
+
+mount({part:'matchs',title:'Matchs',
+  intro:'Trois propositions pour <b>Matchs</b>. Elles gardent : saisie rapide (deck, Légende adverse, Bo1/Bo3, premier/second, résultat en un appui), historique modifiable avec événements et notes, statistiques par Légende / deck / version, matchups, compteur de points (objectif 8 ou 11), export CSV.',
+  designs:[
+    {label:'Registre',sub:'saisie rapide + historique',render:d1,notes:`<h3>1 · Registre</h3><p class="tag">La saisie et l'historique d'abord.</p><ul><li>Héros : <b>taux de victoire</b> en anneau, total V / D, médailles (série en cours, en premier, événements, deck favori).</li><li>Encart <b>Nouveau match</b> : deck, Légende adverse, Bo1/Bo3, premier/second, puis <b>Victoire</b> ou <b>Défaite</b> en un clic.</li><li>Historique <b>groupé par jour</b> (et par événement), avatars hexagonaux des Légendes, manches en hexagones, ✎ pour modifier.</li></ul>`},
+    {label:'Matchups',sub:'tableau ma Légende × adverse',render:d2,notes:`<h3>2 · Matchups</h3><p class="tag">Les statistiques d'abord.</p><ul><li>Tableau croisé <b>ma Légende × Légende adverse</b>, vert / rouge selon le % de victoires ; pâle sous 3 parties.</li><li>Clic sur une case = les parties concernées.</li><li>À droite : contre chaque Légende, et par deck. Filtres période et vue (Légende, deck, version).</li></ul>`},
+    {label:'Compteur de partie',sub:'le score en grand, puis enregistrer',render:d3,notes:`<h3>3 · Compteur de partie</h3><p class="tag">Pour jouer avec le PC à côté.</p><ul><li>Deux <b>grands hexagones</b> de score aux couleurs des Légendes, pastilles jusqu'à l'objectif (8 ou 11), ＋ / −.</li><li>Manches du Bo3 en hexagones ; à l'objectif : « Manche gagnée — valider ».</li><li>À droite : mode, deck, Légende adverse, objectif, <b>historique des points</b>, notes, Enregistrer.</li></ul><p class="try">Essayez : ＋ jusqu'à 8.</p>`},
+  ]});
+</script></body></html>

@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>RiftMancer — Souhaits « Grand livre » : maquettes mobiles</title>
+<link rel="stylesheet" href="rift-theme.css">
+<style>
+body{padding:22px 26px 60px}
+.intro{max-width:1100px}
+.wall{display:flex;flex-wrap:wrap;gap:34px 28px;align-items:flex-start;margin-top:18px}
+.ph-wrap{display:flex;flex-direction:column;gap:10px;width:390px}
+.ph-wrap h3{font:700 15px Cinzel,Georgia,serif;color:var(--g4);letter-spacing:.04em}
+.ph-wrap p.d{font-size:12.5px;color:var(--r4);line-height:1.45;min-height:72px}
+.phone{position:relative;width:390px;height:844px;border-radius:46px;background:var(--r9);box-shadow:0 0 0 10px #1a1f2b,0 0 0 11px #3a4155,0 30px 60px #000c;overflow:hidden;display:flex;flex-direction:column}
+.sbar{height:44px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 28px;font:600 14px "Source Sans 3";color:var(--r1);position:relative;z-index:30}
+.sbar:after{content:"";position:absolute;left:50%;top:10px;width:110px;height:30px;border-radius:16px;background:#000;transform:translateX(-50%)}
+.scr{flex:1;overflow:auto;scrollbar-width:none;position:relative;min-height:0}
+.scr::-webkit-scrollbar{display:none}
+.tabbar{flex-shrink:0;height:84px;padding:6px 6px 22px;display:grid;grid-template-columns:repeat(7,1fr);align-items:end;background:#070a12f2;border-top:1px solid #c8a84e33;position:relative;z-index:20}
+.tabbar a{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9.5px;color:var(--r5);font-weight:600;position:relative}
+.tabbar a svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8}
+.tabbar a .hx{width:34px;height:30px;display:grid;place-items:center;clip-path:var(--hex)}
+.tabbar a.on{color:var(--g4)}
+.tabbar a.on .hx{background:linear-gradient(160deg,#e8c97340,#a8893a22);box-shadow:inset 0 0 0 1px var(--g4)}
+.tabbar a.on:before{content:"";position:absolute;top:-8px;width:18px;height:3px;background:var(--g4);box-shadow:0 0 8px var(--g4);border-radius:2px}
+.tabbar .scanb{width:58px;height:64px;clip-path:var(--hex);background:linear-gradient(160deg,var(--g4),var(--g6));display:grid;place-items:center;color:var(--r9);margin-top:-26px;animation:pulse 2.6s ease-in-out infinite}
+.tabbar .scanb svg{width:24px;height:24px;stroke:var(--r9);stroke-width:2.2}
+.c{position:relative;aspect-ratio:744/1039;border-radius:6px}
+.c img{width:100%;height:100%;object-fit:cover;border-radius:6px;display:block}
+.ico{width:16px;height:16px;vertical-align:-3px;display:inline-block}
+.ico.sm{width:13px;height:13px;vertical-align:-2px}
+.mask{display:inline-block;width:15px;height:15px;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;vertical-align:-3px}
+.en{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#f4f1ea;color:#0a1220;font:800 11px "Source Sans 3";vertical-align:-4px}
+.kw{display:inline-block;background:#c8a84e26;color:var(--g4);font-weight:700;font-size:.86em;padding:0 4px;border:1px solid #c8a84e55}
+:root{--wish:#ff8a80}
+
+/* en-tête */
+.mh{display:flex;align-items:center;gap:8px;padding:4px 14px 8px 8px}
+.mh .bk{width:44px;height:44px;display:grid;place-items:center;color:var(--r1);font-size:22px}
+.mh h2{font:700 24px Cinzel,Georgia,serif;color:var(--g4);letter-spacing:.04em}
+.mh h2 small{font:400 12px "Source Sans 3";color:var(--r5);letter-spacing:0;margin-left:6px}
+.mh .ib{margin-left:auto;width:40px;height:40px;border:1px solid var(--r6);display:grid;place-items:center;color:var(--r3);background:var(--r8);font-size:18px}
+/* bandeau résumé : 3 médaillons */
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 14px 12px}
+.sm3{height:70px;clip-path:var(--hex);background:linear-gradient(160deg,#e8c97366,#a8893a22 40%,#111c2e 41%);display:grid;place-items:center;position:relative}
+.sm3:before{content:"";position:absolute;inset:2px;clip-path:var(--hex);background:linear-gradient(180deg,#18263c,#0d1626)}
+.sm3 div{position:relative;text-align:center}
+.sm3 b{display:block;font:700 17px Cinzel;color:var(--g4);line-height:1.1}
+.sm3 small{font-size:8.5px;color:var(--r4);letter-spacing:.06em;text-transform:uppercase}
+.sm3.w b{color:var(--wish)}.sm3.ok b{color:var(--ok)}
+/* recherche + ligne de filtres */
+.qm{margin:0 14px 10px;height:46px;border:1px solid #c8a84e88;background:#0a1220;display:flex;align-items:center;gap:10px;padding:0 14px;clip-path:var(--cut)}
+.qm svg{width:18px;height:18px;stroke:var(--g4);fill:none;stroke-width:2;flex-shrink:0}
+.qm span{flex:1;color:var(--r5);font-size:14px}
+.qm .k{font:600 11.5px "Source Sans 3";color:var(--g4);flex:none}
+.crow{display:flex;gap:6px;padding:0 14px 10px;overflow-x:auto;scrollbar-width:none;align-items:center}
+.crow::-webkit-scrollbar{display:none}
+.fbt{height:32px;padding:0 11px;border:1px solid var(--g4);color:var(--g4);font-weight:800;font-size:12px;display:flex;align-items:center;gap:6px;background:#c8a84e14;flex-shrink:0}
+.fbt svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2}
+.fbt i{font-style:normal;min-width:18px;height:20px;clip-path:var(--hex);background:var(--g4);color:var(--r9);display:grid;place-items:center;font-size:10px}
+.chip{height:32px;flex-shrink:0;display:inline-flex;align-items:center;gap:6px;padding:0 11px;border:1px solid var(--r6);font-size:12px;font-weight:700;color:var(--r4);background:#0a1220}
+.chip i{width:9px;height:10px;clip-path:var(--hex);background:var(--k)}
+.chip small{font-weight:500;color:var(--r5)}
+.chip.on{border-color:var(--g4);color:var(--g4);background:#c8a84e18}
+.tk{height:32px;flex-shrink:0;display:inline-flex;align-items:center;gap:5px;padding:0 4px 0 9px;font-size:11.5px;font-weight:600;border:1px solid #c8a84e77;color:var(--g4);background:#ffffff08;white-space:nowrap}
+.tk img{height:18px}
+.tk b{opacity:.7;font-weight:400;font-size:15px;padding:0 4px}
+/* bandeau alerte */
+.alm{margin:0 14px 10px;display:flex;align-items:center;gap:10px;border:1px solid #7fd6a466;background:linear-gradient(90deg,#0f2a20,#0a1220);padding:8px 10px;font-size:12px;color:var(--ok)}
+.alm .bell{width:26px;height:30px;clip-path:var(--hex);background:var(--ok);color:#06241a;display:grid;place-items:center;font-size:13px;flex-shrink:0;animation:ring 2.4s ease-in-out infinite}
+@keyframes ring{0%,80%,100%{transform:none}84%{transform:rotate(14deg)}88%{transform:rotate(-12deg)}92%{transform:rotate(8deg)}}
+.alm b{color:var(--r1)}
+.alm .thumbs{display:flex;margin-left:auto}.alm .thumbs img{width:22px;border-radius:2px;margin-left:-8px;box-shadow:0 2px 4px #000}
+/* liste */
+.lhm{display:flex;justify-content:space-between;padding:6px 16px;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--r5);border-bottom:1px solid #c8a84e33}
+.lhm select{background:none;border:0;color:var(--g4);font:700 11px "Source Sans 3";letter-spacing:0;text-transform:none}
+.swl{position:relative;overflow:hidden;border-bottom:1px solid #2a3a5555}
+.swl .acts{position:absolute;right:0;top:0;bottom:0;display:flex;align-items:center;gap:8px;padding:0 12px;background:linear-gradient(90deg,transparent,#0d1626 18%)}
+.swl .acts button{width:48px;height:54px;clip-path:var(--hex);font-weight:800;font-size:17px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.swl .acts button small{font:700 7.5px "Source Sans 3";letter-spacing:.06em;text-transform:uppercase;margin-top:2px}
+.swl .acts .g{background:var(--g5);color:var(--r9)}
+.swl .acts .w{background:var(--wish);color:#2a0b08}
+.lrm{position:relative;z-index:1;display:grid;grid-template-columns:62px minmax(0,1fr);gap:12px;padding:10px 14px 10px 14px;background:var(--r9);transition:transform .25s cubic-bezier(.2,.8,.2,1);touch-action:pan-y;cursor:pointer;user-select:none}
+.lrm.dragging{transition:none}
+.lrm.hit{background:linear-gradient(90deg,#10261d,var(--r9) 60%)}
+.lrm.hit:before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.lrm.done .c img{filter:saturate(.35) brightness(.6)}
+.lrm .c{width:62px;align-self:start}
+.lrm .q{position:absolute;top:-6px;right:-6px;min-width:22px;height:24px;clip-path:var(--hex);background:var(--wish);color:#2a0b08;font:800 9.5px "Source Sans 3";display:grid;place-items:center;padding:0 3px;z-index:2}
+.lrm .q.ok{background:var(--ok);color:#06241a}
+.lrm h4{font:700 14px Cinzel,Georgia,serif;color:var(--r1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:5px}
+.lrm .sub{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--r5);margin-top:1px}
+.lrm .sub img.pk{height:16px;transform:rotate(-8deg)}
+.lrm .pr{display:flex;align-items:center;gap:8px;margin-top:5px}
+.lrm .pr b{font:700 15px Cinzel;color:var(--r1)}
+.lrm .pr svg{width:64px;height:20px}
+.lrm .pr .own{margin-left:auto;font-size:11px;color:var(--r4);display:flex;align-items:center;gap:5px}
+.lrm .pr .own.ok{color:var(--ok);font-weight:700}
+.chg{font-size:11px;font-weight:700;white-space:nowrap}.chg.up{color:#ff9a90}.chg.dn{color:var(--ok)}
+.pips{display:inline-flex;gap:2px}.pips i{width:9px;height:10px;clip-path:var(--hex);background:#2a3a55}.pips i.on{background:linear-gradient(160deg,var(--g4),var(--g6))}
+.stars{color:var(--g4);letter-spacing:1px;font-size:10.5px}.stars s{color:var(--r6);text-decoration:none}
+.gm{display:flex;align-items:center;gap:8px;margin-top:6px}
+.gm .pill{height:24px;display:inline-flex;align-items:center;gap:4px;padding:0 8px;border:1px solid var(--r6);font-size:11.5px;font-weight:700;color:var(--r3);white-space:nowrap;flex-shrink:0}
+.gm .pill.hit{border-color:#7fd6a488;color:var(--ok);background:#7fd6a414}
+.gm .pill.none{color:var(--r5);border-style:dashed}
+.gt{flex:1;height:6px;background:#18263c;position:relative}
+.gt .z{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#7fd6a455,#7fd6a422)}
+.gt .tg{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ok);box-shadow:0 0 6px var(--ok)}
+.gt .cur{position:absolute;top:50%;width:12px;height:14px;margin:-7px 0 0 -6px;clip-path:var(--hex);background:linear-gradient(160deg,#fff,var(--g4))}
+.gt.hit .cur{background:linear-gradient(160deg,#fff,var(--ok))}
+.gm small{font-size:10.5px;color:var(--r5);white-space:nowrap}.gm small.ok{color:var(--ok);font-weight:700}
+.hintsw{text-align:center;font-size:10.5px;color:var(--r5);padding:10px 0 4px}
+/* panier collant au-dessus de la barre */
+.bask{flex-shrink:0;display:flex;align-items:center;gap:10px;padding:9px 14px;border-top:1px solid #c8a84e55;background:linear-gradient(180deg,#111c2ef5,#0a1220);position:relative;z-index:21}
+.bask .bk{width:40px;height:46px;clip-path:var(--hex);background:linear-gradient(160deg,var(--g4),var(--g6));display:grid;place-items:center;color:var(--r9);font:800 14px "Source Sans 3"}
+.bask p{font-size:10.5px;color:var(--r4);line-height:1.2}.bask p b{display:block;font:700 17px Cinzel;color:var(--r1)}
+.bask .go{margin-left:auto;height:42px;padding:0 14px;background:linear-gradient(160deg,var(--g4),var(--g6));color:var(--r9);font:800 13px "Source Sans 3";clip-path:var(--cut);white-space:nowrap}
+/* feuilles */
+.dim{position:absolute;inset:0;background:#04070dbb;z-index:35}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:40;background:linear-gradient(180deg,#141f33,#0d1626);border-top:1px solid #c8a84e88;border-radius:22px 22px 0 0;box-shadow:0 -20px 50px #000c;max-height:84%;display:flex;flex-direction:column}
+.sheet .grab{width:44px;height:5px;border-radius:3px;background:#c8a84e88;margin:9px auto 4px;flex-shrink:0}
+.sheet h5{font:700 17px Cinzel;color:var(--g4);padding:4px 18px 8px;display:flex;align-items:center}
+.sheet h5 a{margin-left:auto;font:600 12px "Source Sans 3";color:var(--r4);text-decoration:underline;cursor:pointer}
+.sheet .sb{overflow:auto;padding:0 18px 12px;scrollbar-width:none}
+.sheet .sf{padding:12px 18px 26px;border-top:1px solid #2a3a5588;display:flex;gap:10px;align-items:center}
+.sheet .sf .go{flex:1;height:48px;background:linear-gradient(160deg,var(--g4),var(--g6));color:var(--r9);font:800 15px "Source Sans 3";clip-path:var(--cut)}
+.sheet .sf .sec{height:48px;padding:0 14px;border:1px solid var(--r6);color:var(--r3);font-weight:700;font-size:13px;clip-path:var(--cut)}
+.sheet h6{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--r5);font-weight:600;margin:12px 0 7px}
+.statm{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.statm button{display:flex;align-items:center;gap:8px;height:40px;padding:0 10px;border:1px solid var(--r6);font-size:12.5px;color:var(--r3);text-align:left}
+.statm button i{width:10px;height:11px;clip-path:var(--hex);background:var(--k)}
+.statm button small{margin-left:auto;color:var(--r5);font-size:11px}
+.statm button.on{border-color:var(--g4);color:var(--g4);background:#c8a84e14}
+.setsm{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+.setsm button{flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:9.5px;font-weight:700;color:var(--r4);opacity:.55;min-width:48px}
+.setsm button img{height:58px}
+.setsm button .emb{width:40px;height:46px;clip-path:var(--hex);background:linear-gradient(160deg,var(--g4),var(--g6));display:grid;place-items:center;font:700 10px Cinzel;color:var(--r9);margin:6px 0}
+.setsm button.on{opacity:1;color:var(--g4)}
+.domm{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
+.domm button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:9.5px;color:var(--r4);padding:5px 0;border:1px solid transparent}
+.domm button img{width:26px;height:26px;opacity:.4}
+.domm button.on{border-color:#c8a84e66;background:#c8a84e12;color:var(--r1)}.domm button.on img{opacity:1}
+.priom{display:flex;gap:6px}.priom button{flex:1;height:40px;border:1px solid var(--r6);color:var(--r5);font-size:14px}
+.priom button.on{border-color:var(--g4);color:var(--g4);background:#c8a84e18}
+.sortm{width:100%;height:42px;background:#0a1220;border:1px solid var(--r6);color:var(--r3);padding:0 10px;font:600 13.5px "Source Sans 3"}
+/* panier */
+.bkrow{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid #2a3a5555;font-size:12.5px}
+.bkrow img{width:36px;border-radius:3px}
+.bkrow b{color:var(--r1);font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bkrow small{color:var(--r5);font-size:11px}
+.bkrow .v{text-align:right;color:var(--g4);font-weight:700}.bkrow .v small{display:block;font-weight:400}
+.bktot{display:flex;align-items:center;gap:14px;margin:4px 0 10px;padding:12px;border:1px solid #c8a84e44;background:#0a1220aa}
+.bktot .hexn{width:54px;height:62px;clip-path:var(--hex);background:linear-gradient(160deg,var(--g4),var(--g6));display:grid;place-items:center;font:700 22px Cinzel;color:var(--r9)}
+.bktot p{font-size:12px;color:var(--r4)}.bktot p b{display:block;font:700 22px Cinzel;color:var(--r1)}
+.bkhint{font-size:11.5px;color:var(--r5);line-height:1.45;margin-top:8px}
+.bkhint b{color:var(--g4)}
+.segm{display:flex;border:1px solid var(--r6);height:34px;margin-bottom:8px}
+.segm button{flex:1;font-size:11.5px;font-weight:700;color:var(--r4)}
+.segm button+button{border-left:1px solid var(--r6)}
+.segm button.on{background:#c8a84e22;color:var(--g4)}
+/* zoom mobile */
+.zm{position:absolute;inset:0;z-index:25;display:flex;flex-direction:column;background:radial-gradient(330px 300px at 50% 26%,color-mix(in srgb,var(--dc) 32%,transparent),transparent 70%),#05080f}
+.zm .rays{position:absolute;left:50%;top:24%;width:560px;height:560px;transform:translate(-50%,-50%);background:repeating-conic-gradient(color-mix(in srgb,var(--dc) 14%,transparent) 0 4deg,transparent 4deg 18deg);mask:radial-gradient(circle,#000 0,transparent 62%);animation:spin 60s linear infinite}
+@keyframes spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.zm .ztop{position:relative;display:flex;align-items:center;gap:10px;padding:4px 16px 0;z-index:3;margin-top:44px}
+.zm .ztop .x{width:38px;height:44px;clip-path:var(--hex);background:#ffffff14;color:var(--r1);font-size:15px}
+.zm .ztop .eb{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--g4);display:flex;align-items:center;gap:6px}
+.zm .ztop .hrt{margin-left:auto;width:38px;height:44px;clip-path:var(--hex);background:var(--wish);color:#2a0b08;font-size:16px}
+.zm .stage{position:relative;height:250px;display:flex;align-items:center;justify-content:center;perspective:1000px}
+.zm .card{width:150px;position:relative;z-index:3}
+.zm .card .c{box-shadow:0 20px 34px #000e,0 0 34px color-mix(in srgb,var(--dc) 50%,transparent);border-radius:8px}
+.zm .ghost{position:absolute;top:50%;width:120px;opacity:.35;filter:brightness(.55);z-index:1}
+.zm .ghost.l{left:-84px;transform:translateY(-50%) rotateY(32deg)}.zm .ghost.r{right:-84px;transform:translateY(-50%) rotateY(-32deg)}
+.zm .ghost img{width:100%;border-radius:8px;display:block}
+.sat{position:absolute;width:50px;height:58px;clip-path:var(--hex);background:linear-gradient(160deg,var(--g4),var(--g6));display:grid;place-items:center;z-index:4;filter:drop-shadow(0 6px 10px #000)}
+.sat>div{position:absolute;inset:2px;clip-path:var(--hex);background:radial-gradient(circle at 50% 35%,#1e2e48,#0a1220);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.sat b{font:700 15px Cinzel;color:var(--r1);line-height:1}
+.sat small{font-size:6.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--g4);margin-top:2px}
+.sat.wsh{background:linear-gradient(160deg,#ff8a80,#a8433a)}.sat.wsh small{color:var(--wish)}
+.sat.okk{background:linear-gradient(160deg,#bfffe0,#3a9a6a)}.sat.okk small{color:var(--ok)}
+.sat.s1{left:46px;top:24px}.sat.s2{right:46px;top:24px}.sat.s3{left:46px;bottom:24px}.sat.s4{right:46px;bottom:24px}
+.zm .pager{position:relative;z-index:3;display:flex;justify-content:center;align-items:center;gap:14px;font:600 12px Cinzel;color:var(--r4)}
+.zm .pager b{color:var(--g4);font-size:14px}
+.zm .pager .sw{font:500 10.5px "Source Sans 3";color:var(--r5)}
+.dos{position:absolute;left:0;right:0;bottom:0;z-index:6;background:linear-gradient(180deg,#141f33,#0d1626);border-top:1px solid #c8a84e88;border-radius:22px 22px 0 0;box-shadow:0 -14px 40px #000c;height:55%;display:flex;flex-direction:column}
+.dos .grab{width:44px;height:5px;border-radius:3px;background:#c8a84e88;margin:8px auto 2px}
+.dos h3{font:700 19px Cinzel;color:var(--r1);padding:4px 18px 0}
+.dos .tabsm{display:flex;border-bottom:1px solid var(--r6);padding:0 8px;overflow-x:auto;scrollbar-width:none;margin-top:6px}
+.dos .tabsm button{padding:8px 10px 9px;font-size:12px;font-weight:700;color:var(--r4);position:relative;white-space:nowrap}
+.dos .tabsm button.on{color:var(--g4)}
+.dos .tabsm button.on:after{content:"";position:absolute;left:8px;right:8px;bottom:-1px;height:2px;background:var(--g4)}
+.dos .tabsm button.wt.on{color:var(--wish)}.dos .tabsm button.wt.on:after{background:var(--wish)}
+.dos .db{flex:1;overflow:auto;padding:12px 18px 20px;scrollbar-width:none}
+.wfr{padding:10px 0;border-bottom:1px solid #2a3a5566}
+.wfr>label{display:block;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--r5);font-weight:600;margin-bottom:7px}
+.qtym{display:flex;align-items:center;gap:12px}
+.qtym .qb{width:42px;height:42px;border-radius:50%;border:1px solid #a8433a;color:var(--wish);font-size:21px;font-weight:700}
+.qtym .qn{width:52px;height:60px;clip-path:var(--hex);background:linear-gradient(160deg,#ff8a80,#a8433a);display:grid;place-items:center;font:700 24px Cinzel;color:#2a0b08}
+.qtym .hint{font-size:12px;color:var(--r4);line-height:1.35}.qtym .hint b{color:var(--r1)}
+.alin{display:flex;align-items:center;gap:8px}
+.alin .box{flex:1;height:44px;border:1px solid var(--r6);background:#0a1220;display:flex;align-items:center;gap:6px;padding:0 12px;color:var(--r4);font-size:13px}
+.alin .box.hit{border-color:#7fd6a488;color:var(--ok);background:#7fd6a414}
+.alin .box input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--r1);font:700 18px "Source Sans 3";text-align:right}
+.qk{display:flex;gap:5px;margin-top:8px}
+.qk button{flex:1;height:34px;border:1px solid var(--r6);color:var(--r4);font-weight:700;font-size:12px}
+.wfr .gm{margin-top:10px}
+.wfr .gt{height:8px}
+.priob{display:flex;gap:5px}.priob button{flex:1;height:38px;border:1px solid var(--r6);color:var(--r4);font-weight:700;font-size:12px}
+.priob button.on{background:var(--g4);color:var(--r9);border-color:var(--g4)}
+.wfoot{display:flex;gap:8px;margin-top:12px}
+.wfoot button{flex:1;height:44px;font-weight:800;font-size:13px;clip-path:var(--cut)}
+.wfoot .got{background:linear-gradient(160deg,var(--g4),var(--g6));color:var(--r9)}
+.wfoot .rm{border:1px solid #ff8a8077;color:var(--wish)}
+.toast{position:absolute;left:14px;right:14px;bottom:150px;z-index:60;background:#0f2a20;border:1px solid #7fd6a488;color:var(--ok);padding:10px 14px;font-weight:600;font-size:13px;clip-path:var(--cut);animation:tin .3s}
+@keyframes tin{from{opacity:0;transform:translateY(10px)}}
+.empty{padding:40px 20px;text-align:center;color:var(--r5);font-size:13px}
+.vnote{margin-top:30px;max-width:1240px;background:var(--r8);border:1px solid var(--line);padding:18px 22px;color:var(--r3);font-size:13.5px}
+.vnote h3{font:700 16px Cinzel;color:var(--g4);margin-bottom:8px}
+.vnote ul{padding-left:18px;display:grid;gap:6px}
+.vnote b{color:var(--r1)}
+</style>
+</head>
+<body>
+<h1>Souhaits « Grand livre » — maquettes mobiles</h1>
+<p class="intro">Le design <b>3 · Grand livre</b> (<code>souhaits-designs.html</code>) adapté au téléphone (390 × 844, une main, pas de survol). Même langage que les maquettes mobiles validées (<code>mobile-reference.html</code>) : barre d'onglets hexagonale, feuilles du bas, zoom Reliquaire plein écran. Les quatre téléphones partagent le même état : <b>tout est cliquable</b> (statuts, filtres, ligne balayée, quantité, alerte, priorité, panier).</p>
+<div class="wall" id="wall"></div>
+<div class="vnote">
+  <h3>Ce qui change par rapport au Grand livre PC</h3>
+  <ul>
+    <li><b>Accès</b> : inchangé par rapport aux décisions mobiles validées : <b>♥ dans l'en-tête de Collection</b> et entrée <b>Souhaits</b> dans « Plus ». La barre du bas montre « Plus » actif, la flèche ‹ revient en arrière.</li>
+    <li>Le <b>panneau de filtres</b> de gauche devient une <b>feuille du bas</b> (bouton « Filtres » avec badge). Les <b>statuts</b> (À obtenir, Sous mon prix, Sans alerte, Obtenues, Tout) restent visibles en puces qui défilent sous la recherche.</li>
+    <li>Chaque ligne garde l'essentiel du PC : vignette avec badge <b>possédées / voulues</b>, nom complet, extension, priorité ★, cote + courbe 30 j + variation, et la <b>jauge d'alerte</b>.</li>
+    <li><b>Pas de survol</b> : les actions ＋ (j'en ai obtenu une) et ♥ (retirer) apparaissent en <b>balayant la ligne vers la gauche</b>. Quantité voulue, prix d'alerte et priorité se règlent dans le <b>zoom</b>, onglet <b>♥ Souhait</b> (toucher la ligne).</li>
+    <li>Le <b>panier</b> reste collé au-dessus de la barre d'onglets ; il ouvre une feuille avec le détail, « Copier la liste » et « Ouvrir Cardmarket ».</li>
+  </ul>
+</div>
+
+<script src="cards-sample.js"></script>
+<script>
+const T='../public/cards/thumbs/', F='../public/cards/', S='../public/sym/';
+const DOMS=[['fury','Fureur'],['calm','Calme'],['mind','Esprit'],['body','Corps'],['chaos','Chaos'],['order','Ordre']];
+const DOMC={fury:'#e2463a',calm:'#3fb27f',mind:'#3a8fd9',body:'#e8863a',chaos:'#9b5de5',order:'#e3c04a',colorless:'#8a93a6'};
+const RAF={common:'rarity-common.png',uncommon:'rarity-uncommon.png',rare:'rarity-rare.png',epic:'rarity-epic.png',showcase:'rarity-special.png'};
+const RAN={common:'Commune',uncommon:'Peu commune',rare:'Rare',epic:'Épique',showcase:'Showcase'};
+const esc=s=>String(s??'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
+const hash=s=>[...s].reduce((a,ch)=>(a*31+ch.charCodeAt(0))>>>0,7);
+const euro=v=>v==null?'—':v.toLocaleString('fr-FR',{style:'currency',currency:'EUR'});
+const domIco=(d,cls='')=>`<img class="ico ${cls}" src="${S}${d==='rainbow'?'wild':d}.svg" alt="">`;
+const rarIco=r=>RAF[r]?`<img class="ico sm" src="${S}${RAF[r]}" alt="${RAN[r]}">`:'';
+const PACK=c=>c==='OGS'?null:`../public/sets/${c.toLowerCase()}.webp`;
+const card=(c,extra='',big=false)=>`<div class="c${/showcase|epic/.test(c.r)?' holo':''}"><img loading="lazy" src="${big?F:T}${c.id}.webp" alt="">${extra}</div>`;
+const dc=c=>DOMC[(c.d||[])[0]]||DOMC.colorless;
+const I={coll:'<rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/>',cards:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',val:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',scan:'<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M4 12h16"/>',decks:'<path d="m14 4 6 6-9 9H5v-6z"/>',box:'<path d="M3 7l9-4 9 4-9 4zM3 7v10l9 4 9-4V7"/>',more:'<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',filter:'<path d="M4 5h16l-6 8v6l-4-2v-4z"/>'};
+const svg=k=>`<svg viewBox="0 0 24 24">${I[k]}</svg>`;
+const tabbar=on=>`<nav class="tabbar">${[['coll','Collection'],['cards','Cartes'],['val','Valeur'],['scan','Scanner'],['decks','Decks'],['box','Boîtes'],['more','Plus']].map(([k,l])=>k==='scan'?`<a><span class="scanb">${svg('scan')}</span></a>`:`<a class="${on===k?'on':''}"><span class="hx">${svg(k)}</span>${l}</a>`).join('')}</nav>`;
+
+/* ---------- même liste de souhaits que la maquette PC ---------- */
+const priceOf=c=>{const base={common:.1,uncommon:.25,rare:1.6,epic:6,showcase:22}[c.r]||.5;return +(base*(0.6+(hash(c.id)%100)/80)).toFixed(2);};
+const FORCE=['ogn-030a-298','ven-sp1-006','rad-sp4-005','sfd-020a-221','unl-022a-219','ogn-027a-298'];
+const POOL=CARDS.filter(c=>c.t!=='rune'&&c.t!=='battlefield');
+let picked=POOL.filter(c=>FORCE.includes(c.id)||(()=>{const h=hash(c.id+'w')%1000;return c.r==='showcase'?h<30:c.r==='epic'?h<70:c.r==='rare'?h<45:c.r==='uncommon'?h<10:h<4;})());
+picked=picked.sort((a,b)=>FORCE.includes(b.id)-FORCE.includes(a.id)||hash(a.id)-hash(b.id)).slice(0,36);
+const SETORD=[...new Set(CARDS.map(c=>c.s))];
+let WISH=picked.map(c=>{
+  const h=hash(c.id+'q'), price=priceOf(c);
+  const want=c.r==='showcase'?1:c.r==='epic'?1+h%2:1+h%3;
+  let owned=h%5===0?want:(h%3===0?Math.max(0,want-1):0);
+  if(FORCE.includes(c.id))owned=0;
+  const target=hash(c.id+'t')%10<7?Math.round(price*(0.82+(hash(c.id+'f')%34)/100)*2)/2||0.5:null;
+  const ch7=((hash(c.id+'c')%41)-20)/2;
+  let v=price/(1+ch7/100*4), hist=[];for(let i=0;i<30;i++){v=v*(1+((hash(c.id+i)%21)-10)/400)+(price-v)*.06;hist.push(+v.toFixed(2));}hist[29]=price;
+  return {c,want,owned,price,target,ch7,hist,prio:1+hash(c.id+'p')%3,added:hash(c.id+'d')%60};
+});
+const miss=i=>Math.max(0,i.want-i.owned), done=i=>i.owned>=i.want, hit=i=>!done(i)&&i.target!=null&&i.price<=i.target;
+const pipsH=i=>`<span class="pips">${Array.from({length:i.want},(_,k)=>`<i class="${k<i.owned?'on':''}"></i>`).join('')}</span>`;
+const starsH=p=>`<span class="stars">${'★'.repeat(p)}<s>${'★'.repeat(3-p)}</s></span>`;
+const chgH=i=>`<span class="chg ${i.ch7>0?'up':'dn'}">${i.ch7>0?'▲':'▼'} ${Math.abs(i.ch7).toFixed(1).replace('.',',')} %</span>`;
+const spark=(h,w=64,hh=20)=>{const mn=Math.min(...h),mx=Math.max(...h),r=mx-mn||1;return `<svg viewBox="0 0 ${w} ${hh}" preserveAspectRatio="none"><polyline points="${h.map((v,k)=>`${(k/(h.length-1)*w).toFixed(1)},${(hh-2-(v-mn)/r*(hh-4)).toFixed(1)}`).join(' ')}" fill="none" stroke="${h[h.length-1]<=h[0]?'#7fd6a4':'#ff9a90'}" stroke-width="1.6"/></svg>`;};
+const gaugeH=(i,withPill=true)=>{
+  if(i.target==null)return `<div class="gm">${withPill?`<span class="pill none">🔔 Fixer une alerte</span>`:''}<small>pas d'alerte</small></div>`;
+  const max=Math.max(i.price,i.target)*1.35, tg=i.target/max*100, cur=i.price/max*100, h=hit(i);
+  return `<div class="gm">${withPill?`<span class="pill ${h?'hit':''}">≤ ${euro(i.target)}</span>`:''}<div class="gt ${h?'hit':''}"><span class="z" style="width:${tg}%"></span><span class="tg" style="left:${tg}%"></span><span class="cur" style="left:${cur}%"></span></div><small class="${h?'ok':''}">${h?'✓ sous ton prix':'+'+euro(i.price-i.target)}</small></div>`;
+};
+
+/* ---------- état ---------- */
+const st={stat:'todo', sets:new Set(), doms:new Set(), prio:0, sort:'prio', zid:'ogn-030a-298', ztab:'wish', swiped:null, bkMode:'todo'};
+const SORTS={prio:(a,b)=>b.prio-a.prio||b.price-a.price,near:(a,b)=>(a.target?a.price/a.target:9)-(b.target?b.price/b.target:9),price:(a,b)=>b.price-a.price,num:(a,b)=>SETORD.indexOf(a.c.s)-SETORD.indexOf(b.c.s)||a.c.nb-b.c.nb,added:(a,b)=>a.added-b.added};
+const STATS=[['todo','À obtenir','#ff8a80',i=>!done(i)],['hit','Sous mon prix','var(--ok)',hit],['noal','Sans alerte','var(--r5)',i=>!done(i)&&i.target==null],['done','Obtenues','var(--g4)',done],['all','Tout','var(--r4)',()=>true]];
+const visible=()=>WISH.filter(i=>STATS.find(s=>s[0]===st.stat)[3](i)&&(!st.sets.size||st.sets.has(i.c.s))&&(!st.doms.size||(i.c.d||[]).some(d=>st.doms.has(d)))&&(!st.prio||i.prio===st.prio)).sort(SORTS[st.sort]);
+const nFilters=()=>st.sets.size+st.doms.size+(st.prio?1:0);
+const findI=id=>WISH.find(i=>i.c.id===id);
+
+/* ---------- morceaux d'écran ---------- */
+function listScreen({interactive=true}={}){
+  const its=visible(), todo=WISH.filter(i=>!done(i)), al=WISH.filter(hit);
+  const cost=todo.reduce((v,i)=>v+miss(i)*i.price,0);
+  const tks=[...[...st.sets].map(s=>`<span class="tk">${PACK(s)?`<img src="${PACK(s)}" alt="">`:''}${s}<b data-xset="${s}">×</b></span>`),...[...st.doms].map(d=>`<span class="tk">${domIco(d,'sm')}${DOMS.find(x=>x[0]===d)[1]}<b data-xdom="${d}">×</b></span>`),...(st.prio?[`<span class="tk">${'★'.repeat(st.prio)}<b data-xprio>×</b></span>`]:[])].join('');
+  const rows=its.map(i=>`<div class="swl"><div class="acts"><button class="g" data-got="${i.c.id}">＋<small>Obtenue</small></button><button class="w" data-rm="${i.c.id}">♥<small>Retirer</small></button></div>
+    <div class="lrm ${done(i)?'done':''} ${hit(i)?'hit':''}" data-row="${i.c.id}" style="transform:translateX(${st.swiped===i.c.id?-124:0}px)">
+      <div style="position:relative">${card(i.c)}<span class="q ${done(i)?'ok':''}">${i.owned}/${i.want}</span></div>
+      <div style="min-width:0"><h4>${esc(i.c.n)} ${(i.c.d||[]).map(d=>domIco(d,'sm')).join('')}</h4>
+        <div class="sub">${PACK(i.c.s)?`<img class="pk" src="${PACK(i.c.s)}" alt="">`:''}${esc(i.c.s)} · ${esc(i.c.no.split('/')[0].split('-').pop())} ${rarIco(i.c.r)} ${starsH(i.prio)}</div>
+        <div class="pr"><b>${euro(i.price)}</b>${spark(i.hist)}${chgH(i)}<span class="own ${done(i)?'ok':''}">${done(i)?'✓ obtenue':pipsH(i)}</span></div>
+        ${done(i)?'':gaugeH(i)}</div></div></div>`).join('');
+  return `<div class="mh"><button class="bk" aria-label="Retour">‹</button><h2>Souhaits<small>${WISH.length} cartes</small></h2></div>
+    <div class="scr" data-scr>
+      <div class="sum"><div class="sm3 w"><div><b>${todo.reduce((v,i)=>v+miss(i),0)}</b><small>À obtenir</small></div></div><div class="sm3"><div><b>${Math.round(cost)} €</b><small>Coût restant</small></div></div><div class="sm3 ok"><div><b>${al.length}</b><small>Alertes</small></div></div></div>
+      <div class="qm"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Chercher un souhait…</span><span class="k">${its.length}</span></div>
+      <div class="crow"><button class="fbt" data-open="filters">${svg('filter')}Filtres${nFilters()?`<i>${nFilters()}</i>`:''}</button>${tks}
+        ${STATS.map(([k,l,col,f])=>`<button class="chip ${st.stat===k?'on':''}" style="--k:${col}" data-stat="${k}"><i></i>${l} <small>${WISH.filter(f).length}</small></button>`).join('')}</div>
+      ${al.length&&st.stat!=='hit'?`<button class="alm" data-stat="hit" style="width:calc(100% - 28px);text-align:left"><span class="bell">🔔</span><span><b>${al.length} cartes</b> sous ton prix d'alerte</span><span class="thumbs">${al.slice(0,4).map(i=>`<img src="${T}${i.c.id}.webp" alt="">`).join('')}</span></button>`:''}
+      <div class="lhm"><span>${its.length} souhait${its.length>1?'s':''}</span><select data-sort>${[['prio','Priorité'],['near','Plus proche de l’alerte'],['price','Prix décroissant'],['num','Numéro'],['added','Ajout récent']].map(([k,l])=>`<option value="${k}" ${st.sort===k?'selected':''}>Tri : ${l}</option>`).join('')}</select></div>
+      ${rows||'<div class="empty">Aucun souhait ne correspond.</div>'}
+      ${its.length?'<p class="hintsw">← balaie une ligne pour ＋ ou ♥ · touche-la pour la régler</p>':''}
+    </div>
+    ${bask()}`;
+}
+function bask(){const its=visible().filter(i=>!done(i)), n=its.reduce((v,i)=>v+miss(i),0), v=its.reduce((s,i)=>s+miss(i)*i.price,0);
+  return `<div class="bask"><span class="bk">${n}</span><p>À acheter dans cette sélection<b>${euro(v)}</b></p><button class="go" data-open="basket">Panier Cardmarket ›</button></div>`;}
+function filterSheet(){
+  const sets=SETORD.filter(s=>WISH.some(i=>i.c.s===s));
+  const n=visible().length;
+  return `<div class="dim"></div><div class="sheet"><div class="grab"></div><h5>Filtres<a data-clear>Tout effacer</a></h5><div class="sb">
+    <h6>Statut</h6><div class="statm">${STATS.map(([k,l,col,f])=>`<button class="${st.stat===k?'on':''}" style="--k:${col}" data-stat="${k}"><i></i>${l}<small>${WISH.filter(f).length}</small></button>`).join('')}</div>
+    <h6>Extensions</h6><div class="setsm">${sets.map(s=>`<button class="${st.sets.has(s)?'on':''}" data-set="${s}">${PACK(s)?`<img src="${PACK(s)}" alt="">`:`<span class="emb">${s}</span>`}${s}</button>`).join('')}</div>
+    <h6>Domaines</h6><div class="domm">${DOMS.map(([d,l])=>`<button class="${st.doms.has(d)?'on':''}" data-dom="${d}"><img src="${S}${d}.svg" alt="">${l}</button>`).join('')}</div>
+    <h6>Priorité</h6><div class="priom">${[1,2,3].map(p=>`<button class="${st.prio===p?'on':''}" data-prio="${p}">${'★'.repeat(p)}</button>`).join('')}</div>
+    <h6>Tri</h6><select class="sortm" data-sort>${[['prio','Priorité'],['near','Plus proche de l’alerte'],['price','Prix décroissant'],['num','Extension et numéro'],['added','Ajout récent']].map(([k,l])=>`<option value="${k}" ${st.sort===k?'selected':''}>${l}</option>`).join('')}</select>
+  </div><div class="sf"><button class="go">Voir ${n} souhait${n>1?'s':''}</button></div></div>`;
+}
+function zoomScreen(){
+  const its=visible(); let k=its.findIndex(i=>i.c.id===st.zid); if(k<0){k=0;} const i=its[k]||WISH[0], c=i.c;
+  const prev=its[(k-1+its.length)%its.length]||i, next=its[(k+1)%its.length]||i;
+  let pane='';
+  if(st.ztab==='wish'){
+    pane=`<div class="wfr"><label>Je veux</label><div class="qtym"><button class="qb" data-wq="${c.id}|-1">−</button><span class="qn">${i.want}</span><button class="qb" data-wq="${c.id}|1">＋</button><span class="hint">J'en possède <b>${i.owned}</b> ${pipsH(i)}<br>${done(i)?'<span style="color:var(--ok)">✓ souhait exaucé</span>':`il en manque <b>${miss(i)}</b> · ${euro(miss(i)*i.price)}`}</span></div></div>
+      <div class="wfr"><label>Alerte prix · cote ${euro(i.price)}</label><div class="alin"><span class="box ${hit(i)?'hit':''}">🔔 Prévenir sous <input inputmode="decimal" value="${i.target!=null?i.target.toFixed(2).replace('.',','):''}" placeholder="—" data-alin="${c.id}"> €</span></div>
+        <div class="qk">${[-.1,-.2,-.3].map(p=>`<button data-alq="${c.id}|${p}">${Math.round(p*100)} %</button>`).join('')}<button data-alq="${c.id}|x">Aucune</button></div>${i.target!=null?gaugeH(i,false):''}</div>
+      <div class="wfr"><label>Priorité</label><div class="priob">${[[1,'★ Un jour'],[2,'★★ Bientôt'],[3,'★★★ Urgent']].map(([p,l])=>`<button class="${i.prio===p?'on':''}" data-zp="${c.id}|${p}">${l}</button>`).join('')}</div></div>
+      <div class="wfoot"><button class="rm" data-rm="${c.id}">♥ Retirer</button><button class="got" data-got="${c.id}">＋ J'en ai obtenu une</button></div>`;
+  } else if(st.ztab==='price'){
+    const mn=Math.min(...i.hist,i.target??1e9)*.95,mx=Math.max(...i.hist,i.target??0)*1.05,y=v=>(110-(v-mn)/(mx-mn)*100).toFixed(1);
+    const pts=i.hist.map((v,k)=>`${(k/29*340).toFixed(1)},${y(v)}`).join(' ');
+    pane=`<div style="display:flex;align-items:baseline;gap:10px"><b style="font:700 30px Cinzel;color:var(--r1)">${euro(i.price)}</b>${chgH(i)}</div>
+      <svg viewBox="0 0 340 120" style="width:100%;height:130px;border:1px solid var(--r6);background:#0a1220aa;margin-top:8px" preserveAspectRatio="none">${i.target!=null?`<rect x="0" y="${y(i.target)}" width="340" height="${120-y(i.target)}" fill="#7fd6a414"/><line x1="0" x2="340" y1="${y(i.target)}" y2="${y(i.target)}" stroke="#7fd6a4" stroke-dasharray="5 4"/>`:''}<polyline points="${pts}" fill="none" stroke="#e8c973" stroke-width="2"/></svg>
+      <p style="font-size:12px;color:var(--r5);margin-top:6px">Ligne verte : ton prix d'alerte.</p>`;
+  } else pane=`<p style="font-size:13px;color:var(--r4)">Onglet identique au zoom actuel (texte, faits, exemplaires, impressions, rulings).</p>`;
+  const tabs=[['wish','♥ Souhait'],['infos','Infos'],['mine','Ma collection'],['price','Prix'],['prints','Impressions']];
+  return `<div class="zm" style="--dc:${dc(c)}"><div class="rays"></div>
+    <div class="ztop"><button class="x">✕</button><span class="eb">${rarIco(c.r)} ${esc(c.sn)} · ${esc(c.no)}</span><button class="hrt" title="Dans tes souhaits">♥</button></div>
+    <div class="stage"><div class="ghost l">${`<img src="${T}${prev.c.id}.webp" alt="">`}</div><div class="card">${card(c,'',true)}</div><div class="ghost r"><img src="${T}${next.c.id}.webp" alt=""></div>
+      <div class="sat s1 wsh"><div><b>${i.want}</b><small>Voulues</small></div></div><div class="sat s2 ${done(i)?'okk':''}"><div><b>${i.owned}</b><small>Possédées</small></div></div>
+      <div class="sat s3"><div><b style="font-size:12px">${euro(i.price).replace(/\s?€/,'')}</b><small>Cote €</small></div></div><div class="sat s4 ${hit(i)?'okk':''}"><div><b style="font-size:12px">${i.target!=null?euro(i.target).replace(/\s?€/,''):'—'}</b><small>Alerte €</small></div></div></div>
+    <div class="pager"><button data-zn="${prev.c.id}">‹</button><span><b>${k+1}</b> / ${its.length}</span><button data-zn="${next.c.id}">›</button><span class="sw">← balaie →</span></div>
+    <div class="dos"><div class="grab"></div><h3>${esc(c.n)}</h3>
+      <div class="tabsm">${tabs.map(([t,l])=>`<button class="${t==='wish'?'wt ':''}${st.ztab===t?'on':''}" data-zt="${t}">${l}</button>`).join('')}</div>
+      <div class="db">${pane}</div></div></div>`;
+}
+function basketSheet(){
+  const pool=st.bkMode==='hit'?WISH.filter(hit):visible().filter(i=>!done(i));
+  const n=pool.reduce((v,i)=>v+miss(i),0), v=pool.reduce((s,i)=>s+miss(i)*i.price,0);
+  return `<div class="dim"></div><div class="sheet"><div class="grab"></div><h5>Panier Cardmarket</h5><div class="sb">
+    <div class="segm"><button class="${st.bkMode==='todo'?'on':''}" data-bk="todo">Ma sélection</button><button class="${st.bkMode==='hit'?'on':''}" data-bk="hit">Sous mon prix seulement</button></div>
+    <div class="bktot"><span class="hexn">${n}</span><p>cartes à acheter<b>${euro(v)}</b></p></div>
+    ${pool.map(i=>`<div class="bkrow"><img src="${T}${i.c.id}.webp" alt=""><div><b>${miss(i)} × ${esc(i.c.n)}</b><small>${esc(i.c.sn)} · ${esc(i.c.no)}</small></div><div class="v">${euro(miss(i)*i.price)}${hit(i)?'<small style="color:var(--ok)">🔔 sous ton prix</small>':`<small>${euro(i.price)} l'unité</small>`}</div></div>`).join('')||'<div class="empty">Rien à acheter.</div>'}
+    <p class="bkhint">« Ouvrir Cardmarket » <b>copie la liste</b> (une ligne par carte : « 2 Jinx, Demolitionist ») et ouvre tes souhaits Cardmarket : il reste à <b>coller</b> la liste.</p>
+  </div><div class="sf"><button class="sec" data-copy>Copier</button><button class="go" data-cm>Ouvrir Cardmarket</button></div></div>`;
+}
+const phone=(inner,tab)=>`<div class="phone"><div class="sbar"><span>9:41</span><span>▮▮▮ ◉</span></div>${inner}${tab?tabbar(tab):''}</div>`;
+const SCREENS=[
+  ['1 · Souhaits — le Grand livre','Ouvert par le ♥ de Collection ou « Plus › Souhaits ». Résumé en 3 médaillons, recherche, bouton Filtres + puces de statut, bandeau d’alerte, puis les lignes. La 2ᵉ ligne est montrée balayée (＋ / ♥). Panier collé en bas.',()=>phone(listScreen(),'more')],
+  ['2 · Feuille de filtres','Le panneau de gauche du PC en feuille du bas : statut, boosters, runes, priorité, tri. Les filtres s’appliquent en direct ; le bouton donne le nombre de résultats.',()=>phone(listScreen()+filterSheet(),'more')],
+  ['3 · Zoom — onglet ♥ Souhait','Toucher une ligne ouvre le zoom Reliquaire mobile sur le nouvel onglet ♥ Souhait : quantité voulue, alerte prix (−10 / −20 / −30 %), jauge, priorité, ＋ / Retirer. 4 hexagones : voulues, possédées, cote, alerte.',()=>phone(zoomScreen(),null)],
+  ['4 · Panier Cardmarket','Le bouton du panier ouvre le détail : ma sélection ou seulement les cartes sous mon prix, total, lignes « 2 × Nom », Copier / Ouvrir Cardmarket.',()=>phone(listScreen()+basketSheet(),'more')],
+];
+
+/* ---------- rendu + événements ---------- */
+let first=true;
+function render(){
+  const wall=document.getElementById('wall');
+  const scrolls=[...wall.querySelectorAll('[data-scr]')].map(s=>s.scrollTop);
+  wall.innerHTML=SCREENS.map(([t,d,f],k)=>`<div class="ph-wrap" data-ph="${k}"><h3>${t}</h3><p class="d">${d}</p>${f()}</div>`).join('');
+  wall.querySelectorAll('[data-scr]').forEach((s,k)=>{s.scrollTop=scrolls[k]||0;});
+  if(first){first=false;const v=visible();st.swiped=v[1]?.c.id||null;render();}
+}
+let toastT;
+function toast(ph,t){const p=document.querySelectorAll('.phone')[ph];if(!p)return;p.querySelector('.toast')?.remove();const d=document.createElement('div');d.className='toast';d.textContent=t;p.appendChild(d);clearTimeout(toastT);toastT=setTimeout(()=>d.remove(),2200);}
+const phOf=el=>+el.closest('[data-ph]')?.dataset.ph;
+document.getElementById('wall').addEventListener('click',e=>{
+  const t=e.target, g=s=>t.closest(`[${s}]`); let el; const ph=phOf(t);
+  if(el=g('data-stat')){st.stat=el.dataset.stat;render();return;}
+  if(el=g('data-set')){const s=el.dataset.set;st.sets.has(s)?st.sets.delete(s):st.sets.add(s);render();return;}
+  if(el=g('data-dom')){const s=el.dataset.dom;st.doms.has(s)?st.doms.delete(s):st.doms.add(s);render();return;}
+  if(el=g('data-prio')){st.prio=st.prio===+el.dataset.prio?0:+el.dataset.prio;render();return;}
+  if(el=g('data-xset')){st.sets.delete(el.dataset.xset);render();return;}
+  if(el=g('data-xdom')){st.doms.delete(el.dataset.xdom);render();return;}
+  if(g('data-xprio')){st.prio=0;render();return;}
+  if(g('data-clear')){st.sets.clear();st.doms.clear();st.prio=0;st.stat='todo';render();return;}
+  if(el=g('data-got')){const i=findI(el.dataset.got);if(i.owned<i.want)i.owned++;st.swiped=null;render();toast(ph,done(i)?`✓ ${i.c.n} : souhait exaucé !`:`＋1 ${i.c.n} dans ta collection`);return;}
+  if(el=g('data-rm')){const i=findI(el.dataset.rm);WISH=WISH.filter(x=>x!==i);st.swiped=null;if(st.zid===i.c.id)st.zid=visible()[0]?.c.id;render();toast(ph,`♥ ${i.c.n} retirée · Annuler`);return;}
+  if(el=g('data-wq')){const[id,d]=el.dataset.wq.split('|');const i=findI(id);i.want=Math.max(1,i.want+ +d);render();return;}
+  if(el=g('data-alq')){const[id,p]=el.dataset.alq.split('|');const i=findI(id);i.target=p==='x'?null:Math.round(i.price*(1+ +p)*2)/2||0.5;render();return;}
+  if(el=g('data-zp')){const[id,p]=el.dataset.zp.split('|');findI(id).prio=+p;render();return;}
+  if(el=g('data-zt')){st.ztab=el.dataset.zt;render();return;}
+  if(el=g('data-zn')){st.zid=el.dataset.zn;render();return;}
+  if(el=g('data-bk')){st.bkMode=el.dataset.bk;render();return;}
+  if(g('data-cm')){toast(ph,'Liste copiée · Cardmarket ouvert : colle-la (Ctrl+V)');return;}
+  if(g('data-copy')){toast(ph,'Liste copiée dans le presse-papiers');return;}
+  if(el=g('data-row')){if(moved)return;if(st.swiped){st.swiped=null;render();return;}st.zid=el.dataset.row;st.ztab='wish';render();document.querySelector('[data-ph="2"]').scrollIntoView({behavior:'smooth',block:'nearest',inline:'center'});return;}
+});
+document.getElementById('wall').addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.sort!=null){st.sort=t.value;render();}
+  if(t.dataset.alin!=null){const i=findI(t.dataset.alin);const v=parseFloat(t.value.replace(',','.'));i.target=isFinite(v)&&v>0?v:null;render();}
+});
+/* balayage d'une ligne (souris ou doigt) */
+let drag=null, moved=false;
+document.addEventListener('pointerdown',e=>{const r=e.target.closest('.lrm');if(!r)return;moved=false;drag={r,x:e.clientX,base:st.swiped===r.dataset.row?-124:0};r.classList.add('dragging');});
+document.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x;if(Math.abs(dx)>6)moved=true;drag.r.style.transform=`translateX(${Math.min(0,Math.max(-150,drag.base+dx))}px)`;});
+document.addEventListener('pointerup',e=>{if(!drag)return;const dx=e.clientX-drag.x, pos=drag.base+dx;drag.r.classList.remove('dragging');const id=drag.r.dataset.row;drag=null;
+  if(moved){st.swiped=pos<-60?id:null;render();setTimeout(()=>moved=false,0);}});
+render();
+</script>
+</body>
+</html>

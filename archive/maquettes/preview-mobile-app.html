@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>RiftMancer — comparaison maquette mobile vs app</title>
+<style>
+  body { margin:0; padding:18px 22px 40px; background:#04070d; color:#ece6d6; font:14px/1.45 "Source Sans 3", system-ui, sans-serif; }
+  h1 { font:700 20px Cinzel, Georgia, serif; color:#e8c973; margin:0 0 4px; }
+  p.hint { color:#a9b1c2; font-size:12.5px; margin:0 0 14px; }
+  p.hint code { color:#e8c973; }
+  .cols { display:flex; gap:22px; align-items:flex-start; flex-wrap:wrap; }
+  .pane h2 { font:700 14px Cinzel, Georgia, serif; color:#e8c973; letter-spacing:.04em; margin:0 0 8px; }
+  .pane iframe { background:#0a1220; border:1px solid #c8a84e40; }
+  .phone-frame { width:390px; height:844px; border-radius:46px; box-shadow:0 0 0 10px #1a1f2b, 0 0 0 11px #3a4155, 0 30px 60px #000c; overflow:hidden; }
+  .maq { width:430px; height:900px; overflow:auto; }
+</style>
+</head>
+<body>
+<h1>Comparaison : maquette mobile (validée) vs app téléphone</h1>
+<p class="hint">Lancer depuis la racine du projet : <code>python -m http.server 5181</code> puis <code>npx vite preview --port 4173</code> (build à jour, servi en https par le plugin basicSsl),
+ puis ouvrir <code>http://localhost:5181/maquettes/preview-mobile-app.html</code> (ou <code>?app=https://localhost:4173/</code>).
+ À droite, l'app dans un cadre de téléphone 390 × 844 : l'interface mobile s'active toute seule (largeur &lt; 1024 px).
+ Chargez les données de démo (Plus → Réglages → Démo) pour voir la Salle du trésor remplie. Onglets à comparer : Collection, Cartes, puis une carte (zoom), « ＋ Ma collection ».</p>
+<div class="cols">
+  <div class="pane">
+    <h2>Maquette — mobile-reference.html</h2>
+    <iframe class="maq" src="./mobile-reference.html" title="Maquette mobile"></iframe>
+  </div>
+  <div class="pane">
+    <h2>App (build courant, cadre 390 × 844)</h2>
+    <div class="phone-frame"><iframe id="app" width="390" height="844" title="App RiftMancer (interface téléphone)"></iframe></div>
+  </div>
+</div>
+<script>
+  const app = new URLSearchParams(location.search).get('app') || 'https://localhost:4173/';
+  document.getElementById('app').src = app;
+</script>
+</body>
+</html>
