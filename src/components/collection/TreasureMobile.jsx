@@ -4,7 +4,6 @@ import { Heart } from 'lucide-react';
 
 import HexPortal from '../common/HexPortal.jsx';
 
-import SearchButton from '../common/SearchButton.jsx';
 
 import CardTileMobile from '../cards/CardTileMobile.jsx';
 
@@ -26,9 +25,8 @@ import { setImage } from '../../lib/setImages.js';
 
 import { thumbSrc } from '../../lib/nativeAssets.js';
 
-import { requestOpen } from '../../lib/navRequest.js';
-
 import { tx, locale, tp } from '../../lib/i18n.js';
+import { setColor } from '../../lib/setColors.js';
 
 const nf = (n) => Math.round(n).toLocaleString(locale());
 
@@ -76,14 +74,8 @@ export default function TreasureMobile({ scannedCards, ownedByCard, copies, wish
 
   return (
     <div className="flex-1 min-h-0 overflow-y-auto pb-6">
-      <div className="mh">
-        <h2>{tx('Collection')}</h2>
-        <button type="button" className="ib wish" data-help="collection.wish"
-          onClick={() => requestOpen({ kind: 'more', id: 'wishlist' })} aria-label={tx('Souhaits')}>
-          <Heart size={18} fill="currentColor" aria-hidden="true" /> <b>{wishlist.items.length}</b>
-        </button>
-        <SearchButton />
-      </div>
+      {/* La barre du haut (R doré, recherche, pilule JEUX) est l'UniverseTopBar d'App.jsx
+          (PLAN-mobile-univers.md § 1) ; « Plus » et « Souhaits » sont dans la barre du bas. */}
 
       {/* Héros : pièce maîtresse + total */}
       <div className="mhero" data-help="collection.hero">
@@ -104,7 +96,7 @@ export default function TreasureMobile({ scannedCards, ownedByCard, copies, wish
         </div>
         <div className="min-w-0">
           <div className="eb">{tx('Ta collection')}</div>
-          <h3>{tp(summary.total, '{n} carte', '{n} cartes', { n: nf(summary.total) })}</h3>
+          <h3 className="rf-foil">{tp(summary.total, '{n} carte', '{n} cartes', { n: nf(summary.total) })}</h3>
           <p>
             {tp(nSets, '{n} extension', '{n} extensions', { n: nSets })} · +{summary.addedWeek} {tx('cette semaine')}
             {summary.valueSinceMonday != null && summary.valueSinceMonday !== 0 && (
@@ -135,12 +127,12 @@ export default function TreasureMobile({ scannedCards, ownedByCard, copies, wish
         {progress.map(s => (
           <div key={s.code} className="mp">
             <div className="hx">
-              <HexPortal pct={s.pct} art={setArt(s.code, catalog)?.id} size={66} complete={s.pct >= 1} onClick={() => onOpenSet(s.code)}
+              <HexPortal pct={s.pct} art={setArt(s.code, catalog)?.id} size={66} complete={s.pct >= 1} onClick={() => onOpenSet(s.code)} color={setColor(s.code)}
                 title={tx('{name} : {owned} / {total}', { name: s.name, owned: s.owned, total: s.total })}>
                 <b className="pct text-rift-100">{Math.round(s.pct * 100)}%</b>
               </HexPortal>
             </div>
-            <b>{s.name}</b>
+            <b className="rf-setname" style={{ '--sc': setColor(s.code) }}>{s.name}</b>
             <small>{s.owned}/{s.total}</small>
           </div>
         ))}
@@ -164,7 +156,7 @@ export default function TreasureMobile({ scannedCards, ownedByCard, copies, wish
             <h4>{tx('Derniers ajouts')}<small>{tx('{n} cette semaine', { n: summary.addedWeek })}</small></h4>
             <button type="button" className="vtall" onClick={onOpenJournal}>{tx('Voir tout')} →</button>
           </div>
-          <div className="hscroll shelfrow">
+          <div className="hscroll shelfrow rf-mvit">
             {recentIds.map(id => (
               <CardTileMobile key={id} card={byId.get(id)} name={displayName(byId.get(id))} width={96} label={false}
                 onOpen={(cid) => onOpen(cid, { list: recentIds })} />

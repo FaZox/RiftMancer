@@ -1,30 +1,40 @@
 import React from 'react';
 
-import { LayoutGrid, Swords, ScanLine, GalleryVerticalEnd, MoreHorizontal, BarChart3, Package } from 'lucide-react';
+import { LayoutGrid, Swords, ScanLine, GalleryVerticalEnd, BarChart3, MoreHorizontal, Shield, Timer, Trophy } from 'lucide-react';
 
 import { useNeedsAttention } from '../lib/attention.js';
 
 import { tx } from '../lib/i18n.js';
 
-// Design Hextech mobile (maquette mobile-reference.html .tabbar) : 7 onglets,
-// chacun dans un hexagone ; l'actif est doré avec un trait lumineux au-dessus ;
-// le Scanner est un gros hexagone doré qui pulse et dépasse de la barre.
+// Design Hextech mobile (maquette mobile-reference.html .tabbar) côté Collection : onglets en
+// hexagones, actif doré, Scanner = gros hexagone doré qui dépasse. Côté Jeux (identité Arène,
+// PLAN-jeux-arene.md § 4) : fond noir, libellés en capitales, actif = parallélogramme cyan,
+// Table = bouton central. La bascule d'univers est dans la barre du haut (UniverseTopBar),
+// « Plus » est dans les deux barres (PLAN-mobile-univers.md § 1).
 
-export const TABS = [
-  { id: 'collection', label: tx('Collection'), icon: LayoutGrid },
-  { id: 'cards', label: tx('Cartes'), icon: GalleryVerticalEnd },
-  { id: 'value', label: tx('Valeur'), icon: BarChart3 },
-  { id: 'scan', label: tx('Scanner'), icon: ScanLine, center: true },
-  { id: 'decks', label: tx('Decks'), icon: Swords },
-  { id: 'boxes', label: tx('Boîtes'), icon: Package },
-  { id: 'more', label: tx('Plus'), icon: MoreHorizontal },
-];
+export const TABS = {
+  collection: [
+    { id: 'collection', label: tx('Collection'), icon: LayoutGrid },
+    { id: 'cards', label: tx('Cartes'), icon: GalleryVerticalEnd },
+    { id: 'scan', label: tx('Scanner'), icon: ScanLine, center: true },
+    { id: 'value', label: tx('Valeur'), icon: BarChart3 },
+    { id: 'more', label: tx('Plus'), icon: MoreHorizontal },
+  ],
+  jeux: [
+    { id: 'qg', label: tx('QG'), icon: Shield },
+    { id: 'decks', label: tx('Decks'), icon: Swords },
+    { id: 'table', label: tx('Table'), icon: Timer, center: true },
+    { id: 'matches', label: tx('Matchs'), icon: Trophy },
+    { id: 'more', label: tx('Plus'), icon: MoreHorizontal },
+  ],
+};
 
-export default function BottomTabBar({ activeTab, onTabChange, scannedCount }) {
+export default function BottomTabBar({ activeTab, onTabChange, scannedCount, universe = 'collection' }) {
   const attention = useNeedsAttention();
+  const tabs = TABS[universe] || TABS.collection;
   return (
     <nav aria-label={tx('Navigation principale')} className="tabbar">
-      {TABS.map(({ id, label, icon: Icon, center }) => {
+      {tabs.map(({ id, label, icon: Icon, center }) => {
         const isActive = activeTab === id;
         if (center) {
           return (

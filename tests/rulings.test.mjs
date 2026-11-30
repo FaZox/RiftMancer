@@ -71,7 +71,7 @@ test('content layer « rulings »: checked, served in the catalog, never removed
   assert.equal(merged.rulings.cards.length, 3);
   assert.equal(merged.content.rulings.count, 3);
   const src = readFileSync(new URL('../electron/content.cjs', import.meta.url), 'utf8');
-  assert.match(src, /if \(kind === 'rulings'\) return false; \/\/ never shipped with the app/);
+  assert.match(src, /if \(kind === 'rulings'[^)]*\) return false; \/\/ never shipped with the app/);
   assert.match(readFileSync(new URL('../electron/pack.cjs', import.meta.url), 'utf8'), /KINDS = \['cartes', 'traductions', 'bannies', 'rulings'\]/, 'a friend\'s pack can carry them');
   const { allowed } = createRequire(import.meta.url)('../electron/contentFetch.cjs');
   assert.ok(allowed(RULINGS_URL));

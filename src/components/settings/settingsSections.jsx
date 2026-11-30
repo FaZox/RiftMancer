@@ -28,6 +28,7 @@ import { deckFormats } from '../../lib/deckRules.js';
 import { GAME } from '../../lib/probability.js';
 import { APP_VERSION } from '../../lib/appVersion.js';
 import { COUNTER_TARGET_KEY } from '../matches/ScoreCounter.jsx';
+import { readSkip, writeSkip } from '../../lib/threshold.js';
 import { tx, getLang, setLang, LANGUAGES as APP_LANGUAGES } from '../../lib/i18n.js';
 
 import { sectionTone } from '../../lib/sectionTones.js';
@@ -214,8 +215,16 @@ function CardsDefaults({ batchDefaults, onUpdateDefaults }) {
 function DisplaySection() {
   const [allFrench, setAllFrench] = useDisplayFrench();
   const [prefs, setPrefs] = usePrefs();
+  const [skipSeuil, setSkipSeuil] = useState(() => readSkip());
   return (
     <div>
+      {/* Écran de choix au démarrage (PLAN-ouverture-seuil.md) : inverse de rf_seuil_skip */}
+      <Field label={tx('Écran de choix au démarrage')} help={tx('Montre au lancement un écran pour choisir entre Collection et Jeux. Ctrl+J (PC) change d’univers à tout moment.')}>
+        <label className="flex items-center gap-3 text-[15px] text-rift-100 cursor-pointer min-h-[40px]">
+          <input type="checkbox" checked={!skipSeuil} onChange={(e) => { writeSkip(!e.target.checked); setSkipSeuil(!e.target.checked); }} className="w-4 h-4 accent-[#c8aa6e]" />
+          {tx('Choisir Collection ou Jeux au lancement')}
+        </label>
+      </Field>
       {/* Language of the app (i18n.js): both names shown, readable whatever the current language */}
       <Field label="Language · Langue" help={tx('Les noms et textes des cartes suivent la langue de l’appli. L’appli redémarre.')}>
         <Choice label="Language · Langue" options={APP_LANGUAGES} value={getLang()} onChange={v => { if (v !== getLang()) setLang(v); }} />

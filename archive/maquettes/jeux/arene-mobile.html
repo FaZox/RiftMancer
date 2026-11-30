@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Jeux · Arène — pages à venir, téléphone</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#050506;color:#d8d8dd;font:14px/1.5 "Segoe UI",system-ui,sans-serif;padding:20px 26px 60px}
+.hd h1{font:700 italic 26px "Bahnschrift Condensed",Bahnschrift;color:#fff;letter-spacing:.04em;margin:0 0 4px;text-transform:uppercase}.hd h1 i{color:#16e0ff;font-style:normal}
+.hd p{color:#9a9aa3;max-width:1150px;margin:0 0 18px}.hd a{color:#16e0ff}
+.gal{display:flex;gap:24px;flex-wrap:wrap}
+figure{display:flex;flex-direction:column;align-items:center;gap:8px}
+figcaption{font:700 12px Bahnschrift;letter-spacing:.14em;text-transform:uppercase;color:#9aa1ad}
+.jtoast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#16e0ff;color:#000;font:700 13px Bahnschrift;padding:9px 18px;z-index:99}
+/* téléphone Arène */
+.ph{width:340px;height:720px;border-radius:44px;border:10px solid #000;box-shadow:0 0 0 1px #272c36,0 30px 60px #000c;overflow:hidden;position:relative;display:flex;flex-direction:column;
+  background:#07080b;background-image:linear-gradient(90deg,#ffffff07 1px,transparent 1px),linear-gradient(#ffffff07 1px,transparent 1px);background-size:34px 34px;color:#f2f4f7;font-family:Bahnschrift,"Segoe UI",sans-serif}
+.ph:before{content:"";position:absolute;left:50%;top:6px;width:90px;height:22px;border-radius:99px;background:#000;transform:translateX(-50%);z-index:9}
+.top{flex:none;height:80px;padding:32px 12px 0;display:flex;align-items:center;gap:8px;background:#000;border-bottom:2px solid #16e0ff}
+.logo{font:700 italic 17px "Bahnschrift Condensed",Bahnschrift;color:#7f8694}.logo i{color:#16e0ff;font-style:normal}.logo b{color:#f2f4f7}
+.live{margin-left:auto;font:600 10px Bahnschrift;letter-spacing:.14em;color:#ff2e63}
+.colp{font:700 10px Cinzel,Georgia,serif;letter-spacing:.1em;color:#e8c973;border:1px solid #e8c97377;padding:4px 8px;clip-path:polygon(7px 0,100% 0,100% 100%,0 100%,0 7px)}
+.tick{flex:none;height:24px;display:flex;align-items:center;background:#16e0ff;color:#000;overflow:hidden;font:600 10.5px Bahnschrift;white-space:nowrap}
+.tick b{background:#000;color:#ff2e63;height:100%;display:grid;place-items:center;padding:0 9px;letter-spacing:.16em}
+.tick span{padding-left:10px}
+.body{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;padding:10px 12px;display:flex;flex-direction:column;gap:9px}
+.ttl{display:flex;align-items:center;gap:8px}.ttl h2{font:700 italic 26px "Bahnschrift Condensed";text-transform:uppercase}.ttl .back{color:#7f8694;font-size:18px}
+.t2{display:flex;gap:2px}.t2 a{font:600 10px Bahnschrift;letter-spacing:.12em;text-transform:uppercase;color:#7f8694;padding:5px 10px;transform:skewX(-14deg);background:#111318;cursor:pointer}
+.t2 a span{display:inline-block;transform:skewX(14deg)}.t2 a.on{background:#16e0ff;color:#000}
+.card{background:#0f1116;border:1px solid #272c36;padding:10px;position:relative}
+.card:before{content:"";position:absolute;left:-1px;top:-1px;width:34px;height:3px;background:#16e0ff}
+.h{font:700 11px Bahnschrift;letter-spacing:.18em;text-transform:uppercase;margin-bottom:6px}.h span{color:#7f8694;font-weight:400}
+.pp{width:38px;height:50px;flex:none;background:var(--a) 50% 22%/220% auto;clip-path:polygon(16% 0,100% 0,84% 100%,0 100%)}
+.pp.sm{width:26px;height:34px}
+.mono{font-family:"JetBrains Mono",monospace}.cy{color:#16e0ff}.pk{color:#ff2e63}
+.chip{display:inline-block;font:700 9px Bahnschrift;letter-spacing:.12em;text-transform:uppercase;padding:2px 7px;transform:skewX(-14deg);background:#181b22;color:#c9ced6}
+.chip.c{background:#16e0ff26;color:#16e0ff}.chip.p{background:#ff2e6326;color:#ff2e63}
+.btn{font:700 11px Bahnschrift;letter-spacing:.12em;padding:9px 12px;background:#16e0ff;color:#000;border:0;cursor:pointer;clip-path:polygon(0 0,calc(100% - 9px) 0,100% 9px,100% 100%,9px 100%,0 calc(100% - 9px))}
+.btn.g{background:#ffffff14;color:#f2f4f7}
+.av{width:26px;height:26px;display:grid;place-items:center;font:700 12px Bahnschrift;color:#07080b;flex:none;clip-path:polygon(15% 0,100% 0,85% 100%,0 100%)}
+.r{display:flex;align-items:center;gap:8px;height:34px;border-bottom:1px solid #1d2028;font:600 13px Bahnschrift}
+.r .e{margin-left:auto;font:700 13px "JetBrains Mono"}
+.r.me{background:linear-gradient(90deg,#16e0ff22,transparent)}
+.nav{flex:none;height:66px;display:flex;justify-content:space-around;align-items:flex-start;padding-top:9px;background:#000;border-top:1px solid #272c36}
+.nav a{display:flex;flex-direction:column;align-items:center;gap:3px;font:600 9px Bahnschrift;letter-spacing:.12em;text-transform:uppercase;color:#7f8694;width:56px}
+.nav a i{font-style:normal;font-size:15px;height:20px}
+.nav a.on{color:#16e0ff}
+.nav a.tb i{width:50px;height:36px;margin-top:-20px;background:#16e0ff;color:#000;transform:skewX(-14deg);display:grid;place-items:center;box-shadow:3px 0 0 #ff2e63}
+/* méta */
+.trow{display:grid;grid-template-columns:30px 1fr;min-height:66px;border-bottom:1px solid #1d2028}
+.trow .tl{display:grid;place-items:center;font:700 italic 24px "Bahnschrift Condensed";color:#000}
+.tl.S{background:#16e0ff}.tl.A{background:#ff2e63;color:#fff}.tl.B{background:#f2f4f7}.tl.C{background:#4a5160;color:#fff}
+.trow .ls{display:flex;gap:6px;align-items:center;padding:5px 8px;overflow:hidden}
+.lg{display:flex;flex-direction:column;align-items:center;cursor:pointer}.lg b{font:700 10.5px "JetBrains Mono"}.lg.on .pp{outline:2px solid #16e0ff;outline-offset:2px}
+.sheet{background:#0f1116;border-top:2px solid #16e0ff;padding:10px;margin:0 -12px -10px;flex:none}
+.bug{display:flex;gap:2px}.bug div{background:#000;border-top:2px solid #16e0ff;padding:3px 8px}.bug small{display:block;font:600 7.5px Bahnschrift;letter-spacing:.18em;color:#7f8694}.bug b{font:700 14px "JetBrains Mono"}
+/* tournoi */
+.clk{display:flex;align-items:center;gap:10px;background:#000;border:1px solid #272c36;padding:8px 10px}
+.clk b{font:700 34px/1 "JetBrains Mono"}.clk small{font:600 9px Bahnschrift;letter-spacing:.18em;color:#7f8694}
+.mytab{display:grid;grid-template-columns:1fr 30px 1fr;align-items:center;gap:6px}
+.mytab .p{display:flex;flex-direction:column;align-items:center;gap:4px;font:600 13px Bahnschrift;text-align:center}
+.mytab .p small{font-size:9.5px;color:#7f8694;letter-spacing:.08em;text-transform:uppercase}
+.res{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px}.res button{font:700 13px "JetBrains Mono";padding:8px 0;background:#181b22;color:#f2f4f7;border:0;cursor:pointer}.res button.on{background:#16e0ff;color:#000}
+/* cercle */
+.mx{display:grid;grid-template-columns:repeat(6,1fr);gap:2px}.mx div{height:30px;display:grid;place-items:center;font:700 10px "JetBrains Mono"}
+/* actus */
+.it{background:#0f1116;border:1px solid #272c36;border-left:3px solid var(--c);padding:9px 10px}
+.it h4{font:700 14px Bahnschrift;margin:2px 0}.it p{font-size:11.5px;color:#9aa1ad;font-family:"Segoe UI",sans-serif}
+.it .src{font:600 9px Bahnschrift;letter-spacing:.12em;color:#7f8694;text-transform:uppercase}
+.it .imgs{display:flex;gap:3px;margin-top:6px}.it .imgs img{width:42px;border-radius:2px}
+/* codex */
+.srch{background:#0f1116;border:1px solid #272c36;padding:8px 10px;color:#7f8694;font-size:12px}
+.kws{display:flex;flex-wrap:wrap;gap:4px}.kws span{font:700 italic 13px "Bahnschrift Condensed";text-transform:uppercase;padding:4px 9px;background:#0f1116;border:1px solid #272c36;cursor:pointer}
+.kws span.on{background:#16e0ff;color:#000;border-color:#16e0ff}
+.rem{background:#000;border-left:3px solid #16e0ff;padding:8px 10px;font:13px "Segoe UI";color:#dfe3ea}
+/* plus */
+.menu a{display:flex;align-items:center;gap:12px;padding:12px 10px;border-bottom:1px solid #1d2028;cursor:pointer}
+.menu a i{width:34px;height:34px;display:grid;place-items:center;background:#181b22;transform:skewX(-14deg);font-style:normal;color:#16e0ff}
+.menu a b{display:block;font:700 15px Bahnschrift;letter-spacing:.06em;text-transform:uppercase}.menu a small{font:12px "Segoe UI";color:#7f8694}
+.menu a .ar{margin-left:auto;color:#7f8694}
+</style></head><body>
+<script src="../cards-sample.js"></script><script src="../parties/shell.js"></script><script src="jeux.js"></script>
+<header class="hd"><h1>Jeux <i>//</i> pages à venir · téléphone</h1>
+  <p>La version téléphone des 5 pages (PC : <a href="arene-pages.html">arene-pages.html</a>). La barre du bas Jeux reste <b style="color:#fff">QG · Decks · Table · Matchs · Plus</b> : ces pages s'ouvrent depuis <b style="color:#fff">Plus</b> (premier téléphone). Décisions intégrées : Bo3, un téléphone peut héberger une soirée, Elo remis à zéro à la main, Cercle à côté d'« Échanges et amis ». Données de démo.</p></header>
+<div class="gal" id="gal"></div>
+<script>
+const ME_=CIRCLE.find(p=>p.id==='me');
+const pp=(c,cls='')=>`<span class="pp ${cls}" style="--a:url(${F}${c.id}.webp)"></span>`;
+const avB=p=>`<span class="av" style="background:${p.col}">${p.name[0]}</span>`;
+let st={leg:0,res:null,kw:0,scope:'monde'};
+const shell=(title,body,nav='plus')=>`<div class="ph"><div class="top"><span class="logo">RIFT<i>//</i><b>ARÈNE</b></span><span class="live">● J-${NEXT.inD}</span><span class="colp" data-toast="Volet → Collection">COLLECTION</span></div>
+  <div class="tick"><b>EN DIRECT</b><span>${esc(NEWS[0].t)}</span></div><div class="body">${title?`<div class="ttl"><span class="back">‹</span><h2>${title}</h2></div>`:''}${body}</div>
+  <nav class="nav">${[['qg','◆','QG'],['decks','▤','Decks'],['table','⚔','Table'],['matchs','♜','Matchs'],['plus','⋯','Plus']].map(([k,i,l])=>`<a class="${k===nav?'on':''} ${k==='table'?'tb':''}"><i>${i}</i>${l}</a>`).join('')}</nav></div>`;
+const plus=()=>shell('Plus',`<div class="menu">${[['◈','Méta','tier list, matchups, listes types'],['♛','Tournois','organiser une soirée en suisse (Bo3)'],['◎','Cercle','ligue Elo entre amis, sceau'],['✦','Actus','banlist, spoilers, calendrier'],['§','Codex','mots-clés, rulings, arbitrage'],['⚙','Réglages','synchro, options']].map(([i,b,s])=>`<a data-toast="Ouvre « ${b} »"><i>${i}</i><div><b>${b}</b><small>${s}</small></div><span class="ar">›</span></a>`).join('')}</div>`);
+function meta(){const m=META[st.leg];
+  return shell('Méta',`<div class="t2">${[['monde','Monde'],['cercle','Mon Cercle']].map(([k,l])=>`<a class="${st.scope===k?'on':''}" data-scope="${k}"><span>${l}</span></a>`).join('')}</div>
+  <div style="flex:1;min-height:0;overflow:hidden">${['S','A','B','C'].map(t=>`<div class="trow"><div class="tl ${t}">${t}</div><div class="ls">${META.map((x,i)=>[x,i]).filter(([x])=>x.tier===t).slice(0,5).map(([x,i])=>`<div class="lg ${i===st.leg?'on':''}" data-leg="${i}">${pp(x.l,'sm')}<b>${x.share}%</b></div>`).join('')}</div></div>`).join('')}</div>
+  <div class="sheet"><div style="display:flex;gap:10px;align-items:center">${pp(m.l)}<div style="min-width:0"><span class="chip c">${m.arch} · tier ${m.tier}</span><div style="font:700 italic 18px 'Bahnschrift Condensed';text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${shortN(m.l)}</div>
+    <div class="bug"><div><small>PRÉS.</small><b>${m.share}%</b></div><div><small>VICT.</small><b>${m.wr}%</b></div><div><small>TU AS</small><b>${m.own}/${m.tot}</b></div></div></div></div>
+    <div style="display:flex;gap:6px;margin-top:8px"><button class="btn g" data-toast="♥ Manquantes → Souhaits">♥ MANQUANTES</button><button class="btn" style="flex:1" data-toast="Deck copié">COPIER DANS DECKS</button></div></div>`);}
+function tournoi(){const [a,b]=SWISS.pairs[0];
+  return shell('Tournoi',`<div style="display:flex;gap:6px"><span class="chip c">${NEXT.name}</span><span class="chip">Suisse · Bo3</span></div>
+  <div class="clk"><b>32:14</b><div><small>RONDE 3 / 3</small><div style="font-size:11px;color:#9aa1ad">hôte : téléphone de Hugo</div></div></div>
+  <div class="card"><div class="h">TA TABLE <span>· T1</span></div><div class="mytab"><div class="p">${avB(a)}${esc(a.name)}<small>${shortN(a.leg)}</small></div><b style="text-align:center;font:700 italic 18px 'Bahnschrift Condensed'">VS</b><div class="p">${avB(b)}${esc(b.name)}<small>${shortN(b.leg)}</small></div></div>
+    <div class="res">${['2-0','2-1','1-2','0-2'].map(v=>`<button class="${st.res===v?'on':''}" data-res="${v}">${v}</button>`).join('')}</div></div>
+  <div class="card"><div class="h">CLASSEMENT</div>${SWISS.stand.slice(0,5).map((x,k)=>`<div class="r ${x.p.id==='me'?'me':''}"><b class="mono" style="width:14px">${k+1}</b>${avB(x.p)}${esc(x.p.name)}<span class="e">${x.pts} pts</span></div>`).join('')}</div>`,'plus');}
+function cercle(){const P=CIRCLE.slice(0,6),nem=P.filter(p=>p.id!=='me')[1];
+  return shell('Cercle',`<div class="card"><div class="h">CLASSEMENT <span>ELO</span></div>${P.slice(0,5).map((p,k)=>`<div class="r ${p.id==='me'?'me':''}"><b style="font:700 italic 16px 'Bahnschrift Condensed';color:#7f8694;width:14px">${k+1}</b>${avB(p)}${esc(p.name)}${p.streak?` <span class="chip c">${p.streak} V</span>`:''}<span class="e">${p.elo}</span></div>`).join('')}</div>
+  <div class="card" style="border-color:#ff2e63"><div style="display:flex;gap:10px;align-items:center">${pp(nem.leg)}<div><span class="chip p">TA NÉMÉSIS</span><div style="font:700 italic 20px 'Bahnschrift Condensed'">${esc(nem.name).toUpperCase()}</div><div style="font-size:11px;color:#9aa1ad">${H2H(ME_,nem).join('-')} contre toi</div></div></div></div>
+  <div class="card"><div class="h">RIVALITÉS</div><div class="mx">${P.map(a=>P.map(b=>{const r=H2H(a,b);if(!r)return '<div style="background:#181b22">—</div>';const k=r[0]/(r[0]+r[1]||1);return `<div style="background:${k>=.5?`rgba(22,224,255,${.15+k*.5})`:`rgba(255,46,99,${.15+(1-k)*.5})`};color:${k>=.5?'#000':'#fff'}">${r[0]}-${r[1]}</div>`;}).join('')).join('')}</div></div>
+  <div style="display:flex;gap:6px"><button class="btn" style="flex:1" data-toast="Sceau exporté">SCEAU</button><button class="btn g" style="flex:1" data-toast="Scanner un sceau">SCANNER</button><button class="btn g" data-toast="Remise à zéro de l’Elo, après confirmation">↺ ELO</button></div>`);}
+function actus(){return shell('Actus',`<div class="t2"><a class="on"><span>Tout</span></a><a><span>Banlist</span></a><a><span>Spoilers</span></a><a><span>Tournois</span></a></div>
+  ${NEWS.slice(0,4).map(n=>`<div class="it" style="--c:${n.col}"><span class="src">${n.tag} · ${n.d}</span><h4>${esc(n.t)}</h4><p>${esc(n.p)}</p>${(n.spo||n.cards)?`<div class="imgs">${(n.spo||n.cards).slice(0,5).map(c=>`<img src="${T}${c.id}.webp">`).join('')}</div>`:''}<div style="margin-top:5px">${n.br.slice(0,1).map(([k,t])=>`<span class="chip ${k==='bad'?'p':k==='j'?'c':''}">${esc(t)}</span>`).join('')}</div></div>`).join('')}`);}
+function codex(){const K=KEYWORDS.slice(0,12),k=K[st.kw];
+  return shell('Codex',`<div class="srch">⌕ Mot-clé, carte ou question…</div><div class="kws">${K.map((x,i)=>`<span class="${i===st.kw?'on':''}" data-kw="${i}">${esc(x.k)}</span>`).join('')}</div>
+  <div class="card"><div class="h">${esc(k.k)} <span>· ${k.n} cartes</span></div><div class="rem">${esc(k.rem||'Texte de rappel du mot-clé, en français.')}</div><div style="display:flex;gap:4px;margin-top:8px">${k.cards.slice(0,4).map(c=>`<img src="${T}${c.id}.webp" style="width:66px;border-radius:3px">`).join('')}</div></div>
+  <div class="card" style="border-color:#ff2e63"><div class="h">ARBITRAGE EXPRESS</div><div style="font-size:12px;color:#9aa1ad;font-family:'Segoe UI'">Deux cartes → les rulings qui les concernent. Aussi accessible depuis la Table (bouton §).</div><button class="btn" style="margin-top:8px;width:100%" data-toast="Choisir deux cartes">CHOISIR DEUX CARTES</button></div>`);}
+const SCR=[['Plus (accès aux pages)',plus],['Méta',meta],['Tournoi en cours',tournoi],['Cercle',cercle],['Actus',actus],['Codex',codex]];
+function R(){document.getElementById('gal').innerHTML=SCR.map(([c,f])=>`<figure>${f()}<figcaption>${c}</figcaption></figure>`).join('');}
+function toast(t){document.querySelector('.jtoast')?.remove();const d=document.createElement('div');d.className='jtoast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2000);}
+document.addEventListener('click',e=>{const c=s=>e.target.closest(s);let x;
+  if(x=c('[data-leg]')){st.leg=+x.dataset.leg;R();return;}
+  if(x=c('[data-scope]')){st.scope=x.dataset.scope;R();return;}
+  if(x=c('[data-res]')){st.res=x.dataset.res;R();toast('Résultat envoyé à l’hôte');return;}
+  if(x=c('[data-kw]')){st.kw=+x.dataset.kw;R();return;}
+  if(x=c('[data-toast]'))toast(x.dataset.toast);});
+R();
+</script></body></html>

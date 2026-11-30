@@ -26,6 +26,15 @@ const ALLOWED = [
   /^https:\/\/api\.rifthunt\.com\/cards\/search\?q=banned%3A(standard|2v2|upcoming)$/,
   // pictures of the printings Riot's server has not (promos, variants): rifthuntImage()
   /^https:\/\/images\.rifthunt\.com\/cards\/large\/front\/[a-z0-9]{2,8}\/[a-z0-9]{1,8}\/[a-z0-9-]{1,120}\.webp\?v=[0-9a-f]{6,64}$/,
+  // World sources of the Jeux pages (archive/maquettes/ETUDE-sources-jeux.md): public
+  // pages only — no riftatlas API (/api/ is Disallow for everyone) and no /decks/view
+  // (Disallow for named AI crawlers; we stay out of it)
+  /^https:\/\/riftatlas\.com\/events\/?$/,
+  /^https:\/\/riftatlas\.com\/events\/[a-z0-9-]{3,80}\/?$/,
+  /^https:\/\/playriftbound\.com\/en-us\/news\/?$/, // the news list (articles already allowed above)
+  /^https:\/\/playriftbound\.com\/en-us\/rules-hub\/?$/, // the official rules documents (Core Rules PDF…), Codex « Règles »
+  /^https:\/\/cmsassets\.rgpub\.io\/[\w./%-]+\.pdf$/, // the rules PDFs linked from the rules hub
+  /^https:\/\/riftbound\.org\/news\/?$/,
 ];
 const MAX_BYTES = 30 * 1024 * 1024;
 const MAX_REDIRECTS = 3;

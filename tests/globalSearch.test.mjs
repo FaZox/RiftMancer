@@ -53,6 +53,8 @@ test('PC shortcuts: Ctrl+K, Ctrl+N, Ctrl+1…8, Ctrl+, and « ? » (not while ty
   assert.deepEqual(k('1', { ctrlKey: true }), { page: 'collection' });
   assert.deepEqual(k('5', { ctrlKey: true }), { page: 'scan' });
   assert.deepEqual(k(',', { ctrlKey: true }), { page: 'settings' });
+  assert.deepEqual(k('j', { ctrlKey: true }), { universe: true }, 'Ctrl+J : bascule Collection ⇄ Jeux');
+  assert.equal(keyToAction({ key: 'j', ctrlKey: true }, true), null, 'Ctrl+J ignoré pendant la saisie');
   assert.deepEqual(k('?'), { help: true });
   assert.equal(keyToAction({ key: '?' }, true), null, 'a « ? » typed in a field stays a character');
   assert.equal(k('k'), null);

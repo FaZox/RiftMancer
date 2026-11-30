@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Jeux · Arène — pages à venir (Méta, Tournois, Cercle, Actus, Codex)</title>
+<link rel="stylesheet" href="identites.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#050506;color:#d8d8dd;font:14px/1.5 "Segoe UI",system-ui,sans-serif;padding:20px 26px 60px}
+.hd h1{font:700 italic 26px "Bahnschrift Condensed",Bahnschrift;color:#fff;letter-spacing:.04em;margin:0 0 4px;text-transform:uppercase}.hd h1 i{color:#16e0ff;font-style:normal}
+.hd p{color:#9a9aa3;max-width:1150px;margin:0 0 12px}
+.pick{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.pick button{font:700 13px Bahnschrift;letter-spacing:.12em;text-transform:uppercase;color:#c9ced6;background:#111318;border:1px solid #272c36;padding:9px 16px;cursor:pointer;transform:skewX(-14deg)}
+.pick button span{display:inline-block;transform:skewX(14deg)}
+.pick button.on{background:#16e0ff;color:#000;border-color:#16e0ff}
+.stage{width:1240px;height:780px;position:relative;overflow:hidden;border-radius:12px;box-shadow:0 30px 80px #000c,0 0 0 1px #272c36;transform-origin:0 0}
+.prop{max-width:1240px;margin-top:20px;display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:16px}
+.prop .bx{background:#0f1116;border:1px solid #272c36;padding:14px 18px;position:relative}
+.prop .bx:before{content:"";position:absolute;left:-1px;top:-1px;width:44px;height:3px;background:#16e0ff}
+.prop h3{font:700 14px Bahnschrift;letter-spacing:.18em;color:#fff;margin:0 0 8px;text-transform:uppercase}
+.prop ul{margin:0;padding-left:18px;color:#b8bec8;font-size:13px}.prop li{margin-bottom:4px}.prop b{color:#fff}
+.prop .q li{color:#ffb3c4}
+.jtoast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#16e0ff;color:#000;font:700 13px Bahnschrift;letter-spacing:.08em;padding:9px 18px;z-index:99}
+
+/* ===== pages Arène (scopées .jA) ===== */
+.jA .pg{min-height:0;padding:14px 18px;display:grid;gap:14px;overflow:hidden}
+.jA .t2{display:flex;gap:2px}
+.jA .t2 a{font:600 12px Bahnschrift;letter-spacing:.14em;text-transform:uppercase;color:#7f8694;padding:6px 14px;transform:skewX(-14deg);cursor:pointer;background:#111318}
+.jA .t2 a span{display:inline-block;transform:skewX(14deg)}
+.jA .t2 a.on{background:#16e0ff;color:#000}
+.jA .src{font:600 10.5px Bahnschrift;letter-spacing:.12em;color:#7f8694;text-transform:uppercase}
+.jA .src b{color:#16e0ff}
+.jA .row{display:flex;align-items:center;gap:10px}
+.jA .grow{flex:1}
+.jA .mono{font-family:"JetBrains Mono",monospace}
+.jA .pk{color:#ff2e63}.jA .cy{color:#16e0ff}
+.jA .chip{display:inline-flex;align-items:center;gap:6px;font:700 10px Bahnschrift;letter-spacing:.14em;text-transform:uppercase;padding:3px 9px;transform:skewX(-14deg);background:#181b22;color:#c9ced6}
+.jA .chip>span{transform:skewX(14deg)}
+.jA .chip.c{background:#16e0ff26;color:#16e0ff}.jA .chip.p{background:#ff2e6326;color:#ff2e63}
+.jA .pp{width:44px;height:58px;flex:none;background:var(--a) 50% 22%/220% auto;clip-path:polygon(16% 0,100% 0,84% 100%,0 100%)}
+.jA .pp.sm{width:30px;height:40px}
+.jA .h{font:700 14px Bahnschrift;letter-spacing:.2em;text-transform:uppercase}.jA .h span{color:#7f8694;font-weight:400}
+
+/* Méta */
+.pg.meta{grid-template-columns:1.25fr 1fr;grid-template-rows:auto 1fr}
+.meta .head{grid-column:1/-1}
+.tier{display:grid;grid-template-columns:54px 1fr;border-bottom:1px solid #1d2028;min-height:92px}
+.tier .tl{display:grid;place-items:center;font:700 italic 38px "Bahnschrift Condensed";color:#000}
+.tier .tl.S{background:#16e0ff}.tier .tl.A{background:#ff2e63;color:#fff}.tier .tl.B{background:#f2f4f7}.tier .tl.C{background:#4a5160;color:#f2f4f7}
+.tier .ls{display:flex;gap:10px;align-items:center;padding:8px 12px;flex-wrap:wrap}
+.lg{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;opacity:.85}
+.lg:hover,.lg.on{opacity:1}.lg.on .pp{outline:2px solid #16e0ff;outline-offset:2px}
+.lg b{font:700 13px "JetBrains Mono"}.lg small{font:600 9.5px Bahnschrift;letter-spacing:.08em;color:#7f8694;text-transform:uppercase;max-width:70px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.lg .tr{font:700 10px "JetBrains Mono"}
+.side{background:#0f1116;border:1px solid #272c36;display:grid;grid-template-rows:auto auto auto 1fr auto;min-height:0;overflow:hidden}
+.side .top{display:grid;grid-template-columns:120px 1fr;gap:14px;padding:14px;background:linear-gradient(100deg,#0f1116 40%,#0f111600),var(--a) 100% 20%/60% auto no-repeat}
+.side .top .pp{width:120px;height:150px}
+.side h2{font:700 italic 30px/.95 "Bahnschrift Condensed";text-transform:uppercase;margin:6px 0}
+.bug{display:flex;gap:2px;margin-top:8px}.bug div{background:#000;border-top:2px solid #16e0ff;padding:4px 10px}.bug small{display:block;font:600 8.5px Bahnschrift;letter-spacing:.2em;color:#7f8694}.bug b{font:700 18px "JetBrains Mono"}
+.mu{padding:8px 14px}.mu .r{display:grid;grid-template-columns:30px 1fr 140px 44px;gap:10px;align-items:center;height:34px}
+.mu .bar{height:8px;background:#ff2e63;transform:skewX(-14deg);position:relative}.mu .bar i{position:absolute;left:0;top:0;bottom:0;background:#16e0ff}
+.list{padding:6px 14px;overflow:hidden}
+.list .g{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+.list .g div{position:relative}.list img{width:100%;display:block;border-radius:3px}
+.list .g div.miss img{filter:grayscale(1) brightness(.45)}
+.list .g div b{position:absolute;right:2px;bottom:2px;font:700 10px "JetBrains Mono";background:#000c;padding:0 3px}
+.side .ft{display:flex;gap:6px;padding:10px 14px;border-top:1px solid #272c36;align-items:center}
+
+/* Tournois */
+.pg.tour{grid-template-columns:1.3fr 1fr;grid-template-rows:auto 1fr}
+.tour .head{grid-column:1/-1}
+.clockb{display:flex;align-items:center;gap:16px;background:#000;border:1px solid #272c36;padding:10px 16px}
+.clockb .tm{font:700 44px/1 "JetBrains Mono";color:#f2f4f7}.clockb .tm small{display:block;font:600 10px Bahnschrift;letter-spacing:.2em;color:#7f8694}
+.pairs{display:flex;flex-direction:column;gap:8px}
+.pair{display:grid;grid-template-columns:44px 1fr 120px 1fr;align-items:center;background:#0f1116;border:1px solid #272c36;height:64px}
+.pair .tb{height:100%;display:grid;place-items:center;font:700 italic 22px "Bahnschrift Condensed";background:#181b22;color:#7f8694}
+.pair .pl{display:flex;align-items:center;gap:10px;padding:0 12px;font:600 15px Bahnschrift}.pair .pl.r{flex-direction:row-reverse;text-align:right}
+.pair .pl small{display:block;font-size:10px;color:#7f8694;letter-spacing:.1em;text-transform:uppercase}
+.pair .res{display:flex;gap:3px;justify-content:center}
+.pair .res button{font:700 12px Bahnschrift;letter-spacing:.1em;padding:6px 9px;background:#181b22;color:#c9ced6;border:0;cursor:pointer}
+.pair .res button.on{background:#16e0ff;color:#000}.pair .res .done{font:700 22px "JetBrains Mono";color:#f2f4f7}
+.av{width:30px;height:30px;display:grid;place-items:center;font:700 13px Bahnschrift;color:#07080b;flex:none;clip-path:polygon(15% 0,100% 0,85% 100%,0 100%)}
+.stand{background:#0f1116;border:1px solid #272c36;padding:12px 14px}
+.stand .r{display:grid;grid-template-columns:26px 30px 1fr 50px 50px 50px;gap:8px;align-items:center;height:36px;border-bottom:1px solid #1d2028;font:500 14px Bahnschrift}
+.stand .r.h{height:24px;font:600 9.5px Bahnschrift;letter-spacing:.18em;color:#7f8694}
+.stand .r b{font:700 16px "JetBrains Mono"}.stand .r.me{background:linear-gradient(90deg,#16e0ff22,transparent)}
+.host{margin-top:12px;display:grid;grid-template-columns:96px 1fr;gap:12px;align-items:center;background:#000;border:1px solid #272c36;padding:10px}
+.qr{width:96px;height:96px;background:#fff;padding:6px}.qr i{display:block;width:100%;height:100%;background:conic-gradient(#000 0 25%,#fff 0 50%,#000 0 75%,#fff 0) 0 0/16px 16px}
+
+/* Cercle */
+.pg.cercle{grid-template-columns:1fr 1.15fr .9fr;grid-template-rows:auto 1fr}
+.cercle .head{grid-column:1/-1}
+.lad .r{display:grid;grid-template-columns:30px 30px 1fr 60px 52px;gap:10px;align-items:center;height:46px;border-bottom:1px solid #1d2028;font:600 15px Bahnschrift}
+.lad .r>b:first-child{font:700 italic 22px "Bahnschrift Condensed";color:#7f8694}
+.lad .r.me{background:linear-gradient(90deg,#16e0ff22,transparent)}.lad .r.me>b:first-child{color:#16e0ff}
+.lad svg{width:60px;height:20px}.lad .e{font:700 15px "JetBrains Mono";text-align:right}
+.mx{display:grid;gap:3px}.mx div{height:40px;display:grid;place-items:center;font:700 12px "JetBrains Mono"}
+.mx .hd2{font:700 10px Bahnschrift;letter-spacing:.1em;color:#7f8694;background:none}
+.nem{background:#000;border:1px solid #ff2e63;padding:12px;display:grid;grid-template-columns:70px 1fr;gap:12px;align-items:center;margin-bottom:12px}
+.nem .pp{width:70px;height:92px}
+.sceau{background:#0f1116;border:1px solid #272c36;padding:12px;display:grid;grid-template-columns:90px 1fr;gap:12px}
+.sceau .qr{width:90px;height:90px}
+
+/* Actus */
+.pg.actus{grid-template-columns:1.6fr 1fr;grid-template-rows:auto 1fr}
+.actus .head{grid-column:1/-1}
+.feed{display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.it{background:#0f1116;border:1px solid #272c36;border-left:4px solid var(--c);padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:10px}
+.it h4{margin:4px 0 2px;font:700 17px Bahnschrift;color:#f2f4f7}.it p{margin:0;color:#9aa1ad;font-size:13px}
+.it .br{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.it .imgs{display:flex;gap:4px}.it .imgs img{width:52px;border-radius:3px}
+.spo{position:relative}.spo .hrt{position:absolute;right:2px;top:2px;width:20px;height:20px;display:grid;place-items:center;background:#000c;color:#ff2e63;font-size:12px;cursor:pointer}
+.cal{background:#0f1116;border:1px solid #272c36;padding:12px 14px}
+.cal .r{display:grid;grid-template-columns:54px 1fr;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #1d2028}
+.cal .d{background:#000;text-align:center;padding:4px 0;border-bottom:2px solid #16e0ff}.cal .d b{display:block;font:700 20px "JetBrains Mono"}.cal .d small{font:600 9px Bahnschrift;letter-spacing:.16em;color:#7f8694}
+.srcs label{display:flex;gap:8px;align-items:center;font:600 12px Bahnschrift;letter-spacing:.06em;color:#c9ced6;padding:4px 0}
+.srcs input{accent-color:#16e0ff}
+
+/* Codex */
+.pg.codex{grid-template-columns:1.2fr 1fr;grid-template-rows:auto 1fr}
+.codex .head{grid-column:1/-1}
+.kws{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;align-content:start}
+.kw{background:#0f1116;border:1px solid #272c36;padding:10px 12px;cursor:pointer;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,0 100%)}
+.kw b{display:block;font:700 italic 18px "Bahnschrift Condensed";text-transform:uppercase}.kw small{font:600 10px "JetBrains Mono";color:#7f8694}
+.kw.on{background:#16e0ff;color:#000;border-color:#16e0ff}.kw.on small{color:#000}
+.kd{background:#0f1116;border:1px solid #272c36;padding:14px;display:flex;flex-direction:column;gap:10px;min-height:0;overflow:hidden}
+.kd h2{margin:0;font:700 italic 34px "Bahnschrift Condensed";text-transform:uppercase}
+.kd .rem{background:#000;border-left:3px solid #16e0ff;padding:10px 12px;color:#dfe3ea;font-size:13.5px}
+.kd .ex{display:flex;gap:6px}.kd .ex img{width:84px;border-radius:4px}
+.duel{background:#000;border:1px solid #ff2e63;padding:12px}
+.duel .vs{display:grid;grid-template-columns:1fr 40px 1fr;align-items:center;gap:6px}
+.duel .slot{background:#0f1116;border:1px dashed #272c36;height:46px;display:flex;align-items:center;gap:8px;padding:0 8px;font:600 13px Bahnschrift}
+.duel .slot img{height:38px;border-radius:2px}
+.duel .ans{margin-top:10px;color:#dfe3ea;font-size:13px;border-top:1px solid #272c36;padding-top:8px}
+.srch{display:flex;align-items:center;gap:8px;background:#0f1116;border:1px solid #272c36;padding:8px 12px;color:#7f8694;font-size:13px;width:340px}
+</style></head><body>
+<script src="../cards-sample.js"></script><script src="../parties/shell.js"></script><script src="jeux.js"></script><script src="identites.js"></script>
+<header class="hd"><h1>Jeux <i>//</i> pages à venir</h1>
+  <p>Les pages de l'univers Jeux qui ne sont pas encore dans l'app, dessinées dans l'identité <b style="color:#16e0ff">Arène</b> déjà implémentée (carbone, cyan = toi, rose = adversaire, parallélogrammes). Tout reste <b style="color:#fff">sans serveur</b> : données lues en ligne en lecture seule, ou partagées entre amis par fichier / QR / Wi-Fi local. Données de démo. Sous chaque page : ce qu'elle apporte, d'où viennent les données, et les questions à trancher.</p>
+  <div class="pick" id="pick"></div></header>
+<div id="swrap"><div class="stage" id="stage"></div></div>
+<div class="prop" id="prop"></div>
+<script>
+const ME_=CIRCLE.find(p=>p.id==='me');
+const tabsA=k=>`<header class="a-top"><div class="a-logo">RIFT<i>//</i><b>ARÈNE</b></div><nav class="a-tabs">${[['qg','QG'],['decks','Decks'],['matchs','Matchs'],['tournois','Tournois'],['meta','Méta'],['actus','Actus'],['codex','Codex'],['cercle','Cercle']].map(([id,l])=>`<a class="${id===k?'on':''}" data-pg="${id}"><span>${l}</span></a>`).join('')}</nav><div class="a-live"><i></i>J-${NEXT.inD} · SOIRÉE #7</div><button class="a-swap" data-toast="Volet → Collection">COLLECTION</button></header>`;
+const ticker=()=>`<footer class="a-ticker"><b>EN DIRECT</b><div class="mq"><div>${[...NEWS,...NEWS].map(n=>`<span><em>${n.tag.toUpperCase()}</em>${esc(n.t)}</span>`).join('')}</div></div></footer>`;
+const pp=(c,cls='')=>`<span class="pp ${cls}" style="--a:url(${F}${c.id}.webp)"></span>`;
+const avA=(p)=>`<span class="av" style="background:${p.col}">${p.name[0]}</span>`;
+const sk=(t,c='')=>`<span class="chip ${c}"><span>${t}</span></span>`;
+let st={pg:(location.hash.slice(1)||'meta'),leg:0,scope:'monde',res:{},kw:0,a:null,b:null,ttab:'org',filt:'tout'};
+/* ---------------- Méta ---------------- */
+function meta(){
+  const m=META[st.leg];const wr=m.wr, own=m.own, tot=m.tot, cost=m.deck.main.filter(x=>!OWNED.get(x.c.id)).reduce((s,x)=>s+priceOf(x.c)*x.q,0);
+  const scopeShare=x=>st.scope==='monde'?x.share:Math.max(2,+(x.share*(.6+(mixh(x.l.id+'c')%80)/100)).toFixed(1));
+  const rows=['S','A','B','C'].map(t=>`<div class="tier"><div class="tl ${t}">${t}</div><div class="ls">${META.map((x,i)=>[x,i]).filter(([x])=>x.tier===t).map(([x,i])=>`<div class="lg ${i===st.leg?'on':''}" data-leg="${i}">${pp(x.l)}<b>${scopeShare(x)}%</b><span class="tr ${x.tr>=0?'cy':'pk'}">${x.tr>=0?'▲':'▼'}${Math.abs(x.tr)}</span><small>${shortN(x.l)}</small></div>`).join('')}</div></div>`).join('');
+  const opp=META.filter((x,i)=>i!==st.leg).slice(0,5);
+  return `<div class="pg meta"><div class="head row"><div class="t2">${[['monde','Monde'],['cercle','Mon Cercle']].map(([k,l])=>`<a class="${st.scope===k?'on':''}" data-scope="${k}"><span>${l}</span></a>`).join('')}</div>
+      <span class="src">${st.scope==='monde'?'Source : <b>données publiques en ligne</b> · mis à jour il y a 2 h':'Source : <b>tes matchs + ceux du Cercle</b> (sceaux reçus) · 214 parties'}</span><span class="grow"></span>${sk('Format Standard','c')} ${sk('7 derniers jours')}</div>
+    <div style="overflow:hidden">${rows}</div>
+    <aside class="side" style="--a:url(${F}${m.l.id}.webp)"><div class="top">${pp(m.l)}<div><span class="a-tag"><span>${m.arch.toUpperCase()} · TIER ${m.tier}</span></span><h2>${esc(m.l.n)}</h2>
+        <div class="bug"><div><small>PRÉSENCE</small><b>${m.share}%</b></div><div><small>VICT.</small><b>${wr}%</b></div><div><small>TENDANCE</small><b class="${m.tr>=0?'cy':'pk'}">${m.tr>=0?'+':''}${m.tr}</b></div></div></div></div>
+      <div class="mu"><div class="h" style="margin-bottom:4px">MATCHUPS <span>· victoires contre</span></div>${opp.map(o=>{const v=40+(mixh(m.l.id+o.l.id)%30);return `<div class="r">${pp(o.l,'sm')}<span style="font:600 12px Bahnschrift">${shortN(o.l)}</span><span class="bar"><i style="width:${v}%"></i></span><b class="mono ${v>=50?'cy':'pk'}">${v}%</b></div>`;}).join('')}</div>
+      <div class="list"><div class="h" style="margin-bottom:6px">LISTE TYPE <span>· grisées = il te manque</span></div><div class="g">${m.deck.main.slice(0,16).map(x=>`<div class="${OWNED.get(x.c.id)?'':'miss'}"><img src="${T}${x.c.id}.webp"><b>×${x.q}</b></div>`).join('')}</div></div>
+      <div></div>
+      <div class="ft"><span style="font:600 12px Bahnschrift;color:#9aa1ad">Tu as <b class="cy mono">${own}/${tot}</b> cartes · il manque <b class="pk mono">${euro(cost)}</b></span><span class="grow"></span><button class="a-btn ghost" data-toast="♥ Cartes manquantes ajoutées aux Souhaits">♥ MANQUANTES</button><button class="a-btn" data-toast="Deck copié dans Decks">COPIER</button></div></aside></div>`;
+}
+/* ---------------- Tournois ---------------- */
+function tournois(){
+  const S=SWISS;
+  const pairs=S.pairs.map(([a,b,score,t],i)=>{const r=st.res[i]||score;return `<div class="pair"><div class="tb">T${t}</div><div class="pl">${avA(a)}<div>${esc(a.name)}<small>${shortN(a.leg)}</small></div></div>
+      <div class="res">${r?`<span class="done">${r}</span>`:['2-0','2-1','1-2','0-2'].map(v=>`<button data-res="${i}:${v}">${v}</button>`).join('')}</div><div class="pl r">${avA(b)}<div>${esc(b.name)}<small>${shortN(b.leg)}</small></div></div></div>`;}).join('');
+  const stand=S.stand.map((x,k)=>`<div class="r ${x.p.id==='me'?'me':''}"><b>${k+1}</b>${avA(x.p)}<span>${esc(x.p.name)}</span><b>${x.pts}</b><span class="mono">${x.w}-${x.l}</span><span class="mono" style="color:#7f8694">${x.omw}%</span></div>`).join('');
+  const mine=MYEVENTS.map(e=>`<div class="r"><b class="mono">${e.place}<sup>e</sup></b><span></span><span>${esc(e.name)} <small style="color:#7f8694">· ${e.date} · ${esc(e.deck.name)}</small></span><b>${e.rec[0]}-${e.rec[1]}</b><span class="mono" style="color:#7f8694">/${e.of}</span><span></span></div>`).join('');
+  return `<div class="pg tour"><div class="head row"><div class="t2">${[['org','Organiser'],['mine','Mes tournois'],['prep','Préparer']].map(([k,l])=>`<a class="${st.ttab===k?'on':''}" data-tt="${k}"><span>${l}</span></a>`).join('')}</div><span class="grow"></span>${sk(NEXT.name,'c')} ${sk('Suisse · 3 rondes · Bo3')}</div>
+    ${st.ttab==='org'?`<div style="display:flex;flex-direction:column;gap:10px;min-height:0">
+      <div class="clockb"><div class="tm">32:14<small>RONDE 3 / 3 · TEMPS RESTANT</small></div><span class="grow"></span><button class="a-btn ghost" data-toast="Minuteur en pause sur tous les téléphones">⏸ PAUSE</button><button class="a-btn" data-toast="Appariements de la ronde suivante (suisse)">RONDE SUIVANTE ▶</button></div>
+      <div class="pairs">${pairs}</div><div class="src">Chaque joueur peut aussi saisir son résultat depuis son téléphone · l'hôte valide</div></div>
+    <div><div class="stand"><div class="h" style="margin-bottom:6px">CLASSEMENT <span>· points · bilan · OMW%</span></div><div class="r h"><span>#</span><span></span><span>JOUEUR</span><span>PTS</span><span>V-D</span><span>OMW</span></div>${stand}</div>
+      <div class="host"><div class="qr"><i></i></div><div><div class="h">HÉBERGÉ SUR CE PC <span>· ou un téléphone</span></div><div style="font-size:12.5px;color:#9aa1ad;margin-top:4px">Wi-Fi local · <b class="cy">6 joueurs connectés</b>. Un PC ou un téléphone peut héberger. Les amis scannent le QR avec RiftMancer : appariements, minuteur et résultats en direct, sans serveur ni compte.</div></div></div></div>`
+    :st.ttab==='mine'?`<div class="stand" style="grid-column:1/-1"><div class="h" style="margin-bottom:6px">MES TOURNOIS <span>· historique et notes</span></div>${mine}</div>`
+    :`<div class="stand"><div class="h">CHECKLIST · ${NEXT.name}</div>${['Deck enregistré et légal','Feuille de deck PDF imprimée','Sleeves (60 + 10)','Dés et compteurs','Confirmer la venue à Hugo'].map((t,i)=>`<div class="r"><b class="${i<2?'cy':''}">${i<2?'✓':'○'}</b><span></span><span>${t}</span><span></span><span></span><span></span></div>`).join('')}</div>
+      <div class="stand"><div class="h">TES ADVERSAIRES PROBABLES</div>${CIRCLE.filter(p=>p.id!=='me').slice(0,4).map(p=>`<div class="r">${avA(p)}<span></span><span>${esc(p.name)} <small style="color:#7f8694">· ${shortN(p.leg)}</small></span><b class="${(mixh(p.name)%2)?'cy':'pk'}">${(mixh(p.name)%2)?'+':'−'}</b><span class="mono">${H2H(ME_,p)?.join('-')}</span><span></span></div>`).join('')}</div>`}</div>`;
+}
+/* ---------------- Cercle ---------------- */
+function cercle(){
+  const P=CIRCLE.slice(0,6);
+  const lad=P.map((p,k)=>{const h=p.hist,mn=Math.min(...h),mx=Math.max(...h);const pts=h.map((v,i)=>`${(i/(h.length-1)*60).toFixed(1)},${(18-(v-mn)/(mx-mn||1)*16).toFixed(1)}`).join(' ');
+    return `<div class="r ${p.id==='me'?'me':''}"><b>${k+1}</b>${avA(p)}<span>${esc(p.name)} ${p.streak?`<span class="chip c"><span>${p.streak} V</span></span>`:''}</span><svg viewBox="0 0 60 20"><polyline points="${pts}" fill="none" stroke="${p.id==='me'?'#16e0ff':'#7f8694'}" stroke-width="1.6"/></svg><span class="e">${p.elo}</span></div>`;}).join('');
+  const cols=P.length+1;
+  const mx=`<div class="mx" style="grid-template-columns:repeat(${cols},1fr)"><div class="hd2"></div>${P.map(p=>`<div class="hd2">${p.name.slice(0,3).toUpperCase()}</div>`).join('')}${P.map(a=>`<div class="hd2">${a.name.slice(0,3).toUpperCase()}</div>`+P.map(b=>{const r=H2H(a,b);if(!r)return `<div style="background:#181b22">—</div>`;const k=r[0]/(r[0]+r[1]||1);return `<div style="background:${k>=.5?`rgba(22,224,255,${.15+k*.55})`:`rgba(255,46,99,${.15+(1-k)*.55})`};color:${k>=.5?'#000':'#fff'}">${r[0]}-${r[1]}</div>`;}).join('')).join('')}</div>`;
+  const nem=P.filter(p=>p.id!=='me')[1];
+  return `<div class="pg cercle"><div class="head row"><span class="h">LE CERCLE <span>· 6 joueurs · saison d'hiver</span></span><span class="grow"></span><span class="src">Elo calculé sur <b>chaque appareil</b> à partir des sceaux échangés · aucun serveur</span><button class="a-btn ghost" style="padding:7px 14px" data-toast="Remise à zéro de l’Elo, après confirmation">↺ REMETTRE L’ELO À ZÉRO</button></div>
+    <div class="a-card lad"><h3>CLASSEMENT <span>ELO</span></h3>${lad}</div>
+    <div class="a-card"><h3>RIVALITÉS <span>· bilan ligne contre colonne</span></h3>${mx}</div>
+    <div><div class="nem">${pp(nem.leg)}<div><span class="a-tag pink"><span>TA NÉMÉSIS</span></span><div style="font:700 italic 24px 'Bahnschrift Condensed';margin-top:6px">${esc(nem.name).toUpperCase()}</div><div style="font-size:12.5px;color:#9aa1ad">${H2H(ME_,nem).join('-')} contre toi · ${shortN(nem.leg)}</div></div></div>
+      <div class="sceau"><div class="qr"><i></i></div><div><div class="h">TON SCEAU</div><div style="font-size:12px;color:#9aa1ad;margin:4px 0 8px">Tes résultats, tes decks publics, tes doubles et tes souhaits, dans un fichier ou un QR. Échangez-les à la soirée : la ligue se met à jour chez chacun.</div><div class="row"><button class="a-btn" data-toast="Sceau exporté (fichier .rmsceau)">EXPORTER</button><button class="a-btn ghost" data-toast="Scanner un sceau">SCANNER</button></div></div></div></div></div>`;
+}
+/* ---------------- Actus ---------------- */
+function actus(){
+  const F_=[['tout','Tout'],['ban','Banlist'],['spo','Spoilers'],['res','Tournois'],['off','Officiel'],['cer','Cercle']];
+  const items=NEWS.filter(n=>st.filt==='tout'||n.k===st.filt).map(n=>`<div class="it" style="--c:${n.col}"><div><span class="src">${n.tag} · ${n.d}</span><h4>${esc(n.t)}</h4><p>${esc(n.p)}</p><div class="br">${n.br.map(([k,t])=>sk(esc(t),k==='bad'?'p':k==='j'?'c':'')).join(' ')}</div></div>
+      <div class="imgs">${(n.spo||n.cards||[]).slice(0,4).map(c=>`<div class="spo"><img src="${T}${c.id}.webp">${n.spo?`<span class="hrt" data-toast="♥ ${esc(c.n)} ajoutée aux Souhaits">♥</span>`:''}</div>`).join('')}</div></div>`).join('');
+  return `<div class="pg actus"><div class="head row"><div class="t2">${F_.map(([k,l])=>`<a class="${st.filt===k?'on':''}" data-filt="${k}"><span>${l}</span></a>`).join('')}</div><span class="grow"></span>${sk('3 te concernent','p')}</div>
+    <div class="feed">${items}</div>
+    <div style="display:flex;flex-direction:column;gap:12px"><div class="cal"><div class="h" style="margin-bottom:4px">CALENDRIER</div>${[['04','DÉC','Soirée du Cercle #7','chez Hugo · suisse 3 rondes'],['13','DÉC','Tournoi boutique','inscription ouverte'],['09','JANV','Sortie de la prochaine extension','pré-release le 3'],['24','JANV','Championnat régional','64 places']].map(([d,m,t,s])=>`<div class="r"><div class="d"><b>${d}</b><small>${m}</small></div><div><b style="font:600 14px Bahnschrift">${t}</b><div style="font-size:12px;color:#7f8694">${s}</div></div></div>`).join('')}</div>
+      <div class="cal srcs"><div class="h" style="margin-bottom:4px">SOURCES <span>· lues en ligne, rien n'est envoyé</span></div>${['Site officiel Riftbound (annonces, banlist)','Résultats de tournois publics','Spoilers de la prochaine extension','Ton Cercle (sceaux reçus)'].map((s,i)=>`<label><input type="checkbox" ${i<3||i===3?'checked':''}> ${s}</label>`).join('')}</div></div></div>`;
+}
+/* ---------------- Codex ---------------- */
+function codex(){
+  const K=KEYWORDS.slice(0,16), k=K[st.kw]||K[0];
+  const pick=(c)=>c?`<img src="${T}${c.id}.webp"> ${esc(c.n.split(',')[0])}`:'<span style="color:#7f8694">+ choisir une carte</span>';
+  const A=st.a!==null?k.cards[st.a]:null, B=st.b!==null?META[st.b].deck.main[0].c:null;
+  return `<div class="pg codex"><div class="head row"><div class="srch">⌕ Mot-clé, carte ou question de règle…</div><span class="grow"></span>${sk('Règles v1.2','c')} ${sk('14 rulings FR')}</div>
+    <div class="kws">${K.map((x,i)=>`<div class="kw ${i===st.kw?'on':''}" data-kw="${i}"><b>${esc(x.k)}</b><small>${x.n} cartes</small></div>`).join('')}</div>
+    <div style="display:flex;flex-direction:column;gap:12px;min-height:0"><div class="kd"><span class="a-tag"><span>MOT-CLÉ</span></span><h2>${esc(k.k)}</h2><div class="rem">${esc(k.rem||'Texte de rappel officiel du mot-clé, traduit en français, avec ses précisions de timing.')}</div>
+        <div class="h">CARTES CONCERNÉES <span>· ${k.n}</span></div><div class="ex">${k.cards.slice(0,5).map((c,i)=>`<img src="${T}${c.id}.webp" data-a="${i}" style="cursor:pointer" title="Mettre dans l'arbitrage">`).join('')}</div></div>
+      <div class="duel"><div class="h">ARBITRAGE EXPRESS <span>· deux cartes, une question</span></div><div class="vs" style="margin-top:8px"><div class="slot">${pick(A)}</div><b style="text-align:center;font:700 italic 18px 'Bahnschrift Condensed'">VS</b><div class="slot" data-b="1" style="cursor:pointer">${pick(B)}</div></div>
+        <div class="ans">${A&&B?`<b class="cy">Réponse :</b> ${esc(k.k)} se résout d'abord ; l'effet de ${esc(B.n.split(',')[0])} ne s'applique qu'ensuite (ruling FR n° 7, « ordre des capacités déclenchées »).`:'Touche une carte au-dessus puis la case de droite : l\'app cherche les rulings qui concernent les deux.'}</div></div></div></div>`;
+}
+const PAGES={meta:['Méta',meta],tournois:['Tournois',tournois],cercle:['Cercle',cercle],actus:['Actus',actus],codex:['Codex',codex]};
+const PROPS={
+  meta:{does:['Tier list S/A/B/C des Légendes, en deux portées : <b>Monde</b> (données publiques) et <b>Mon Cercle</b> (tes matchs + sceaux de tes amis).','Fiche d\'une Légende : présence, victoires, tendance, matchups, liste type avec les cartes que tu n\'as pas en gris.','« COPIER » crée le deck dans Decks ; « ♥ MANQUANTES » envoie les cartes manquantes dans Souhaits avec le coût total.'],
+    data:['Monde : lecture en ligne d\'une source publique de résultats/listes (à choisir), mise en cache sur l\'appareil.','Mon Cercle : calcul local à partir de tes matchs et des sceaux reçus (pas de serveur).'],
+    q:['Source publique de la méta Monde : <b>à étudier pendant l\'implémentation</b> (étape « sources » du plan). Données de démo en attendant.','Format par défaut (Standard) et fenêtre (7 / 30 jours) ?']},
+  tournois:{does:['<b>Organiser</b> une soirée en rondes suisses : appariements, minuteur partagé, saisie des résultats, classement avec départage OMW%.','Le PC (ou un téléphone) <b>héberge</b> sur le Wi-Fi local : les amis rejoignent par QR, sans compte.','<b>Mes tournois</b> (historique + notes) et <b>Préparer</b> (checklist, feuille de deck PDF, adversaires probables).'],
+    data:['Hôte : serveur local déjà présent pour la synchro (electron/server.cjs, mDNS), étendu à une « salle de tournoi ».','Résultats enregistrés automatiquement dans Matchs de chaque joueur.'],
+    q:['<b style="color:#16e0ff">Réglé</b> : Bo3, et un téléphone peut héberger.','Nombre de rondes automatique selon le nombre de joueurs ?']},
+  cercle:{does:['Ligue entre amis : <b>classement Elo</b> avec courbe et séries, <b>matrice des rivalités</b>, ta <b>némésis</b>.','Le <b>sceau</b> : un fichier / QR avec tes résultats, decks publics, doubles et souhaits. On l\'échange à la soirée ou par message.','Prolonge les listes d\'amis qui existent déjà (Échanges et amis).'],
+    data:['Calcul Elo identique sur chaque appareil à partir des sceaux (déterministe, sans serveur).','Format de fichier versionné, dérivé de friendLists.js.'],
+    q:['<b style="color:#16e0ff">Réglé</b> : pas de saisons, l\'Elo se remet à zéro à la main (bouton du Cercle).','<b style="color:#16e0ff">Réglé</b> : le Cercle vit à côté d\'« Échanges et amis », il ne le remplace pas.']},
+  actus:{does:['Fil filtrable : banlist, spoilers, résultats, annonces officielles, nouvelles du Cercle.','Pastilles « te concerne » : deck touché par la banlist, cartes possédées, cartes souhaitées ; ♥ direct sur les spoilers.','Calendrier : soirées du Cercle, tournois boutique, sorties.'],
+    data:['Lecture en ligne (lecture seule) des pages officielles déjà utilisées pour la banlist (banUpdate.js), + sources à valider.','Nouvelles du Cercle = sceaux reçus.'],
+    q:['Sources exactes : <b>à étudier pendant l\'implémentation</b> (étape « sources » du plan).','Notifications téléphone pour une banlist qui touche un de tes decks ?']},
+  codex:{does:['Mots-clés tirés des vraies cartes, avec texte de rappel et cartes concernées.','Rulings FR / EN déjà dans l\'app (rulings-fr.json), cherchables.','<b>Arbitrage express</b> : deux cartes → les rulings qui les concernent, pour trancher à la table.'],
+    data:['100 % local : catalogue, rulings et textes FR déjà présents.','Accessible depuis la Table (bouton §) pendant une partie.'],
+    q:['Faut-il aussi les règles complètes (document officiel) dans le Codex ?','L\'arbitrage express doit-il seulement citer des rulings existants, ou proposer une explication rédigée ?']},
+};
+function R(){
+  document.getElementById('pick').innerHTML=Object.entries(PAGES).map(([k,[l]])=>`<button class="${k===st.pg?'on':''}" data-p="${k}"><span>${l}</span></button>`).join('');
+  document.getElementById('stage').innerHTML=`<div class="jA jx">${tabsA(st.pg)}${PAGES[st.pg][1]()}${ticker()}</div>`;
+  const P=PROPS[st.pg];
+  document.getElementById('prop').innerHTML=`<div class="bx"><h3>Ce que fait la page</h3><ul>${P.does.map(x=>`<li>${x}</li>`).join('')}</ul></div><div class="bx"><h3>Données · sans serveur</h3><ul>${P.data.map(x=>`<li>${x}</li>`).join('')}</ul></div><div class="bx"><h3>À trancher</h3><ul class="q">${P.q.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+}
+function toast(t){document.querySelector('.jtoast')?.remove();const d=document.createElement('div');d.className='jtoast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200);}
+function fit(){const s=Math.min(1,(document.body.clientWidth-52)/1240);const g=document.getElementById('stage');g.style.transform=`scale(${s})`;document.getElementById('swrap').style.height=780*s+'px';}
+document.addEventListener('click',e=>{const t=e.target,c=s=>t.closest(s);
+  let x;
+  if(x=c('[data-p]')){st.pg=x.dataset.p;location.hash=st.pg;R();return;}
+  if(x=c('[data-pg]')){if(PAGES[x.dataset.pg]){st.pg=x.dataset.pg;location.hash=st.pg;R();}else toast('« '+x.textContent+' » : déjà dans l\'app');return;}
+  if(x=c('[data-leg]')){st.leg=+x.dataset.leg;R();return;}
+  if(x=c('[data-scope]')){st.scope=x.dataset.scope;R();return;}
+  if(x=c('[data-tt]')){st.ttab=x.dataset.tt;R();return;}
+  if(x=c('[data-res]')){const [i,v]=x.dataset.res.split(':');st.res[i]=v;R();toast('Résultat envoyé à l\'hôte');return;}
+  if(x=c('[data-filt]')){st.filt=x.dataset.filt;R();return;}
+  if(x=c('[data-kw]')){st.kw=+x.dataset.kw;st.a=null;R();return;}
+  if(x=c('[data-a]')){st.a=+x.dataset.a;R();return;}
+  if(c('[data-b]')){st.b=((st.b??-1)+1)%META.length;R();return;}
+  if(x=c('[data-toast]')){toast(x.dataset.toast);}
+});
+addEventListener('resize',fit);
+if(!PAGES[st.pg])st.pg='meta';R();fit();
+</script></body></html>

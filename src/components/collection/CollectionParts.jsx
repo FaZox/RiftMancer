@@ -80,16 +80,16 @@ export function BackButton({ onClick }) {
 /** Horizontal shelf: title, optional left extras, « Voir tout » on the right, the cards scrolling. */
 export function Shelf({ title, lead = null, meta = null, onSeeAll = null, children, helpId }) {
   return (
-    <section className="mt-[18px] pt-[18px]" aria-label={title} data-help={helpId}>
+    <section className="rf-shelf mt-[18px] pt-[18px]" aria-label={title} data-help={helpId}>
       <div className="flex items-center gap-4 mb-3 px-8">
         {lead}
         <div className="min-w-0 mr-auto">
-          <h2 className="font-display text-[19px] font-bold text-rift-100 leading-tight truncate">{title}</h2>
+          <h2 className="rf-shelf-title font-display text-[19px] font-bold text-rift-100 leading-tight truncate">{title}</h2>
           {meta && <p className="text-[13px] text-rift-400">{meta}</p>}
         </div>
-        {onSeeAll && <BigButton onClick={onSeeAll}>{tx('Voir tout')} →</BigButton>}
+        {onSeeAll && <BigButton className="rf-cta" onClick={onSeeAll}>{tx('Voir tout')} →</BigButton>}
       </div>
-      <div className="flex gap-4 overflow-x-auto px-8 pb-3 [scrollbar-width:thin]">{children}</div>
+      <div className="rf-shelf-row flex gap-4 overflow-x-auto px-8 pb-3 [scrollbar-width:thin]">{children}</div>
     </section>
   );
 }

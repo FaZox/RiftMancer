@@ -43,6 +43,7 @@
     "@capacitor/app": "8.1.1",
     "@capacitor/core": "8.4.3",
     "@capacitor/filesystem": "8.1.0",
+    "@fontsource/barlow-condensed": "^5.3.0",
     "@fontsource/cinzel": "^5.3.0",
     "@fontsource/jetbrains-mono": "^5.3.0",
     "@fontsource/source-sans-3": "^5.3.1",
@@ -107,6 +108,10 @@
       "electron/**",
       "dist/**",
       "package.json",
+      "src/lib/swiss.js",
+      "src/lib/i18n.js",
+      "src/lib/uiLang.js",
+      "src/i18n/en.js",
       "!node_modules/**"
     ],
     "win": {

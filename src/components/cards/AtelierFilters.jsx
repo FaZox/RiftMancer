@@ -38,7 +38,7 @@ export default function AtelierFilters({ b, searchRef, onHelp }) {
   const own = [['all', tx('Toutes')], ['owned', tx('Possédées')], ['missing', tx('Manquantes')]];
 
   return (
-    <aside aria-label={tx('Filtres')} data-help="cards.facets" className="w-[262px] flex-shrink-0 h-full overflow-y-auto px-4 pb-8 bg-[#0b1322] border-r border-gold-500/30">
+    <aside aria-label={tx('Filtres')} data-help="cards.facets" className="rf-glass-panel w-[262px] flex-shrink-0 h-full overflow-y-auto px-4 pb-8 bg-[#0b1322] border-r border-gold-500/30">
       <section className="pt-4 pb-3.5 border-b border-gold-500/10" data-help="cards.search">
         <label className="flex items-center gap-2 h-10 px-2.5 bg-rift-800 border border-gold-500/50 focus-within:border-gold-400">
           <Search className="w-4 h-4 text-gold-500 flex-shrink-0" aria-hidden="true" />

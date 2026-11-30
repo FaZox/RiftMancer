@@ -30,25 +30,57 @@ test('phone: Decks | Matchs, the matches left « Plus », « Compteur » on the 
   assert.match(read('src/App.jsx'), /<DecksTab /);
 });
 
-test('PC: « Explorer » (Cartes) first, then the groups of B.3, status zone at the bottom', () => {
-  const s = read('src/desktop/Sidebar.jsx');
-  const titles = [...s.matchAll(/title: '([^']+)'/g)].map(m => m[1]);
-  assert.deepEqual(titles, ['Explorer', 'Ma collection', 'Jouer', 'Ajouter', 'Organiser']);
-  const ids = [...s.matchAll(/\{ id: '(\w+)'/g)].map(m => m[1]);
-  assert.deepEqual(ids, ['cards', 'collection', 'wishlist', 'value', 'decks', 'matches', 'scan', 'boxes', 'loans', 'trades']);
-  assert.match(s, /<StatusZone onSettings=\{onSettings\} \/>/);
-  assert.match(s, /onSettings\('content'\)/);
+test('PC: barre du haut de l’univers Collection (PLAN-collection-ecrin.md § 2) — onglets, barre d’état, bouton JEUX', () => {
+  const s = read('src/desktop/CollectionTopBar.jsx');
+  const ids = [...s.matchAll(/\['(\w+)', '[^']+'\]/g)].map(m => m[1]);
+  assert.deepEqual(ids, ['collection', 'cards', 'wishlist', 'value', 'boxes', 'loans', 'trades']);
+  assert.match(s, /onSearch/); // Ctrl K
+  assert.match(s, /requestHelp\('mode'\)/); // aide sur cet écran
+  assert.match(s, /onChange\('scan'\)/); // Scanner
+  assert.match(s, /className="jeux-btn ctop-jeux"/); // bouton « JEUX » (style Arène)
+  const st = read('src/desktop/CollectionStatusBar.jsx');
+  assert.match(st, /onSettings\('sync'\)/);
+  assert.match(st, /onSettings\('content'\)/);
+  assert.match(st, /onSettings\('about'\)/);
+  const d0 = read('src/desktop/DesktopApp.jsx');
+  assert.match(d0, /<CollectionTopBar /);
+  assert.match(d0, /<CollectionStatusBar /);
+  assert.doesNotMatch(d0, /<Sidebar /); // plus de barre latérale
+  // La coquille Arène remplace l'habillage Collection côté Jeux
+  const d = read('src/desktop/DesktopApp.jsx');
+  assert.match(d, /universe === 'jeux'/);
+  assert.match(d, /<ArenaShell /);
+  assert.match(d, /<UniverseVolet \/>/);
 });
 
-test('phone: Collection · Cartes · Valeur · Scanner · Decks · Boîtes · Plus', async () => {
+test('phone: barre du bas par univers (PLAN-mobile-univers.md § 1) — Collection: Collection · Cartes · Scanner · Valeur · Plus ; Jeux: QG · Decks · Table · Matchs · Plus, bascule en haut', async () => {
   const bar = read('src/components/BottomTabBar.jsx');
-  assert.deepEqual([...bar.matchAll(/\{ id: '(\w+)'/g)].map(m => m[1]), ['collection', 'cards', 'value', 'scan', 'decks', 'boxes', 'more']);
+  assert.deepEqual([...bar.matchAll(/\{ id: '([\w-]+)'/g)].map(m => m[1]),
+    ['collection', 'cards', 'scan', 'value', 'more', 'qg', 'decks', 'table', 'matches', 'more']);
+  assert.doesNotMatch(bar, /univ-/); // plus de pastille d'univers dans la barre du bas
+  const top = read('src/components/UniverseTopBar.jsx');
+  assert.match(top, /utop-jeux/); // pilule JEUX (barre Collection)
+  assert.match(top, /utop-col/); // pilule COLLECTION (barre Arène)
+  assert.match(top, /onSwitch\?\.\('jeux'\)/);
+  assert.match(top, /onSwitch\?\.\('collection'\)/);
+  const uni = read('src/lib/universe.js');
+  assert.match(uni, /collection: \['collection', 'cards', 'scan', 'value', 'more'\]/);
+  assert.match(uni, /jeux: \['qg', 'decks', 'table', 'matches', 'more'\]/);
+  const app = read('src/App.jsx');
+  assert.match(app, /<QGTab /);
+  assert.match(app, /activeTab === 'table'/);
+  assert.match(app, /<UniverseVolet \/>/);
+  assert.doesNotMatch(app, /activeTab === 'boxes'/); // Boîtes est dans « Plus »
   const more = read('src/components/more/MoreTab.jsx');
-  assert.doesNotMatch(more, /id: 'value'|id: 'boxes'/);
+  assert.match(more, /id: 'boxes'/); // Boîtes déplacé dans « Plus »
+  assert.match(more, /universe === 'jeux'/); // liste courte côté Jeux
   assert.match(more, /id: 'wishlist'/); // « Souhaits » en tête de « Plus » (refonte mobile)
   const coll = read('src/components/collection/CollectionTab.jsx');
   assert.match(coll, /TreasureMobile/); // aiguillage Trésor / Atlas / Chronique (plus de vues « Mes cartes »…)
   assert.match(coll, /SetPageMobile/);
   assert.match(coll, /JournalMobile/);
   assert.doesNotMatch(coll, /Mes cartes/);
+  // La barre du haut Collection est l'UniverseTopBar (pas d'en-tête .mh en double dans TreasureMobile)
+  const tr = read('src/components/collection/TreasureMobile.jsx');
+  assert.doesNotMatch(tr, /className="mh"/);
 });

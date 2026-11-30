@@ -168,6 +168,8 @@ class CardMatcher {
     this._aiHeader = data.embeddings || null;
     // Rulings of Riftbound FAQ (content layer « rulings », src/lib/rulings.js)
     this.rulings = data.rulings || null;
+    // World sources of the Jeux pages (content layer « monde », src/lib/worldSources.js)
+    this.monde = data.monde || null;
     this._aiVecs = null;
     this._aiCatalogError = null;
     try {

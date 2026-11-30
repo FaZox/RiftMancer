@@ -1,5 +1,8 @@
 /** @type {import('tailwindcss').Config} */
 // Design « Hextech » : bleu nuit + or, angles nets (biseautés via .hex-cut).
+// Deux univers (PLAN-jeux-arene.md) : les couleurs passent par des variables CSS
+// (src/index.css :root), redéfinies sous [data-universe="jeux"] → identité Arène.
+const cssVar = (name) => `rgb(var(${name}) / <alpha-value>)`;
 export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
@@ -7,21 +10,21 @@ export default {
       colors: {
         // Fonds (900 → 600) et textes (500 → 100), du plus sombre au plus clair.
         rift: {
-          900: '#0a1220', // fond de l'app
-          800: '#111c2e', // surfaces (cartes, barres)
-          700: '#18263c', // surfaces en relief, champs
-          600: '#2a3a55', // bordures
-          500: '#8a93a6', // texte discret (≥ 4.5:1 sur le fond)
-          400: '#a9b1c2', // texte secondaire
-          300: '#c3c8d2',
-          200: '#dcdcd6',
-          100: '#ece6d6', // texte principal (blanc chaud)
+          900: cssVar('--rift-900'), // fond de l'app
+          800: cssVar('--rift-800'), // surfaces (cartes, barres)
+          700: cssVar('--rift-700'), // surfaces en relief, champs
+          600: cssVar('--rift-600'), // bordures
+          500: cssVar('--rift-500'), // texte discret (≥ 4.5:1 sur le fond)
+          400: cssVar('--rift-400'), // texte secondaire
+          300: cssVar('--rift-300'),
+          200: cssVar('--rift-200'),
+          100: cssVar('--rift-100'), // texte principal
         },
         gold: {
-          600: '#a8893a',
-          500: '#c8a84e', // boutons principaux
-          400: '#e8c973', // texte doré, éléments actifs
-          300: '#f3dc9a',
+          600: cssVar('--gold-600'),
+          500: cssVar('--gold-500'), // boutons principaux
+          400: cssVar('--gold-400'), // texte accent, éléments actifs
+          300: cssVar('--gold-300'),
         },
         // State colours (AMELIORATIONS-APPLI.md B.1): never the only signal — always an icon or a word too.
         state: {
@@ -42,7 +45,7 @@ export default {
         },
       },
       fontFamily: {
-        display: ['"Cinzel"', 'serif'],
+        display: ['var(--font-display)', 'serif'],
         body: ['"Source Sans 3"', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'monospace'],
       },

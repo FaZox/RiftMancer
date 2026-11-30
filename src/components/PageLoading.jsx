@@ -1,11 +1,16 @@
-import React from 'react';import { tx } from '../lib/i18n.js';
+import React from 'react';
+import { tx } from '../lib/i18n.js';
 
-
-/** Shown for an instant while a page's code loads (pages are loaded on demand). */
+/**
+ * Shown while a page's code loads (pages are loaded on demand). Golden shimmering
+ * card placeholders (PLAN-collection-ecrin.md § 4.5) that appear only after 120 ms,
+ * so an instant load never flashes. Still (no shimmer) with rf-calm / reduced motion.
+ */
 export default function PageLoading() {
   return (
-    <div className="flex-1 flex items-center justify-center" role="status" aria-label={tx('Chargement')}>
-      <span className="w-6 h-6 border-2 border-gold-500/30 border-t-gold-400 rounded-full animate-spin" />
+    <div className="rf-skel flex-1 min-h-0 overflow-hidden" role="status" aria-label={tx('Chargement')}>
+      <i className="rf-skel-wide" />
+      <div className="rf-skel-grid">{Array.from({ length: 12 }, (_, i) => <i key={i} />)}</div>
     </div>
   );
 }

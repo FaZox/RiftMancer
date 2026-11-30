@@ -91,11 +91,30 @@ export const HELP = {
   'boxes.shelf': { label: tx('L’étagère'), title: tx('Les rangements en objets'), text: tx('Boîtes (3 cartes qui dépassent) et classeurs (couverture colorée), avec le nombre de cartes et leur valeur. Touchez pour ouvrir le contenu.') },
   'boxes.unplaced': { label: tx('Sans emplacement'), title: tx('Les cartes sans rangement'), text: tx('La tuile rose : les exemplaires qui n’ont ni boîte, ni deck, ni prêt. Ouvrez-la pour les ranger.') },
   'boxes.store': { label: tx('Ranger ici'), title: tx('Ranger des cartes'), text: tx('Coche les exemplaires sans emplacement à mettre dans ce rangement ; « Annuler » est proposé après.') },
+  // Univers Jeux : QG et changement d'univers (PLAN-jeux-arene.md)
+  'qg.hero': { label: tx('Deck du moment'), title: tx('Le deck du moment'), text: tx('Le deck le plus joué ces 14 derniers jours (sinon le dernier modifié) : sa Légende, sa légalité, son bilan, et « Lancer une partie » / « Feuille PDF ».') },
+  'qg.pin': { label: tx('Afficher à l’ouverture'), title: tx('Le deck de l’écran d’ouverture'), text: tx('Épingle ce deck : c’est lui que montre le côté Jeux de l’écran de choix au lancement. Sans épingle, le deck du moment ; sans aucun deck, une Légende au hasard.') },
+  'qg.next': { label: tx('Prochain match'), title: tx('Le prochain match'), text: tx('Ta prochaine soirée (mémorisée sur cet appareil) : l’adversaire du dernier duel, le compte à rebours, le lieu et le format. « Prévoir une soirée » l’édite.') },
+  'qg.legends': { label: tx('Mes Légendes'), title: tx('Tes Légendes les plus jouées'), text: tx('Top 5 par nombre de parties, avec leur taux de victoire en barres inclinées.') },
+  'qg.matchups': { label: tx('Matchups'), title: tx('Tes adversaires les plus fréquents'), text: tx('Les 5 Légendes adverses que tu rencontres le plus, avec le bilan contre chacune.') },
+  'qg.form': { label: tx('Forme'), title: tx('Tes 10 dernières parties'), text: tx('Une barre par partie : pleine hauteur en cyan pour une victoire, à 38 % en rose pour une défaite.') },
+  'universe.switch': { label: tx('Changer d’univers'), title: tx('Collection ⇄ Jeux'), text: tx('Le bouton « JEUX » (en haut à droite, sur PC comme sur téléphone), le bouton « COLLECTION » côté Jeux ou Ctrl+J passent à l’autre univers avec le passage « Volet ». L’app rouvre sur le dernier univers et le dernier onglet vus.') },
+  // Jeux — pages du PLAN-jeux-pages.md (maquettes jeux/arene-pages.html / arene-mobile.html)
+  'jeux.tournois': { label: tx('Tournois'), title: tx('Organiser une soirée en suisse (Bo3)'), text: tx('Un PC ou un téléphone héberge : appariements suisses, minuteur, saisie des résultats 2-0 / 2-1 / 1-2 / 0-2, classement avec départage OMW%. Chaque résultat est aussi enregistré dans Matchs.') },
+  'jeux.meta': { label: tx('Méta'), title: tx('La méta de ton Cercle'), text: tx('Tier list S/A/B/C de tes Légendes (présence, victoires, tendance), matchups et liste type. « COPIER » crée le deck dans Decks, « ♥ MANQUANTES » les envoie aux Souhaits. Le volet « Monde » lit les résultats des tournois publics (RiftAtlas).') },
+  'jeux.monde.refresh': { label: tx('Actualiser le monde'), title: tx('Lire les sources en ligne (PC)'), text: tx('Depuis l’app PC, une lecture au plus toutes les 6 h des pages publiques retenues par l’étude (RiftAtlas, site officiel, riftbound.org) — lecture seule, jamais de contournement d’un refus. Le résultat est mis en cache et partagé au téléphone à la synchro.') },
+  'jeux.monde.lu': { label: tx('Dernière lecture'), title: tx('Date de la dernière lecture'), text: tx('La date de la dernière lecture des sources « monde » mises en cache dans l’app.') },
+  'jeux.salle.host': { label: tx('Héberger une salle'), title: tx('Ce PC héberge le tournoi'), text: tx('Le PC crée la salle (code à 6 caractères + QR avec son adresse LAN) sur son serveur local : appariements suisses Bo3, minuteur, résultats en direct. Les appareils du même Wi-Fi rejoignent en scannant le QR. Rien ne sort du réseau local.') },
+  'jeux.salle.scan': { label: tx('Rejoindre une salle'), title: tx('Scanner le QR du PC hôte'), text: tx('Depuis le téléphone, scanne le QR affiché par le PC hôte (ou saisis code + adresse) : ta table, la saisie de ton résultat Bo3 et le classement en direct. À la clôture, tes matchs sont enregistrés dans Matchs.') },
+  'jeux.cercle': { label: tx('Cercle'), title: tx('La ligue entre amis'), text: tx('Classement Elo calculé sur chaque appareil à partir des matchs et des sceaux échangés (fichier .rmsceau ou QR), matrice des rivalités, némésis. L’Elo se remet à zéro à la main.') },
+  'jeux.actus': { label: tx('Actus'), title: tx('Banlist, officiels, monde, Cercle'), text: tx('Un fil filtrable lu en ligne en lecture seule (rien n’est envoyé) : annonces officielles, spoilers, résultats de tournois (sources « monde » lues depuis le PC) + les nouvelles du Cercle, avec les pastilles « te concerne », le calendrier et les sources.') },
+  'jeux.codex': { label: tx('Codex'), title: tx('Mots-clés, rulings, arbitrage'), text: tx('Les mots-clés des vraies cartes avec leur texte de rappel, les rulings FR/EN cherchables, et l’arbitrage express : deux cartes → les rulings qui les concernent. 100 % local.') },
+  'jeux.codex.regles': { label: tx('Règles officielles'), title: tx('Les documents de règles de Riot'), text: tx('L’onglet « Règles officielles » liste le Rules Hub de playriftbound.com (Core Rules, Tournament Rules, légalité) avec la date de révision ; les PDF s’ouvrent dans le navigateur. Lu depuis l’app PC (couche « monde »), partagé au téléphone à la synchro.') },
 };
 
 /** Page → the order of its tour (ids missing on screen are skipped). */
 export const TOURS = {
-  collection: ['collection.hero', 'collection.portals', 'collection.shelves', 'collection.wish', 'collection.views', 'collection.add', 'collection.search', 'collection.sort', 'collection.filters', 'collection.card', 'collection.layout', 'collection.io', 'collection.select'],
+  collection: ['collection.hero', 'collection.portals', 'collection.shelves', 'collection.wish', 'collection.views', 'collection.add', 'collection.search', 'collection.sort', 'collection.filters', 'collection.card', 'collection.layout', 'collection.io', 'collection.select', 'universe.switch'],
   cards: ['cards.search', 'cards.facets', 'cards.filtersheet', 'cards.grouped', 'cards.size', 'cards.filters', 'cards.grid', 'cards.actions'],
   set: ['set.ribbon', 'set.grid'],
   journal: ['journal.timeline'],
@@ -108,6 +127,12 @@ export const TOURS = {
   settings: ['settings.grid', 'settings.search'],
   boxes: ['boxes.shelf', 'boxes.unplaced', 'boxes.store'],
   content: ['content.cards', 'content.prices'],
+  qg: ['universe.switch', 'qg.hero', 'qg.pin', 'qg.next', 'qg.legends', 'qg.matchups', 'qg.form'],
+  tournois: ['jeux.tournois', 'jeux.salle.host', 'jeux.salle.scan'],
+  meta: ['jeux.meta', 'jeux.monde.refresh', 'jeux.monde.lu'],
+  cercle: ['jeux.cercle'],
+  actus: ['jeux.actus'],
+  codex: ['jeux.codex', 'jeux.codex.regles'],
 };
 
 const SEEN_KEY = 'rb.helpSeen';

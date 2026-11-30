@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { X, Minus, Plus, Dice5, RotateCcw, Save, StickyNote, Undo2 } from 'lucide-react';
+import { X, Minus, Plus, Dice5, RotateCcw, Save, StickyNote, Undo2, MoreHorizontal } from 'lucide-react';
 import { GAME } from '../../lib/probability.js';
 import { keepAwake } from '../../lib/keepAwake.js';
 import { useBackHandler } from '../../lib/backButton.js';
-import { getCardThumbUrl } from '../../lib/cardMatcher.js';
+import { getCardThumbUrl, getCardImageUrl } from '../../lib/cardMatcher.js';
 import { LegendSelect, legendName } from './MatchesView.jsx';
 import { OpponentPlanSheet } from '../organize/OpponentNotes.jsx';
 import Dialog from '../common/Dialog.jsx';
@@ -49,6 +49,9 @@ export default function ScoreCounter({ decks, matches = [], legends, defaultDeck
   const [resume, setResume] = useState(() => { const r = loadRunning(); return resumable(r) ? r : null; });
   const [notes, setNotes] = useState(false);
   const [history, setHistory] = useState(false);
+  const [panel, setPanel] = useState(false); // habillage Arène : la barre du milieu ouvre ce panneau (objectif, decks, enregistrer…)
+  // Habillage Arène quand l'univers actif est « jeux » (data-universe sur <html>)
+  const arena = typeof document !== 'undefined' && document.documentElement.dataset?.universe === 'jeux';
   useBackHandler(true, onClose);
 
   useEffect(() => {
@@ -99,10 +102,49 @@ export default function ScoreCounter({ decks, matches = [], legends, defaultDeck
     clearRunning();
   };
 
-  const names = mode === '1v1' ? ['Moi', 'Adversaire'] : mode === '2v2' ? [tx('Mon équipe'), tx('Équipe adverse')] : ['Moi', tx('Joueur 2'), tx('Joueur 3'), tx('Joueur 4')];
+  const names = mode === '1v1' ? [tx('Moi'), tx('Adversaire')] : mode === '2v2' ? [tx('Mon équipe'), tx('Équipe adverse')] : [tx('Moi'), tx('Joueur 2'), tx('Joueur 3'), tx('Joueur 4')];
   const legendsOf = (side) => (mode === '1v1' ? [side ? g.oppLegendId : g.myLegendId]
     : mode === '2v2' ? (side ? [g.oppLegendId, g.opp2LegendId] : [g.myLegendId, g.partnerLegendId]) : side ? [] : [g.myLegendId]);
   const compact = sides > 2;
+
+  // Habillage Arène (univers « jeux », maquette identites.html phoneJ('A')) : minuteur de tour
+  const [elapsed, setElapsed] = useState(0);
+  const startedAtRef = useRef(null);
+  useEffect(() => { if (log.length > 0 && !startedAtRef.current) startedAtRef.current = Date.now(); }, [log.length]);
+  useEffect(() => {
+    if (!startedAtRef.current || over) return undefined;
+    const t = setInterval(() => setElapsed(Math.floor((Date.now() - (startedAtRef.current || Date.now())) / 1000)), 1000);
+    return () => clearInterval(t);
+  }, [over, log.length]);
+  const clockTxt = `${String(Math.floor(elapsed / 60)).padStart(2, '0')}:${String(elapsed % 60).padStart(2, '0')}`;
+
+  // Les points en parallélogrammes inclinés (maquette .pA .pp)
+  const pips = (side) => (
+    <div className="pp" aria-hidden="true">
+      {Array.from({ length: Math.max(1, Math.min(12, target)) }, (_, i) => <i key={i} className={i < score[side] ? 'on' : ''} />)}
+    </div>
+  );
+  // Une moitié du compteur Arène (maquette .pA .ps) : clic = +1, clic droit ou « − » = −1
+  const zoneA = (side, flipped) => {
+    const artId = legendsOf(side).filter(Boolean)[0] || null;
+    const label = `${names[side]}${mode === '1v1' && legendsOf(side)[0] ? ` · ${legendName(legendsOf(side)[0])}` : ''}${g.first === side ? ` · ${tx('commence')}` : ''}`;
+    return (
+      <div role="button" tabIndex={0} className={`ps ${flipped ? 'opp' : 'me'}`}
+        style={{ '--art': artId ? `url(${getCardImageUrl(artId)})` : 'none' }}
+        onClick={() => add(side, 1)}
+        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); add(side, 1); } }}
+        onContextMenu={(e) => { e.preventDefault(); add(side, -1); }}
+        aria-label={`${names[side]} : un point de plus (clic), un de moins (clic droit)`}>
+        {flipped ? (
+          <><span className="nm">{label}</span><b className="sc">{score[side]}</b>{pips(side)}</>
+        ) : (
+          <>{pips(side)}<b className="sc">{score[side]}</b><span className="nm">{label}</span></>
+        )}
+        <button type="button" className="minus" aria-label={`${names[side]} : un point de moins`}
+          onClick={(e) => { e.stopPropagation(); add(side, -1); }}>−</button>
+      </div>
+    );
+  };
 
   const zone = (side, flipped = false) => (
     <div key={side} className={`flex-1 min-w-0 flex flex-col items-center justify-center gap-2 ${compact ? 'p-2' : 'p-3'} ${flipped ? 'rotate-180 lg:rotate-0' : ''}`}
@@ -200,6 +242,57 @@ export default function ScoreCounter({ decks, matches = [], legends, defaultDeck
       {g.saved && <p className="mt-2 text-center text-sm text-state-ok">{tx('Match enregistré ✓')}</p>}
     </div>
   );
+
+  // Habillage Arène (maquette identites.html phoneJ('A')) : moitié adverse retournée à 180°,
+  // barre du milieu noire (dé, minuteur, panneau de la partie), score géant en JetBrains Mono.
+  if (arena && sides === 2) {
+    return (
+      <div className="ac">
+        {zoneA(1, true)}
+        <div className="mid">
+          <button type="button" onClick={toss} aria-label={tx('Qui commence ? (lancer de dé)')}><Dice5 size={20} /></button>
+          <div className="tm">{clockTxt}<small>{tx('tour {n} · {who}', { n: games.length + 1, who: g.first == null ? '—' : names[g.first] })}</small></div>
+          <button type="button" onClick={() => setPanel(true)} aria-label={tx('Réglages de la partie')}><MoreHorizontal size={20} /></button>
+        </div>
+        {zoneA(0, false)}
+        <div className="relative z-[90]">
+          <Sheet open={panel} onClose={() => setPanel(false)} title={tx('Partie')}>{controls}</Sheet>
+          <Sheet open={history} onClose={() => setHistory(false)} title={tx('Historique des points')}>
+            {log.length ? (
+              <ol className="panel divide-y divide-rift-700/60 max-h-[50vh] overflow-y-auto">
+                {log.map((s, i) => {
+                  const after = scoreOf(log.slice(0, i + 1), sides);
+                  return (
+                    <li key={i} className="flex items-center gap-3 px-3 py-2 text-[14px]">
+                      <span className="w-6 text-right text-rift-400">{i + 1}</span>
+                      <Diamond side={s} size={10} />
+                      <span className="flex-1 text-rift-100">{names[s]} +1</span>
+                      <span className="text-rift-400">{after.join(' – ')}</span>
+                    </li>
+                  );
+                }).reverse()}
+              </ol>
+            ) : <p className="text-[14px] text-rift-400">{tx('Aucun point marqué dans cette manche.')}</p>}
+            <button onClick={() => set(x => ({ log: undoLast(x.log) }))} disabled={!log.length} className="btn-secondary w-full min-h-[44px] mt-3">
+              <Undo2 className="w-4 h-4" /> {tx('Annuler le dernier point')}
+            </button>
+          </Sheet>
+          <Dialog open={!!resume} title={resume ? tx('Reprendre la partie en cours ({replace}) ?', { replace: scoreText(resume.log || [], sidesOf(resume.mode, resume.players)).replace(/ /g, ' ') }) : ''}
+            confirmLabel={tx('Reprendre')} cancelLabel={tx('Nouvelle partie')}
+            onConfirm={() => { setG({ ...resume, saved: false }); setResume(null); }}
+            onCancel={() => { clearRunning(); setResume(null); }}>
+            {resume && (
+              <p className="text-[14px] text-rift-300">
+                {MODES[resume.mode]?.label || '1v1'}{resume.games?.length ? tx(' · {length} manche{v1} jouée{v2}', { length: resume.games.length, v1: resume.games.length > 1 ? 's' : '', v2: resume.games.length > 1 ? 's' : '' }) : ''}
+                {' · '}{tx('interrompue le')} {new Date(resume.at).toLocaleString(locale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
+              </p>
+            )}
+          </Dialog>
+        </div>
+        <OpponentPlanSheet open={notes} deck={deck} legendId={g.oppLegendId} matches={matches} onClose={() => setNotes(false)} />
+      </div>
+    );
+  }
 
   return (
     <div className="fixed inset-0 z-[80] bg-rift-900 flex flex-col lg:flex-row">

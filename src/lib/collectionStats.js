@@ -143,3 +143,18 @@ export function setArt(code, catalog) {
   const cards = (catalog || []).filter(c => c.set === code);
   return cards.find(c => c.rarity === 'showcase') || cards.find(c => c.rarity === 'rare') || cards[0] || null;
 }
+
+/**
+ * Extensions qui viennent de passer à 100 % (PLAN-collection-ecrin.md § 4.9) :
+ * codes complets maintenant mais pas dans `before` (Set des codes complets avant).
+ * Jamais à l'ouverture : l'appelant ne compare qu'après un premier relevé.
+ */
+export function newlyCompleted(before, progress) {
+  const out = [];
+  for (const s of progress || []) if (s.total > 0 && s.owned >= s.total && !before?.has?.(s.code)) out.push(s);
+  return out;
+}
+/** Codes des extensions complètes. */
+export function completedCodes(progress) {
+  return new Set((progress || []).filter(s => s.total > 0 && s.owned >= s.total).map(s => s.code));
+}

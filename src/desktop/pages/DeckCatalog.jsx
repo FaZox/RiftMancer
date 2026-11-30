@@ -128,7 +128,7 @@ export function Catalog({ width, onResizeStart, onResetWidth, pick, setPick, toS
 export function PreviewColumn({ card, pick, inDeck, owned, price, missing, onAddTo, onPick, onZoom }) {
   const canSide = card && card.type !== 'rune' && card.type !== 'battlefield' && card.type !== 'legend';
   return (
-    <aside aria-label={tx('Aperçu')} className="flex-shrink-0 border-l border-gold-500/20 bg-[#0e1322] overflow-y-auto p-4 space-y-3" style={{ width: PREVIEW_W }}>
+    <aside aria-label={tx('Aperçu')} className="flex-shrink-0 border-l border-gold-500/20 bg-rift-900 overflow-y-auto p-4 space-y-3" style={{ width: PREVIEW_W }}>
       <p className="text-xs font-semibold uppercase tracking-[0.14em] text-rift-500">{tx('Aperçu')}</p>
       {!card ? (
         <p className="text-sm text-rift-400">{tx('Passez la souris sur une carte du deck ou du catalogue pour la lire ici.')}</p>

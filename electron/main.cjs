@@ -383,6 +383,7 @@ async function start() {
     getName: pcName,
     getPrices: () => pricePayload(),
     content,
+    port: PORT,
     onSynced: ({ deviceId, mode, changed, received, sent, conflicts = [] }) => {
       if (mode === 'pair' || mode === 'unpair') { notify('sync:devices'); return; } // list only, not a sync
       console.log(`[sync] ${deviceId}: received ${received}, applied ${changed}, sent ${sent}`);

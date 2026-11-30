@@ -27,8 +27,8 @@ const crypto = require('node:crypto');
 const { etx } = require('./i18n.cjs');
 const { canonDetector } = require('./pack.cjs');
 
-const KINDS = ['cartes', 'traductions', 'bannies', 'rulings'];
-const LABEL = { cartes: 'Cartes', traductions: 'Traductions françaises', bannies: 'Cartes bannies', rulings: 'Rulings' }; // French keys of electron/i18n.cjs
+const KINDS = ['cartes', 'traductions', 'bannies', 'rulings', 'monde'];
+const LABEL = { cartes: 'Cartes', traductions: 'Traductions françaises', bannies: 'Cartes bannies', rulings: 'Rulings', monde: 'Méta et actus du monde' }; // French keys of electron/i18n.cjs
 const FILE_PATH = /^cards\/(thumbs\/)?[a-z0-9][a-z0-9-]{1,60}\.webp$/;
 const CARD_ID = /^[a-z0-9][a-z0-9-]{1,60}$/;
 const MAX_TEXT = 4000;
@@ -90,6 +90,43 @@ function layerProblem(layer, kind, dir) {
       if (!e || typeof e.name !== 'string' || !Array.isArray(e.ids) || e.ids.some(id => !CARD_ID.test(id || '')) || !Array.isArray(e.rulings) || e.rulings.length > 100) return 'ruling invalide';
       if (e.rulings.some(r => !r || typeof r.question !== 'string' || r.question.length > 500 || typeof r.html !== 'string' || r.html.length > 20000)) return `ruling invalide (${e.name.slice(0, 40)})`;
     }
+  } else if (kind === 'monde') {
+    // World sources of the Jeux pages (archive/maquettes/ETUDE-sources-jeux.md): cached reads of
+    // public pages (riftatlas.com events, playriftbound.com and riftbound.org news), served to
+    // the phone at sync like the rulings
+    if (!isDate(d.fetchedAt)) return 'date de lecture manquante';
+    const ev = d.meta?.events;
+    if (!Array.isArray(ev) || ev.length > 300) return 'liste des événements invalide';
+    for (const e of ev) {
+      if (!e || typeof e.name !== 'string' || !e.name || e.name.length > 200
+        || typeof e.slug !== 'string' || !/^[a-z0-9-]{3,80}$/.test(e.slug)
+        || (e.date !== null && typeof e.date !== 'string')
+        || (e.players !== null && !Number.isInteger(e.players) && e.players !== undefined)
+        || (e.winner != null && typeof e.winner !== 'string')) return 'événement invalide';
+    }
+    const det = d.meta?.details;
+    if (det !== undefined && (!det || typeof det !== 'object' || Array.isArray(det))) return 'détail d’événement invalide';
+    const news = d.news;
+    if (!news || typeof news !== 'object' || Array.isArray(news)) return 'actualités manquantes';
+    for (const key of ['riot', 'community']) {
+      const a = news[key];
+      if (!Array.isArray(a) || a.length > 200) return 'actualités invalides';
+      for (const n of a) {
+        if (!n || typeof n.title !== 'string' || !n.title || n.title.length > 300
+          || typeof n.text !== 'string' || n.text.length > 3000
+          || typeof n.date !== 'string' || (n.url != null && typeof n.url !== 'string')) return 'actualité invalide';
+      }
+    }
+    const rules = d.rules;
+    if (rules !== undefined) {
+      if (!Array.isArray(rules) || rules.length > 20) return 'documents de règles invalides';
+      for (const r of rules) {
+        if (!r || typeof r.title !== 'string' || !r.title || r.title.length > 200
+          || (r.updatedAt != null && typeof r.updatedAt !== 'string')
+          || !Array.isArray(r.links) || r.links.length > 5
+          || r.links.some(l => !l || typeof l.url !== 'string' || !/^https:\/\/[a-z0-9.-]+\//.test(l.url) || l.url.length > 300)) return 'document de règles invalide';
+      }
+    }
   }
   for (const [rel, hash] of Object.entries(layer.files || {})) {
     if (!FILE_PATH.test(rel)) return etx('nom de fichier refusé ({rel})', { rel });
@@ -130,6 +167,9 @@ function mergeCatalog(base, layers) {
   // What the phone shows in Réglages → Contenu (read only).
   // Rulings (Riftbound FAQ): in the served catalog, so the phone gets them at the sync
   if (layers.rulings?.data) out.rulings = layers.rulings.data;
+  // World sources of the Jeux pages (ETUDE-sources-jeux.md): in the served catalog, so the
+  // phone gets them at the sync; the Jeux tabs read them through getMatcher().monde
+  if (layers.monde?.data) out.monde = layers.monde.data;
   out.content = Object.fromEntries(Object.entries(layers).map(([k, l]) => [k, { createdAt: l.createdAt, source: l.source || null, count: l.count ?? null }]));
   return out;
 }
@@ -204,7 +244,7 @@ function createContent({ dir, distDir }) {
   const errataFile = path.join(dir, 'errata.json');
   function getErrata() { try { return readJSON(errataFile); } catch { return {}; } }
   /** The catalog as served now (base and active layers). */
-  const merges = () => !!(active.cartes || active.traductions || active.rulings);
+  const merges = () => !!(active.cartes || active.traductions || active.rulings || active.monde);
   const mergedNow = () => (merges() ? mergeCatalog(base(), active) : base());
   /** After an install: the texts it changed are kept (5 changes per card at most). */
   function recordErrata(before) {
@@ -220,7 +260,7 @@ function createContent({ dir, distDir }) {
   /** Is the layer older than what this app version ships? (Its content is then in the base.) */
   function outdated(kind, layer, b, banlist) {
     if (kind === 'bannies') return !!banlist?.updatedAt && layer.data.updatedAt <= banlist.updatedAt;
-    if (kind === 'rulings') return false; // never shipped with the app
+    if (kind === 'rulings' || kind === 'monde') return false; // never shipped with the app
     return isDate(b.generatedAt) && layer.createdAt <= b.generatedAt;
   }
 

@@ -63,7 +63,7 @@ export default function CardsPage({ scannedCards, wishlist, org, onAddCopy, onAd
     <div className="flex-1 min-h-0 flex">
       <AtelierFilters b={b} searchRef={searchRef} onHelp={() => setHelp(true)} />
       <div className="flex-1 min-w-0 min-h-0 flex flex-col">
-        <div className="flex-shrink-0 px-6 py-3 flex items-center gap-3 flex-wrap border-b border-gold-500/15">
+        <div className="rf-atelier-bar flex-shrink-0 px-6 py-3 flex items-center gap-3 flex-wrap border-b border-gold-500/15">
           <h1 className="font-display text-[22px] font-bold text-gold-400 mr-1">{tx('{n} cartes', { n })}</h1>
           <div className="flex-1 min-w-[120px]"><ActiveChips b={b} /></div>
           <ThemedSelect value={b.view.sort} onChange={(v) => b.setView({ sort: v })} label={tx('Trier')} className="w-[190px]"

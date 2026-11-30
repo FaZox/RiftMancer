@@ -23,7 +23,10 @@ export const TEST_FILES = [
   'deckVersions.test.mjs', 'opponentNotes.test.mjs', 'scoreGame.test.mjs', 'errata.test.mjs', 'deckCodes.test.mjs',
   'handsFree.test.mjs', 'gridScan.test.mjs', 'binder.test.mjs', 'i18n.test.mjs', 'scanSounds.test.mjs', 'variants.test.mjs',
   'priceMoves.test.mjs', 'priceHistory.test.mjs', 'priceChart.test.mjs', 'friendLists.test.mjs', 'electronCheck.test.mjs', 'contentFetch.test.mjs', 'publicExport.test.mjs', 'cardQuery.test.mjs', 'cardsBrowser.test.mjs', 'collectionStats.test.mjs',
-  'valueView.test.mjs', 'boxes.test.mjs', 'wishlistView.test.mjs',
+  'valueView.test.mjs', 'boxes.test.mjs', 'wishlistView.test.mjs', 'universe.test.mjs', 'arena.test.mjs',
+  'threshold.test.mjs', 'setColors.test.mjs', 'collectionLook.test.mjs',
+  'elo.test.mjs', 'swiss.test.mjs', 'sceau.test.mjs', 'codex.test.mjs', 'news.test.mjs', 'metaStats.test.mjs', 'cercle.test.mjs', 'tournoi.test.mjs',
+  'worldSources.test.mjs', 'salle.test.cjs', 'salleClient.test.mjs',
 ];
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

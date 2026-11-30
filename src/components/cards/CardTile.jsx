@@ -17,7 +17,7 @@ export default function CardTile({ card, name, owned = 0, wished = false, width 
   const holo = foil || SPECIAL.has(card.rarity);
   const open = () => onOpen?.(card.id);
   return (
-    <div data-cardid={card.id} data-idx={index ?? undefined} className={`group relative flex-shrink-0 [content-visibility:auto] ${className}`} style={{ width, containIntrinsicSize: `${width}px ${Math.round(width * 1.55)}px` }}>
+    <div data-cardid={card.id} data-idx={index ?? undefined} className={`rf-tile group relative flex-shrink-0 [content-visibility:auto] ${className}`} style={{ width, containIntrinsicSize: `${width}px ${Math.round(width * 1.55)}px` }}>
       <div {...(missing ? {} : tilt)} className={`${holo && !missing ? 'rf-holo rf-holo-on' : 'rf-holo'} relative ${flash ? 'rf-flashcard' : ''}`}>
         <button type="button" onClick={open} aria-label={name} title={name} className="block w-full text-left">
           {missing ? (
