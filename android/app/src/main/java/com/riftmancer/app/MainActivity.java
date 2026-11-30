@@ -11,6 +11,8 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(DiscoveryPlugin.class);
         // Keeps the screen on during a game (score counter), see ScreenPlugin.
         registerPlugin(ScreenPlugin.class);
+        // Prototype : serveur HTTP de la salle hébergée par le téléphone, see HostPlugin.
+        registerPlugin(HostPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }
