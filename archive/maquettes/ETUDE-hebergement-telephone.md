@@ -79,6 +79,20 @@ Non fait :
 - **Pas branché sur l'interface** : `TournoiTab` garde `canHost={false}`. Aucun APK installé.
 - **Duplication** : `salleHost.js` copie une partie de `salle.cjs`. Il faudra une seule source de vérité avant la version finale.
 
+## 7 bis. Test sur téléphone (A142P, 2026-11-30)
+
+Fait :
+- APK test signé installé par-dessus (données conservées) ; « Démarrer le serveur » dans Tournois → serveur sur `192.168.50.155:47322`, code `R7SSEM`.
+- Via `adb forward` depuis le PC : `etat` bon code → 200 ; mauvais code → 404 ; route inconnue → 404 ; `rejoindre` bon code → 200 (2 joueurs dans la salle) ; mauvais code → 404.
+- Accès direct sur le Wi-Fi (`192.168.50.155:47322`) : `etat` → 200.
+- Serveur toujours joignable 120 s après une tentative de mise en veille (requête → 200).
+
+Non concluant :
+- **Écran éteint** : le téléphone est resté `Display State=ON` malgré l'événement de mise en veille : le test de 120 s ne prouve donc pas que le serveur tient écran éteint. À refaire avec l'écran réellement éteint (délai de veille réglé, ou bouton marche/arrêt) et une durée de 30 min.
+- **Arrière-plan** : non testé.
+
+Constat : le plugin fonctionne du PC au téléphone, ce qui valide la couche HTTP et le pont JS. Le routage JS n'a pas encore été mis à l'épreuve sur la durée.
+
 ## 8. Points ouverts
 
 1. Port fixe ou libre choisi à chaque soirée ? (le QR le transporte dans tous les cas)
