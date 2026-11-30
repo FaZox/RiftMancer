@@ -93,6 +93,33 @@ Non concluant :
 
 Constat : le plugin fonctionne du PC au téléphone, ce qui valide la couche HTTP et le pont JS. Le routage JS n'a pas encore été mis à l'épreuve sur la durée.
 
+## 7 ter. Écran éteint : résultat et correction (2026-11-30)
+
+- **Écran éteint = serveur KO** (mesure réelle, téléphone A142P) : une minute après la mise en veille, l'API répond encore (200) ; ensuite elle répond **504** (le serveur Java accepte la connexion, mais la logique JavaScript ne répond plus dans les 5 s). `dumpsys activity` montre l'activité en `STOPPED` : Android suspend la WebView, donc le JavaScript qui traite les routes `/api/salle/*`.
+- Le service de premier plan n'empêche pas cette suspension : il garde le **processus** en vie, pas la **WebView** active.
+- **Correction appliquée** (TournoiTab, `phoneSalleApi`) : l'écran reste allumé pendant l'hébergement (`keepAwake(true)` existant, `FLAG_KEEP_SCREEN_ON`), et est libéré à la suppression de la salle. Test écran allumé : salle `CHABE4`, 8 requêtes sur 4 min, 8 × 200, drapeau actif.
+- **Décision suivante** : porter la logique de salle en Java (§ 7 quater), au lieu de garder l'écran allumé.
+
+## 7 quater. Logique portée en Java (2026-11-30)
+
+- `SalleHost.java` (règles et routes), `Json.java` (JSON minimal), `HostPlugin.java` sert `/api/salle/*` directement : plus de WebView dans la boucle.
+- Parité avec la référence JS : `tests/fixtures/make-salle-parity.mjs` → 78 requêtes (5 scénarios : 4, 5 avec bye, 8 joueurs, quitter, erreurs) ; `SalleHostParityTest.java` : 0 écart. Test de contrôle : une valeur modifiée produit 32 écarts.
+- Écran éteint, téléphone A142P : **5 min, 5 requêtes Wi-Fi sur 5 en 200** (salle `AEEX8N`).
+- Écarts connus : tri des noms égaux via `Collator` Java (FR) au lieu de `localeCompare` ; `\s` Java = ASCII (JS = Unicode) pour les noms.
+
+## 7 quinquies. Tests finaux sur téléphone (2026-11-30)
+
+| Test | Téléphone | Résultat |
+|---|---|---|
+| Écran éteint 5 min | A142P (salle `AEEX8N`) | 5 × 200 |
+| Arrière-plan 10 min, optimisation batterie active | OnePlus 7 (`62Q6YX`) | 1 × 200, puis 9 × 000 : processus gelé |
+| Arrière-plan 10 min, « Sans restriction » | OnePlus 7 (`62Q6YX`) | 10 × 200 |
+| Redémarrage (force-stop) | OnePlus 7 | serveur down ; ancienne salle 404 ; nouvelle salle (`HNYGPB`) 200 sur le même port |
+
+Constats :
+- Le service de premier plan ne protège pas contre la gestion de batterie OEM : l'utilisateur doit mettre l'appli en « Sans restriction » (documenté dans `DEV_NOTES.md`).
+- La salle n'est pas persistée : un arrêt du processus efface la salle en cours.
+
 ## 8. Points ouverts
 
 1. Port fixe ou libre choisi à chaque soirée ? (le QR le transporte dans tous les cas)
