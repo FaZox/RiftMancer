@@ -157,9 +157,10 @@ export function useSalle(org, notify) {
   }, []);
 
   /** PC : héberge une salle (le serveur local tourne déjà). */
-  const heberger = useCallback((name) => wrap(async () => {
+  // baseOverride : le serveur du téléphone hôte (salleHostBridge.phoneHostBase), sinon le PC.
+  const heberger = useCallback((name, baseOverride) => wrap(async () => {
     const playerId = salleIdOf();
-    const base = (typeof window !== 'undefined' && window.location?.origin) || 'http://127.0.0.1:47321';
+    const base = baseOverride || (typeof window !== 'undefined' && window.location?.origin) || 'http://127.0.0.1:47321';
     const j = await callSalle(base, 'creer', { hostId: playerId, name });
     const next = { base, code: j.code, playerId, name: readPlayerName() || name || tx('Hôte'), salle: j.salle, qr: salleQrPayload({ code: j.code, host: j.host, port: j.port }) };
     recordedRef.current = '';

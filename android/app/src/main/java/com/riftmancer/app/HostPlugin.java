@@ -1,16 +1,22 @@
 package com.riftmancer.app;
 
+import android.Manifest;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.os.Build;
+
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
-import java.io.BufferedReader;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.InetAddress;
 import java.net.NetworkInterface;
@@ -18,34 +24,36 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.net.SocketTimeoutException;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayDeque;
 import java.util.Collections;
+import java.util.Deque;
 import java.util.Enumeration;
+import java.util.HashMap;
 import java.util.Map;
-import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.TimeUnit;
 
 /**
- * Prototype « hébergement téléphone » (archive/maquettes/ETUDE-hebergement-telephone.md § 6).
+ * Serveur de la salle hébergée par le téléphone (ETUDE-hebergement-telephone.md).
  *
- * Serveur HTTP minimal sur le Wi-Fi local, sans dépendance externe. Chaque requête
- * est transmise à JavaScript (événement « request » : { id, method, path, query, body }),
- * et JavaScript répond par respond({ id, status, body }). Pas de logique métier ici.
- *
- * Limites du prototype : pas de service de premier plan (le serveur s'arrête si
- * l'appli est tuée), pas de limitation de débit, délai de réponse 5 s (504 au-delà).
+ * Serveur HTTP minimal sur le Wi-Fi (ServerSocket, sans dépendance). Les routes
+ * /api/salle/* sont traitées par SalleHost, en Java : aucune WebView dans la boucle,
+ * donc le serveur répond écran éteint. Limite : 120 requêtes/min par adresse (429).
+ * Service de premier plan (HostService) pour garder le processus en vie.
  */
 @CapacitorPlugin(name = "RiftboundHost")
 public class HostPlugin extends Plugin {
+    static final int DEFAULT_PORT = 47322;
     private static final int MAX_HEADER = 16 * 1024;
     private static final int MAX_BODY = 64 * 1024;
-    private static final long TIMEOUT_MS = 5000;
+    private static final int SOCKET_TIMEOUT_MS = 5000;
+    private static final int RATE_MAX = 120;
+    private static final long RATE_WINDOW_MS = 60_000;
 
-    private final Map<String, CompletableFuture<JSObject>> pending = new ConcurrentHashMap<>();
+    private final SalleHost salle = new SalleHost();
     private final ExecutorService pool = Executors.newFixedThreadPool(4);
+    private final Map<String, Deque<Long>> hits = new ConcurrentHashMap<>();
     private volatile ServerSocket server;
     private volatile boolean running;
 
@@ -55,7 +63,7 @@ public class HostPlugin extends Plugin {
             call.resolve(info());
             return;
         }
-        int port = call.getInt("port", 0);
+        int port = call.getInt("port", DEFAULT_PORT);
         try {
             ServerSocket ss = new ServerSocket();
             ss.setReuseAddress(true);
@@ -65,6 +73,14 @@ public class HostPlugin extends Plugin {
             Thread acceptor = new Thread(this::acceptLoop, "riftmancer-host");
             acceptor.setDaemon(true);
             acceptor.start();
+            // Service de premier plan : le processus survit à l'écran éteint (HostService).
+            ContextCompat.startForegroundService(getContext(), new Intent(getContext(), HostService.class));
+            if (Build.VERSION.SDK_INT >= 33
+                    && ContextCompat.checkSelfPermission(getContext(), Manifest.permission.POST_NOTIFICATIONS)
+                       != PackageManager.PERMISSION_GRANTED) {
+                // Sans permission, le service tourne mais sa notification reste masquée.
+                ActivityCompat.requestPermissions(getActivity(), new String[] { Manifest.permission.POST_NOTIFICATIONS }, 4733);
+            }
             call.resolve(info());
         } catch (IOException e) {
             call.reject("start-failed", "start-failed", e);
@@ -79,21 +95,9 @@ public class HostPlugin extends Plugin {
         if (ss != null) {
             try { ss.close(); } catch (IOException ignored) { }
         }
-        call.resolve();
-    }
-
-    /** JavaScript répond à une requête reçue (id fourni dans l'événement « request »). */
-    @PluginMethod
-    public void respond(PluginCall call) {
-        CompletableFuture<JSObject> waiting = pending.remove(call.getString("id", ""));
-        if (waiting == null) {
-            call.reject("unknown-request");
-            return;
-        }
-        JSObject out = new JSObject();
-        out.put("status", call.getInt("status", 500));
-        out.put("body", call.getString("body", ""));
-        waiting.complete(out);
+        getContext().stopService(new Intent(getContext(), HostService.class));
+        hits.clear();
+        salle.clear();
         call.resolve();
     }
 
@@ -133,7 +137,7 @@ public class HostPlugin extends Plugin {
 
     private void handle(Socket s) {
         try (Socket sock = s) {
-            sock.setSoTimeout((int) TIMEOUT_MS);
+            sock.setSoTimeout(SOCKET_TIMEOUT_MS);
             InputStream in = sock.getInputStream();
             OutputStream out = sock.getOutputStream();
 
@@ -148,6 +152,11 @@ public class HostPlugin extends Plugin {
             String path = q < 0 ? target : target.substring(0, q);
             String query = q < 0 ? "" : target.substring(q + 1);
 
+            if (rateLimited(sock.getInetAddress().getHostAddress())) {
+                write(out, 429, "{\"error\":\"too many attempts\"}");
+                return;
+            }
+
             int len = 0;
             for (int i = 1; i < lines.length; i++) {
                 int c = lines[i].indexOf(':');
@@ -156,44 +165,42 @@ public class HostPlugin extends Plugin {
                 }
             }
             if (len < 0 || len > MAX_BODY) { write(out, 413, "{\"error\":\"too large\"}"); return; }
-            String body = readBody(in, len);
+            String bodyText = readBody(in, len);
 
             if (method.equals("OPTIONS")) { write(out, 204, ""); return; }
 
-            String id = UUID.randomUUID().toString();
-            CompletableFuture<JSObject> waiting = new CompletableFuture<>();
-            pending.put(id, waiting);
-            JSObject ev = new JSObject();
-            ev.put("id", id);
-            ev.put("method", method);
-            ev.put("path", path);
-            ev.put("query", query);
-            ev.put("body", body);
-            getActivity().runOnUiThread(() -> notifyListeners("request", ev));
-
-            try {
-                JSObject r = waiting.get(TIMEOUT_MS, TimeUnit.MILLISECONDS);
-                write(out, r.getInteger("status", 500), r.getString("body", ""));
-            } catch (java.util.concurrent.TimeoutException e) {
-                pending.remove(id);
-                write(out, 504, "{\"error\":\"timeout\"}");
-            }
+            Map<String, Object> body = bodyText.isEmpty() ? null : Json.parseObject(bodyText);
+            SalleHost.Response r = salle.handle(method, path, SalleHost.parseQuery(query), body,
+                    lanAddress(), server != null ? server.getLocalPort() : DEFAULT_PORT, System.currentTimeMillis());
+            write(out, r.status, Json.write(r.json));
         } catch (SocketTimeoutException e) {
             // client lent : on ferme sans répondre
         } catch (Exception e) {
-            // requête illisible ou interrompue : rien à ajouter, la connexion se ferme
+            // requête illisible : la connexion se ferme
+        }
+    }
+
+    /** Requêtes par adresse et par minute (pas de devinette de code en boucle). */
+    private boolean rateLimited(String ip) {
+        long now = System.currentTimeMillis();
+        Deque<Long> d = hits.computeIfAbsent(ip, k -> new ArrayDeque<>());
+        synchronized (d) {
+            while (!d.isEmpty() && now - d.peekFirst() > RATE_WINDOW_MS) d.pollFirst();
+            if (d.size() >= RATE_MAX) return true;
+            d.addLast(now);
+            return false;
         }
     }
 
     private static String readHead(InputStream in) throws IOException {
         ByteArrayOutputStream buf = new ByteArrayOutputStream();
-        int prev3 = 0, b;
+        int last4 = 0;
+        int b;
         while ((b = in.read()) != -1) {
             buf.write(b);
             if (buf.size() > MAX_HEADER) return null;
-            // fin des en-têtes : \r\n\r\n
-            if ((prev3 << 8 | b) == 0x0D0A0D0A) break;
-            prev3 = ((prev3 << 8) | b) & 0xFFFFFF;
+            last4 = (last4 << 8) | b;
+            if (last4 == 0x0D0A0D0A) break; // fin des en-têtes : \r\n\r\n
         }
         String s = buf.toString(StandardCharsets.ISO_8859_1.name());
         int end = s.indexOf("\r\n\r\n");
@@ -215,8 +222,8 @@ public class HostPlugin extends Plugin {
     private static void write(OutputStream out, int status, String body) throws IOException {
         byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
         String reason = status == 200 ? "OK" : status == 204 ? "No Content" : status == 404 ? "Not Found"
-            : status == 409 ? "Conflict" : status == 413 ? "Payload Too Large" : status == 504 ? "Gateway Timeout"
-            : status == 400 ? "Bad Request" : "Error";
+            : status == 409 ? "Conflict" : status == 413 ? "Payload Too Large" : status == 429 ? "Too Many Requests"
+            : status == 504 ? "Gateway Timeout" : status == 400 ? "Bad Request" : "Error";
         // CORS : l'app (origine http://localhost de la WebView) lit les réponses des autres téléphones.
         String head = "HTTP/1.1 " + status + " " + reason + "\r\n"
             + "Access-Control-Allow-Origin: *\r\n"

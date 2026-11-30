@@ -25,7 +25,8 @@ export function useSalleApi(org, notify) {
 const mmss = (s) => `${String(Math.floor(Math.max(0, s) / 60)).padStart(2, '0')}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, '0')}`;
 
 /** Lobby / rejoindre : héberger (PC) ou rejoindre par QR / code. */
-export function SalleLobby({ api, notify, canHost }) {
+/** hostLabel / hostSub : libellés de l'hôte (PC par défaut ; le téléphone passe les siens). */
+export function SalleLobby({ api, notify, canHost, hostLabel, hostSub }) {
   const [scan, setScan] = useState(false);
   const [code, setCode] = useState('');
   const [addr, setAddr] = useState('');
@@ -47,12 +48,12 @@ export function SalleLobby({ api, notify, canHost }) {
 
   return (
     <div className="a-card" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-      <H>{tx('SALLE DE TOURNOI')} <span>{tx('Wi-Fi local · PC hôte')}</span></H>
+      <H>{tx('SALLE DE TOURNOI')} <span>{hostSub || tx('Wi-Fi local · PC hôte')}</span></H>
       {canHost && (
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
           <input className="input-field" style={{ maxWidth: 220 }} value={name} onChange={(e) => setName(e.target.value)} placeholder={tx('Nom de la salle…')} aria-label={tx('Nom de la salle')} />
           <button type="button" className="a-btn" disabled={api.busy} onClick={() => api.heberger(name)} data-help="jeux.salle.host">
-            <span className="a-unskew">{tx('Héberger une salle sur ce PC')}</span>
+            <span className="a-unskew">{hostLabel || tx('Héberger une salle sur ce PC')}</span>
           </button>
         </div>
       )}
