@@ -1,0 +1,1 @@
+import{t as e}from"./createLucideIcon-Bz8Zkmhi.js";var t=e(`Check`,[[`polyline`,{points:`20 6 9 17 4 12`,key:`10jjfj`}]]);export{t};

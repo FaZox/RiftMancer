@@ -1,0 +1,1 @@
+var e=[3,7,14,30],t=864e5;function n({paired:e,pending:n,pendingSince:r,now:i=Date.now(),days:a=7,dismissedAt:o=null}){if(!e||!a||!(n>0)||!r)return null;let s=i-r;return s<a*t||o&&i-o<a*t?null:{count:n,days:Math.floor(s/t)}}export{n,e as t};

@@ -1,0 +1,1 @@
+var e=[`OGN`,`OGS`,`SFD`,`UNL`,`VEN`,`RAD`];function t(t){let n=e.indexOf(t);return n===-1?e.length:n}function n(e,n){let r=e?.set||``,i=n?.set||``,a=e?.collectorNumber||``,o=n?.collectorNumber||``,s=t(r)-t(i);if(s!==0)return s;let c=r.localeCompare(i);return c===0?a.localeCompare(o,`fr`,{numeric:!0}):c}export{t as n,n as t};
