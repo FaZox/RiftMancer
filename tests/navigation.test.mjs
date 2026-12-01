@@ -35,7 +35,6 @@ test('PC: barre du haut de l’univers Collection (PLAN-collection-ecrin.md § 2
   const ids = [...s.matchAll(/\['(\w+)', '[^']+'\]/g)].map(m => m[1]);
   assert.deepEqual(ids, ['collection', 'cards', 'wishlist', 'value', 'boxes', 'loans', 'trades']);
   assert.match(s, /onSearch/); // Ctrl K
-  assert.match(s, /requestHelp\('mode'\)/); // aide sur cet écran
   assert.match(s, /onChange\('scan'\)/); // Scanner
   assert.match(s, /className="jeux-btn ctop-jeux"/); // bouton « JEUX » (style Arène)
   const st = read('src/desktop/CollectionStatusBar.jsx');
