@@ -14,7 +14,6 @@ import { takeRequest, onRequest } from '../../lib/navRequest.js';
 
 import { useBackHandler } from '../../lib/backButton.js';
 
-import { useHelpPage } from '../../lib/help.js';
 
 // Ré-exports gardés pour les autres onglets (ValueTab, page PC des souhaits).
 export { WishlistView } from './WishlistView.jsx';
@@ -39,7 +38,6 @@ export default function CollectionTab({
 }) {
   const [view, setView] = useState(() => { const r = takeRequest('set'); return r ? { kind: 'set', code: r.code } : { kind: 'treasure' }; });
   const [zoom, setZoom] = useState(null); // { cardId, language, list, forge }
-  useHelpPage(view.kind === 'treasure' ? 'collection' : view.kind === 'set' ? 'set' : 'journal');
   useBackHandler(view.kind !== 'treasure', () => setView({ kind: 'treasure' }));
   useEffect(() => onRequest((r) => { if (r.kind === 'set') { takeRequest('set'); setView({ kind: 'set', code: r.code }); } }), []);
 

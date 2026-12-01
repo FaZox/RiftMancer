@@ -53,7 +53,6 @@ description: Référence des fonctionnalités essentielles de RiftMancer.
 
 - **Thème** : `src/index.css` (Tailwind + classes personnalisées)
 - **Internationalisation** : `src/lib/i18n.js`, `src/i18n/` (FR/EN)
-- **Aide** : `src/lib/help.js`, `src/components/common/HelpLayer.jsx`
 - **Notifications** : `src/components/ToastNotification.jsx`
 - **Recherche globale** : `src/components/common/GlobalSearch.jsx`, `src/lib/globalSearch.js`
 - **Paramètres** : `src/components/settings/`

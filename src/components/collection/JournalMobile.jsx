@@ -93,7 +93,7 @@ export default function JournalMobile({ copies, prices, onOpen, onBack }) {
         </div>
       </div>
 
-      <div className="tlm" data-help="journal.timeline">
+      <div className="tlm">
         {shown.length === 0 && <p className="py-16 text-center text-rift-500">{tx('Aucun ajout sur cette période')}</p>}
         {shown.map(d => {
           const ids = d.cards.map(c => c.cardId);

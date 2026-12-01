@@ -47,7 +47,7 @@ export default function ValueHeader({ data, prices, history, mv, mvOpen, onToggl
   return (
     <>
       <div className="kst">
-        <div className="kpi" data-help="value.total"
+        <div className="kpi"
           title={`${data.total.priced} ${tx('exemplaire(s) avec un prix')}${data.total.unpriced ? ` · ${data.total.unpriced} ${tx('sans prix')}` : ''}${data.total.estimated ? ` · ${tx('dont {estimated} au prix estimé (≈)', { estimated: data.total.estimated })}` : ''}`}>
           <small>{tx('Valeur')}</small><b>{euro(data.total.value)}</b>
         </div>
@@ -60,7 +60,7 @@ export default function ValueHeader({ data, prices, history, mv, mvOpen, onToggl
           <b className={gain == null ? '' : gain >= 0 ? 'up' : 'dn'}>{gain == null ? '—' : sgn0(gain)}</b>
         </div>
         <div className="kpi"><small>{tx('Prix du')}</small><b className="date">{priceDate}</b></div>
-        <button type="button" className="minichart" onClick={onChart} data-help="value.chart"
+        <button type="button" className="minichart" onClick={onChart}
           title={tx('Voir la grande courbe')} aria-label={tx('Évolution de la valeur — grande courbe')}>
           <MiniArea points={valueHistory(history)} height={52} />
         </button>

@@ -122,19 +122,19 @@ export default function ScanPage(props) {
             <div className="kpi"><small>{tx('Justes du 1er coup')}</small><b>{firstTry} %</b></div>
           </div>
         )}
-        <div className="seg" role="tablist" aria-label={tx('Mode de scan')} data-help="scan.modes">
+        <div className="seg" role="tablist" aria-label={tx('Mode de scan')}>
           <button role="tab" aria-selected={mode === 'webcam'} className={mode === 'webcam' ? 'on' : ''} onClick={() => switchMode('webcam')}><Camera className="w-4 h-4" /> {tx('Webcam')}</button>
           <button role="tab" aria-selected={mode === 'photos'} className={mode === 'photos' ? 'on' : ''} onClick={() => switchMode('photos')}><ImageIcon className="w-4 h-4" /> {tx('Photos')}</button>
           <button role="tab" aria-selected={mode === 'grid'} className={mode === 'grid' ? 'on' : ''} onClick={() => switchMode('grid')} title={tx('Grille : une page de classeur ou plusieurs cartes')}><LayoutGrid className="w-4 h-4" /> {tx('Grille')}</button>
         </div>
-        <span data-help="scan.lang"><LanguageToggle value={batchDefaults.language} onChange={(language) => onUpdateDefaults({ ...batchDefaults, language })} /></span>
-        <div className="flex items-center gap-2" data-help="scan.place" style={{ border: '1px solid #c8a84e33', padding: '0 6px 0 10px', height: 34, background: '#0a1220aa' }}>
+        <span><LanguageToggle value={batchDefaults.language} onChange={(language) => onUpdateDefaults({ ...batchDefaults, language })} /></span>
+        <div className="flex items-center gap-2" style={{ border: '1px solid #c8a84e33', padding: '0 6px 0 10px', height: 34, background: '#0a1220aa' }}>
           <span style={{ fontSize: 12, color: 'var(--r5)' }}>{tx('Ranger dans')}</span>
           <ThemedSelect value={batchDefaults.target || ''} options={placeOptions}
             onChange={(v) => onUpdateDefaults({ ...batchDefaults, target: v })}
             label={tx('Ranger les cartes scannées dans')} className="min-w-0" buttonClassName="text-sm font-bold text-gold-400" />
         </div>
-        <button data-help="scan.search" className="btn" onClick={() => { onClearScan(); setSearching(true); }} title={tx('Carte non reconnue ? La chercher par son nom')}>
+        <button className="btn" onClick={() => { onClearScan(); setSearching(true); }} title={tx('Carte non reconnue ? La chercher par son nom')}>
           <Search className="w-4 h-4" /> {tx('Chercher une carte')}
         </button>
       </header>
@@ -236,7 +236,7 @@ function PendingPanel({ pendingCards, checked, setChecked, onUpdate, onRemove, o
   const toggle = (i) => setChecked(prev => { const n = new Set(prev); if (n.has(i)) n.delete(i); else n.add(i); return n; });
   const nAdd = checked.size ? [...checked].reduce((s, i) => s + (pendingCards[i]?.quantity || 0), 0) : total;
   return (
-    <aside data-help="scan.pending" className="queue" style={{ width, flexShrink: 0 }}>
+    <aside className="queue" style={{ width, flexShrink: 0 }}>
       <div className="hd">
         <h3>{tx('À ajouter')} <span className="hexb">{pendingCards.length}</span>
           <small>{total} {tx('carte')}{total > 1 ? 's' : ''} · {tx('décoche celles à ne pas ajouter')}</small>

@@ -51,8 +51,6 @@ import { useLegends } from './components/matches/MatchesView.jsx';
 import GlobalSearch from './components/common/GlobalSearch.jsx';
 import Welcome from './components/common/Welcome.jsx';
 import NoCards from './components/common/NoCards.jsx';
-import HelpLayer, { HelpFab } from './components/common/HelpLayer.jsx';
-import { useHelpPage } from './lib/help.js';
 import { requestOpen, onRequest } from './lib/navRequest.js';
 import { tx } from './lib/i18n.js';
 
@@ -146,7 +144,6 @@ export default function App() {
   // « Trouver une carte » ends when you leave the scanner
   useEffect(() => { if (activeTab !== 'scan' && findMode) setFindMode(false); }, [activeTab, findMode, setFindMode]);
 
-  useHelpPage(isLoading || startupError ? null : activeTab); // help: the page's tour the first time
 
   // Écran d'ouverture « Le Seuil » téléphone (PLAN-mobile-univers.md § 2) : après le choix, on pose l'univers et sa page d'accueil
   const thresholdC = useMemo(() => ({
@@ -165,8 +162,6 @@ export default function App() {
     <SplashGate isLoading={false}>
     <AppShell>
       <WhatsNew />
-      <HelpLayer />
-      <HelpFab />
       <Welcome copies={collection.totalCopies} pending={pendingCards.length}
         onPair={() => { requestOpen({ kind: 'setting', id: 'sync' }); setActiveTab('more'); }} />
       <UniverseVolet />

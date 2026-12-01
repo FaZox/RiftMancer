@@ -59,7 +59,7 @@ const WishRow = React.memo(function WishRow({ row, index, prices, first, onOpen,
           <Stars p={row.priority} />
         </div>
       </div>
-      <div className="own" data-help={first ? 'wish.wanted' : undefined}>
+      <div className="own">
         <div className="stp">
           <button type="button" onClick={() => onWanted(row.cardId, Math.max(1, row.want - 1))} aria-label={tx('Un de moins')}>−</button>
           <span>{row.want}</span>
@@ -76,12 +76,12 @@ const WishRow = React.memo(function WishRow({ row, index, prices, first, onOpen,
           ? <span className={`chg ${row.ch7 > 0 ? 'up' : 'dn'}`}>{row.ch7 > 0 ? '▲' : '▼'} {Math.abs(row.ch7).toFixed(1).replace('.', ',')} % · 7 j</span>
           : <span className="chg">—</span>}
       </div>
-      <div data-help={first && !row.done ? 'wish.alert' : undefined}>
+      <div>
         {row.done
           ? <small style={{ color: 'var(--r5)' }}>—</small>
           : <WishGauge unit={row.unit} maxPrice={row.maxPrice} onChange={v => onMaxPrice(row.cardId, v)} name={name} />}
       </div>
-      <div className="ac" data-help={first ? 'wish.row' : undefined}>
+      <div className="ac">
         <button type="button" onClick={() => onForge(row.cardId)} title={tx('J’en ai obtenu une')} aria-label={tx('J’en ai obtenu une : {nom}', { nom: name })}>＋</button>
         <button type="button" className="w" onClick={() => onRemove(row)} title={tx('Retirer des souhaits')} aria-label={tx('Retirer {nom} des souhaits', { nom: name })}>♥</button>
       </div>

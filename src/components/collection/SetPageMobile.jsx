@@ -32,7 +32,6 @@ import { thumbSrc } from '../../lib/nativeAssets.js';
 
 import { motionOk } from '../../lib/motion.js';
 
-import { useHelpPage } from '../../lib/help.js';
 
 import { tx } from '../../lib/i18n.js';
 
@@ -48,7 +47,6 @@ const num = (c) => String(c.collectorNumber || '').replace(/\/.*/, '');
  * « ♥ Ajouter les manquantes aux souhaits » en bas.
  */
 export default function SetPageMobile({ code, scannedCards, ownedByCard, wishlist, prices, onOpen, onBack }) {
-  useHelpPage('set');
   const { ask } = useDialog();
   const catalog = useMemo(() => allCards(), []);
   const cards = useMemo(() => catalog.filter(c => c.set === code).sort(compareCollector), [catalog, code]);
@@ -125,7 +123,7 @@ export default function SetPageMobile({ code, scannedCards, ownedByCard, wishlis
       </div>
 
       {/* Ruban de complétion : toucher = aller à la carte, appui long = aperçu */}
-      <div className="ribm" data-help="set.ribbon">
+      <div className="ribm">
         <p>{tx('Ruban de complétion · touche pour aller à la carte')}</p>
         <div className="ribbon relative">
           {cards.map((c, i) => (
@@ -152,7 +150,7 @@ export default function SetPageMobile({ code, scannedCards, ownedByCard, wishlis
             <button key={v} type="button" className={seg === v ? 'on' : ''} aria-pressed={seg === v} onClick={() => setSeg(v)}>{l}<small>{n}</small></button>
           ))}
         </div>
-        <button type="button" className="fbt" onClick={() => setFiltersOpen(true)} aria-label={tx('Filtres')} data-help="cards.filtersheet">
+        <button type="button" className="fbt" onClick={() => setFiltersOpen(true)} aria-label={tx('Filtres')}>
           <svg viewBox="0 0 24 24" style={{ width: 14, height: 14, stroke: 'currentColor', fill: 'none', strokeWidth: 2 }} aria-hidden="true"><path d="M4 5h16l-6 8v6l-4-2v-4z" /></svg>
           {tx('Filtres')}
           {nFilters > 0 && <i>{nFilters}</i>}
@@ -160,7 +158,7 @@ export default function SetPageMobile({ code, scannedCards, ownedByCard, wishlis
       </div>
 
       {/* Grille de 3 colonnes */}
-      <div ref={gridRef} className="g3" data-help="set.grid">
+      <div ref={gridRef} className="g3">
         {shown.map(c => {
           const own = ownedByCard.get(c.id) || 0;
           return (

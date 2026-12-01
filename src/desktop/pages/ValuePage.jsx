@@ -122,13 +122,13 @@ function Vitrine({ scannedCards, wishItems, zoom }) {
           </button>
         </div>
         <div className="vscroll" ref={scrollRef}>
-          <div className="vgrid" data-help="value.tile">
+          <div className="vgrid">
             {shown.map(r => <ValueTile key={r.key} row={r} name={nameOf(r)} onOpen={open} />)}
             {limit < vv.rows.length && <div ref={sentinel} className="h-10 col-span-full" aria-hidden="true" />}
             {vv.rows.length === 0 && <div className="empty">{tx('Aucune carte ne correspond')}</div>}
           </div>
         </div>
-        <div className="foot" data-help="value.selection">
+        <div className="foot">
           <span className="hexn">{sel.copies.toLocaleString(locale())}</span>
           <p>{tx('Valeur de la sélection')}<b>{euro(sel.value)}</b></p>
           <p>{tx('Part de la collection')}<b>{Math.round(sel.share * 100)} %</b></p>

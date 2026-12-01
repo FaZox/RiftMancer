@@ -43,8 +43,6 @@ import CollectionPage from './pages/CollectionPage.jsx';
 import GlobalSearch from '../components/common/GlobalSearch.jsx';
 import Welcome from '../components/common/Welcome.jsx';
 import NoCards from '../components/common/NoCards.jsx';
-import HelpLayer from '../components/common/HelpLayer.jsx';
-import { useHelpPage } from '../lib/help.js';
 import ShortcutsDialog from '../components/common/ShortcutsDialog.jsx';
 import { keyToAction, isTyping } from '../lib/shortcuts.js';
 import { onRequest, requestOpen } from '../lib/navRequest.js';
@@ -158,7 +156,6 @@ export default function DesktopApp() {
     setPage(readLastTab(u) || (u === 'jeux' ? 'qg' : 'collection'));
   }, [c, setPage]);
 
-  useHelpPage(c.isLoading || c.startupError ? null : page); // help: the page's tour the first time
 
   if (c.isLoading) return <SplashGate isLoading pc progress={c.loadProgress} stage={c.loadStage} />;
   if (c.startupError) return <SplashGate isLoading={false} pc><StartupError error={c.startupError} onContinue={c.continueWithoutScanner} /></SplashGate>;
@@ -296,7 +293,6 @@ export default function DesktopApp() {
       <ThresholdGate c={c} mobile={false} onNavigate={goThreshold} />
       <WhatsNew />
       <Welcome copies={c.collection.totalCopies} pending={c.pendingCards.length} />
-      <HelpLayer />
       <GlobalSearch open={!!searchMode} mode={searchMode || 'search'} onOpen={setSearchMode} onClose={() => setSearchMode(null)}
         scannedCards={c.scannedCards} wishlist={c.wishlist} org={c.org} collection={c.collection} onAddCopy={c.handleAddCopy}
         language={c.batchDefaults.language} notify={c.showNotification}

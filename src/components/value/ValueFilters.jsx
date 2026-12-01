@@ -18,7 +18,7 @@ import { tx } from '../../lib/i18n.js';
 export default function ValueFilters({ view, setView, setQuery, counts, sets }) {
   const toggleList = (key, v) => setView({ [key]: view[key].includes(v) ? view[key].filter(x => x !== v) : [...view[key], v] });
   return (
-    <aside className="fpan" aria-label={tx('Filtres')} data-help="value.filters">
+    <aside className="fpan" aria-label={tx('Filtres')}>
       <div className="qbar">
         <Search aria-hidden="true" />
         <span className="sr-only">{tx('Chercher une carte')}</span>

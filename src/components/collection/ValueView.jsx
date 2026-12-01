@@ -108,7 +108,7 @@ export function ValueView({ scannedCards, onOpen, wishItems = [] }) {
           <span className={`ch ${week ? (week.diff >= 0 ? 'up' : 'dn') : ''}`}>
             {week ? `${sgn0(week.diff)} · ${pct(week.pct)} ${tx('sur 7 j')}` : '—'}
           </span>
-          <button type="button" className="minichart" onClick={() => setChartOpen(true)} data-help="value.chart"
+          <button type="button" className="minichart" onClick={() => setChartOpen(true)}
             aria-label={tx('Évolution de la valeur — grande courbe')} title={tx('Voir la grande courbe')}>
             <MiniArea points={pts} height={56} />
           </button>
@@ -125,7 +125,7 @@ export function ValueView({ scannedCards, onOpen, wishItems = [] }) {
               ▲▼ {tx('Mouvements')} <small>{mvCount}</small>
             </button>
           )}
-          <button type="button" className="fbt" onClick={() => setSheetOpen(true)} data-help="value.filters"
+          <button type="button" className="fbt" onClick={() => setSheetOpen(true)}
             aria-label={nf ? `${tx('Filtres')}, ${nf}` : tx('Filtres')}>
             <svg viewBox="0 0 24 24" style={{ width: 14, height: 14, stroke: 'currentColor', fill: 'none', strokeWidth: 2 }} aria-hidden="true"><path d="M4 5h16l-6 8v6l-4-2v-4z" /></svg>
             {tx('Filtres')}
@@ -144,7 +144,7 @@ export function ValueView({ scannedCards, onOpen, wishItems = [] }) {
             {VALUE_SORTS.map(s => <option key={s.id} value={s.id}>{tx('Tri :')} {s.label}</option>)}
           </select>
         </div>
-        <div className="g2" data-help="value.tile">
+        <div className="g2">
           {shown.map(r => <ValueTile key={r.key} row={r} compact name={nameOf(r)} onOpen={openList} />)}
           {vv.rows.length === 0 && <p className="col-span-full py-10 text-center text-rift-500">{tx('Aucune carte ne correspond')}</p>}
         </div>
@@ -154,7 +154,7 @@ export function ValueView({ scannedCards, onOpen, wishItems = [] }) {
           </button>
         )}
       </div>
-      <div className="selbar" data-help="value.selection">
+      <div className="selbar">
         <span className="hexn">{sel.copies.toLocaleString(locale())}</span>
         <p>{tx('Valeur de la sélection')}<b>{eur0(sel.value)}</b></p>
         <span className="grow" />

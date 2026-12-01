@@ -161,7 +161,7 @@ export default function WishlistLedger({ ownedByCard, wishlist, zoom, setPage })
         )}
         <div className="scroll" ref={scrollRef} onKeyDown={onListKey} aria-label={tx('Souhaits')}>
           {allRows.length === 0 ? (
-            <div className="empty" data-help="wish.empty">
+            <div className="empty">
               <span className="hexh" aria-hidden="true">♥</span>
               <h3>{tx('Ta liste de souhaits est vide')}</h3>
               <p>{tx('Ouvre une carte (Cartes, Collection) et touche ♥ pour l’ajouter.')}</p>
@@ -194,7 +194,7 @@ export default function WishlistLedger({ ownedByCard, wishlist, zoom, setPage })
           )}
         </div>
         {allRows.length > 0 && (
-          <div className="basket" data-help="wish.summary">
+          <div className="basket">
             <span className="bk">{basket.count}</span>
             <p>{tx('À acheter dans cette sélection')}<b>{euro(basket.total)}</b></p>
             <div className="thumbs" aria-hidden="true">
@@ -206,7 +206,7 @@ export default function WishlistLedger({ ownedByCard, wishlist, zoom, setPage })
             <button type="button" className="btn" onClick={copyList} disabled={!basket.count}>
               {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />} {copied ? tx('Liste copiée') : tx('Copier la liste')}
             </button>
-            <button type="button" className="btn p" onClick={sendCardmarket} disabled={!basket.count} data-help="wish.cardmarket">
+            <button type="button" className="btn p" onClick={sendCardmarket} disabled={!basket.count}>
               <ExternalLink aria-hidden="true" /> {tx('Envoyer vers Cardmarket')}
             </button>
           </div>

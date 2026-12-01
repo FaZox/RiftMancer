@@ -17,7 +17,7 @@ import { legendName } from '../../../components/matches/MatchesView.jsx';
 export default function CerclePage({ org, scannedCards, wishlist, showNotification }) {
   const c = useCercle(org, scannedCards, wishlist);
   return (
-    <div className="jp jp-cercle" data-help="jeux.cercle">
+    <div className="jp jp-cercle">
       <Head>
         <h2 className="jp-h" style={{ fontSize: 18 }}>{tx('LE CERCLE')} <span>· {tx('{n} joueurs', { n: c.players.length })}</span></h2>
         <Grow />

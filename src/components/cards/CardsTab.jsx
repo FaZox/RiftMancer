@@ -60,13 +60,13 @@ export default function CardsTab({ scannedCards, wishlist, org, onAddCopy, onAdd
         </label>
 
         <div className="crow">
-          <button type="button" className="fbt" onClick={() => setSheet('filters')} data-help="cards.filtersheet"
+          <button type="button" className="fbt" onClick={() => setSheet('filters')}
             aria-label={nFilters ? tp(nFilters, 'Filtres, {n} actif', 'Filtres, {n} actifs', { n: nFilters }) : tx('Filtres')}>
             <svg viewBox="0 0 24 24" style={{ width: 14, height: 14, stroke: 'currentColor', fill: 'none', strokeWidth: 2 }} aria-hidden="true"><path d="M4 5h16l-6 8v6l-4-2v-4z" /></svg>
             {tx('Filtres')}
             {nFilters > 0 && <i>{nFilters}</i>}
           </button>
-          <button type="button" className={`tk ${b.view.grouped ? 'on' : ''}`} aria-pressed={b.view.grouped} data-help="cards.grouped"
+          <button type="button" className={`tk ${b.view.grouped ? 'on' : ''}`} aria-pressed={b.view.grouped}
             onClick={() => b.setView({ grouped: !b.view.grouped })}>
             <Layers style={{ width: 13, height: 13 }} aria-hidden="true" /> {tx('Regrouper les impressions')}
             {b.view.grouped ? <Check style={{ width: 13, height: 13 }} aria-hidden="true" /> : null}

@@ -44,7 +44,7 @@ export default function AddCopiesPanel({ cardData, defaultLanguage = 'English', 
   // condition chips, place select, and a sticky footer (Annuler + big gold « Ajouter »).
   if (!usePcInterface) {
     return (
-      <section aria-label={tx('Ajouter à ma collection')} data-help="card.forge">
+      <section aria-label={tx('Ajouter à ma collection')}>
         <div className="text-[12.5px] text-rift-400 -mt-1 mb-1 truncate">{displayName(cardData)} · {cardData.code?.split('/')[0]}</div>
         <h6>{tx('Langue')}</h6>
         <div className="lngm" role="group" aria-label={tx('Langue')}>
@@ -91,7 +91,7 @@ export default function AddCopiesPanel({ cardData, defaultLanguage = 'English', 
   }
 
   return (
-    <section aria-label={tx('Ajouter à ma collection')} data-help="card.forge" className="rf-dossier">
+    <section aria-label={tx('Ajouter à ma collection')} className="rf-dossier">
       <div className="flex items-baseline gap-3 mb-3">
         <h3 className="font-display text-[20px] font-bold text-gold-400">＋ {tx('Ajouter à ma collection')}</h3>
         <span className="ml-auto text-[13px] text-rift-400 truncate">{displayName(cardData)} · {cardData.code?.split('/')[0]}</span>

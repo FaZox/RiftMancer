@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Search } from 'lucide-react';
+import { Search, ArrowLeft } from 'lucide-react';
 import { usePrefs } from '../../lib/uiPrefs.js';
 import { useBackHandler } from '../../lib/backButton.js';
 import { SECTIONS, DEV_SECTION, SectionContent, useSectionStatus, useSectionTone } from './settingsSections.jsx';
@@ -26,8 +26,8 @@ export default function SettingsTab({ batchDefaults, onUpdateDefaults, hideTitle
     return (
       <div className="flex-1 min-h-0 flex flex-col">
         <div className="mh flex-shrink-0">
-          <button type="button" className="bk" onClick={() => setOpen(null)} aria-label={tx('Retour aux réglages')}>‹</button>
-          <h2 style={{ fontSize: 18 }}>{tx('Réglages')}</h2>
+          <button type="button" className="bk" onClick={() => setOpen(null)} aria-label={tx('Retour aux réglages')}><ArrowLeft className="w-5 h-5" /></button>
+          <h2 className="h-title" style={{ fontSize: 20 }}>{tx('Réglages')}</h2>
         </div>
         <div className="flex-1 min-h-0 overflow-y-auto">
           <div className="sechead">
@@ -48,8 +48,8 @@ export default function SettingsTab({ batchDefaults, onUpdateDefaults, hideTitle
     <div className="flex-1 min-h-0 flex flex-col">
       {!hideTitle && (
         <div className="mh flex-shrink-0">
-          {onClose && <button type="button" className="bk" onClick={onClose} aria-label={tx('Retour')}>‹</button>}
-          <h2>{tx('Réglages')}</h2>
+          {onClose && <button type="button" className="bk" onClick={onClose} aria-label={tx('Retour')}><ArrowLeft className="w-5 h-5" /></button>}
+          <h2 className="h-title" style={{ fontSize: 20 }}>{tx('Réglages')}</h2>
         </div>
       )}
       <div className="flex-1 min-h-0 overflow-y-auto">
@@ -62,7 +62,7 @@ export default function SettingsTab({ batchDefaults, onUpdateDefaults, hideTitle
             onKeyDown={(e) => { if (e.key === 'Enter') { const hit = filterSections(sections, status, q)[0]; if (hit) setOpen(hit.id); } }}
             className="flex-1 min-w-0 bg-transparent outline-none text-[14px] text-rift-100 placeholder:text-rift-500" />
         </div>
-        <nav aria-label={tx('Sections des réglages')} className="hexg" data-help="settings.grid">
+        <nav aria-label={tx('Sections des réglages')} className="hexg">
           <SettingsGrid sections={sections} status={status} tone={tone} open={null} onOpen={setOpen} query={q} />
         </nav>
         <p className="setnote">

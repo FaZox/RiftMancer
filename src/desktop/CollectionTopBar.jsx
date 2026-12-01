@@ -1,7 +1,6 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
-import { Search, HelpCircle, Settings, ScanLine } from 'lucide-react';
+import { Search, Settings, ScanLine } from 'lucide-react';
 
-import { requestHelp } from '../lib/help.js';
 import { tx } from '../lib/i18n.js';
 
 /**
@@ -54,7 +53,6 @@ export default function CollectionTopBar({ page, onChange, counts = {}, onSearch
         {gem != null && <i className="ctop-gem" style={{ left: gem }} aria-hidden="true" />}
       </nav>
       <div className="ctop-right">
-        <button type="button" className="ctop-ic" onClick={() => requestHelp('mode')} title={tx('Aide sur cet écran')} aria-label={tx('Aide sur cet écran')}><HelpCircle /></button>
         <button type="button" className={`ctop-ic${page === 'settings' ? ' on' : ''}`} onClick={() => onSettings?.()} title={tx('Réglages')} aria-label={tx('Réglages')}><Settings /></button>
         {onSearch && (
           <button type="button" className="ctop-srch" onClick={onSearch}>
@@ -65,7 +63,7 @@ export default function CollectionTopBar({ page, onChange, counts = {}, onSearch
           <ScanLine />{counts.scan > 0 && <i className="ctop-scnt">{counts.scan}</i>}
         </button>
         {onJeux && (
-          <button type="button" onClick={onJeux} className="jeux-btn ctop-jeux" data-help="universe.switch" title={tx('Passer à l’univers Jeux (Ctrl J)')}>
+          <button type="button" onClick={onJeux} className="jeux-btn ctop-jeux" title={tx('Passer à l’univers Jeux (Ctrl J)')}>
             <span>{tx('JEUX')}</span>
           </button>
         )}

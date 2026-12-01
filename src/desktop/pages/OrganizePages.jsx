@@ -115,7 +115,7 @@ export function BoxesPage({ c }) {
         <span className="flex-1" />
         <button type="button" className="btn-primary h-9 px-4 text-sm" onClick={() => setBoxForm({})}>＋ {tx('Nouvelle boîte')}</button>
       </header>
-      <div className="shelfp flex-1 min-h-0 overflow-y-auto" data-help="boxes.shelf">
+      <div className="shelfp flex-1 min-h-0 overflow-y-auto">
         <div className="shelfwall">
           {summary.items.map(it => (
             <ShelfItem key={it.box.id} item={it} open={openId === it.box.id}
@@ -155,7 +155,7 @@ export function BoxesPage({ c }) {
                 </>
               )}
               {!open && (
-                <button type="button" className="btn" data-help="boxes.store" onClick={() => setStoreOpen(true)}>＋ {tx('Ranger des cartes ici')}</button>
+                <button type="button" className="btn" onClick={() => setStoreOpen(true)}>＋ {tx('Ranger des cartes ici')}</button>
               )}
             </div>
             <p className="hint">{tx('Tu peux aussi ranger depuis le zoom d’une carte (Ma collection → emplacement) ou avec « Ranger dans » au Scanner.')}</p>

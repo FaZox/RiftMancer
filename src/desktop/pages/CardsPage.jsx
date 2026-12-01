@@ -69,11 +69,11 @@ export default function CardsPage({ scannedCards, wishlist, org, onAddCopy, onAd
           <ThemedSelect value={b.view.sort} onChange={(v) => b.setView({ sort: v })} label={tx('Trier')} className="w-[190px]"
             buttonClassName="h-9 px-3 bg-rift-800 border border-rift-600 hover:border-gold-500/50 text-rift-300 text-xs font-semibold"
             options={CARD_SORTS.map(s => ({ value: s.value, label: s.label }))} />
-          <label className="flex items-center gap-2 text-[12px] text-rift-400" data-help="cards.size">
+          <label className="flex items-center gap-2 text-[12px] text-rift-400">
             {tx('Taille')}
             <input type="range" min={MIN_TILE} max={MAX_TILE} step={10} value={tile} onChange={e => b.setView({ tile: Number(e.target.value) })} className="w-[110px] accent-[#c8aa6e]" aria-label={tx('Taille')} />
           </label>
-          <div className="relative" data-help="cards.actions">
+          <div className="relative">
             <button type="button" className="chip !h-9 !w-9 !px-0" aria-haspopup="menu" aria-expanded={menu} aria-label={tx('Plus d’actions')} title={tx('Plus d’actions')} onClick={() => setMenu(m => !m)}>
               <MoreHorizontal className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -90,7 +90,7 @@ export default function CardsPage({ scannedCards, wishlist, org, onAddCopy, onAd
           </div>
         </div>
 
-        <section ref={scrollRef} aria-label={tx('Résultats')} className="flex-1 min-h-0 overflow-y-auto px-6 pt-5 pb-12" data-help="cards.grid">
+        <section ref={scrollRef} aria-label={tx('Résultats')} className="flex-1 min-h-0 overflow-y-auto px-6 pt-5 pb-12">
           {b.items.length === 0 ? (
             <div className="py-24 text-center space-y-3">
               <p className="font-display text-xl text-gold-400">{tx('Aucune carte ne correspond')}</p>

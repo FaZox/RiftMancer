@@ -11,7 +11,7 @@ import useReliquary from '../../../components/collection/useReliquary.jsx';
 export default function CodexPage({ org, scannedCards, wishlist, onAddCopy, onAddCopies, onRemoveCopy, onUpdateCard, defaultLanguage }) {
   const zoom = useReliquary({ stacks: scannedCards, wishlist, onAddCopy, onAddCopies, onRemoveCopy, onUpdateCard, org, defaultLanguage });
   return (
-    <div className="jp jp-codex" data-help="jeux.codex">
+    <div className="jp jp-codex">
       <CodexBody onOpenCard={(id) => zoom.open(id)} />
       {zoom.element}
     </div>

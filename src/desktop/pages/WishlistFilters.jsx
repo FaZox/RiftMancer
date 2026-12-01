@@ -14,7 +14,7 @@ const DOMS = Object.keys(DOMAIN_COLORS).filter(d => d !== 'colorless');
 /** Panel block: small-caps title + « effacer » link when the block is active. */
 function Block({ title, active, onClear, help, children }) {
   return (
-    <section data-help={help}>
+    <section>
       <h6>{title}{active ? <button type="button" onClick={onClear}>{tx('effacer')}</button> : null}</h6>
       {children}
     </section>
@@ -26,7 +26,7 @@ export default function WishlistFilters({ rows, view, setView, searchRef }) {
   const sets = wishSets(rows);
   const toggle = (key, v) => setView(old => ({ [key]: old[key].includes(v) ? old[key].filter(x => x !== v) : [...old[key], v] }));
   return (
-    <aside className="fpan" aria-label={tx('Filtres')} data-help="wish.filters">
+    <aside className="fpan" aria-label={tx('Filtres')}>
       <div className="qbar">
         <Search aria-hidden="true" />
         <input ref={searchRef} type="text" value={view.query} spellCheck={false}
@@ -34,7 +34,7 @@ export default function WishlistFilters({ rows, view, setView, searchRef }) {
           placeholder={tx('Chercher un souhait…')} aria-label={tx('Chercher un souhait…')} />
       </div>
 
-      <Block title={tx('Statut')} help="wish.status">
+      <Block title={tx('Statut')}>
         <div className="stat3">
           {WISH_STATUSES.map(s => (
             <button key={s.id} type="button" className={view.status === s.id ? 'on' : ''} style={{ '--k': s.color }}
@@ -74,7 +74,7 @@ export default function WishlistFilters({ rows, view, setView, searchRef }) {
         </div>
       </Block>
 
-      <Block title={tx('Priorité')} help="wish.priority">
+      <Block title={tx('Priorité')}>
         <div className="prio3">
           {[1, 2, 3].map(p => (
             <button key={p} type="button" className={view.priority === p ? 'on' : ''} aria-pressed={view.priority === p}

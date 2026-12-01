@@ -90,7 +90,7 @@ export default function WishPane({ cardData, wish, owned, unit, onWanted, onMaxP
 
   if (mobile) {
     return (
-      <div className="wishpane" data-help="card.wishtab">
+      <div className="wishpane">
         <div className="wfr">
           <label>{tx('Je veux')}</label>
           <div className="qtym">
@@ -125,7 +125,7 @@ export default function WishPane({ cardData, wish, owned, unit, onWanted, onMaxP
   }
 
   return (
-    <div className="wishpane" data-help="card.wishtab">
+    <div className="wishpane">
       <h3>♥ {tx('Dans tes souhaits')} <small>{tx('ajoutée il y a {n} j', { n: days })}</small></h3>
       <div className="frow">
         <label>{tx('Je veux')}</label>

@@ -96,7 +96,7 @@ export default function ArenaQG({ org, onLaunch, onPdf, onCreateDeck, onRecordMa
     <div className="flex-1 min-h-0 overflow-hidden">
       <div className={cols ? 'a-main cols' : 'a-main'}>
         {/* Héros : deck du moment */}
-        <section className="a-hero" data-help="qg.hero" style={{ '--art': artOf(deck.legendId) }}>
+        <section className="a-hero" style={{ '--art': artOf(deck.legendId) }}>
           <div className="a-hero-in">
             <span className="a-tag"><span className="a-unskew">{tx('DECK DU MOMENT')}</span></span>
             <h1>{deck.name}</h1>
@@ -111,7 +111,7 @@ export default function ArenaQG({ org, onLaunch, onPdf, onCreateDeck, onRecordMa
             <div className="a-cta">
               <button type="button" className="a-btn" onClick={() => onLaunch(deck)}>▶ {tx('LANCER UNE PARTIE')}</button>
               <button type="button" className="a-btn ghost" onClick={() => onPdf(deck)}>{tx('FEUILLE PDF')}</button>
-              <button type="button" className={`a-btn ghost a-pin${pin === deck.id ? ' on' : ''}`} data-help="qg.pin" aria-pressed={pin === deck.id}
+              <button type="button" className={`a-btn ghost a-pin${pin === deck.id ? ' on' : ''}`} aria-pressed={pin === deck.id}
                 onClick={() => { const next = pin === deck.id ? null : deck.id; writePinnedDeck(next); setPin(next); }}>
                 {pin === deck.id ? `✓ ${tx('AFFICHÉ À L’OUVERTURE')}` : `📌 ${tx('AFFICHER À L’OUVERTURE')}`}
               </button>
@@ -120,7 +120,7 @@ export default function ArenaQG({ org, onLaunch, onPdf, onCreateDeck, onRecordMa
         </section>
 
         {/* Prochain match */}
-        <section className="a-vs" data-help="qg.next">
+        <section className="a-vs">
           <span className="a-tag pink"><span className="a-unskew">{tx('PROCHAIN MATCH')}</span></span>
           {clock ? (
             <>
@@ -150,7 +150,7 @@ export default function ArenaQG({ org, onLaunch, onPdf, onCreateDeck, onRecordMa
         </section>
 
         {/* Mes Légendes : top 5 jouées, taux de victoire en barres inclinées */}
-        <section className="a-card" data-help="qg.legends">
+        <section className="a-card">
           <h3>{tx('MES LÉGENDES')} <span>{tx('TOP 5')}</span></h3>
           {legends.length === 0 && <p className="a-where">{tx('Aucun match enregistré pour l’instant.')}</p>}
           {legends.map((r, k) => (
@@ -165,7 +165,7 @@ export default function ArenaQG({ org, onLaunch, onPdf, onCreateDeck, onRecordMa
         </section>
 
         {/* Matchups : Légendes adverses les plus rencontrées, avec le bilan */}
-        <section className="a-card" data-help="qg.matchups">
+        <section className="a-card">
           <h3>{tx('MATCHUPS')} <span>{tx('TOP 5')}</span></h3>
           {matchups.length === 0 && <p className="a-where">{tx('Aucun duel enregistré pour l’instant.')}</p>}
           {matchups.map((r, k) => (
@@ -180,7 +180,7 @@ export default function ArenaQG({ org, onLaunch, onPdf, onCreateDeck, onRecordMa
         </section>
 
         {/* Forme : 10 dernières parties en barres inclinées */}
-        <section className="a-card" data-help="qg.form">
+        <section className="a-card">
           <h3>{tx('FORME')} <span>{tx('10 DERNIERS')}</span></h3>
           {last.length === 0 ? (
             <p className="a-where">{tx('Aucune partie pour l’instant.')}</p>

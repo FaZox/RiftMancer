@@ -22,7 +22,7 @@ export default function TournoisPage({ org, showNotification }) {
   const tabs = [['org', tx('Organiser')], ['salle', tx('Salle')], ['mine', tx('Mes tournois')], ['prep', tx('Préparer')]];
 
   return (
-    <div className="jp jp-tour" data-help="jeux.tournois">
+    <div className="jp jp-tour">
       <TourHead tabs={tabs} value={tab} onChange={setTab} t={tv.t} />
       {tab === 'org' && (
         tv.t ? (

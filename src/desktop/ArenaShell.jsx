@@ -40,7 +40,7 @@ export default function ArenaShell({ page, onChange, onSearch, onCollection, liv
             <kbd>{tx('Ctrl K')}</kbd>
           </button>
         )}
-        <button type="button" className="a-swap" onClick={onCollection} data-help="universe.switch" title={tx('Retour à l’univers Collection (Ctrl J)')}>
+        <button type="button" className="a-swap" onClick={onCollection} title={tx('Retour à l’univers Collection (Ctrl J)')}>
           {tx('COLLECTION')}
         </button>
       </header>

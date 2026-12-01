@@ -13,7 +13,6 @@ import { rarityIcon, domainIcon } from '../../lib/symbols.js';
 import { DOMAIN_COLORS, rarityLabel, domainLabel } from '../../data/sampleCards.js';
 import { thumbSrc } from '../../lib/nativeAssets.js';
 import { motionOk } from '../../lib/motion.js';
-import { useHelpPage } from '../../lib/help.js';
 import { tx } from '../../lib/i18n.js';
 
 const RARITIES = ['common', 'uncommon', 'rare', 'epic', 'showcase'];
@@ -33,7 +32,6 @@ function Bar({ icon, label, value, total, color = '#e8c973' }) {
 
 /** Set page « Atlas »: booster, milestone, bars, completion ribbon, filters and the grid with empty cells for what is missing. */
 export default function CollectionSetPage({ code, scannedCards, ownedByCard, wishlist, prices, onOpen, onBack }) {
-  useHelpPage('set');
   const { ask } = useDialog();
   const catalog = useMemo(() => allCards(), []);
   const cards = useMemo(() => catalog.filter(c => c.set === code).sort(compareCollector), [catalog, code]);
@@ -122,7 +120,7 @@ export default function CollectionSetPage({ code, scannedCards, ownedByCard, wis
       </header>
 
       {/* Completion ribbon */}
-      <div className="relative px-8" data-help="set.ribbon">
+      <div className="relative px-8">
         <div role="list" aria-label={tx('Ruban de complétion')} className="relative h-7 flex bg-rift-800/60" onMouseLeave={() => setTip(null)}>
           {cards.map((c, i) => {
             const has = ownedByCard.has(c.id);
@@ -174,7 +172,7 @@ export default function CollectionSetPage({ code, scannedCards, ownedByCard, wis
       </div>
 
       {/* Grid */}
-      <div ref={gridRef} className="px-8 pt-5 grid gap-x-4 gap-y-5 justify-start" style={{ gridTemplateColumns: 'repeat(auto-fill, 124px)' }} data-help="set.grid">
+      <div ref={gridRef} className="px-8 pt-5 grid gap-x-4 gap-y-5 justify-start" style={{ gridTemplateColumns: 'repeat(auto-fill, 124px)' }}>
         {shown.map(c => {
           const own = ownedByCard.get(c.id) || 0;
           return (

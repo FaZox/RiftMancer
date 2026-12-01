@@ -17,7 +17,7 @@ export default function ReliquaryRulings({ cardData }) {
   const fr = showFr && !!frEntry;
   const license = m.rulings.license || 'CC BY-SA 4.0';
   return (
-    <div data-help="card.rulings">
+    <div>
       <div className="flex justify-between items-center mb-3.5 text-[11.5px] text-rift-500">
         <span>{fr
           ? (frEntry.rulings.every(r => r.curated) ? tx('Traduction française communautaire') : tx('Traduction automatique · terminologie officielle Riftbound'))

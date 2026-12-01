@@ -111,7 +111,7 @@ export default function CollectionTreasure({ scannedCards, ownedByCard, copies, 
   return (
     <div className="flex-1 min-h-0 overflow-y-auto pb-16">
       {/* Hero */}
-      <div className="rf-hero relative grid grid-cols-[205px_minmax(0,1fr)_360px] gap-10 pt-[34px] pr-[34px] pb-[30px] pl-10 min-h-[420px] items-center border-b border-gold-500/15" data-help="collection.hero">
+      <div className="rf-hero relative grid grid-cols-[205px_minmax(0,1fr)_360px] gap-10 pt-[34px] pr-[34px] pb-[30px] pl-10 min-h-[420px] items-center border-b border-gold-500/15">
         <div className="absolute inset-0 pointer-events-none" aria-hidden="true" style={{ background: 'radial-gradient(420px 300px at 22% 55%, #e8c97333, transparent 70%), radial-gradient(600px 260px at 80% 0, #3a8fd922, transparent 70%)' }} />
         <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
           {DUST.map((d, i) => <i key={i} className="rf-dust absolute rounded-full bg-gold-400" style={{ left: `${d.left}%`, top: `${d.top}%`, width: 3, height: 3, animationDuration: `${d.dur}s`, animationDelay: `${d.delay}s` }} />)}
@@ -131,7 +131,7 @@ export default function CollectionTreasure({ scannedCards, ownedByCard, copies, 
             <Medallion value={`${Math.round(summary.pct * 100)}%`} label={tx('Complète')} />
           </div>
         </div>
-        <div className="relative z-[1] min-w-0 self-stretch flex flex-col justify-between gap-[14px]" data-help="collection.portals">
+        <div className="relative z-[1] min-w-0 self-stretch flex flex-col justify-between gap-[14px]">
           <button type="button" onClick={onSearch} className="rf-glass-in w-full h-10 flex items-center gap-2.5 px-3.5 border border-gold-500/35 bg-[#0a1220cc] text-left text-[14px] text-rift-500 hover:border-gold-400 hex-cut-sm">
             <svg viewBox="0 0 24 24" className="w-4 h-4 flex-shrink-0" fill="none" stroke="#e8c973" strokeWidth="1.8" aria-hidden="true"><path d="M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z" /></svg>
             <span className="flex-1">{tx('Chercher dans ma collection…')}</span><kbd className="font-mono text-[11px] border border-rift-600 px-[5px] py-px">{tx('Ctrl K')}</kbd>
@@ -174,7 +174,7 @@ export default function CollectionTreasure({ scannedCards, ownedByCard, copies, 
 
       {/* Shelves */}
       {recentIds.length > 0 && (
-        <Shelf title={tx('Derniers ajouts')} meta={tx('{n} cette semaine', { n: summary.addedWeek })} helpId="collection.shelves" onSeeAll={onOpenJournal}
+        <Shelf title={tx('Derniers ajouts')} meta={tx('{n} cette semaine', { n: summary.addedWeek })} onSeeAll={onOpenJournal}
           lead={<span className="w-[60px] h-[60px] grid place-items-center text-[20px] text-state-ok flex-shrink-0" aria-hidden="true">✦</span>}>
           {recentIds.map(id => <CardTile key={id} card={byId.get(id)} name={displayName(byId.get(id))} width={118} {...tileProps(recentIds)} />)}
         </Shelf>

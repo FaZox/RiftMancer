@@ -35,7 +35,7 @@ export default function RulingsList({ cardData }) {
   if (!entry) return null;
   const license = m.rulings.license || 'CC BY-SA 4.0';
   return (
-    <section className="space-y-1.5" aria-label={tx('Rulings')} data-help="card.rulings">
+    <section className="space-y-1.5" aria-label={tx('Rulings')}>
       <h3 className="text-[13px] font-semibold uppercase tracking-wider text-rift-400 flex items-center gap-2">
         {tx('Rulings')} · {entry.rulings.length}
         {frEntry && (

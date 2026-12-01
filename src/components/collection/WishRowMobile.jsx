@@ -32,7 +32,7 @@ const WishRowMobile = React.memo(function WishRowMobile({ row, prices, open, swi
       <div className="acts">
         <button type="button" className="g" tabIndex={open ? 0 : -1} onClick={() => onGot(row)}
           aria-label={tx('J’en ai obtenu une : {nom}', { nom: name })}>＋<small>{tx('Obtenue')}</small></button>
-        <button type="button" className="w" tabIndex={open ? 0 : -1} onClick={() => onRemove(row)} data-help={first ? 'wish.row' : undefined}
+        <button type="button" className="w" tabIndex={open ? 0 : -1} onClick={() => onRemove(row)}
           aria-label={tx('Retirer {nom} des souhaits', { nom: name })}>♥<small>{tx('Retirer')}</small></button>
       </div>
       <button type="button" className={`lrm${row.done ? ' done' : ''}${row.hit ? ' hit' : ''}`} {...swipe.rowProps(row.cardId)}
@@ -62,7 +62,7 @@ const WishRowMobile = React.memo(function WishRowMobile({ row, prices, open, swi
             </span>
           </span>
           {!row.done && (
-            <span data-help={first ? 'wish.alert' : undefined} style={{ display: 'block' }}>
+            <span style={{ display: 'block' }}>
               <WishGauge unit={row.unit} maxPrice={row.maxPrice} compact showInput name={name} onChange={() => {}} />
             </span>
           )}

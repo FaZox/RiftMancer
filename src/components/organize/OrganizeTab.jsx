@@ -28,7 +28,7 @@ import { usePrices, unitPrice, euro } from '../../lib/prices.js';
 import { takeRequest, onRequest } from '../../lib/navRequest.js';
 import { offerUndo } from '../../lib/undo.js';
 import { useDialog } from '../common/Dialog.jsx';
-import { tx, locale } from '../../lib/i18n.js';
+import { tx, tp, locale } from '../../lib/i18n.js';
 
 const VIEWS = [
   { id: 'decks', label: tx('Decks'), icon: Swords },
@@ -141,7 +141,7 @@ function DecksView({ org, copies, ownedByCard, collection, wishlist, onOpen, onD
     <div className="flex-1 overflow-y-auto pb-20 lg:pb-8">
       <div className="px-4 pt-3 pb-4 space-y-3 lg:px-8 lg:max-w-[1800px]">
         <div className="flex gap-2">
-          <button data-help="decks.new" onClick={create} className="btn-primary flex-1 lg:flex-none lg:px-6 text-sm py-2.5 rounded-xl"><Plus className="w-4 h-4" /> {tx('Nouveau deck')}</button>
+          <button onClick={create} className="btn-primary flex-1 lg:flex-none lg:px-6 text-sm py-2.5 rounded-xl"><Plus className="w-4 h-4" /> {tx('Nouveau deck')}</button>
           <button onClick={() => setImporting(true)} className="btn-secondary text-sm py-2.5 px-4 rounded-xl"><FileInput className="w-4 h-4" /> {tx('Importer')}</button>
         </div>
         {importing && (
@@ -312,7 +312,7 @@ function BoxesView({ org, copies, collection, onOpen }) {
             {contentTiles.length === 0 && <p className="col-span-full py-10 text-center text-rift-500">{tx('Rangement vide.')}</p>}
           </div>
         </div>
-        <button type="button" className="bigcta flex-shrink-0" data-help="boxes.store" onClick={() => setStoreOpen(true)}>＋ {tx('Ranger des cartes ici')}</button>
+        <button type="button" className="bigcta flex-shrink-0" onClick={() => setStoreOpen(true)}>＋ {tx('Ranger des cartes ici')}</button>
         {boxForm && (
           <Sheet open onClose={() => setBoxForm(null)} title={boxForm.box ? tx('Modifier le rangement') : tx('Nouvelle boîte')}
             action={boxForm.box ? <button type="button" onClick={async () => {
@@ -345,11 +345,11 @@ function BoxesView({ org, copies, collection, onOpen }) {
   return (
     <div className="flex-1 min-h-0 flex flex-col">
       <div className="mh flex-shrink-0">
-        <h2>{tx('Boîtes')} <small>{boxes.items.length} {tx('rangements')}</small></h2>
+        <h2>{tx('Boîtes')} <small>{tp(boxes.items.length, '{n} rangement', '{n} rangements', { n: boxes.items.length })}</small></h2>
         <button type="button" className="ib" style={{ color: 'var(--g4)', borderColor: 'var(--g4)' }} onClick={() => setBoxForm({})}
           aria-label={tx('Nouvelle boîte')} title={tx('Nouvelle boîte')}>＋</button>
       </div>
-      <div className="flex-1 min-h-0 overflow-y-auto" data-help="boxes.shelf">
+      <div className="flex-1 min-h-0 overflow-y-auto">
         <div className="crow" style={{ paddingBottom: 6 }}>
           <span className="pill on">{placed} {tx('rangées')}</span>
           <span className="pill bad">{summary.unplaced.n} {tx('sans emplacement')}</span>

@@ -17,7 +17,7 @@ export default function ActusPage({ org, wishlist, onAddCopy, onAddCopies, onRem
   const zoom = useReliquary({ stacks: [], wishlist, onAddCopy, onAddCopies, onRemoveCopy, onUpdateCard, org, defaultLanguage });
 
   return (
-    <div className="jp jp-actus" data-help="jeux.actus">
+    <div className="jp jp-actus">
       <ActusHead filt={filt} onFilt={setFilt} items={news.items} />
       <Feed
         items={news.items} filt={filt}

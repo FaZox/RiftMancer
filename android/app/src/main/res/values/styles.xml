@@ -13,6 +13,9 @@
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
         <item name="android:background">@null</item>
+        <!-- Barre de navigation système : même fond que l'app (sinon bande blanche sous la tabbar) -->
+        <item name="android:navigationBarColor">#070d18</item>
+        <item name="android:windowBackground">#070d18</item>
     </style>
 
 

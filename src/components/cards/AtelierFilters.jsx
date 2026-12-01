@@ -13,7 +13,7 @@ const mask = (src) => ({ backgroundColor: 'currentColor', WebkitMask: `url(${src
 
 function Block({ title, onClear, active, children, help }) {
   return (
-    <section className="py-3.5 border-b border-gold-500/10" data-help={help}>
+    <section className="py-3.5 border-b border-gold-500/10">
       <div className="flex items-center mb-2.5">
         <h3 className="text-[11px] font-bold uppercase tracking-[0.15em] text-rift-500 mr-auto">{title}</h3>
         {active && <button type="button" onClick={onClear} className="text-[11px] font-semibold text-gold-400 hover:underline">{tx('tout')}</button>}
@@ -38,8 +38,8 @@ export default function AtelierFilters({ b, searchRef, onHelp }) {
   const own = [['all', tx('Toutes')], ['owned', tx('Possédées')], ['missing', tx('Manquantes')]];
 
   return (
-    <aside aria-label={tx('Filtres')} data-help="cards.facets" className="rf-glass-panel w-[262px] flex-shrink-0 h-full overflow-y-auto px-4 pb-8 bg-[#0b1322] border-r border-gold-500/30">
-      <section className="pt-4 pb-3.5 border-b border-gold-500/10" data-help="cards.search">
+    <aside aria-label={tx('Filtres')} className="rf-glass-panel w-[262px] flex-shrink-0 h-full overflow-y-auto px-4 pb-8 bg-[#0b1322] border-r border-gold-500/30">
+      <section className="pt-4 pb-3.5 border-b border-gold-500/10">
         <label className="flex items-center gap-2 h-10 px-2.5 bg-rift-800 border border-gold-500/50 focus-within:border-gold-400">
           <Search className="w-4 h-4 text-gold-500 flex-shrink-0" aria-hidden="true" />
           <span className="sr-only">{tx('Rechercher une carte')}</span>
@@ -77,7 +77,7 @@ export default function AtelierFilters({ b, searchRef, onHelp }) {
         </div>
       </Block>
 
-      <Block title={tx('Domaines')} active={selD.size > 0} onClear={clear('d')} help="cards.domains">
+      <Block title={tx('Domaines')} active={selD.size > 0} onClear={clear('d')}>
         <div className="grid grid-cols-3 gap-1" role="group" aria-label={tx('Domaines')}>
           {OPTIONS.d.map(d => {
             const on = selD.has(d); const ic = domainIcon(d);
@@ -104,7 +104,7 @@ export default function AtelierFilters({ b, searchRef, onHelp }) {
         </div>
       </Block>
 
-      <Block title={<span className="inline-flex items-center gap-1.5">{tx('Puissance')}{symbolsReady() && <span className="block w-3.5 h-3.5" style={mask(MASK_ICON.might)} aria-hidden="true" />}</span>} active={selP.size > 0} onClear={clear('p')} help="cards.might">
+      <Block title={<span className="inline-flex items-center gap-1.5">{tx('Puissance')}{symbolsReady() && <span className="block w-3.5 h-3.5" style={mask(MASK_ICON.might)} aria-hidden="true" />}</span>} active={selP.size > 0} onClear={clear('p')}>
         <div className="flex flex-wrap gap-1" role="group" aria-label={tx('Puissance')}>
           {OPTIONS.p.map(v => (
             <button key={v} type="button" aria-pressed={selP.has(v)} onClick={tog('p', v)} aria-label={`${tx('Puissance')} ${v}`} title={`${tx('Puissance')} ${v}`}

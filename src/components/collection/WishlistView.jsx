@@ -90,7 +90,7 @@ export function WishlistView({ ownedByCard, wishlist, onOpen, onBack, notify }) 
 
       <div className="flex-1 min-h-0 overflow-y-auto" onClick={() => swipe.close()}>
         {allRows.length === 0 ? (
-          <div className="empty flex flex-col items-center gap-2.5 py-16 px-6 text-center" data-help="wish.empty">
+          <div className="empty flex flex-col items-center gap-2.5 py-16 px-6 text-center">
             <span className="hexh" style={{ width: 74, height: 84, clipPath: 'var(--mhex)', background: 'linear-gradient(160deg,#ff8a80,#a8433a)', display: 'grid', placeItems: 'center', color: '#2a0b08', fontSize: 30 }} aria-hidden="true">♥</span>
             <h3 style={{ font: '700 20px Cinzel,Georgia,serif', color: 'var(--g4)' }}>{tx('Ta liste de souhaits est vide')}</h3>
             <p style={{ fontSize: 13, color: 'var(--r4)' }}>{tx('Ouvre une carte et touche ♥ pour l’ajouter.')}</p>
@@ -109,7 +109,7 @@ export function WishlistView({ ownedByCard, wishlist, onOpen, onBack, notify }) 
                 placeholder={tx('Chercher un souhait…')} aria-label={tx('Chercher un souhait…')} />
               <span className="k">{rows.length}</span>
             </div>
-            <div className="crow" data-help="wish.filters">
+            <div className="crow">
               <button type="button" className="fbt" onClick={() => setSheetOpen(true)}
                 aria-label={nf ? tx('Filtres, {n} actif(s)', { n: nf }) : tx('Filtres')}>
                 <svg viewBox="0 0 24 24" style={{ width: 15, height: 15, stroke: 'currentColor', fill: 'none', strokeWidth: 2 }} aria-hidden="true"><path d="M4 5h16l-6 8v6l-4-2v-4z" /></svg>
@@ -148,7 +148,7 @@ export function WishlistView({ ownedByCard, wishlist, onOpen, onBack, notify }) 
               )}
               {WISH_STATUSES.map(s => (
                 <button key={s.id} type="button" className={`chip${view.status === s.id ? ' on' : ''}`} style={{ '--k': s.color }}
-                  aria-pressed={view.status === s.id} onClick={() => setView({ status: s.id })} data-help={s.id === 'todo' ? 'wish.status' : undefined}>
+                  aria-pressed={view.status === s.id} onClick={() => setView({ status: s.id })}>
                   <i aria-hidden="true" />{s.label} <small>{counts[s.id]}</small>
                 </button>
               ))}
@@ -189,7 +189,7 @@ export function WishlistView({ ownedByCard, wishlist, onOpen, onBack, notify }) 
                     {tx('Afficher plus (')}{rows.length - limit} {tx('restants)')}
                   </button>
                 )}
-                <p className="hintsw" data-help="wish.swipe">← {tx('balaie une ligne pour ＋ ou ♥ · touche-la pour la régler')}</p>
+                <p className="hintsw">← {tx('balaie une ligne pour ＋ ou ♥ · touche-la pour la régler')}</p>
               </>
             )}
           </>
@@ -197,7 +197,7 @@ export function WishlistView({ ownedByCard, wishlist, onOpen, onBack, notify }) 
       </div>
 
       {allRows.length > 0 && (
-        <div className="bask" data-help="wish.basket">
+        <div className="bask">
           <span className="bk">{basket.count}</span>
           <p>{tx('À acheter dans cette sélection')}<b>{euro(basket.total)}</b></p>
           <button type="button" className="go" onClick={() => setBasketOpen(true)}>{tx('Panier Cardmarket ›')}</button>

@@ -2,7 +2,7 @@ import React from 'react';
 
 import { thumbSrc, handleImageError } from '../../lib/nativeAssets.js';
 import { euro } from '../../lib/prices.js';
-import { tx } from '../../lib/i18n.js';
+import { tx, tp } from '../../lib/i18n.js';
 
 /**
  * Un rangement de l'« Étagère » (PC et téléphone) : boîte (caisse bleu nuit,
@@ -49,7 +49,7 @@ export default function ShelfItem({ item, unplaced = false, open = false, onOpen
         )}
       </div>
       <div className="info"><b>{item.n} {tx('cartes')}</b><span>{euro(item.value)}</span></div>
-      <small>{unplaced ? tx('à ranger') : `${kind === 'binder' ? tx('Classeur') : tx('Boîte')} · ${item.sets} ${tx('extensions')}`}</small>
+      <small>{unplaced ? tx('à ranger') : `${kind === 'binder' ? tx('Classeur') : tx('Boîte')} · ${tp(item.sets, '{n} extension', '{n} extensions', { n: item.sets })}`}</small>
     </div>
   );
 }

@@ -77,7 +77,7 @@ export function RulesDocs() {
   return (
     <div style={{ gridColumn: '1 / -1', display: 'flex', flexDirection: 'column', gap: 10, overflowY: 'auto', minHeight: 0 }}>
       {docs.map((s, i) => (
-        <div className="a-card" key={i} data-help={i === 0 ? 'jeux.codex.regles' : undefined}>
+        <div className="a-card" key={i}>
           <H>{s.title}
             {s.updatedAt && <span>· {tx('mis à jour le {d}', { d: new Date(`${s.updatedAt}T12:00:00`).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' }) })}</span>}
           </H>

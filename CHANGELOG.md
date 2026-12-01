@@ -3,6 +3,9 @@
 Entries are in English from 21/11/2026; the earlier history is in French (*l’historique antérieur est en français*).
 
 
+## [Unreleased] - 2026-11-30 · Help layer removed
+- **Removed** the on-screen help (guided tours, « ? » mode, round « ? » button, `data-help` marks, `src/lib/help.js`, `HelpLayer.jsx`). Settings → Help keeps the presentation, the problem report and the keyboard shortcuts.
+
 ## [Unreleased] - 2026-11-22 · Cardmarket links of cards with several versions
 
 - **Cardmarket links**: when Cardmarket has several products of one name in an expansion and rifthunt gives no address, the link adds Cardmarket's « -V<n>-<Rarity> » (numbered in Cardmarket's order, the numbers rifthunt's other versions leave): « Radiance-Promos/Akali-Brash-V2-Rare » instead of « Radiance-Promos/Akali-Brash », which did not exist; same for alternate arts such as « Origins/Jinx-Rebel-V2-Showcase ».

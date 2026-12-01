@@ -19,7 +19,6 @@ import { getLocalizedText, rulesTextHtml, displayLanguage, displayName } from '.
 import { MASK_ICON, rarityIcon, symbolsReady, domainIcon, typeIcon } from '../../lib/symbols.js';
 import { rulingsFor } from '../../lib/rulings.js';
 import { printsOf, printKindLabel } from '../../lib/prints.js';
-import { useHelpPage } from '../../lib/help.js';
 import { useBackHandler } from '../../lib/backButton.js';
 import { motionOk } from '../../lib/motion.js';
 import { DOMAIN_COLORS, LANGUAGES, domainLabel, rarityLabel, typeLabel } from '../../data/sampleCards.js';
@@ -53,7 +52,6 @@ export default function CardReliquary({
   list = null, forge = false, org = null, defaultLanguage = 'English', tab: initialTab = null, wishlist = null,
 }) {
   const mobile = !usePcInterface;
-  useHelpPage('card');
   const [cardId, setCardId] = useState(openedId);
   useEffect(() => { setCardId(openedId); }, [openedId]);
   const cardData = getMatcher().getCardData(cardId);
@@ -335,7 +333,7 @@ export default function CardReliquary({
     </div>
     <div className="flex justify-between items-center mt-2 mb-[18px] text-[11.5px] text-rift-500">
       <span>{!text ? '' : text.unofficial ? tx('Traduction française non officielle · terminologie officielle Riftbound') : !text.translated ? tx('Traduction indisponible — texte anglais') : language === 'French' ? tx('Texte officiel (français)') : tx('Texte officiel (anglais)')}</span>
-      <div className="flex border border-rift-600" role="group" aria-label={tx('Langue')} data-help="card.lang">
+      <div className="flex border border-rift-600" role="group" aria-label={tx('Langue')}>
         {['French', 'English'].map(l => (
           <button key={l} type="button" onClick={() => setLanguage(l)} aria-pressed={language === l}
             className={`px-2.5 py-[3px] text-[11.5px] font-bold ${language === l ? 'bg-gold-500/20 text-gold-400' : 'text-rift-400'}`}>{l === 'French' ? tx('FR') : tx('EN')}</button>
@@ -414,7 +412,7 @@ export default function CardReliquary({
 )}
 
 {tab === 'prints' && (
-  <div className="grid gap-3.5" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(118px, 1fr))' }} data-help="card.prints">
+  <div className="grid gap-3.5" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(118px, 1fr))' }}>
     {(prints.length ? prints : [cardData]).map(p => {
       const n = stacks.filter(s => s.cardData.id === p.id).reduce((a, s) => a + s.quantity, 0);
       const cur = p.id === cardId;
@@ -463,7 +461,7 @@ export default function CardReliquary({
             <span className="truncate">{cardData.setName} · {cardData.code?.split('/')[0] || cardData.collectorNumber}</span>
           </div>
           <button type="button" className={`hrt ${currentWanted > 0 ? 'on' : ''}`} onClick={toggleWish}
-            aria-pressed={currentWanted > 0} aria-label={currentWanted > 0 ? tx('Retirer des souhaits') : tx('Ajouter aux souhaits')} data-help="card.wish">♥</button>
+            aria-pressed={currentWanted > 0} aria-label={currentWanted > 0 ? tx('Retirer des souhaits') : tx('Ajouter aux souhaits')}>♥</button>
         </div>
 
         <div ref={stageRef} className="stage" onPointerDown={onPointerDown} onPointerUp={onPointerUp}>
@@ -505,7 +503,7 @@ export default function CardReliquary({
             <button type="button" onClick={() => goRel(-1)} disabled={hasList ? idx <= 0 : !onPrev} aria-label={tx('Carte précédente')}>‹</button>
             <span className="tabular-nums">{hasList ? <><b>{idx + 1}</b> / {list.length}</> : position}</span>
             <button type="button" onClick={() => goRel(1)} disabled={hasList ? idx >= list.length - 1 : !onNext} aria-label={tx('Carte suivante')}>›</button>
-            <span className="sw" data-help="card.swipe">{tx('← balaie →')}</span>
+            <span className="sw">{tx('← balaie →')}</span>
           </div>
         )}
 
@@ -519,7 +517,7 @@ export default function CardReliquary({
             </div>
           ) : (
             <>
-              <button type="button" className="add" data-help="card.forge" onClick={() => (onAddCopies ? setForgeOpen(true) : onAddCopy(cardId, language))}>
+              <button type="button" className="add" onClick={() => (onAddCopies ? setForgeOpen(true) : onAddCopy(cardId, language))}>
                 ＋ {onAddCopies ? tx('Ma collection') : tx('Ajouter un exemplaire')}
               </button>
               {org?.decks && (
@@ -530,7 +528,7 @@ export default function CardReliquary({
         </div>
 
         <div ref={dossierRef} className={`dos ${dosFull ? 'full' : ''}`} onClick={onDosClick}>
-          <div className="grab" data-help="card.sheet" title={tx('Tirer pour agrandir')}
+          <div className="grab" title={tx('Tirer pour agrandir')}
             onPointerDown={onGrabDown} onPointerMove={onGrabMove} onPointerUp={onGrabUp} />
           <h3 className="truncate px-[18px]">{name}</h3>
           <div className="idl">
@@ -539,7 +537,7 @@ export default function CardReliquary({
             {cardData.energy != null && <span><span className="men">{cardData.energy}</span> {tx('Énergie')}</span>}
             {cardData.might != null && <span>{mightIcon ? <span className="mmask" style={maskStyle(MASK_ICON.might)} aria-hidden="true" /> : '⚔'} {cardData.might} {tx('Puissance')}</span>}
           </div>
-          <div className="tabsm" role="tablist" aria-label={tx('Sections')} data-help="card.tabs">{TABS.map(ztabM)}</div>
+          <div className="tabsm" role="tablist" aria-label={tx('Sections')}>{TABS.map(ztabM)}</div>
           <div className="db" role="tabpanel">{tabPanels}</div>
         </div>
 
@@ -621,7 +619,7 @@ export default function CardReliquary({
             <span className="absolute left-[18%] right-[18%] top-[21px] h-[3px]" style={{ background: 'linear-gradient(90deg, transparent, #e8c973, transparent)', boxShadow: '0 0 14px #e8c973' }} />
           </div>
           {((hasList && list.length > 1) || (!hasList && position)) && (
-            <div className="relative z-[2] flex items-center gap-3.5 mt-1.5 text-rift-400 text-[12.5px]" data-help="card.nav">
+            <div className="relative z-[2] flex items-center gap-3.5 mt-1.5 text-rift-400 text-[12.5px]">
               <button type="button" onClick={() => goRel(-1)} disabled={hasList ? idx <= 0 : !onPrev} aria-label={tx('Carte précédente')} className="hexagon w-10 h-[46px] bg-gold-500/20 text-gold-400 text-[18px] hover:bg-gold-500/35 disabled:opacity-30">‹</button>
               <span className="tabular-nums font-display text-[15px]">{hasList ? <><b className="text-gold-400">{idx + 1}</b> / {list.length}</> : position}</span>
               <button type="button" onClick={() => goRel(1)} disabled={hasList ? idx >= list.length - 1 : !onNext} aria-label={tx('Carte suivante')} className="hexagon w-10 h-[46px] bg-gold-500/20 text-gold-400 text-[18px] hover:bg-gold-500/35 disabled:opacity-30">›</button>
@@ -646,10 +644,10 @@ export default function CardReliquary({
               {cardData.energy != null && <span className={idSpan}><EnergyBadge value={cardData.energy} size="inline" /> {tx('Énergie')}</span>}
               {cardData.might != null && <span className={idSpan}>{mightIcon ? <span className="block w-4 h-4" style={maskStyle(MASK_ICON.might)} aria-hidden="true" /> : '⚔'} {cardData.might} {tx('Puissance')}</span>}
               {onAddCopies && (
-                <button type="button" onClick={() => setForgeOpen(o => !o)} aria-pressed={forgeOpen} data-help="card.forge"
+                <button type="button" onClick={() => setForgeOpen(o => !o)} aria-pressed={forgeOpen}
                   className={`${idSpan} !border-gold-400 !text-rift-900 font-extrabold hover:brightness-110`} style={{ background: 'linear-gradient(160deg,#e8c973,#a8893a)' }}>＋ {tx('Ma collection')}</button>
               )}
-              <button type="button" onClick={toggleWish} aria-pressed={currentWanted > 0} data-help="card.wish"
+              <button type="button" onClick={toggleWish} aria-pressed={currentWanted > 0}
                 aria-label={currentWanted > 0 ? tx('Retirer des souhaits') : tx('Ajouter aux souhaits')}
                 className={`${idSpan} ${onAddCopies ? '' : 'ml-auto'} !border-[#ff8a8066] !text-[#ff8a80]`}>
                 <Heart className={`w-3.5 h-3.5 ${currentWanted > 0 ? 'fill-[#ff8a80]' : ''}`} aria-hidden="true" /> {tx('Souhaits')}
@@ -672,7 +670,7 @@ export default function CardReliquary({
               </div>
             ) : (
               <>
-                <div className="flex gap-1 border-b border-rift-600 mb-4" role="tablist" aria-label={tx('Sections')} data-help="card.tabs">{TABS.map(ztab)}</div>
+                <div className="flex gap-1 border-b border-rift-600 mb-4" role="tablist" aria-label={tx('Sections')}>{TABS.map(ztab)}</div>
                 <section className="flex-1 min-h-0 overflow-auto pr-2.5 [scrollbar-width:thin]" role="tabpanel">
                   {tabPanels}
                 </section>

@@ -16,7 +16,7 @@ export default function UniverseTopBar({ universe = 'collection', onSwitch, onSe
         <div className="utop-row">
           <span className="a-logo" aria-label="RiftMancer Arène">RIFT<i>{"//"}</i><b>ARÈNE</b></span>
           {live && <span className="utop-live"><i aria-hidden="true" />{live}</span>}
-          <button type="button" className="utop-col" data-help="universe.switch" onClick={() => onSwitch?.('collection')}>{tx('COLLECTION')}</button>
+          <button type="button" className="utop-col" onClick={() => onSwitch?.('collection')}>{tx('COLLECTION')}</button>
         </div>
         {ticker.length > 0 && (
           <div className="a-ticker utop-tick">
@@ -35,7 +35,7 @@ export default function UniverseTopBar({ universe = 'collection', onSwitch, onSe
         <span className="utop-emb" aria-hidden="true"><span>R</span></span>
         <span className="utop-t"><span className="utop-foil">RiftMancer</span><small>{tx('Collection')}</small></span>
         <button type="button" className="utop-ic" onClick={onSearch} aria-label={tx('Rechercher')}>⌕</button>
-        <button type="button" className="utop-jeux" data-help="universe.switch" onClick={() => onSwitch?.('jeux')}>{tx('JEUX')}</button>
+        <button type="button" className="utop-jeux" onClick={() => onSwitch?.('jeux')}>{tx('JEUX')}</button>
       </div>
     </header>
   );

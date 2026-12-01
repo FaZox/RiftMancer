@@ -43,7 +43,7 @@ export default function SettingsPage({ batchDefaults, onUpdateDefaults, initialS
         </div>
       </header>
       <div className="setp flex-1 min-h-0 overflow-y-auto">
-        <nav className="hexgrid" aria-label={tx('Sections des réglages')} data-help="settings.grid">
+        <nav className="hexgrid" aria-label={tx('Sections des réglages')}>
           <SettingsGrid sections={sections} status={status} tone={tone} open={section} onOpen={setSection} query={q} />
         </nav>
         <div className="panel gold-frame detail" ref={detailRef}>

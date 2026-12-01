@@ -223,6 +223,9 @@
 [data-universe="collection"] .mapp > .cbg .cbg-hex { background: repeating-linear-gradient(60deg, #e8c9730d 0 1px, transparent 1px 24px), repeating-linear-gradient(-60deg, #e8c9730d 0 1px, transparent 1px 24px); }
 [data-universe="collection"] .mapp > *:not(.cbg) { position: relative; z-index: 1; }
 [data-universe="collection"] .mapp > .utop { z-index: 30; }
+/* Le contenu ne forme pas de contexte d'empilement : sinon la fiche carte (fixed, z 45) et les feuilles restent sous la barre du haut (30) et la barre d'onglets */
+[data-universe="collection"] .mapp > .flex-1 { z-index: auto; }
+[data-universe="collection"] .mapp > .tabbar { z-index: 40; }
 /* hero en verre bordé or → accent */
 [data-universe="collection"] .mapp .mhero { margin: 12px 12px 0; padding: 14px; border-radius: 20px; border: 1px solid transparent;
   background: linear-gradient(160deg, #18263c99, #111c2ecc) padding-box, linear-gradient(135deg, #e8c973, transparent 32%, #8fb8e8bb 68%, #c8a84e) border-box;

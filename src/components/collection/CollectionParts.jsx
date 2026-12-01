@@ -78,9 +78,9 @@ export function BackButton({ onClick }) {
 }
 
 /** Horizontal shelf: title, optional left extras, « Voir tout » on the right, the cards scrolling. */
-export function Shelf({ title, lead = null, meta = null, onSeeAll = null, children, helpId }) {
+export function Shelf({ title, lead = null, meta = null, onSeeAll = null, children }) {
   return (
-    <section className="rf-shelf mt-[18px] pt-[18px]" aria-label={title} data-help={helpId}>
+    <section className="rf-shelf mt-[18px] pt-[18px]" aria-label={title}>
       <div className="flex items-center gap-4 mb-3 px-8">
         {lead}
         <div className="min-w-0 mr-auto">

@@ -5,7 +5,6 @@ import CollectionJournal from './CollectionJournal.jsx';
 import useReliquary from '../../components/collection/useReliquary.jsx';
 import useValueData from '../../hooks/useValueData.js';
 import { onRequest, takeRequest } from '../../lib/navRequest.js';
-import { useHelpPage } from '../../lib/help.js';
 
 /**
  * PC collection: « Salle du trésor » (masterpiece, medallions, set portals, shelves), a set page (« Atlas ») and
@@ -15,7 +14,6 @@ import { useHelpPage } from '../../lib/help.js';
 export default function CollectionPage({ scannedCards, copies, wishlist, org, onAddCopy, onAddCopies, onRemoveCopy, onUpdateCard, defaultLanguage, onSearch }) {
   const [view, setView] = useState(() => { const r = takeRequest('set'); return r ? { kind: 'set', code: r.code } : { kind: 'treasure' }; });
   const { prices, history } = useValueData(scannedCards);
-  useHelpPage(view.kind === 'treasure' ? 'collection' : view.kind === 'set' ? 'set' : 'journal');
   const ownedByCard = useMemo(() => {
     const m = new Map();
     for (const s of scannedCards) m.set(s.cardData.id, (m.get(s.cardData.id) || 0) + s.quantity);

@@ -78,7 +78,7 @@ export default function TreasureMobile({ scannedCards, ownedByCard, copies, wish
           (PLAN-mobile-univers.md § 1) ; « Plus » et « Souhaits » sont dans la barre du bas. */}
 
       {/* Héros : pièce maîtresse + total */}
-      <div className="mhero" data-help="collection.hero">
+      <div className="mhero">
         <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
           {DUST.map((d, i) => <i key={i} className="rf-dust absolute rounded-full bg-gold-400" style={{ left: `${d.left}%`, top: `${d.top}%`, width: 3, height: 3, animationDuration: `${d.dur}s`, animationDelay: `${d.delay}s` }} />)}
         </div>
@@ -117,7 +117,7 @@ export default function TreasureMobile({ scannedCards, ownedByCard, copies, wish
       </div>
 
       {/* Portails des extensions */}
-      <div className="sect" data-help="collection.portals">
+      <div className="sect">
         <h4>{tx('Extensions')}<small>{tx('touche un portail pour l’ouvrir')}</small></h4>
         <button type="button" className="link inline-flex items-center gap-1" onClick={missingToWish}>
           <Heart size={12} aria-hidden="true" /> {tx('Manquantes → souhaits')}
@@ -152,7 +152,7 @@ export default function TreasureMobile({ scannedCards, ownedByCard, copies, wish
       {/* Étagères */}
       {recentIds.length > 0 && (
         <section aria-label={tx('Derniers ajouts')}>
-          <div className="sect" data-help="collection.shelves">
+          <div className="sect">
             <h4>{tx('Derniers ajouts')}<small>{tx('{n} cette semaine', { n: summary.addedWeek })}</small></h4>
             <button type="button" className="vtall" onClick={onOpenJournal}>{tx('Voir tout')} →</button>
           </div>

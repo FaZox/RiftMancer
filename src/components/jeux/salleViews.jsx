@@ -52,7 +52,7 @@ export function SalleLobby({ api, notify, canHost, hostLabel, hostSub }) {
       {canHost && (
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
           <input className="input-field" style={{ maxWidth: 220 }} value={name} onChange={(e) => setName(e.target.value)} placeholder={tx('Nom de la salle…')} aria-label={tx('Nom de la salle')} />
-          <button type="button" className="a-btn" disabled={api.busy} onClick={() => api.heberger(name)} data-help="jeux.salle.host">
+          <button type="button" className="a-btn" disabled={api.busy} onClick={() => api.heberger(name)}>
             <span className="a-unskew">{hostLabel || tx('Héberger une salle sur ce PC')}</span>
           </button>
         </div>
@@ -68,7 +68,7 @@ export function SalleLobby({ api, notify, canHost, hostLabel, hostSub }) {
           }}>
           <span className="a-unskew">{tx('Rejoindre')}</span>
         </button>
-        <button type="button" className="a-btn ghost" disabled={api.busy} onClick={() => setScan(true)} data-help="jeux.salle.scan">
+        <button type="button" className="a-btn ghost" disabled={api.busy} onClick={() => setScan(true)}>
           <span className="a-unskew">{tx('Scanner le QR')}</span>
         </button>
       </div>

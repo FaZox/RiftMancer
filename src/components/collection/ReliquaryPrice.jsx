@@ -58,7 +58,7 @@ export default function ReliquaryPrice({ prices, cardId, cardData, paidAvg, hasO
   const gain = paidAvg != null && price != null ? price - paidAvg : null;
   const promoInfo = prices?.promo?.[cardId] ? priceInfo(prices, cardId, false, ref, true) : null;
   return (
-    <div data-help="card.price">
+    <div>
       <div className="flex items-end gap-[18px] mb-2 flex-wrap">
         <PriceText value={price} estimated={info.estimated} className="font-display text-[40px] font-bold text-rift-100 leading-none" />
         {ch != null && <span className={`font-bold ${ch >= 0 ? 'text-state-ok' : 'text-state-bad'}`}>{ch >= 0 ? '▲' : '▼'} {pct(ch)} · 30 {tx('j')}</span>}

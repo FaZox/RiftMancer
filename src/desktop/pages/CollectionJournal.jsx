@@ -82,7 +82,7 @@ export default function CollectionJournal({ copies, prices, onOpen, onBack }) {
         </div>
       </header>
 
-      <div className="relative pt-5 pr-[34px] pb-[50px] pl-[88px]" data-help="journal.timeline">
+      <div className="relative pt-5 pr-[34px] pb-[50px] pl-[88px]">
         <div className="absolute left-[54px] top-0 bottom-0 w-0.5" style={{ background: 'linear-gradient(180deg, #e8c973, #c8a84e44 70%, transparent)' }} aria-hidden="true" />
         {shown.length === 0 && <p className="py-16 text-center text-rift-500">{tx('Aucun ajout sur cette période')}</p>}
         {shown.map(d => {
