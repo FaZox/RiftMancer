@@ -176,7 +176,7 @@ test('playriftbound rules-hub : sections h3, « Last updated », liens PDF', () 
   assert.throws(() => W.parseRulesHub('<html><body><p>rien</p></body></html>'), W.MondeReadError);
 });
 
-test('riftbound.org/news : articles, tag, date, résumé, url absolue', () => {
+test('riftbound.org/news : articles, tag, date, résumé, url absolue', async () => {
   const news = W.parseOrgNews(orgNewsHtml);
   assert.equal(news.length, 2);
   assert.equal(news[0].title, 'Riftbound Gift of the Rift Bundle: contents, price and release date');
@@ -185,10 +185,17 @@ test('riftbound.org/news : articles, tag, date, résumé, url absolue', () => {
   assert.equal(news[0].url, 'https://riftbound.org/news/gift-of-the-rift-bundle');
   assert.match(news[0].text, /anniversary/);
   assert.equal(news[1].date, '2026-11-13');
-  // repli sur les liens /news/<slug> quand il n’y a pas d’<article>
-  const links = W.parseOrgNews('<a href="/news/some-thing">Some thing</a>');
-  assert.equal(links.length, 1);
-  assert.equal(links[0].title, 'Some thing');
+  // page réelle (fixture 2026-11-30) : cartes a.story avec <time datetime>, jamais les colonnes de navigation
+  const { readFileSync: rf } = await import('node:fs');
+  const real = W.parseOrgNews(rf(new URL('./fixtures/monde/org-news-2026-11-30.html', import.meta.url), 'utf8'));
+  assert.ok(real.length >= 10);
+  assert.ok(real.every(n => /^\d{4}-\d{2}-\d{2}$/.test(n.date)), 'toutes les actus sont datées');
+  assert.equal(real[0].date, '2026-11-27');
+  assert.equal(real[0].tag, 'Riftbound updates');
+  assert.match(real[0].url, /^https:\/\/riftbound\.org\/news\/[a-z0-9-]+$/);
+  assert.ok(!real.some(n => /Player Decks|Meta Decks|Tournaments/.test(n.title)), 'pas de liens de navigation');
+  // un lien nu sans date n’est pas retenu (la couche « monde » exige une date)
+  assert.equal(W.parseOrgNews('<a href="/news/some-thing">Some thing</a>').length, 0);
 });
 
 // ─── Couche « monde » (electron/content.cjs) ─────────────────────────────────
@@ -275,7 +282,10 @@ test('refreshWorld : lit les 3 sources, installe la couche « monde », puis cac
   // deuxième appel dans les 6 h : rien n’est relu
   const r2 = await W.refreshWorld(api, { now: Date.now() });
   assert.equal(r2.cached, true);
-  assert.equal(calls.fetch.length, 4);
+  const fetchedOnce = calls.fetch.length; // 7 listes + 8 pages OpenRift (v2)
+  assert.ok(fetchedOnce >= 15);
+  await W.refreshWorld(api, { now: Date.now() });
+  assert.equal(calls.fetch.length, fetchedOnce);
 });
 
 test('refreshWorld : un refus du site est rapporté, jamais contourné', async () => {
@@ -300,7 +310,7 @@ test('refreshWorldEvent : détail d’un événement ajouté à la couche, slug 
   await W.refreshWorld(api, { force: true, now: Date.now() });
   const r = await W.refreshWorldEvent('budapest-showdown-main-event', api);
   assert.equal(r.ok, true);
-  const d = m.monde.meta.details['budapest-showdown-main-event'];
+  const d = m.monde.meta.details['atl:budapest-showdown-main-event'];
   assert.equal(d.metagame.length, 2);
   assert.equal(d.top8[2].legend, 'Master Yi');
   assert.equal(calls.install.at(-1).kind, 'monde');
@@ -309,4 +319,322 @@ test('refreshWorldEvent : détail d’un événement ajouté à la couche, slug 
   // slug invalide → refusé avant tout appel
   const bad = await W.refreshWorldEvent('../etc/passwd', api);
   assert.equal(bad.reason, 'bad-slug');
+});
+
+// ─── Révision v2 (SPEC-sources-monde.md) : riftboundfrance.fr + openrift.app ────
+// Fixtures réelles enregistrées le 2026-11-30 (tests/fixtures/monde/), lues en lecture seule
+// avec un UA honnête (1 lecture par page, aucune API devinée).
+
+const { readFileSync } = await import('node:fs');
+
+const { loadCatalog } = await import('./helpers.mjs');
+
+await loadCatalog(); // vrai catalogue pour rfrCodeToDeck (sinon le matcher garde les 5 légendes de test)
+
+const fx = (name) => readFileSync(new URL(`./fixtures/monde/${name}`, import.meta.url), 'utf8');
+
+const FX = {
+  tournois: fx('rfr-tournois-2026-11-30.html'),
+  tournoiEurope: fx('rfr-tournoi-europe-2026-11-30.html'),
+  deck: fx('rfr-deck-345106-2026-11-30.html'),
+  meta: fx('rfr-meta-2026-11-30.html'),
+  articles: fx('rfr-articles-2026-11-30.html'),
+  ortP1: fx('ort-events-p1-2026-11-30.json'),
+  ortBudapest: fx('ort-event-budapest-2026-11-30.json'),
+  prb: fx('prb-news-2026-11-30.html'),
+  atlBudapest: fx('atl-event-budapest-2026-11-30.html'),
+};
+
+test('adresses v2 whitelistées : riftboundfrance.fr + openrift.app ; interdits refusés', () => {
+  assert.ok(allowed('https://riftboundfrance.fr/tournois'));
+  assert.ok(allowed('https://riftboundfrance.fr/tournois?set=Radiance'));
+  assert.ok(allowed('https://riftboundfrance.fr/tournois/europe-regional-championship'));
+  assert.ok(allowed('https://riftboundfrance.fr/decks/deck-kennen-heart-of-the-tempest-345106'));
+  assert.ok(allowed('https://riftboundfrance.fr/meta'));
+  assert.ok(allowed('https://riftboundfrance.fr/articles'));
+  assert.ok(allowed('https://riftboundfrance.fr/articles/best-of-stuttgart'));
+  assert.ok(allowed('https://openrift.app/api/v1/meta/events?limit=50&offset=400'));
+  assert.ok(allowed('https://openrift.app/api/v1/meta/events/budapest-showdown-main-event-2026-11-28'));
+  assert.ok(allowed('https://openrift.app/api/v1/sets'));
+  assert.ok(!allowed('https://riftboundfrance.fr/api/tournois'));
+  assert.ok(!allowed('https://riftboundfrance.fr/admin'));
+  assert.ok(!allowed('https://openrift.app/api/v1/meta/events?limit=50&offset=0&x=1'));
+  assert.ok(!allowed('https://openrift.app/decks/abc'));
+  assert.ok(!allowed('https://af.cardnexus.link/7595319/cn/160888/Minefield'));
+  assert.ok(!allowed('http://riftboundfrance.fr/tournois'));
+  assert.ok(!allowed('https://riftboundfrance.fr/tournois?x=1'));
+});
+
+test('rscPayload / jsonAfter / strAfter : payload RSC réel, ancres échappées, cas négatifs', async () => {
+  const R = await import('../src/lib/rscPayload.js');
+  const payload = R.rscPayload(FX.tournois);
+  assert.ok(payload.length > 60000);
+  const arr = R.jsonAfter(payload, '"tournaments":[');
+  assert.ok(Array.isArray(arr) && arr.length >= 24);
+  // cas négatifs : page sans RSC, ancre absente, JSON tronqué
+  assert.equal(R.rscPayload('<html>rien</html>'), '');
+  assert.equal(R.jsonAfter(payload, '"absent":['), null);
+  assert.equal(R.jsonAfter('{"a":[1,2', '"a":['), null);
+  assert.equal(R.strAfter(payload, '"absent":"'), null);
+  // strAfter sur une chaîne doublement échappée (deckbuilderCode du deck réel)
+  const deckPayload = R.rscPayload(FX.deck);
+  const b64 = R.strAfter(deckPayload, '"deckbuilderCode":');
+  assert.match(b64, /^[A-Za-z0-9+/=]+$/);
+});
+
+test('date FR : « 23 novembre 2026 », « 1er août 2026 »', () => {
+  assert.equal(W.isoDateFr('23 novembre 2026'), '2026-11-23');
+  assert.equal(W.isoDateFr('1er août 2026'), '2026-08-01');
+  assert.equal(W.isoDateFr('rien'), null);
+});
+
+test('rfr /tournois (fixture réelle) : 30 tournois, Europe → DE/315/57, top 8 avec slugs de decks', () => {
+  const list = W.parseFrTournaments(FX.tournois);
+  assert.equal(list.length, 30);
+  const eu = list.find(t => t.slug === 'europe-regional-championship');
+  assert.equal(eu.countryCode, 'DE');
+  assert.equal(eu.playerCount, 315);
+  assert.equal(eu.deckCount, 57);
+  assert.equal(eu.topDecks.length, 8);
+  assert.equal(eu.topDecks[0].legendName, 'Kennen, Heart of the Tempest');
+  assert.equal(eu.topDecks[0].slug, 'deck-kennen-heart-of-the-tempest-345106');
+  // tri par date décroissante
+  const dates = list.map(t => t.date);
+  assert.deepEqual(dates, [...dates].sort().reverse());
+});
+
+test('rfr /tournois/<slug> (fixture réelle) : 57 decks, legendCounts, cartes interdites en noms', () => {
+  const d = W.parseFrTournament(FX.tournoiEurope);
+  assert.equal(d.decks.length, 57);
+  assert.equal(d.legendCounts['Riven, The Exile'], 13);
+  assert.equal(d.totalCount, 57);
+  assert.ok(d.decks[0].interdites.includes('Nocturne, Horrifying'));
+  assert.equal(d.decks[0].slug, 'deck-kennen-heart-of-the-tempest-345106');
+});
+
+test('rfr decklist (fixture réelle) : code décodé, 39 cartes main / 66 au total, prix total seul', () => {
+  const d = W.parseFrDeck(FX.deck);
+  assert.equal(d.title, 'Kennen, Heart of the Tempest · ASC Evansrhim (1st)');
+  assert.equal(d.tournamentContext, 'Europe Regional Championship');
+  assert.ok(d.code.startsWith('L:ven-155-166|C:ven-113-166|M:'));
+  assert.equal(d.cards.filter(c => c.section === 'main').reduce((s, c) => s + c.quantity, 0), 39);
+  assert.equal(d.cards.reduce((s, c) => s + c.quantity, 0), 66);
+  assert.equal(d.priceTotal, 105.29);
+});
+
+test('rfr /meta (fixture réelle) : tranches (champ complet) + legendes', () => {
+  const m = W.parseFrMeta(FX.meta);
+  assert.equal(m.tranches.length, 4621);
+  assert.equal(m.tranches.reduce((s, t) => s + t.count, 0), 52701);
+  assert.equal(m.legendes.length, 58);
+  assert.ok(m.tranches.every(t => t.legendName && t.count > 0));
+});
+
+test('rfr /articles (fixture réelle) : catégorie, drapeau, date FR, titre, résumé, url absolue', () => {
+  const a = W.parseFrArticles(FX.articles);
+  assert.ok(a.length >= 20);
+  assert.equal(a[0].date, '2026-11-23');
+  assert.equal(a[0].cat, 'Tournoi');
+  assert.equal(a[0].country, 'CN');
+  assert.match(a[0].title, /Best of Ningbo/);
+  assert.match(a[0].url, /^https:\/\/riftboundfrance\.fr\/articles\/[a-z0-9-]+$/);
+  assert.ok(a.every(x => /^\d{4}-\d{2}-\d{2}$/.test(x.date)));
+});
+
+test('openrift liste (fixture réelle) : total 93 099, 50 événements, slugs valides', () => {
+  const l = W.parseOrEvents(FX.ortP1);
+  assert.equal(l.total, 93099);
+  assert.equal(l.events.length, 50);
+  assert.ok(l.events.every(e => /^[a-z0-9-]{3,120}$/.test(e.slug)));
+});
+
+test('openrift événement (fixture réelle budapest) : échantillon Top 200 / 545, field complet, records, crédits', () => {
+  const d = W.parseOrEvent(FX.ortBudapest);
+  assert.equal(d.event.playerCount, 545);
+  assert.equal(d.standingsSample, 200);
+  assert.equal(d.standingsTotal, 545);
+  assert.equal(d.legends.reduce((s, l) => s + l.count, 0), d.withLists); // 536
+  assert.ok(Object.keys(d.legendRecords).length >= 30);
+  assert.deepEqual(d.event.sources.map(s => s.provider), ['topdeck']);
+});
+
+test('playriftbound /en-us/news/ (fixture réelle) : articles lus, aucune URL externe après filtre', () => {
+  const news = W.parseRiotNewsList(FX.prb);
+  assert.equal(news.length, 60);
+  for (const n of news) {
+    assert.ok(!n.url || /playriftbound\.com\/en-us\/news\//.test(n.url), `URL externe filtrée : ${n.url}`);
+  }
+});
+
+test('riftatlas /events/budapest (fixture réelle) : métagame aplati 42 Légendes avec win rate, top 8', () => {
+  const d = W.parseAtlasEvent(FX.atlBudapest, LEGENDS);
+  assert.equal(d.players, 545);
+  assert.equal(d.metagame.length, 42);
+  const evelynn = d.metagame.find(m => m.legend === 'Evelynn');
+  assert.deepEqual(evelynn, { legend: 'Evelynn', share: 7, top8: 0, winrate: 46 });
+  assert.equal(d.top8.length, 8);
+});
+
+test('cas négatifs v2 : page sans RSC / JSON tronqué → null, jamais d’exception', () => {
+  assert.equal(W.parseFrTournaments('<html>rien</html>'), null);
+  assert.equal(W.parseFrTournament('<html></html>'), null);
+  assert.equal(W.parseFrDeck(''), null);
+  assert.equal(W.parseFrMeta('<html></html>'), null);
+  assert.equal(W.parseFrArticles('<html></html>'), null);
+  assert.equal(W.parseOrEvents(`{"events":"non"}`), null);
+  assert.equal(W.parseOrEvents(`{"events":[{`), null);
+  assert.equal(W.parseOrEvent(`{"event":null}`), null);
+});
+
+test('rfrIdToCardId : id direct, repli promo opp→ogn, inconnu → null', () => {
+  const has = new Set(['ven-155-166', 'ogn-166-298', 'ogn-214-298', 'ogn-166a-298']);
+  const h = (id) => has.has(id);
+  assert.equal(W.rfrIdToCardId('ven-155-166', h), 'ven-155-166');
+  assert.equal(W.rfrIdToCardId('opp-166b-298', h), 'ogn-166-298'); // promo → base
+  assert.equal(W.rfrIdToCardId('opp-999z-298', h), null);
+  assert.equal(W.rfrIdToCardId('xxx-001-100', h), null);
+});
+
+test('rfrCodeToEntries + rfrCodeToDeck : code rfr réel → deck de l’app (loadCatalog)', async () => {
+  const m = await loadCatalog();
+  const deck = W.parseFrDeck(FX.deck);
+  const e = W.rfrCodeToEntries(deck.code);
+  assert.equal(e.legend[0].id, 'ven-155-166');
+  assert.equal(e.main.reduce((s, c) => s + c.qty, 0), 39);
+  assert.equal([...e.legend, ...e.champion, ...e.main, ...e.rune, ...e.battlefield, ...e.side].reduce((s, c) => s + c.qty, 0), 66);
+  const d = W.rfrCodeToDeck(deck.code, (id) => m.getCardData(id));
+  assert.equal(d.legendId, 'ven-155-166');
+  assert.equal(d.championId, 'ven-113-166');
+  assert.equal(d.cards.length, 33);
+  assert.deepEqual(d.cards.filter(c => c.zone === 'rune').map(c => c.cardId).sort(), ['ogn-166-298', 'ogn-214-298']);
+  assert.equal(d.cards.filter(c => c.zone === 'main').reduce((s, c) => s + c.quantity, 0), 39);
+});
+
+test('refreshWorld v2 (fixtures réelles) : fusion rfr+ort+atl, schema 2, byZone, news.fr, warnings', async () => {
+  const m = fakeMatcher();
+  const pages = {
+    [W.ATLAS_EVENTS_URL]: atlasEventsHtml,
+    [W.RIOT_NEWS_URL]: riotNewsHtml,
+    // RULES_HUB_URL volontairement absente : la section est gardée (vide) + un warning
+    [W.ORG_NEWS_URL]: orgNewsHtml,
+    [W.FR_TOURNOIS_URL]: FX.tournois,
+    [W.FR_META_URL]: FX.meta,
+    [W.FR_ARTICLES_URL]: FX.articles,
+    [W.ortEventsUrl(50, 0)]: FX.ortP1,
+  };
+  for (let k = 1; k < W.ORT_LIST_PAGES; k++) pages[W.ortEventsUrl(50, k * 50)] = FX.ortP1; // dédoublonné par slug
+  // détail des 8 derniers tournois S/A : tous mappés sur la fixture du tournoi Europe
+  const rfrTop = W.parseFrTournaments(FX.tournois).filter(e => /^[SA]$/.test(e.tier || '')).slice(0, W.FR_DETAILS);
+  assert.ok(rfrTop.length >= 5);
+  for (const e of rfrTop) pages[W.frTournamentUrl(e.slug)] = FX.tournoiEurope;
+  const { api } = fakeApi(m, pages);
+  const r = await W.refreshWorld(api, { force: true, now: Date.now() });
+  assert.equal(r.ok, true);
+  const monde = m.monde;
+  assert.equal(monde.schema, 2);
+  assert.ok(monde.meta.events.length >= 50, `événements fusionnés: ${monde.meta.events.length}`);
+  assert.ok(monde.meta.byZone.EU.n > 0 && monde.meta.byZone.US.n > 0);
+  assert.equal(monde.meta.details[`rfr:${rfrTop[0].slug}`].decks.length, 57);
+  assert.ok(monde.news.fr.length >= 20);
+  assert.ok(Array.isArray(monde.warnings) && monde.warnings.some(w => w.startsWith('prb.rules'))); // source muette → warning, section gardée
+  assert.equal(monde.rules.length, 0);
+  assert.ok(monde.credits.includes('OpenRift'));
+  assert.ok(monde.meta.winRates && typeof monde.meta.winRates === 'object');
+  // la progression est rapportée (listes puis détails) pour l'indicateur de chargement
+  assert.equal(r.ok, true);
+  const prog = [];
+  const m3 = fakeMatcher();
+  const { api: api3 } = fakeApi(m3, pages);
+  await W.refreshWorld(api3, { force: true, now: Date.now(), onProgress: (p) => prog.push(p) });
+  assert.ok(prog.length >= 15, `progression: ${prog.length}`);
+  assert.equal(prog[0].phase, 'listes');
+  assert.ok(prog.some(p => p.phase === 'details'));
+  assert.equal(prog.at(-1).done, prog.at(-1).total);
+  // la couche v2 passe la validation d’electron/content.cjs
+  assert.equal(layerProblem({ kind: 'monde', format: 1, createdAt: monde.fetchedAt, source: { label: 'x', url: 'https://riftatlas.com/events' }, data: monde }, 'monde', '/tmp'), null);
+});
+
+test('refreshWorldEvent v2 : détail riftatlas réel (budapest) fusionné dans la couche', async () => {
+  const m = fakeMatcher();
+  const { api } = fakeApi(m, {
+    [W.ATLAS_EVENTS_URL]: atlasEventsHtml,
+    [W.RIOT_NEWS_URL]: riotNewsHtml,
+    [W.ORG_NEWS_URL]: orgNewsHtml,
+    [W.atlasEventUrl('budapest-showdown-main-event')]: FX.atlBudapest,
+  });
+  await W.refreshWorld(api, { force: true, now: Date.now() });
+  const r = await W.refreshWorldEvent('budapest-showdown-main-event', api);
+  assert.equal(r.ok, true);
+  const d = m.monde.meta.details['atl:budapest-showdown-main-event'];
+  assert.equal(d.metagame.length, 42);
+  assert.equal(d.top8.length, 8);
+});
+
+test('refreshWorldDeck : decklist lue à la demande, cachée 7 j, slug filtré', async () => {
+  const m = fakeMatcher();
+  const slug = 'deck-kennen-heart-of-the-tempest-345106';
+  const { api } = fakeApi(m, {
+    [W.ATLAS_EVENTS_URL]: atlasEventsHtml,
+    [W.RIOT_NEWS_URL]: riotNewsHtml,
+    [W.ORG_NEWS_URL]: orgNewsHtml,
+    [W.FR_TOURNOIS_URL]: FX.tournois,
+    [W.frDeckUrl(slug)]: FX.deck,
+  });
+  await W.refreshWorld(api, { force: true, now: Date.now() });
+  const r = await W.refreshWorldDeck(slug, api, { now: Date.now() });
+  assert.equal(r.ok, true);
+  assert.ok(r.deck.code.startsWith('L:ven-155-166'));
+  assert.ok(m.monde.meta.decks[slug].fetchedAt);
+  const again = await W.refreshWorldDeck(slug, api, { now: Date.now() });
+  assert.equal(again.cached, true);
+  assert.equal((await W.refreshWorldDeck('../etc/passwd', api)).reason, 'bad-slug');
+  assert.equal((await W.refreshWorldDeck(slug, null)).reason, 'pc-only');
+});
+
+test('worldNewsItems v2 : actus FR (cat Tournoi → kind res) + événements fusionnés avec top 1', () => {
+  const items = W.worldNewsItems({
+    news: {
+      riot: [], community: [],
+      fr: [{ date: '2026-11-23', cat: 'Tournoi', title: 'Best of Stuttgart', text: '…', url: 'https://riftboundfrance.fr/articles/best-of-stuttgart' }],
+    },
+    meta: { events: [{ slug: 'europe-regional-championship', name: 'Europe Regional Championship 2026', date: '2026-11-08', players: 315, src: ['rfr'], url: 'https://riftboundfrance.fr/tournois/europe-regional-championship', top8: [{ legend: 'Kennen, Heart of the Tempest' }] }] },
+  });
+  const fr = items.find(i => i.id.startsWith('rfr-'));
+  assert.equal(fr.kind, 'res');
+  assert.equal(fr.src, 'riftboundfrance.fr');
+  assert.equal(fr.url, 'https://riftboundfrance.fr/articles/best-of-stuttgart');
+  const evt = items.find(i => i.id === 'evt-europe-regional-championship');
+  assert.equal(evt.kind, 'res');
+  assert.match(evt.text, /Kennen/);
+  assert.equal(evt.src, 'rfr');
+});
+
+test('couche « monde » schema 2 : validation v2 (byZone, decks, news.fr, warnings, credits), v1 accepté', () => {
+  const v2 = mondeLayer({
+    schema: 2,
+    fetchedAt: '2026-11-30T12:00:00.000Z',
+    sources: W.WORLD_SOURCES,
+    meta: {
+      events: [{ slug: 'europe-regional-championship', name: 'Europe', date: '2026-11-08', country: 'DE', zone: 'EU', src: ['rfr', 'ort'], url: 'https://riftboundfrance.fr/tournois/europe-regional-championship', top8: [] }],
+      details: {},
+      byZone: { EU: { n: 315, legends: [] } },
+      winRates: { EU: { n: 10, legends: [] } },
+      decks: { 'deck-kennen-345106': { code: 'L:ven-155-166', cards: [], fetchedAt: '2026-11-30T12:00:00.000Z' } },
+    },
+    news: { riot: [], community: [], fr: [{ date: '2026-11-23', title: 'T', text: '', url: 'https://riftboundfrance.fr/articles/x', cat: 'Tournoi', country: 'DE' }] },
+    rules: [],
+    credits: ['OpenRift', 'Riftbound France'],
+    warnings: ['rfr.meta: format changé'],
+  });
+  assert.equal(layerProblem(v2, 'monde', '/tmp'), null);
+  // v1 (2026-11-30) toujours relu sans erreur
+  assert.equal(layerProblem(mondeLayer(), 'monde', '/tmp'), null);
+  // refusées : schéma inconnu, news.fr invalide, deck invalide, événement avec mauvaise url
+  assert.ok(layerProblem(mondeLayer({ schema: 3, fetchedAt: '2026-11-30T12:00:00.000Z' }), 'monde', '/tmp'));
+  assert.ok(layerProblem(mondeLayer({ fetchedAt: '2026-11-30T12:00:00.000Z', news: { riot: [], community: [], fr: [{ date: 'x', title: '' }] } }), 'monde', '/tmp'));
+  assert.ok(layerProblem(mondeLayer({ fetchedAt: '2026-11-30T12:00:00.000Z', meta: { events: [], details: {}, decks: { 'deck-x': { code: 1, cards: [] } } } }), 'monde', '/tmp'));
+  assert.ok(layerProblem(mondeLayer({ fetchedAt: '2026-11-30T12:00:00.000Z', meta: { events: [{ slug: 'ok-slug', name: 'x', url: 'javascript:alert(1)' }], details: {} } }), 'monde', '/tmp'));
+  // limite relevée à 1500 (8 pages OpenRift × 50 + rfr + atl ≈ 650 réels le 2026-11-30) : 1501 refusés
+  const many = Array.from({ length: 1501 }, (_, i) => ({ slug: `e-${i}`, name: 'x' }));
+  assert.ok(layerProblem(mondeLayer({ fetchedAt: '2026-11-30T12:00:00.000Z', meta: { events: many, details: {} } }), 'monde', '/tmp'));
 });

@@ -26,7 +26,7 @@ export const TEST_FILES = [
   'valueView.test.mjs', 'boxes.test.mjs', 'wishlistView.test.mjs', 'universe.test.mjs', 'arena.test.mjs',
   'threshold.test.mjs', 'setColors.test.mjs', 'collectionLook.test.mjs',
   'elo.test.mjs', 'swiss.test.mjs', 'sceau.test.mjs', 'codex.test.mjs', 'news.test.mjs', 'metaStats.test.mjs', 'cercle.test.mjs', 'tournoi.test.mjs',
-  'worldSources.test.mjs', 'salle.test.cjs', 'salleClient.test.mjs', 'salleHost.test.mjs', 'salleHostParityJava.test.mjs',
+  'worldSources.test.mjs', 'worldMeta.test.mjs', 'salle.test.cjs', 'salleClient.test.mjs', 'salleHost.test.mjs', 'salleHostParityJava.test.mjs',
 ];
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {

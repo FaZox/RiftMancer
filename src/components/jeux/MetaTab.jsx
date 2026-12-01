@@ -25,7 +25,7 @@ export default function MetaTab({ org, scannedCards, wishlist, showNotification 
         <div style={{ display: 'flex', justifyContent: 'flex-end' }}><MondeRefresh /></div>
       )}
       {scope === 'monde' ? (
-        <MondeMeta />
+        <MondeMeta org={org} wishlist={wishlist} notify={showNotification} owned={meta.owned} prices={meta.prices} />
       ) : meta.rows.length === 0 ? (
         <div className="a-card" style={{ textAlign: 'center', padding: '26px 14px' }}>
           <h2 style={{ font: "italic 700 24px 'Barlow Condensed', Bahnschrift, sans-serif", textTransform: 'uppercase', margin: '0 0 8px' }}>{tx('Pas encore de méta')}</h2>

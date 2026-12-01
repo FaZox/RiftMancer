@@ -35,6 +35,19 @@ const ALLOWED = [
   /^https:\/\/playriftbound\.com\/en-us\/rules-hub\/?$/, // the official rules documents (Core Rules PDF…), Codex « Règles »
   /^https:\/\/cmsassets\.rgpub\.io\/[\w./%-]+\.pdf$/, // the rules PDFs linked from the rules hub
   /^https:\/\/riftbound\.org\/news\/?$/,
+  // Révision v2 des sources « monde » (SPEC-sources-monde.md § 6.1) : riftboundfrance.fr
+  // (tournois, decklists, méta, actus — HTML + payload RSC) et openrift.app (événements JSON).
+  // Interdits, jamais dans la liste : riftboundfrance.fr/api/*, /admin*, riftatlas.com/api/*,
+  // riftatlas.com/decks/view*, openrift.app/decks*, /collections*, les hôtes d'affiliation (af.cardnexus.link)
+  /^https:\/\/riftboundfrance\.fr\/tournois\/?(\?set=[A-Za-z]{3,20})?$/,
+  /^https:\/\/riftboundfrance\.fr\/tournois\/[a-z0-9-]{3,100}\/?$/,
+  /^https:\/\/riftboundfrance\.fr\/decks\/deck-[a-z0-9-]{5,120}\/?$/,
+  /^https:\/\/riftboundfrance\.fr\/meta\/?$/,
+  /^https:\/\/riftboundfrance\.fr\/articles\/?$/,
+  /^https:\/\/riftboundfrance\.fr\/articles\/[a-z0-9-]{3,120}\/?$/,
+  /^https:\/\/openrift\.app\/api\/v1\/meta\/events(\?limit=\d{1,3}&offset=\d{1,6})?$/,
+  /^https:\/\/openrift\.app\/api\/v1\/meta\/events\/[a-z0-9-]{3,120}$/,
+  /^https:\/\/openrift\.app\/api\/v1\/(sets|rules\/versions)$/,
 ];
 const MAX_BYTES = 30 * 1024 * 1024;
 const MAX_REDIRECTS = 3;
@@ -74,7 +87,8 @@ const drop = async (res) => { try { await res.body?.cancel(); } catch { /* ignor
  */
 async function fetchContent(url, { version = '0', etag, lastModified, binary = false, fetchImpl = fetch } = {}) {
   if (!allowed(url)) return { ok: false, reason: 'forbidden-url' };
-  const headers = { 'User-Agent': `RiftMancer/${version} (collection app, content update)` };
+  // SPEC-sources-monde.md § 6.2 : le dépôt GitHub du projet sert de moyen de contact (OpenRift le demande)
+  const headers = { 'User-Agent': `RiftMancer/${version} (+https://github.com/FaZox/RiftMancer; collection app, content update)` };
   if (etag) headers['If-None-Match'] = etag;
   if (lastModified) headers['If-Modified-Since'] = lastModified;
   const ctrl = new AbortController();

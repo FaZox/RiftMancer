@@ -23,7 +23,7 @@ export default function MetaPage({ org, scannedCards, wishlist, onAddCopy, onAdd
   const zoom = useReliquary({ stacks: scannedCards, wishlist, onAddCopy, onAddCopies, onRemoveCopy, onUpdateCard, org, defaultLanguage });
 
   return (
-    <div className="jp jp-meta" data-help="jeux.meta">
+    <div className="jp jp-meta">
       <Head>
         <Tabs
           tabs={[['monde', tx('Monde')], ['cercle', tx('Mon Cercle')]]}
@@ -38,7 +38,7 @@ export default function MetaPage({ org, scannedCards, wishlist, onAddCopy, onAdd
         <Chip>{tx('7 derniers jours')}</Chip>
       </Head>
       {scope === 'monde' ? (
-        <MondeMeta />
+        <MondeMeta org={org} wishlist={wishlist} notify={showNotification} owned={meta.owned} prices={meta.prices} />
       ) : meta.rows.length === 0 ? (
         <div className="a-empty" style={{ gridColumn: '1 / -1' }}>
           <span className="a-tag"><span className="a-unskew">{tx('MON CERCLE')}</span></span>

@@ -337,7 +337,8 @@ async function start() {
   ipcMain.handle('pack:cancel', () => { pendingPack = null; });
   // Translations and banned cards: the layer built on screen after the user's « Installer » (checked again here).
   ipcMain.handle('content:install', (_e, kind, layer) => {
-    if (kind !== 'bannies' && kind !== 'traductions' && kind !== 'rulings') throw new Error(etx('Type de contenu refusé.'));
+    // 'monde' too: the Jeux pages' world sources (riftatlas, riftboundfrance, openrift…) install their layer here
+    if (kind !== 'bannies' && kind !== 'traductions' && kind !== 'rulings' && kind !== 'monde') throw new Error(etx('Type de contenu refusé.'));
     const s = contentChanged(content.install(kind, layer));
     // New English rulings without a French translation yet: tell the user so they can be translated (rulings-fr.json)
     if (kind === 'rulings') {

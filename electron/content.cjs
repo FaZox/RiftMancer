@@ -91,21 +91,44 @@ function layerProblem(layer, kind, dir) {
       if (e.rulings.some(r => !r || typeof r.question !== 'string' || r.question.length > 500 || typeof r.html !== 'string' || r.html.length > 20000)) return `ruling invalide (${e.name.slice(0, 40)})`;
     }
   } else if (kind === 'monde') {
-    // World sources of the Jeux pages (archive/maquettes/ETUDE-sources-jeux.md): cached reads of
-    // public pages (riftatlas.com events, playriftbound.com and riftbound.org news), served to
-    // the phone at sync like the rulings
+    // World sources of the Jeux pages (ETUDE-sources-jeux.md, révision v2 SPEC-sources-monde.md):
+    // cached reads of public pages (riftatlas.com, playriftbound.com, riftbound.org,
+    // riftboundfrance.fr, openrift.app), served to the phone at sync like the rulings.
+    // schema 1 (2026-11-30) → 2 (riftboundfrance + openrift, zones, win rates, decks) : v1 relu sans erreur.
+    if (d.schema !== undefined && ![1, 2].includes(d.schema)) return 'schéma inconnu';
     if (!isDate(d.fetchedAt)) return 'date de lecture manquante';
     const ev = d.meta?.events;
-    if (!Array.isArray(ev) || ev.length > 300) return 'liste des événements invalide';
+    // 8 pages OpenRift × 50 + riftboundfrance + riftatlas, dédoublonnés par slug (≈ 650 en 2026-11)
+    if (!Array.isArray(ev) || ev.length > 1500) return 'liste des événements invalide';
     for (const e of ev) {
       if (!e || typeof e.name !== 'string' || !e.name || e.name.length > 200
-        || typeof e.slug !== 'string' || !/^[a-z0-9-]{3,80}$/.test(e.slug)
-        || (e.date !== null && typeof e.date !== 'string')
-        || (e.players !== null && !Number.isInteger(e.players) && e.players !== undefined)
-        || (e.winner != null && typeof e.winner !== 'string')) return 'événement invalide';
+        || typeof e.slug !== 'string' || !/^[a-z0-9-]{3,120}$/.test(e.slug)
+        || (e.date != null && typeof e.date !== 'string')
+        || (e.players != null && !Number.isInteger(e.players))
+        || (e.winner != null && typeof e.winner !== 'string')
+        || (e.country != null && typeof e.country !== 'string')
+        || (e.zone != null && typeof e.zone !== 'string')
+        || (e.tier != null && typeof e.tier !== 'string')
+        || (e.url != null && (typeof e.url !== 'string' || !/^https:\/\//.test(e.url)))
+        || (e.src != null && (!Array.isArray(e.src) || e.src.some(s => typeof s !== 'string')))
+        || (e.decks != null && !Number.isInteger(e.decks))
+        || (e.top8 != null && !Array.isArray(e.top8))
+        || (e.legends != null && !Array.isArray(e.legends))) return 'événement invalide';
     }
     const det = d.meta?.details;
     if (det !== undefined && (!det || typeof det !== 'object' || Array.isArray(det))) return 'détail d’événement invalide';
+    // schema 2 : agrégation par zone, win rates, decklists à la demande
+    const bz = d.meta?.byZone;
+    if (bz !== undefined && (!bz || typeof bz !== 'object' || Array.isArray(bz))) return 'zones invalides';
+    const wr = d.meta?.winRates;
+    if (wr !== undefined && (!wr || typeof wr !== 'object' || Array.isArray(wr))) return 'win rates invalides';
+    const dk = d.meta?.decks;
+    if (dk !== undefined && (!dk || typeof dk !== 'object' || Array.isArray(dk))) return 'decklists invalides';
+    for (const [slug, deck] of Object.entries(dk || {})) {
+      if (!/^deck-[a-z0-9-]{5,120}$/.test(slug) || !deck || typeof deck.code !== 'string' || !Array.isArray(deck.cards)) return 'decklist invalide';
+    }
+    if (d.warnings !== undefined && (!Array.isArray(d.warnings) || d.warnings.some(w => typeof w !== 'string' || w.length > 200))) return 'avertissements invalides';
+    if (d.credits !== undefined && (!Array.isArray(d.credits) || d.credits.some(c => typeof c !== 'string' || !c || c.length > 60))) return 'crédits invalides';
     const news = d.news;
     if (!news || typeof news !== 'object' || Array.isArray(news)) return 'actualités manquantes';
     for (const key of ['riot', 'community']) {
@@ -115,6 +138,16 @@ function layerProblem(layer, kind, dir) {
         if (!n || typeof n.title !== 'string' || !n.title || n.title.length > 300
           || typeof n.text !== 'string' || n.text.length > 3000
           || typeof n.date !== 'string' || (n.url != null && typeof n.url !== 'string')) return 'actualité invalide';
+      }
+    }
+    if (news.fr !== undefined) {
+      if (!Array.isArray(news.fr) || news.fr.length > 200) return 'actualités FR invalides';
+      for (const n of news.fr) {
+        if (!n || typeof n.title !== 'string' || !n.title || n.title.length > 300
+          || typeof n.text !== 'string' || n.text.length > 3000
+          || typeof n.date !== 'string' || (n.url != null && typeof n.url !== 'string')
+          || (n.cat != null && typeof n.cat !== 'string')
+          || (n.country != null && typeof n.country !== 'string')) return 'actualité FR invalide';
       }
     }
     const rules = d.rules;

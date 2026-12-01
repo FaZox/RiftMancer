@@ -70,6 +70,26 @@ Chaque page est faite en lots indépendants (§ 3 à 7), dans l'ordre du § 8.
   - un module de lecture testable sous Node avec des pages enregistrées (`tests/fixtures/`), sur le modèle de `banUpdate.test.mjs`.
 - **Si aucune source ne convient** : la Méta reste en mode « Mon Cercle » seul, et Actus se limite aux sources officielles déjà lues (banlist) et aux nouvelles du Cercle.
 
+### 2.4 Révision des sources (2026-11-30, 2ᵉ étude — rapport `ETUDE-sources-jeux.md` §§ 5 à 8)
+
+Tests réels sur 9 sites (lecture, extraction, fixtures à enregistrer). **La première livraison utilise riftatlas.com et riftbound.org ; cette révision est implémentée le 2026-11-30** (fixtures réelles `tests/fixtures/monde/`, voir `SPEC-sources-monde.md`).
+
+| Besoin | Source principale | Secours / complément | Méthode |
+|---|---|---|---|
+| Actus officielles | playriftbound.com `/en-us/news/` | — | JSON `__NEXT_DATA__` (137 articles : titre, date, catégorie, résumé) ; garder les chemins `/en-us/news/…`, **ignorer les liens externes** |
+| Actus FR + guides | riftboundfrance.fr `/articles` | riftbound.org `/news` (spoilers, produits) | HTML serveur ; JSON-LD `datePublished` sur riftbound.org |
+| Tournois (liste, Top 8, méta par Légende) | riftboundfrance.fr `/tournois/<slug>` | openrift.app `/api/v1/meta/events` (JSON), riftatlas.com `/events` | JSON-LD `Event` + HTML ; OpenRift : paginer et **filtrer côté client** `country` / `tier` |
+| Decklists | riftboundfrance.fr `/decks/deck-…` (cartes, quantités, cartes bannies) | OpenRift (non vérifié) | HTML ; **« COPIER » du § 7** s'appuie dessus |
+| Win rate par Légende | riftatlas.com `/events/<slug>` (déjà calculé) | calcul local depuis les W-L-D d'OpenRift | regex sur texte aplati (fragile) — **soumis à la décision § 10** |
+| Catalogue, prix, règles | openrift.app `/api/v1/catalog`, `/prices`, `/rules` (API documentée, sans clé) | — | hors lot Jeux : pistes pour Valeur et Codex |
+| Europe / États-Unis | OpenRift (`country` par événement) | riftboundfrance (lieu en texte à mapper) | Europe = 1 seul grand tournoi dans riftboundfrance → OpenRift pour le volume |
+
+**Écartées** : riftdecks.com (interdit les bots IA), piltoverarchive.com (SPA, cartes non extraites), riftbound.gg (méta en JS, anti-IA), mobalytics.gg (403), topdeck.gg (clé API obligatoire + crédit ; seulement en option avancée). Aucun contournement de refus.
+
+Spécification technique détaillée (formats exacts, champs, regex `ALLOWED`, modèle de données, tests) : **`SPEC-sources-monde.md`**.
+
+Règles communes : UA `RiftMancer/<version> (+contact)` (demandé par OpenRift), 1 lecture / 6 h / source avec cache, liste blanche de chemins dans `contentFetch.cjs`, crédits affichés (« Données : OpenRift, Riftbound France »), parseurs purs dans `src/lib/worldSources.js` avec fixtures.
+
 ---
 
 ## 3. Codex (100 % local) — premier lot
@@ -140,7 +160,8 @@ Chaque page est faite en lots indépendants (§ 3 à 7), dans l'ordre du § 8.
   - Pour chaque Légende : présence, victoires, tendance sur 7 jours, matchups.
   - Liste type : deck le plus joué avec cette Légende dans le Cercle.
   - Tier S / A / B / C selon des seuils de présence et de victoires.
-- **Monde** : **fait le 2026-11-30** — sources retenues par l'étude § 2 (`ETUDE-sources-jeux.md`), mises en cache (couche « monde » du catalogue) avec la date de lecture affichée (« Lu le … ») et bouton « Actualiser » (PC).
+- **Monde** : **fait le 2026-11-30** (1ʳᵉ livraison : riftatlas, playriftbound, riftbound.org ; **révision prévue au § 2.4** : riftboundfrance + OpenRift) — sources retenues par l'étude § 2 (`ETUDE-sources-jeux.md`), mises en cache (couche « monde » du catalogue) avec la date de lecture affichée (« Lu le … ») et bouton « Actualiser » (PC).
+- **Tournois monde (décisions 2026-11-30, `BRIEF-tournois-monde.md` § 11)** : ligne = vainqueur + top 3 légendes ; détail auto de tous les S/A sur 30 j ; 8 meilleures decklists préchargées (tournois ≥ 2026-11-01) pour afficher « il me manque N cartes » + coût dès la liste ; OpenRift limité aux « competitive » passés ; méta par zone sur 30 j + variation ; win rates dans la vue zone seulement ; mobile = même contenu en pile. Maquettes à faire avant le code.
 - **Actions** :
   - « COPIER » crée le deck dans Decks, sur le même chemin que l'import de liste existant (`deckList.js` / `deckCodes.js`) ;
   - « ♥ MANQUANTES » envoie dans Souhaits les cartes manquantes, avec leur quantité, et affiche le coût total (`prices.js`).
@@ -177,3 +198,4 @@ Chaque page est faite en lots indépendants (§ 3 à 7), dans l'ordre du § 8.
 3. **Codex, arbitrage express** : seulement des rulings existants (proposé), ou aussi une explication rédigée ?
 4. **Actus** : notification sur le téléphone quand la banlist touche un de tes decks ?
 5. **Codex** : faut-il aussi les règles complètes (document officiel) ?
+6. ~~**Méta « Monde »** : win rates par Légende ou résultats factuels ?~~ **Tranché le 2026-11-30 : les win rates sont affichés** (avec taille d'échantillon, mention « Top 200 » et interrupteur) — spécification technique complète dans `SPEC-sources-monde.md`.
