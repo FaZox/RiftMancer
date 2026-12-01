@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="fr" data-universe="jeux">
+<head>
+<meta charset="utf-8">
+<title>Maquettes — Tournois du monde (Jeux › Méta › Monde)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;1,700&family=JetBrains+Mono:wght@500;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Thème « Arène » (src/styles/arena.css) — carbone, cyan = toi / action, rose = direct */
+:root{--k0:#07080b;--k1:#0f1116;--k2:#181b22;--k3:#272c36;--mu:#7f8694;--tx:#f2f4f7;--cy:#16e0ff;--pk:#ff2e63;--gd:#e8c973;--ok:#3ddc97;
+ --bc:"Barlow Condensed",Bahnschrift,"Segoe UI",sans-serif;--ss:"Source Sans 3","Segoe UI",sans-serif;--mo:"JetBrains Mono",Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:#030405;color:var(--tx);font-family:var(--ss)}
+/* ── Document (hors app) ── */
+.doc{max-width:1340px;margin:0 auto;padding:28px 24px 80px}
+.doc>header h1{font:italic 700 40px/1 var(--bc);text-transform:uppercase;margin:0 0 6px}
+.doc>header p{color:var(--mu);margin:4px 0;max-width:900px;line-height:1.5}
+.doc nav{display:flex;gap:6px;margin:18px 0 6px;position:sticky;top:0;z-index:9;background:#030405;padding:8px 0}
+.doc nav a{font:600 13px var(--bc);letter-spacing:.14em;text-transform:uppercase;color:var(--mu);text-decoration:none;padding:8px 16px;transform:skewX(-14deg);background:var(--k1)}
+.doc nav a:hover{color:#000;background:var(--cy)}
+.prop{margin-top:46px}
+.prop>h2{font:italic 700 30px var(--bc);text-transform:uppercase;margin:0;display:flex;gap:14px;align-items:baseline}
+.prop>h2 em{font-style:normal;color:var(--cy);font-family:var(--mo);font-size:22px}
+.prop>.why{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:12px 0 16px}
+.prop>.why div{background:var(--k1);border-left:3px solid var(--k3);padding:10px 14px;font-size:13.5px;line-height:1.5;color:#c9ced6}
+.prop>.why b{display:block;font:700 11px var(--bc);letter-spacing:.2em;text-transform:uppercase;color:var(--mu);margin-bottom:3px}
+.prop>.why .p{border-color:var(--ok)} .prop>.why .m{border-color:var(--pk)}
+.lbl{font:600 11px var(--bc);letter-spacing:.22em;text-transform:uppercase;color:var(--mu);margin:18px 0 8px}
+.fit{width:100%;overflow:hidden}
+.phones{display:flex;gap:26px;flex-wrap:wrap;align-items:flex-start}
+.foot{color:var(--mu);font-size:12.5px;margin-top:60px;border-top:1px solid var(--k3);padding-top:12px}
+
+/* ── Cadres ── */
+.pc{width:1280px;height:790px;display:grid;grid-template-rows:56px 52px minmax(0,1fr);background:var(--k0);border:1px solid var(--k3);overflow:hidden;transform-origin:0 0;
+ background-image:linear-gradient(90deg,#ffffff07 1px,transparent 1px),linear-gradient(#ffffff07 1px,transparent 1px);background-size:44px 44px}
+.phone{width:380px;height:800px;border:10px solid #15171c;border-radius:34px;overflow:hidden;background:var(--k0);display:grid;grid-template-rows:44px minmax(0,1fr) 58px;flex:none;
+ background-image:linear-gradient(90deg,#ffffff06 1px,transparent 1px),linear-gradient(#ffffff06 1px,transparent 1px);background-size:36px 36px}
+.cap{font:600 11px var(--bc);letter-spacing:.2em;text-transform:uppercase;color:var(--mu);margin:0 0 8px}
+
+/* ── Barre app ── */
+.top{display:flex;align-items:center;gap:20px;padding:0 18px;background:#000;border-bottom:2px solid var(--cy)}
+.logo{font:italic 700 22px/1 var(--bc);letter-spacing:.05em;color:var(--mu)} .logo i{color:var(--cy);margin:0 2px} .logo b{color:var(--tx)}
+.tabs{display:flex;gap:2px;height:100%;align-items:center}
+.tabs a{display:grid;place-items:center;height:34px;padding:0 15px;transform:skewX(-14deg);font:600 13px var(--bc);letter-spacing:.14em;text-transform:uppercase;color:var(--mu)}
+.tabs a span{transform:skewX(14deg)} .tabs a.on{background:var(--cy);color:#000}
+.sub{display:flex;align-items:center;gap:10px;padding:0 18px;border-bottom:1px solid var(--k3);background:#0b0c10}
+.st{display:flex;gap:2px}
+.st button{font:600 12px var(--bc);letter-spacing:.16em;text-transform:uppercase;color:var(--mu);background:var(--k1);border:0;padding:7px 14px;transform:skewX(-14deg)}
+.st button span{display:inline-block;transform:skewX(14deg)} .st button.on{background:var(--cy);color:#000}
+.st button.on2{background:#16e0ff26;color:var(--cy)}
+.src{font:600 10.5px var(--bc);letter-spacing:.18em;text-transform:uppercase;color:var(--mu)} .src b{color:var(--cy)}
+.grow{flex:1}
+.btn{background:var(--cy);color:#000;font:700 13px var(--bc);letter-spacing:.14em;text-transform:uppercase;padding:9px 18px;border:0;white-space:nowrap;
+ clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
+.btn.gh{background:#ffffff14;color:var(--tx)} .btn.pk{background:var(--pk);color:#fff} .btn.sm{padding:6px 12px;font-size:11.5px}
+.tag{display:inline-block;background:var(--cy);color:#000;font:700 10.5px var(--bc);letter-spacing:.2em;text-transform:uppercase;padding:3px 10px;transform:skewX(-14deg)}
+.tag.pk{background:var(--pk);color:#fff} .tag.gd{background:var(--gd)} .tag.dim{background:var(--k3);color:var(--tx)}
+.tier{font:700 12px var(--mo);width:22px;height:22px;display:inline-grid;place-items:center;transform:skewX(-14deg);background:var(--gd);color:#000;flex:none}
+.tier.A{background:#c3c8d2} .tier.C{background:var(--k3);color:var(--tx);font-size:9px}
+.mono{font-family:var(--mo);font-variant-numeric:tabular-nums}
+.mu{color:var(--mu)}
+.card{background:var(--k1);border:1px solid var(--k3);padding:14px 16px;position:relative;min-height:0}
+.card:before{content:"";position:absolute;left:-1px;top:-1px;width:46px;height:3px;background:var(--cy)}
+.h{font:700 13.5px var(--bc);letter-spacing:.2em;text-transform:uppercase;margin:0 0 10px;display:flex;gap:8px;align-items:baseline}
+.h span{color:var(--mu);font-weight:500;letter-spacing:.1em}
+.note{font-size:11.5px;color:var(--mu);line-height:1.45}
+.note b{color:#c9ced6;font-weight:600}
+/* portraits */
+.pp{width:30px;height:40px;flex:none;background:var(--art) center 16%/cover,var(--k3);clip-path:polygon(16% 0,100% 0,84% 100%,0 100%);display:grid;place-items:center;font:700 14px var(--bc);color:var(--mu)}
+.pp.md{width:44px;height:58px} .pp.lg{width:120px;height:156px} .pp.xl{width:150px;height:200px} .pp.xs{width:22px;height:29px}
+/* pastilles légende */
+.pill{display:inline-flex;align-items:center;gap:5px;background:var(--k2);padding:2px 8px 2px 3px;font:600 11.5px var(--ss);white-space:nowrap}
+.pill .pp{width:18px;height:22px}
+.pill b{font:700 11px var(--mo);color:var(--cy)}
+/* barres */
+.bar{height:8px;background:var(--k2);transform:skewX(-14deg);position:relative}
+.bar i{display:block;height:100%;background:#4a5160}
+.bar i.c{background:var(--cy)}
+.bar u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--gd)}
+/* manque */
+.miss{font:600 11.5px var(--ss);white-space:nowrap;color:var(--pk)} .miss b{font-family:var(--mo)}
+.miss.ok{color:var(--ok)} .miss.na{color:var(--mu);font-style:italic}
+.scroll{overflow:auto;min-height:0;scrollbar-width:thin;scrollbar-color:#272c36 transparent}
+
+/* ── PROPOSITION 1 : Tableau ── */
+.d1{display:grid;grid-template-columns:400px minmax(0,1fr);min-height:0}
+.d1 .list{border-right:1px solid var(--k3);display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0;background:#0a0b0fcc}
+.filters{display:flex;gap:6px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid var(--k3);align-items:center}
+.fch{font:600 11px var(--bc);letter-spacing:.14em;text-transform:uppercase;color:var(--mu);border:1px solid var(--k3);padding:4px 10px}
+.fch.on{border-color:var(--cy);color:var(--cy);background:#16e0ff14}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;padding:10px 14px;border-bottom:1px solid #181b22;cursor:pointer}
+.row:hover{background:#ffffff06}
+.row.sel{background:#16e0ff10;box-shadow:inset 3px 0 0 var(--cy)}
+.row .t1{display:flex;gap:7px;align-items:center;font:700 15px var(--bc);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;overflow:hidden}
+.row .t1 span{overflow:hidden;text-overflow:ellipsis}
+.row .t2{font-size:11.5px;color:var(--mu);margin:2px 0 5px;letter-spacing:.04em}
+.row .win{font-size:12.5px;margin-bottom:5px} .row .win b{color:var(--gd)}
+.row .pills{display:flex;gap:4px;flex-wrap:wrap}
+.d1 .det{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0}
+.banner{position:relative;display:flex;gap:22px;padding:20px 24px;background:linear-gradient(100deg,#07080bf5 0,#07080bd0 45%,#07080b40 100%),var(--art) 100% 20%/60% auto no-repeat,#07080b;border-bottom:1px solid var(--k3);overflow:hidden}
+.banner:after{content:"";position:absolute;top:0;bottom:0;right:120px;width:12px;background:var(--cy);transform:skewX(-14deg);box-shadow:26px 0 0 -3px var(--pk);opacity:.85}
+.banner .in{display:flex;flex-direction:column;gap:6px;justify-content:flex-end;position:relative;z-index:1}
+.banner h2{font:italic 700 42px/.95 var(--bc);text-transform:uppercase;margin:0}
+.banner .ctx{font:500 12px var(--ss);letter-spacing:.14em;text-transform:uppercase;color:var(--mu)}
+.banner .wn{font:700 22px var(--bc);letter-spacing:.04em;text-transform:uppercase} .banner .wn b{color:var(--gd)}
+.banner .cta{display:flex;gap:8px;margin-top:6px}
+.d1 .body{display:grid;grid-template-columns:270px minmax(0,1fr);gap:14px;padding:14px 18px;min-height:0}
+.lgr{display:grid;grid-template-columns:30px minmax(0,1fr) 46px;gap:10px;align-items:center;margin-bottom:9px;font-size:13px}
+.lgr .nm{display:flex;justify-content:space-between;margin-bottom:4px}
+.lgr .e{font:700 13px var(--mo);text-align:right}
+.dk{display:grid;grid-template-columns:40px 30px minmax(0,1fr) 88px 150px 70px;gap:10px;align-items:center;min-height:44px;border-bottom:1px solid #181b22;font-size:13px}
+.dk .rk{font:700 16px var(--mo);color:var(--mu)} .dk .rk.g{color:var(--gd)}
+.dk .pl{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dk .px{font:700 13px var(--mo);text-align:right;color:var(--tx)} .dk .px small{display:block;font:500 10px var(--ss);color:var(--mu);letter-spacing:.06em}
+.dk .lg{display:block;font-size:11.5px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dkh{font:600 10px var(--bc);letter-spacing:.2em;text-transform:uppercase;color:var(--mu);min-height:24px}
+
+/* ── PROPOSITION 2 : Podium ── */
+.d2{display:grid;grid-template-rows:150px minmax(0,1fr);min-height:0}
+.strip{display:flex;gap:10px;padding:12px 18px;overflow:hidden;border-bottom:1px solid var(--k3);background:#0a0b0fcc;align-items:stretch}
+.tk{width:206px;flex:none;background:var(--k1);border:1px solid var(--k3);padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;position:relative;clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%)}
+.tk.sel{border-color:var(--cy);background:#16e0ff12}
+.tk.sel:after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--cy)}
+.tk .nm{font:700 14px/1.05 var(--bc);text-transform:uppercase;letter-spacing:.03em;margin:5px 0 3px}
+.tk .ds{font-size:11px;color:var(--mu)}
+.tk .wi{font-size:11.5px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .tk .wi b{color:var(--gd)}
+.d2 .main{display:grid;grid-template-columns:520px minmax(0,1fr);gap:14px;padding:14px 18px;min-height:0}
+.pod{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;min-height:0}
+.pod .head h2{font:italic 700 34px/.95 var(--bc);text-transform:uppercase;margin:4px 0 2px}
+.podium{display:grid;grid-template-columns:1fr 1.25fr 1fr;align-items:end;gap:8px;min-height:0}
+.step{display:flex;flex-direction:column;align-items:center;gap:6px}
+.step .base{width:100%;display:grid;place-items:center;font:italic 700 30px var(--bc);background:var(--k2);border-top:3px solid var(--k3)}
+.step .pp.xl{width:118px;height:156px} .step .pp.lg{width:90px;height:118px}
+.step.p1 .base{height:80px;border-color:var(--gd);color:var(--gd);background:#e8c97314}
+.step.p2 .base{height:54px;color:#c3c8d2} .step.p3 .base{height:42px;color:#c3c8d2}
+.step .who{text-align:center;font-size:12.5px;line-height:1.3} .step .who>b{display:block;font:700 15px var(--bc);text-transform:uppercase;letter-spacing:.04em}
+.step .who .miss{display:block;margin-top:2px}
+.stack{display:flex;height:34px;transform:skewX(-14deg);overflow:hidden;margin:6px 0 10px}
+.stack i{display:block;height:100%;border-right:2px solid var(--k0)}
+.leg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 16px;font-size:12.5px}
+.leg div{display:flex;align-items:center;gap:8px} .leg s{width:12px;height:12px;flex:none;text-decoration:none;transform:skewX(-14deg)} .leg .mono{margin-left:auto;color:var(--mu)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tile{background:var(--k2);display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;padding:8px;position:relative}
+.tile .r{position:absolute;right:8px;top:6px;font:700 13px var(--mo);color:var(--mu)} .tile .r.g{color:var(--gd)}
+.tile>div>b{font:700 14px var(--bc);text-transform:uppercase;letter-spacing:.03em;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:30px}
+.tile small{display:block;font-size:11.5px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gauge{height:5px;background:var(--k3);margin:6px 0 3px} .gauge i{display:block;height:100%;background:var(--ok)}
+.gauge.lo i{background:var(--pk)}
+
+/* ── PROPOSITION 3 : Fil + méta zone ── */
+.d3{display:grid;grid-template-columns:330px minmax(0,1fr) 380px;min-height:0}
+.rail{border-right:1px solid var(--k3);padding:14px 16px;min-height:0;background:#0a0b0fcc}
+.zl{display:grid;grid-template-columns:26px minmax(0,1fr) 44px 40px;gap:8px;align-items:center;margin-bottom:8px;font-size:12.5px}
+.zl .v{font:700 11px var(--mo);text-align:right} .zl .v.up{color:var(--ok)} .zl .v.dn{color:var(--pk)}
+.zl .wr{grid-column:2/-1;font-size:10.5px;color:var(--mu);margin-top:-4px}
+.feed{padding:14px 18px;min-height:0;display:flex;flex-direction:column;gap:10px}
+.fc{background:var(--k1);border:1px solid var(--k3);display:grid;grid-template-columns:120px minmax(0,1fr);min-height:0}
+.fc .art{background:linear-gradient(0deg,#000c,#0000 60%),var(--art) center 18%/cover;display:flex;align-items:flex-end;padding:8px;clip-path:polygon(0 0,100% 0,86% 100%,0 100%)}
+.fc .art b{font:italic 700 13px var(--bc);color:var(--gd);letter-spacing:.1em;text-transform:uppercase}
+.fc .bd{padding:10px 14px}
+.fc .t1{display:flex;gap:8px;align-items:center;font:700 17px var(--bc);text-transform:uppercase;letter-spacing:.03em}
+.fc .t2{font-size:11.5px;color:var(--mu);margin:2px 0 6px}
+.fc .mini{display:grid;grid-template-columns:34px 22px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:12.5px;padding:3px 0;border-top:1px solid #181b22}
+.fc .mini .rk{font:700 12px var(--mo);color:var(--mu)}
+.fc.sel{border-color:var(--cy);box-shadow:inset 3px 0 0 var(--cy)}
+.side{border-left:1px solid var(--k3);padding:14px 16px;min-height:0;display:flex;flex-direction:column;gap:10px;background:#0a0b0fcc}
+.dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 12px;font-size:12px}
+.dl div{display:flex;gap:6px;align-items:center;white-space:nowrap;overflow:hidden}
+.dl .q{font:700 11px var(--mo);color:var(--mu);width:16px}
+.dl .x{color:var(--pk)} .dl .x .q{color:var(--pk)}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+.sum div{background:#000;padding:7px 0 5px;text-align:center;border-bottom:2px solid var(--cy)}
+.sum div.pk{border-color:var(--pk)}
+.sum b{font:700 20px/1 var(--mo);display:block} .sum small{font:600 9.5px var(--bc);color:var(--mu);letter-spacing:.2em;text-transform:uppercase}
+.tgl{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--mu)}
+.tgl i{width:28px;height:14px;background:var(--cy);display:inline-block;position:relative;transform:skewX(-14deg)}
+.tgl i:after{content:"";position:absolute;right:2px;top:2px;width:10px;height:10px;background:#000}
+
+/* ── Téléphone ── */
+.ph-top{display:flex;align-items:center;gap:10px;padding:0 14px;background:#000;border-bottom:2px solid var(--cy)}
+.ph-top .logo{font-size:17px}
+.ph-nav{display:grid;grid-template-columns:repeat(5,1fr);background:#000;border-top:1px solid var(--k3)}
+.ph-nav a{display:grid;place-items:center;font:600 10px var(--bc);letter-spacing:.14em;text-transform:uppercase;color:var(--mu)}
+.ph-nav a.on{color:var(--cy);box-shadow:inset 0 2px 0 var(--cy)}
+.ph-body{min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.ph-sub{display:flex;gap:6px;padding:8px 12px;border-bottom:1px solid var(--k3);align-items:center}
+.ph-sub .st button{padding:6px 10px;font-size:11px}
+.phone .row{grid-template-columns:38px minmax(0,1fr);padding:9px 12px}
+.phone .row .t1{font-size:14px}
+.phone .banner{padding:14px 14px 16px;gap:12px}
+.phone .banner h2{font-size:26px}
+.phone .banner .wn{font-size:17px}
+.phone .banner:after{right:40px;width:8px}
+.ph-sec{padding:10px 12px;border-bottom:1px solid #181b22}
+.phone .dk{grid-template-columns:34px 26px minmax(0,1fr) auto;gap:8px;min-height:40px;font-size:12.5px}
+.phone .leg{grid-template-columns:1fr}
+.phone .step .base{font-size:22px}
+.back{font:600 11px var(--bc);letter-spacing:.16em;text-transform:uppercase;color:var(--cy)}
+.offline{margin:8px 12px;padding:8px 10px;border:1px dashed var(--k3);font-size:11.5px;color:var(--mu)}
+</style>
+</head>
+<body>
+<div class="doc">
+<header>
+  <span class="tag pk">Maquettes · à valider</span>
+  <h1 style="margin-top:12px">Tournois du monde — 3 propositions</h1>
+  <p>Jeux › Méta › <b>Monde</b> › Tournois. Décisions intégrées (<code>BRIEF-tournois-monde.md</code> § 11) : ligne = <b>vainqueur + top 3 légendes</b> ; seulement les tournois <b>passés avec résultats</b> (S/A riftboundfrance + « competitive » OpenRift) ; <b>« il me manque N cartes » + coût dès la liste</b> pour les 8 meilleurs decks publiés ; win rates seulement dans la méta par zone ; mobile = même contenu en pile.</p>
+  <p>Toujours visibles : l'échantillon (<i>« 67 decks publiés / 545 joueurs »</i>), la source et la date de lecture. Données tirées du cache du 30/11 ; certains joueurs, placements et prix sont inventés pour la maquette.</p>
+</header>
+<nav><a href="#p1">1 · Tableau</a><a href="#p2">2 · Podium</a><a href="#p3">3 · Fil + méta</a></nav>
+
+<section class="prop" id="p1">
+  <h2><em>01</em>Tableau de résultats <span class="tag gd" style="font-size:12px">Retenue · 30/11</span></h2>
+  <div class="why">
+    <div><b>Principe</b>Liste à gauche, détail à droite (comme aujourd'hui, mais complet). Un bandeau vainqueur, les légendes en barres comparées à la zone, puis les decks publiés en tableau.</div>
+    <div class="p"><b>Pour</b>Le plus proche du code actuel (<code>MondeMeta</code>) ; lecture rapide de beaucoup de decks ; le manque et le coût sont alignés en colonne, faciles à comparer.</div>
+    <div class="m"><b>Contre</b>Le moins « spectaculaire » ; la liste prend 400 px en permanence.</div>
+  </div>
+  <div class="lbl">PC</div><div class="fit"><div class="pc" id="pc1"></div></div>
+  <div class="lbl">Téléphone — liste puis détail plein écran</div><div class="phones" id="ph1"></div>
+</section>
+
+<section class="prop" id="p2">
+  <h2><em>02</em>Podium</h2>
+  <div class="why">
+    <div><b>Principe</b>Les tournois défilent en tickets en haut. Le tournoi choisi s'ouvre sur un podium (3 meilleurs placements publiés), la répartition des légendes en une barre, et les decks en tuiles avec une jauge « cartes possédées ».</div>
+    <div class="p"><b>Pour</b>On voit en 2 secondes qui a gagné et avec quoi ; la jauge rend la valeur « collection » très visible ; aspect retransmission, dans l'esprit Arène.</div>
+    <div class="m"><b>Contre</b>Moins de decks visibles d'un coup (8 tuiles) ; un « podium » peut tromper si les 2ᵉ et 3ᵉ ne sont pas publiés → on affiche le <b>vrai rang</b> (6ᵉ, 17ᵉ) sur chaque marche.</div>
+  </div>
+  <div class="lbl">PC</div><div class="fit"><div class="pc" id="pc2"></div></div>
+  <div class="lbl">Téléphone</div><div class="phones" id="ph2"></div>
+</section>
+
+<section class="prop" id="p3">
+  <h2><em>03</em>Fil + méta par zone</h2>
+  <div class="why">
+    <div><b>Principe</b>À gauche, la méta de la zone sur 30 jours (variation, win rate indicatif). Au centre, un fil de cartes « tournoi » avec vainqueur, 3 légendes et les 3 meilleurs decks. À droite, le deck ouvert : liste des cartes, manquantes en rose, COPIER / ♥ MANQUANTES.</div>
+    <div class="p"><b>Pour</b>Tout sur un écran : tendance de la zone + tournois + deck. Le chemin « je vois un deck → je le complète » se fait sans changer de vue.</div>
+    <div class="m"><b>Contre</b>3 colonnes, dense ; sur un petit écran PC la colonne deck devra se replier.</div>
+  </div>
+  <div class="lbl">PC</div><div class="fit"><div class="pc" id="pc3"></div></div>
+  <div class="lbl">Téléphone — fil, puis deck ouvert</div><div class="phones" id="ph3"></div>
+</section>
+
+<div class="foot">Maquette statique · thème Arène (<code>src/styles/arena.css</code>) · images : <code>public/cards/</code> · sources affichées : Riftbound France, OpenRift, RiftAtlas.</div>
+</div>
+
+<script>
+const IMG = id => `url(../../../public/cards/${id}.webp)`;
+const L = { // légende → [nom court, nom complet, carte]
+  Ornn:['Ornn','Ornn, Fire Below the Mountain','sfd-189-221'], Nasus:['Nasus','Nasus, Curator of the Sands','ven-145-166'],
+  Orianna:['Orianna','Orianna, Lady of Clockwork','rad-145-167'], Poppy:['Poppy','Poppy, Keeper of the Hammer','unl-203-219'],
+  Morde:['Mordekaiser','Mordekaiser, Iron Revenant','rad-143-167'], Lillia:['Lillia','Lillia, Bashful Bloom','unl-189-219'],
+  Diana:['Diana','Diana, Scorn of the Moon','unl-197-219'], Vex:['Vex','Vex, Gloomist','unl-193-219'], Pyke:['Pyke','Pyke, Bloodharbor Ripper','unl-185-219'],
+  Akali:['Akali','Akali, Rogue Assassin','ven-139-166'], Kaisa:["Kai'Sa","Kai'Sa, Daughter of the Void",'ogn-247-298'], Riven:['Riven','Riven, The Exile','rad-149-167'],
+  Ziggs:['Ziggs','Ziggs, Hexplosives Expert','rad-141-167'], Zed:['Zed','Zed, Master of Shadows','ven-143-166'], Kennen:['Kennen','Kennen, Heart of the Tempest',null],
+};
+const COL = {Nasus:'#16e0ff',Orianna:'#ff2e63',Poppy:'#e8c973',Morde:'#8b7bff',Ornn:'#3ddc97',other:'#3a404c'};
+// miss = cartes manquantes (null = decklist non lue), cost = € ; zone = part de la légende dans la méta EU 30 j
+const T = [
+ {id:'bud',name:'Riftbound Showdown Budapest',date:'28 nov.',cc:'HU',zone:'Europe',tier:'S',players:545,pub:67,set:'Radiance',src:'rfr',
+  legends:[['Nasus',30,6.8],['Orianna',20,5.1],['Poppy',7,4.2],['Morde',6,3.9],['Ornn',4,2.0]],
+  decks:[[1,'PoW Kapi','Ornn',0,0,86.40],[6,'wojtek','Nasus',3,4.20,112.90],[17,'JSTR barczek','Nasus',3,4.20,108.30],[42,'Mika_R','Orianna',11,23.40,74.20],[45,'Thibault D.','Poppy',6,9.10,61.50],[51,'Kesh','Orianna',9,19.80,79.10],[58,'Arnaud V.','Morde',14,31.50,95.80],[63,'Lenny','Nasus',2,1.60,110.40]]},
+ {id:'chg',name:'S5 Chengdu City Challenge',date:'29 nov.',cc:'CN',zone:'Asie',tier:'A',players:112,pub:102,set:'Radiance',src:'rfr',legends:[['Vex',14],['Lillia',11],['Diana',9]],
+  decks:[[1,'YouR','Lillia',5,7.30],[2,'树懒.辰枫','Diana',8,12.0],[3,'BIG VDai','Vex',1,0.40]]},
+ {id:'man',name:'Riftbound Showdown Manila',date:'27 nov.',cc:'PH',zone:'Asie',tier:'S',players:513,pub:489,set:'Radiance',src:'rfr',legends:[['Pyke',17],['Akali',13],['Kaisa',12]],decks:[[1,'Kuya Ren','Pyke',null]]},
+ {id:'sha',name:'S5 Shanghai City Challenge',date:'28 nov.',cc:'CN',zone:'Asie',tier:'A',players:130,pub:121,set:'Radiance',src:'rfr',legends:[['Vex',10],['Ziggs',8],['Zed',7]],decks:[[1,'Lan.Q','Vex',2,2.10]]},
+ {id:'nin',name:'S5 Ningbo Regional Open',date:'21 nov.',cc:'CN',zone:'Asie',tier:'S',players:1280,pub:1204,set:'Radiance',src:'rfr',legends:[['Ziggs',16],['Zed',13],['Vex',11]],decks:[[1,'Xiao Mo','Zed',4,6.90]]},
+ {id:'nxl',name:'Nexus Open Lille',date:'16 nov.',cc:'FR',zone:'Europe',tier:'C',players:64,pub:0,set:'Radiance',src:'ort',field:true,legends:[['Riven',19],['Kaisa',11],['Nasus',9]],decks:[[1,'Camille R.','Riven',null]]},
+ {id:'erc',name:'Europe Regional Championship 2',date:'8 nov.',cc:'DE',zone:'Europe',tier:'S',players:315,pub:57,set:'Radiance',src:'rfr',legends:[['Riven',27],['Kaisa',12],['Nasus',9]],decks:[[1,'ASC Evansrhim','Kennen',12,28.70]]},
+ {id:'sac',name:'Riftbound Showdown Sacramento',date:'2 nov.',cc:'US',zone:'États-Unis',tier:'S',players:755,pub:706,set:'Radiance',src:'rfr',legends:[['Riven',15],['Akali',10],['Orianna',9]],decks:[[1,'jdub','Akali',6,8.80]]},
+];
+const pp = (k,cls='') => { const c=L[k]; return `<div class="pp ${cls}" style="--art:${c&&c[2]?IMG(c[2]):'none'}">${c&&!c[2]?c[0][0]:''}</div>`; };
+const pill = (k,v) => `<span class="pill">${pp(k)}${L[k][0]}<b>${v}%</b></span>`;
+const eur = v => v.toFixed(2).replace('.',',')+' €';
+const miss = (n,c) => n===null||n===undefined ? `<span class="miss na">liste non lue</span>` : n===0 ? `<span class="miss ok">✓ complet</span>` : `<span class="miss">il manque <b>${n}</b> · <b>${eur(c)}</b></span>`;
+const rkTxt = r => r===1?'1<sup>er</sup>':`${r}<sup>e</sup>`;
+const winner = t => t.decks[0];
+const shares = t => t.legends.slice(0,3);
+
+const appTop = (on='MÉTA') => `<div class="top"><div class="logo">RIFT<i>//</i><b>MANCER</b></div><div class="tabs">${['QG','MÉTA','TOURNOIS','CERCLE','ACTUS','CODEX'].map(x=>`<a class="${x===on?'on':''}"><span>${x}</span></a>`).join('')}</div><div class="grow"></div><span class="src">Collection ⇄</span></div>`;
+const sub = (inner='Tournois') => `<div class="sub"><div class="st"><button><span>Mon Cercle</span></button><button class="on"><span>Monde</span></button></div>
+ <span class="mu" style="margin:0 4px">›</span><div class="st">${['Tournois','Métagame'].map(x=>`<button class="${x===inner?'on2':''}"><span>${x}</span></button>`).join('')}</div>
+ <div class="grow"></div><span class="src">Sources <b>Riftbound France</b> · OpenRift · RiftAtlas</span><span class="src">Lu le 30 nov., 22:43</span><button class="btn sm"><span>Actualiser</span></button></div>`;
+const filters = (pc=true) => `<div class="filters"><span class="fch on">Majeurs</span><span class="fch">Tous</span><span class="mu">|</span><span class="fch on">Toutes zones</span><span class="fch">Europe</span><span class="fch">Asie</span><span class="fch">US</span>${pc?'<span class="fch">30 j ▾</span>':''}</div>`;
+const tier = t => `<span class="tier ${t.tier}">${t.tier==='C'?'OR':t.tier}</span>`;
+
+function row(t, sel){
+  const w=winner(t);
+  return `<div class="row ${sel?'sel':''}">${pp(w[2],'md')}<div>
+   <div class="t1">${tier(t)}<span>${t.name}</span></div>
+   <div class="t2">${t.date} · ${t.cc} · ${t.players} joueurs${t.src==='ort'?' · OpenRift':''}</div>
+   <div class="win">🏆 <b>${w[1]}</b> <span class="mu">· ${L[w[2]][0]}</span></div>
+   <div class="pills">${shares(t).map(l=>pill(l[0],l[1])).join('')}</div></div></div>`;
+}
+function banner(t, phone){
+  const w=winner(t), c=L[w[2]];
+  return `<div class="banner" style="--art:${c[2]?IMG(c[2]):'none'}">${pp(w[2], phone?'md':'lg')}<div class="in">
+   <div style="display:flex;gap:6px"><span class="tag gd">Vainqueur</span>${tier(t)}</div>
+   <h2>${t.name}</h2>
+   <div class="ctx">${t.date} 2026 · ${t.zone} (${t.cc}) · ${t.players} joueurs · set ${t.set}</div>
+   <div class="wn"><b>${w[1]}</b> — ${c[0]}</div>
+   ${phone?'':`<div class="cta"><button class="btn"><span>Voir le deck</span></button><button class="btn gh"><span>Copier dans Decks</span></button><span style="align-self:center;font:600 12px var(--ss)"><span class="mu">Deck complet</span> <b class="mono">${w[5]!=null?eur(w[5]):'—'}</b> · ${miss(w[3],w[4])}</span></div>`}
+  </div></div>`;
+}
+function legendBars(t, n=5){
+  return t.legends.slice(0,n).map(l=>{const p=Math.round(l[1]/t.pub*100); return `<div class="lgr">${pp(l[0])}<div><div class="nm"><span>${L[l[0]][0]}</span><span class="mono mu">${l[1]} decks</span></div>
+   <div class="bar"><i class="${l[0]===winner(t)[2]?'c':''}" style="width:${p*2}%"></i>${l[2]?`<u style="left:${l[2]*2}%"></u>`:''}</div></div><div class="e">${p}%</div></div>`}).join('');
+}
+const sample = t => `<div class="note">Parts calculées sur les <b>${t.pub} decks publiés</b> (sur ${t.players} joueurs, ${Math.round(t.pub/t.players*100)} %) — les mieux classés sont sur-représentés. <span style="color:var(--gd)">▮</span> = part dans la méta Europe sur 30 j.</div>`;
+function deckRows(t, phone){
+  const head = phone?'':`<div class="dk dkh"><span>Rang</span><span></span><span>Joueur · légende</span><span style="text-align:right">Prix</span><span>Ma collection</span><span></span></div>`;
+  return head + t.decks.map(d=>phone
+   ? `<div class="dk"><span class="rk ${d[0]===1?'g':''}">${rkTxt(d[0])}</span>${pp(d[2],'xs')}<span><span class="pl">${d[1]}</span> <span class="mono mu" style="font-size:11.5px">· ${d[5]!=null?eur(d[5]):'—'}</span><br>${miss(d[3],d[4])}</span><span class="back">›</span></div>`
+   : `<div class="dk"><span class="rk ${d[0]===1?'g':''}">${rkTxt(d[0])}</span>${pp(d[2])}<span style="min-width:0"><span class="pl" style="display:block">${d[1]}</span><span class="lg">${L[d[2]][1]}</span></span><span class="px">${d[5]!=null?eur(d[5]):'—'}<small>deck complet</small></span>${miss(d[3],d[4])}<button class="btn sm gh"><span>Ouvrir</span></button></div>`).join('');
+}
+
+/* ── 1 · Tableau ── */
+const bud=T[0];
+document.getElementById('pc1').innerHTML = appTop()+sub()+`<div class="d1">
+ <div class="list">${filters()}<div class="scroll">${T.map((t,i)=>row(t,i===0)).join('')}</div></div>
+ <div class="det">${banner(bud)}
+  <div class="body">
+   <div class="card scroll"><div class="h">Légendes jouées <span>top 5</span></div>${legendBars(bud)}${sample(bud)}</div>
+   <div class="card scroll"><div class="h">Decks publiés <span>8 meilleurs placements · ${bud.pub} au total</span><span class="grow"></span><span class="src">tri : rang ▾</span></div>${deckRows(bud)}
+    <div class="note" style="margin-top:10px">« Prix » = deck complet au prix du marché (cache des prix) ; « Ma collection » compare chaque liste à ta collection (cartes et prix en cache). Les 59 autres decks : <span style="color:var(--cy)">lire à la demande</span> (PC).</div></div>
+  </div></div></div>`;
+document.getElementById('ph1').innerHTML =
+ `<div><div class="cap">Liste</div><div class="phone"><div class="ph-top"><div class="logo">RIFT<i>//</i><b>M</b></div><div class="grow"></div><span class="src">Lu le 30/11</span></div>
+  <div class="ph-body"><div class="ph-sub"><div class="st"><button><span>Cercle</span></button><button class="on"><span>Monde</span></button></div><div class="st"><button class="on2"><span>Tournois</span></button><button><span>Méta</span></button></div></div>
+  ${filters(false)}<div class="scroll">${T.slice(0,6).map((t,i)=>row(t,false)).join('')}</div></div>
+  <div class="ph-nav"><a>QG</a><a class="on">Méta</a><a>Tournoi</a><a>Cercle</a><a>Plus</a></div></div></div>
+ <div><div class="cap">Détail</div><div class="phone"><div class="ph-top"><span class="back">‹ Tournois</span><div class="grow"></div><span class="src">S · 545 j.</span></div>
+  <div class="ph-body scroll">${banner(bud,true)}
+   <div class="ph-sec" style="display:flex;gap:6px"><button class="btn sm"><span>Voir le deck</span></button><button class="btn sm gh"><span>Copier</span></button></div>
+   <div class="ph-sec"><div class="h">Légendes jouées</div>${legendBars(bud,4)}<div class="note">Sur 67 decks publiés / 545 joueurs.</div></div>
+   <div class="ph-sec"><div class="h">Decks publiés <span>8 meilleurs</span></div>${deckRows(bud,true)}</div></div>
+  <div class="ph-nav"><a>QG</a><a class="on">Méta</a><a>Tournoi</a><a>Cercle</a><a>Plus</a></div></div></div>`;
+
+/* ── 2 · Podium ── */
+function ticket(t, sel){ const w=winner(t); return `<div class="tk ${sel?'sel':''}"><div><div style="display:flex;gap:6px;align-items:center">${tier(t)}<span class="src">${t.date} · ${t.cc}</span></div>
+  <div class="nm">${t.name}</div><div class="ds">${t.players} joueurs · ${t.pub||'champ complet'}${t.pub?' decks':''}</div><div class="wi">🏆 <b>${w[1]}</b></div></div>${pp(w[2],'md')}</div>`; }
+function stackBar(t){
+  const top5=t.legends.slice(0,5); let rest=t.pub-top5.reduce((a,l)=>a+l[1],0);
+  return `<div class="stack">${top5.map(l=>`<i style="width:${l[1]/t.pub*100}%;background:${COL[l[0]]||'#555'}"></i>`).join('')}<i style="width:${rest/t.pub*100}%;background:${COL.other}"></i></div>
+  <div class="leg">${top5.map(l=>`<div><s style="background:${COL[l[0]]}"></s>${pp(l[0],'xs')}${L[l[0]][0]}<span class="mono">${l[1]} · ${Math.round(l[1]/t.pub*100)}%</span></div>`).join('')}${rest>0?`<div><s style="background:${COL.other}"></s>Autres légendes<span class="mono">${rest} · ${Math.round(rest/t.pub*100)}%</span></div>`:''}</div>`;
+}
+function step(d, cls, pos){ return `<div class="step ${cls}">${pp(d[2], cls==='p1'?'xl':'lg')}<div class="who"><b>${d[1]}</b>${L[d[2]][0]}${miss(d[3],d[4])}</div><div class="base"><span>${rkTxt(d[0])}</span></div></div>`; }
+function tile(d){ const own = d[3]==null?null:Math.round((40-d[3])/40*100); return `<div class="tile">${pp(d[2],'md')}<div style="min-width:0"><span class="r ${d[0]===1?'g':''}">${rkTxt(d[0])}</span><b>${d[1]}</b><small>${L[d[2]][1]}</small>
+  <div class="gauge ${own!==null&&own<80?'lo':''}"><i style="width:${own??0}%"></i></div>${miss(d[3],d[4])}</div></div>`; }
+document.getElementById('pc2').innerHTML = appTop()+sub()+`<div class="d2">
+ <div class="strip">${filters().replace('class="filters"','class="filters" style="flex-direction:column;align-items:flex-start;border:0;padding:0 8px 0 0;width:150px;flex:none"')}${T.slice(0,5).map((t,i)=>ticket(t,i===0)).join('')}</div>
+ <div class="main">
+  <div class="card pod"><div class="head"><div style="display:flex;gap:6px">${tier(bud)}<span class="src">${bud.date} 2026 · Europe (HU) · ${bud.players} joueurs · Radiance · <b>Riftbound France</b></span></div><h2>${bud.name}</h2></div>
+   <div class="podium">${step(bud.decks[1],'p2')}${step(bud.decks[0],'p1')}${step(bud.decks[2],'p3')}</div>
+   <div style="display:flex;gap:8px;align-items:center"><button class="btn"><span>Deck du vainqueur</span></button><button class="btn gh"><span>Copier dans Decks</span></button><span class="note" style="margin-left:auto;text-align:right">Rangs réels : seuls ${bud.pub} decks<br>sur ${bud.players} sont publiés.</span></div></div>
+  <div style="display:grid;grid-template-rows:auto minmax(0,1fr);gap:14px;min-height:0">
+   <div class="card"><div class="h">Légendes jouées <span>${bud.pub} decks publiés</span></div>${stackBar(bud)}</div>
+   <div class="card scroll"><div class="h">Decks publiés <span>8 meilleurs · ma collection</span><span class="grow"></span><span class="src">+ 59 à lire</span></div><div class="tiles">${bud.decks.map(tile).join('')}</div></div>
+  </div></div></div>`;
+document.getElementById('ph2').innerHTML =
+ `<div><div class="cap">Détail (tickets en haut, glissables)</div><div class="phone"><div class="ph-top"><div class="logo">RIFT<i>//</i><b>M</b></div><div class="grow"></div><span class="src">Lu le 30/11</span></div>
+  <div class="ph-body scroll">
+   <div class="strip" style="padding:8px 10px;gap:8px;min-height:118px">${T.slice(0,3).map((t,i)=>ticket(t,i===0)).join('')}</div>
+   <div class="ph-sec"><div style="display:flex;gap:6px;align-items:center">${tier(bud)}<span class="src">28 nov. · HU · 545 j.</span></div><div style="font:italic 700 24px/1 var(--bc);text-transform:uppercase;margin:6px 0 10px">${bud.name}</div>
+    <div class="podium" style="gap:4px">${step(bud.decks[1],'p2').replace(/pp lg/,'pp md')}${step(bud.decks[0],'p1').replace(/pp xl/,'pp lg')}${step(bud.decks[2],'p3').replace(/pp lg/,'pp md')}</div></div>
+   <div class="ph-sec"><div class="h">Légendes jouées</div>${stackBar(bud).replace('repeat(2','repeat(1')}</div>
+   <div class="ph-sec"><div class="h">Decks publiés</div><div class="tiles" style="grid-template-columns:1fr 1fr">${bud.decks.slice(3,7).map(tile).join('')}</div></div>
+  </div><div class="ph-nav"><a>QG</a><a class="on">Méta</a><a>Tournoi</a><a>Cercle</a><a>Plus</a></div></div></div>`;
+
+/* ── 3 · Fil + méta ── */
+const ZONE=[['Riven',14.9,+2.1,'54 %'],['Kaisa',8.3,-1.4,'51 %'],['Nasus',6.8,+3.0,'53 %'],['Orianna',5.1,+0.6,'49 %'],['Poppy',4.2,-0.8,null],['Morde',3.9,+0.4,null],['Akali',3.5,-2.2,'47 %'],['Ornn',2.0,+1.1,null]];
+const rail = `<div class="h">Méta Europe <span>30 j · 912 joueurs</span></div>
+ <div class="st" style="margin-bottom:12px;flex-wrap:wrap">${['Tous','Europe','US','Asie','Océanie'].map(z=>`<button class="${z==='Europe'?'on2':''}"><span>${z}</span></button>`).join('')}</div>
+ ${ZONE.map(z=>`<div class="zl">${pp(z[0],'xs')}<div><div style="display:flex;justify-content:space-between;margin-bottom:4px"><span>${L[z[0]][0]}</span><span class="mono">${z[1].toFixed(1).replace('.',',')} %</span></div><div class="bar"><i class="${z[0]==='Riven'?'c':''}" style="width:${z[1]*5}%"></i></div></div>
+   <span class="v ${z[2]>=0?'up':'dn'}">${z[2]>=0?'▲':'▼'}${Math.abs(z[2]).toFixed(1).replace('.',',')}</span><span class="mono mu" style="font-size:11px;text-align:right">${z[3]??'—'}</span></div>`).join('')}
+ <div class="tgl" style="margin-top:10px"><i></i>Win rates · <b style="color:var(--tx)">indicatif</b> · Top 200 OpenRift</div>
+ <div class="note" style="margin-top:8px">▲▼ = variation vs les 30 j précédents (points). Win rate affiché seulement si ≥ 10 joueurs et ≥ 50 matchs ; « — » sinon.</div>`;
+function fcard(t, sel){ const w=winner(t), c=L[w[2]]; return `<div class="fc ${sel?'sel':''}"><div class="art" style="--art:${c[2]?IMG(c[2]):'none'}"><b>🏆 ${c[0]}</b></div><div class="bd">
+  <div class="t1">${tier(t)}${t.name}</div><div class="t2">${t.date} · ${t.zone} (${t.cc}) · ${t.players} joueurs · ${t.field?'champ complet (OpenRift)':t.pub+' decks publiés'}</div>
+  <div class="pills" style="display:flex;gap:4px;margin-bottom:6px">${shares(t).map(l=>pill(l[0],l[1])).join('')}</div>
+  ${(t.decks.length>1?t.decks.slice(0,3):t.decks).map((d,i)=>`<div class="mini" style="${sel&&i===0?'background:#16e0ff12':''}"><span class="rk">${rkTxt(d[0])}</span>${pp(d[2],'xs')}<span><b>${d[1]}</b> <span class="mu">· ${L[d[2]][0]}</span></span>${miss(d[3],d[4])}</div>`).join('')}
+ </div></div>`; }
+const DL=[[1,'Ornn, Fire Below',0],[3,'Forge Spark',0],[3,'Molten Hammer',1],[3,'Ironclad Ram',0],[2,'Bellows Breath',2],[3,'Brittle Ground',0],[3,'Frostforged Shield',0],[2,'Sacred Anvil',0],[3,'Scorched Earth',0],[3,'Living Forge',0],[2,'Volcanic Rift',0],[3,'Tempered Axe',0]];
+const side = `<div style="display:flex;gap:12px;align-items:flex-end">${pp('Ornn','lg')}<div><span class="tag gd">1er · Budapest</span><div style="font:700 22px var(--bc);text-transform:uppercase;margin:6px 0 2px">PoW Kapi</div><div class="mu" style="font-size:12.5px">Ornn, Fire Below the Mountain<br>Radiance · aucune carte interdite</div></div></div>
+ <div class="sum"><div><b>40</b><small>cartes</small></div><div class="pk"><b>3</b><small>manquantes</small></div><div class="pk"><b style="font-size:17px">4,20 €</b><small>à compléter</small></div></div>
+ <div class="card scroll" style="flex:1"><div class="h">Liste <span>rose = il t'en manque</span></div><div class="dl">${DL.map(x=>`<div class="${x[2]?'x':''}"><span class="q">${x[0]}</span>${x[1]}${x[2]?` <b class="mono">−${x[2]}</b>`:''}</div>`).join('')}</div><div class="note" style="margin-top:8px">+ 7 cartes · 3 champs de bataille · 12 runes</div></div>
+ <div style="display:flex;gap:8px"><button class="btn" style="flex:1"><span>Copier dans Decks</span></button><button class="btn pk" style="flex:1"><span>♥ 3 manquantes</span></button></div>
+ <div class="src">Source <b>Riftbound France</b> · lu le 30 nov.</div>`;
+document.getElementById('pc3').innerHTML = appTop()+sub()+`<div class="d3"><div class="rail scroll">${rail}</div>
+ <div class="feed scroll">${filters().replace('class="filters"','class="filters" style="padding:0 0 4px;border:0"')}${[T[0],T[1],T[2],T[6]].map((t,i)=>fcard(t,i===0)).join('')}</div>
+ <div class="side">${side}</div></div>`;
+document.getElementById('ph3').innerHTML =
+ `<div><div class="cap">Fil</div><div class="phone"><div class="ph-top"><div class="logo">RIFT<i>//</i><b>M</b></div><div class="grow"></div><span class="src">Lu le 30/11</span></div>
+  <div class="ph-body"><div class="ph-sub"><div class="st"><button class="on2"><span>Tournois</span></button><button><span>Méta zone</span></button></div></div>${filters(false)}
+  <div class="scroll" style="padding:8px 10px;display:flex;flex-direction:column;gap:8px">${[T[0],T[2]].map(t=>fcard(t,false).replace('class="fc ">','class="fc" style="grid-template-columns:64px minmax(0,1fr)">')).join('')}</div></div>
+  <div class="ph-nav"><a>QG</a><a class="on">Méta</a><a>Tournoi</a><a>Cercle</a><a>Plus</a></div></div></div>
+ <div><div class="cap">Deck ouvert</div><div class="phone"><div class="ph-top"><span class="back">‹ Budapest</span></div>
+  <div class="ph-body scroll" style="padding:12px;gap:10px">${side}</div>
+  <div class="ph-nav"><a>QG</a><a class="on">Méta</a><a>Tournoi</a><a>Cercle</a><a>Plus</a></div></div></div>
+ <div><div class="cap">Deck non lu (téléphone)</div><div class="phone"><div class="ph-top"><span class="back">‹ Manila</span></div>
+  <div class="ph-body"><div style="padding:12px;display:flex;gap:12px;align-items:flex-end">${pp('Pyke','lg')}<div><span class="tag gd">1er · Manila</span><div style="font:700 22px var(--bc);text-transform:uppercase;margin:6px 0 2px">Kuya Ren</div><div class="mu" style="font-size:12.5px">Pyke, Bloodharbor Ripper</div></div></div>
+  <div class="offline">Cette liste n'a pas encore été lue. Elle sera lue au prochain « Actualiser » <b>sur le PC</b>, puis arrivera ici à la synchro.</div></div>
+  <div class="ph-nav"><a>QG</a><a class="on">Méta</a><a>Tournoi</a><a>Cercle</a><a>Plus</a></div></div></div>`;
+
+/* mise à l'échelle des cadres PC */
+function fit(){ document.querySelectorAll('.fit').forEach(f=>{const pc=f.firstElementChild; const s=Math.min(1,f.clientWidth/1280); pc.style.transform=`scale(${s})`; f.style.height=(790*s)+'px';}); }
+addEventListener('resize',fit); fit();
+</script>
+</body>
+</html>
