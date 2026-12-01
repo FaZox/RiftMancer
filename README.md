@@ -1,7 +1,7 @@
 # RiftMancer
 
+> Based on [riftbound-scanner](https://github.com/Nekoraru22/riftbound-scanner) by Nekoraru22 (MIT licence), heavily modified and extended.
 > Scanner et gestionnaire de collection pour **Riftbound** (TCG League of Legends).
-> Basé sur [riftbound-scanner](https://github.com/Nekoraru22/riftbound-scanner) (MIT), fortement modifié et étendu.
 
 *Version française : [README.fr.md](README.fr.md).*
 
