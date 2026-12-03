@@ -1,7 +1,7 @@
 // « Grille » mode: the page is taken when the same cards stay still, then not again until the page changes.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createGridWatcher, sameLayout, readingOrder, gridHint, sessionLine, GRID } from '../src/lib/gridScan.js';
+import { createGridWatcher, sameLayout, readingOrder, gridHint, sessionLine, gridSlots, gridHoles, cellLabel, GRID } from '../src/lib/gridScan.js';
 
 const W = 720, H = 1280;
 /** A 3×3 binder page: card centres, shifted by (dx, dy) pixels. */
@@ -60,4 +60,90 @@ test('texts: hint while aiming and the session line', () => {
   assert.equal(sessionLine({ pages: 0, cards: 0 }), 'Page 1');
   assert.equal(sessionLine({ pages: 2, cards: 1 }), 'Page 3 · 1 carte ajoutée');
   assert.equal(sessionLine({ pages: 3, cards: 27 }), 'Page 4 · 27 cartes ajoutées');
+});
+
+/* ---------- fixed grid « lignes × colonnes » ---------- */
+
+const EXPECTED = { rows: 3, cols: 3 };
+/** A 3×3 page without the pocket `hole` (0-based index), 8 cards. */
+const pageWithHole = (hole) => page().filter((_, i) => i !== hole);
+
+test('fixed grid, complete: fire after stability, like auto', () => {
+  const w = createGridWatcher({ expected: EXPECTED });
+  assert.equal(w.step({ boxes: page(), sig: sig(50), W, H }).state, 'aiming');
+  w.step({ boxes: page(3, 2), sig: sig(50), W, H });
+  const fire = w.step({ boxes: page(4, 2), sig: sig(50), W, H });
+  assert.equal(fire.state, 'fire');
+  assert.equal(fire.count, 9);
+});
+
+test('fixed grid, one pocket empty: missing + the right case, no photo', () => {
+  const w = createGridWatcher({ expected: EXPECTED });
+  let r;
+  for (let i = 0; i < 5; i++) r = w.step({ boxes: pageWithHole(7), sig: sig(50), W, H }); // L3·C2
+  assert.equal(r.state, 'missing');
+  assert.equal(r.count, 8);
+  assert.equal(r.expected.rows, 3);
+  assert.deepEqual(r.holes, [8]); // slot 8 = L3·C2
+  assert.equal(r.settled, true, 'the others stopped moving: the scan waits');
+  assert.equal(gridHint('missing', 8, r), '8 / 9 — il manque une carte en L3·C2 : le scan attend');
+  assert.notEqual(w.step({ boxes: pageWithHole(7), sig: sig(50), W, H }).state, 'fire');
+});
+
+test('fixed grid, hole in the middle of the first row: L1·C2', () => {
+  const w = createGridWatcher({ expected: EXPECTED });
+  const r = w.step({ boxes: pageWithHole(1), sig: sig(50), W, H });
+  assert.equal(r.state, 'missing');
+  assert.deepEqual(r.holes, [2]);
+  assert.equal(gridHint('missing', 8, { expected: EXPECTED, holes: r.holes, settled: true }), '8 / 9 — il manque une carte en L1·C2 : le scan attend');
+});
+
+test('fixed grid while aiming: « 7 / 9 cartes trouvées · cadrez toute la page »', () => {
+  const w = createGridWatcher({ expected: EXPECTED });
+  const r = w.step({ boxes: pageWithHole(4), sig: sig(50), W, H });
+  assert.equal(r.state, 'missing');
+  assert.equal(r.settled, false);
+  assert.equal(gridHint('missing', 8, r), '8 / 9 cartes trouvées · cadrez toute la page');
+  const full = w.step({ boxes: page(), sig: sig(50), W, H });
+  const ok = w.step({ boxes: page(2, 2), sig: sig(50), W, H });
+  assert.equal(ok.state, 'settling');
+  assert.equal(gridHint(ok.state, ok.count, ok), '9 / 9 · ne bougez plus');
+  assert.ok(full.expected);
+});
+
+test('fixed grid, too many cards: toomany, no photo', () => {
+  const w = createGridWatcher({ expected: EXPECTED });
+  const ten = [...page(), { cx: 700, cy: 900, w: 200, h: 280 }];
+  let r;
+  for (let i = 0; i < 4; i++) r = w.step({ boxes: ten, sig: sig(50), W, H });
+  assert.equal(r.state, 'toomany');
+  assert.equal(r.count, 10);
+  assert.equal(gridHint('toomany', 10, r), '10 cartes pour 9 cases : vérifie la grille');
+});
+
+test('fixed grid 3 × 4: fire only with 12 cards in 3 rows × 4 columns', () => {
+  const w = createGridWatcher({ expected: { rows: 3, cols: 4 } });
+  const p34 = Array.from({ length: 12 }, (_, i) => ({ cx: 120 + (i % 4) * 180, cy: 240 + Math.floor(i / 4) * 300, w: 170, h: 240 }));
+  w.step({ boxes: p34, sig: sig(50), W, H });
+  w.step({ boxes: p34.map(b => ({ ...b, cx: b.cx + 3 })), sig: sig(50), W, H });
+  assert.equal(w.step({ boxes: p34.map(b => ({ ...b, cx: b.cx + 4 })), sig: sig(50), W, H }).state, 'fire');
+  // 12 cards but in 4 rows × 3 columns: not the expected grid, no fire
+  const w2 = createGridWatcher({ expected: { rows: 3, cols: 4 } });
+  const p43 = Array.from({ length: 12 }, (_, i) => ({ cx: 120 + (i % 3) * 220, cy: 240 + Math.floor(i / 3) * 240, w: 200, h: 200 }));
+  let r;
+  for (let i = 0; i < 5; i++) r = w2.step({ boxes: p43, sig: sig(50), W, H });
+  assert.notEqual(r.state, 'fire');
+  assert.equal(r.count, 12);
+});
+
+test('gridSlots gives rows and cols; gridHoles the empty cases; cellLabel L·C', () => {
+  const g = gridSlots(page());
+  assert.deepEqual(g.slots, [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  assert.equal(g.cols, 3);
+  assert.equal(g.rows, 3);
+  assert.deepEqual(gridHoles(pageWithHole(0), 3, 3), [1]);
+  assert.deepEqual(gridHoles([], 2, 4), [1, 2, 3, 4, 5, 6, 7, 8]);
+  assert.equal(cellLabel(1, 3), 'L1·C1');
+  assert.equal(cellLabel(8, 3), 'L3·C2');
+  assert.equal(cellLabel(12, 4), 'L3·C4');
 });

@@ -144,7 +144,7 @@ test('rifthunt addresses are allowed (and only those); the app tries rifthunt be
   assert.ok(!allowed('https://api.rifthunt.com/bulk/prices'));
   assert.ok(allowed('https://images.rifthunt.com/cards/large/front/opp/255/ahri-nine-tailed-fox-metal.webp?v=2576381820df'));
   assert.ok(!allowed('https://images.rifthunt.com/cards/large/front/opp/255/../../x.webp?v=1'));
-  const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
+  const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n'); // Windows checkout
   const cards = read('src/components/settings/CardsUpdate.jsx');
   assert.ok(cards.indexOf('RIFTHUNT_CARDS_URL') < cards.indexOf('api.content.fetch(GALLERY_URL)'), 'cards: rifthunt, then the gallery');
   assert.match(read('src/lib/contentNotices.js'), /weeklyCheck\('cartes', \[RIFTHUNT_CARDS_URL\], \[GALLERY_URL\]\)/);

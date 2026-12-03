@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { loadCatalog } from './helpers.mjs';
+import { loadCatalog, NO_FR } from './helpers.mjs';
 
 await loadCatalog();
 const { validateDeck, banStatus, banListInfo, deckFormats } = await import('../src/lib/deckRules.js');
@@ -26,6 +26,8 @@ test('every name of the ban list is in the catalog (with all its prints)', () =>
         assert.ok(e.ids.length, `${f} : ${e.name} sans identifiant`);
         for (const id of e.ids) assert.ok(cards.some(c => c.id === id), `${f} : ${e.name} → ${id} absent du catalogue`);
         // all prints: every card with the same English name and French title is listed
+        // (without French titles, two cards of the same name cannot be told apart)
+        if (NO_FR) continue;
         const ref = cards.find(c => c.id === e.ids[0]);
         const same = cards.filter(c => c.name === ref.name && c.nameFr === ref.nameFr && c.type === ref.type).map(c => c.id).sort();
         assert.deepEqual([...e.ids].sort(), same, `${f} : impressions de ${e.name}`);

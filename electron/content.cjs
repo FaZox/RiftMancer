@@ -27,8 +27,8 @@ const crypto = require('node:crypto');
 const { etx } = require('./i18n.cjs');
 const { canonDetector } = require('./pack.cjs');
 
-const KINDS = ['cartes', 'traductions', 'bannies', 'rulings'];
-const LABEL = { cartes: 'Cartes', traductions: 'Traductions françaises', bannies: 'Cartes bannies', rulings: 'Rulings' }; // French keys of electron/i18n.cjs
+const KINDS = ['cartes', 'traductions', 'bannies', 'rulings', 'monde'];
+const LABEL = { cartes: 'Cartes', traductions: 'Traductions françaises', bannies: 'Cartes bannies', rulings: 'Rulings', monde: 'Méta et actus du monde' }; // French keys of electron/i18n.cjs
 const FILE_PATH = /^cards\/(thumbs\/)?[a-z0-9][a-z0-9-]{1,60}\.webp$/;
 const CARD_ID = /^[a-z0-9][a-z0-9-]{1,60}$/;
 const MAX_TEXT = 4000;
@@ -90,6 +90,134 @@ function layerProblem(layer, kind, dir) {
       if (!e || typeof e.name !== 'string' || !Array.isArray(e.ids) || e.ids.some(id => !CARD_ID.test(id || '')) || !Array.isArray(e.rulings) || e.rulings.length > 100) return 'ruling invalide';
       if (e.rulings.some(r => !r || typeof r.question !== 'string' || r.question.length > 500 || typeof r.html !== 'string' || r.html.length > 20000)) return `ruling invalide (${e.name.slice(0, 40)})`;
     }
+  } else if (kind === 'monde') {
+    // World sources of the Jeux pages (ETUDE-sources-jeux.md, révision v2 SPEC-sources-monde.md):
+    // cached reads of public pages (riftatlas.com, playriftbound.com, riftbound.org,
+    // riftboundfrance.fr, openrift.app), served to the phone at sync like the rulings.
+    // schema 1 (2026-11-30) → 2 (riftboundfrance + openrift, zones, win rates, decks) : v1 relu sans erreur.
+    // Champs additifs 2026-12 (PLAN-tournois-monde § 7, tous optionnels) : window,
+    // byZonePrev, history, decks[*].event/preloaded, details[*].fieldLegends/fieldTotal.
+    if (d.schema !== undefined && ![1, 2].includes(d.schema)) return 'schéma inconnu';
+    if (!isDate(d.fetchedAt)) return 'date de lecture manquante';
+    const ev = d.meta?.events;
+    // 8 pages OpenRift × 50 + riftboundfrance + riftatlas, dédoublonnés par slug (≈ 650 en 2026-11)
+    if (!Array.isArray(ev) || ev.length > 1500) return 'liste des événements invalide';
+    for (const e of ev) {
+      if (!e || typeof e.name !== 'string' || !e.name || e.name.length > 200
+        || typeof e.slug !== 'string' || !/^[a-z0-9-]{3,120}$/.test(e.slug)
+        || (e.date != null && typeof e.date !== 'string')
+        || (e.players != null && !Number.isInteger(e.players))
+        || (e.winner != null && typeof e.winner !== 'string')
+        || (e.country != null && typeof e.country !== 'string')
+        || (e.zone != null && typeof e.zone !== 'string')
+        || (e.tier != null && typeof e.tier !== 'string')
+        || (e.url != null && (typeof e.url !== 'string' || !/^https:\/\//.test(e.url)))
+        || (e.src != null && (!Array.isArray(e.src) || e.src.some(s => typeof s !== 'string')))
+        || (e.decks != null && !Number.isInteger(e.decks))
+        || (e.top8 != null && !Array.isArray(e.top8))
+        || (e.legends != null && !Array.isArray(e.legends))) return 'événement invalide';
+    }
+    const det = d.meta?.details;
+    if (det !== undefined && (!det || typeof det !== 'object' || Array.isArray(det))) return 'détail d’événement invalide';
+    if (det) {
+      for (const dd of Object.values(det)) {
+        if (dd?.fieldLegends !== undefined && (!Array.isArray(dd.fieldLegends) || dd.fieldLegends.length > 200)) return 'détail d’événement invalide';
+        if (dd?.fieldTotal !== undefined && !Number.isInteger(dd.fieldTotal)) return 'détail d’événement invalide';
+      }
+    }
+    // schema 2 : agrégation par zone, win rates, decklists à la demande
+    const bz = d.meta?.byZone;
+    if (bz !== undefined && (!bz || typeof bz !== 'object' || Array.isArray(bz))) return 'zones invalides';
+    // champs additifs 2026-12 (PLAN-tournois-monde § 7) : fenêtre, période précédente, historique
+    const win = d.meta?.window;
+    if (win !== undefined && (!win || typeof win !== 'object' || Array.isArray(win)
+      || !Number.isInteger(win.days) || win.days < 1 || win.days > 365
+      || (win.from != null && typeof win.from !== 'string')
+      || (win.to != null && typeof win.to !== 'string'))) return 'fenêtre invalide';
+    const bzp = d.meta?.byZonePrev;
+    if (bzp !== undefined && (!bzp || typeof bzp !== 'object' || Array.isArray(bzp))) return 'zones précédentes invalides';
+    const hist = d.meta?.history;
+    if (hist !== undefined) {
+      if (!Array.isArray(hist) || hist.length > 60) return 'historique invalide';
+      for (const h of hist) {
+        if (!h || typeof h !== 'object' || Array.isArray(h)
+          || typeof h.week !== 'string' || !/^\d{4}-W\d{2}$/.test(h.week)
+          || !isDate(h.at) || !h.zones || typeof h.zones !== 'object' || Array.isArray(h.zones)) return 'historique invalide';
+      }
+    }
+    const wr = d.meta?.winRates;
+    if (wr !== undefined && (!wr || typeof wr !== 'object' || Array.isArray(wr))) return 'win rates invalides';
+    const dk = d.meta?.decks;
+    if (dk !== undefined && (!dk || typeof dk !== 'object' || Array.isArray(dk))) return 'decklists invalides';
+    for (const [slug, deck] of Object.entries(dk || {})) {
+      if (!/^[a-z0-9-]{5,120}$/.test(slug) || !deck || typeof deck.code !== 'string' || !Array.isArray(deck.cards)) return 'decklist invalide';
+      if (deck.event !== undefined && (typeof deck.event !== 'string' || deck.event.length > 160)) return 'decklist invalide';
+      if (deck.preloaded !== undefined && typeof deck.preloaded !== 'boolean') return 'decklist invalide';
+    }
+    if (d.warnings !== undefined && (!Array.isArray(d.warnings) || d.warnings.some(w => typeof w !== 'string' || w.length > 200))) return 'avertissements invalides';
+    if (d.credits !== undefined && (!Array.isArray(d.credits) || d.credits.some(c => typeof c !== 'string' || !c || c.length > 60))) return 'crédits invalides';
+    const news = d.news;
+    if (!news || typeof news !== 'object' || Array.isArray(news)) return 'actualités manquantes';
+    for (const key of ['riot', 'community']) {
+      const a = news[key];
+      if (!Array.isArray(a) || a.length > 200) return 'actualités invalides';
+      for (const n of a) {
+        if (!n || typeof n.title !== 'string' || !n.title || n.title.length > 300
+          || typeof n.text !== 'string' || n.text.length > 3000
+          || typeof n.date !== 'string' || (n.url != null && typeof n.url !== 'string')) return 'actualité invalide';
+      }
+    }
+    if (news.fr !== undefined) {
+      if (!Array.isArray(news.fr) || news.fr.length > 200) return 'actualités FR invalides';
+      for (const n of news.fr) {
+        if (!n || typeof n.title !== 'string' || !n.title || n.title.length > 300
+          || typeof n.text !== 'string' || n.text.length > 3000
+          || typeof n.date !== 'string' || (n.url != null && typeof n.url !== 'string')
+          || (n.cat != null && typeof n.cat !== 'string')
+          || (n.country != null && typeof n.country !== 'string')) return 'actualité FR invalide';
+      }
+    }
+    // PLAN-actus.md § 3 : fil d'actus classé (news.items) + calendrier (news.calendar)
+    if (news.items !== undefined) {
+      if (!Array.isArray(news.items) || news.items.length > 200) return 'actus invalides';
+      for (const n of news.items) {
+        if (!n || typeof n !== 'object' || Array.isArray(n)
+          || typeof n.id !== 'string' || !n.id || n.id.length > 160
+          || !['prb', 'org', 'rfr'].includes(n.src)
+          || !['fr', 'en'].includes(n.lang)
+          || typeof n.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(n.date)
+          || typeof n.title !== 'string' || !n.title || n.title.length > 300
+          || typeof n.text !== 'string' || n.text.length > 400
+          || (n.url != null && (typeof n.url !== 'string' || !/^https:\/\//.test(n.url) || n.url.length > 400))
+          || (n.theme != null && !['rules', 'comp', 'next', 'fr'].includes(n.theme))
+          || !['main', 'secondary'].includes(n.level)
+          || !Array.isArray(n.flags) || n.flags.some(f => typeof f !== 'string' || f.length > 30)
+          || (n.srcCat != null && typeof n.srcCat !== 'string')
+          || (n.img != null && (typeof n.img !== 'string' || !/^data:image\/(webp|png|jpeg);base64,/.test(n.img) || n.img.length > 40000))
+          || (n.country != null && typeof n.country !== 'string')) return 'actu invalide';
+      }
+    }
+    if (news.calendar !== undefined) {
+      if (!Array.isArray(news.calendar) || news.calendar.length > 100) return 'calendrier invalide';
+      for (const c of news.calendar) {
+        if (!c || typeof c !== 'object' || Array.isArray(c)
+          || typeof c.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(c.date)
+          || !['release', 'rules'].includes(c.kind)
+          || typeof c.title !== 'string' || !c.title || c.title.length > 200
+          || (c.detail != null && typeof c.detail !== 'string')
+          || typeof c.src !== 'string' || !c.src) return 'entrée de calendrier invalide';
+      }
+    }
+    const rules = d.rules;
+    if (rules !== undefined) {
+      if (!Array.isArray(rules) || rules.length > 20) return 'documents de règles invalides';
+      for (const r of rules) {
+        if (!r || typeof r.title !== 'string' || !r.title || r.title.length > 200
+          || (r.updatedAt != null && typeof r.updatedAt !== 'string')
+          || !Array.isArray(r.links) || r.links.length > 5
+          || r.links.some(l => !l || typeof l.url !== 'string' || !/^https:\/\/[a-z0-9.-]+\//.test(l.url) || l.url.length > 300)) return 'document de règles invalide';
+      }
+    }
   }
   for (const [rel, hash] of Object.entries(layer.files || {})) {
     if (!FILE_PATH.test(rel)) return etx('nom de fichier refusé ({rel})', { rel });
@@ -130,6 +258,9 @@ function mergeCatalog(base, layers) {
   // What the phone shows in Réglages → Contenu (read only).
   // Rulings (Riftbound FAQ): in the served catalog, so the phone gets them at the sync
   if (layers.rulings?.data) out.rulings = layers.rulings.data;
+  // World sources of the Jeux pages (ETUDE-sources-jeux.md): in the served catalog, so the
+  // phone gets them at the sync; the Jeux tabs read them through getMatcher().monde
+  if (layers.monde?.data) out.monde = layers.monde.data;
   out.content = Object.fromEntries(Object.entries(layers).map(([k, l]) => [k, { createdAt: l.createdAt, source: l.source || null, count: l.count ?? null }]));
   return out;
 }
@@ -189,10 +320,22 @@ function createContent({ dir, distDir }) {
   };
   const base = () => readJSON(baseFile());
   const baseBanlist = () => { try { return readJSON(path.join(distDir, 'banlist.json')); } catch { return null; } };
+  const shippedRulingsFr = () => { try { return readJSON(path.join(distDir, 'rulings-fr.json')); } catch { return null; } };
+  /** Rulings of the served FAQ that public/rulings-fr.json does not translate yet. */
+  function rulingsFrMissing() {
+    const fr = shippedRulingsFr();
+    const rulings = mergedNow().rulings;
+    if (!fr || !rulings?.cards) return [];
+    const out = [];
+    for (const e of rulings.cards) for (const r of e.rulings || []) {
+      if (!fr.cards?.[e.name]?.[r.id]) out.push({ card: e.name, id: r.id, question: r.question });
+    }
+    return out;
+  }
   const errataFile = path.join(dir, 'errata.json');
   function getErrata() { try { return readJSON(errataFile); } catch { return {}; } }
   /** The catalog as served now (base and active layers). */
-  const merges = () => !!(active.cartes || active.traductions || active.rulings);
+  const merges = () => !!(active.cartes || active.traductions || active.rulings || active.monde);
   const mergedNow = () => (merges() ? mergeCatalog(base(), active) : base());
   /** After an install: the texts it changed are kept (5 changes per card at most). */
   function recordErrata(before) {
@@ -208,7 +351,7 @@ function createContent({ dir, distDir }) {
   /** Is the layer older than what this app version ships? (Its content is then in the base.) */
   function outdated(kind, layer, b, banlist) {
     if (kind === 'bannies') return !!banlist?.updatedAt && layer.data.updatedAt <= banlist.updatedAt;
-    if (kind === 'rulings') return false; // never shipped with the app
+    if (kind === 'rulings' || kind === 'monde') return false; // never shipped with the app
     return isDate(b.generatedAt) && layer.createdAt <= b.generatedAt;
   }
 
@@ -408,6 +551,7 @@ function createContent({ dir, distDir }) {
       namesFr: merged.cards.filter(c => c.nameFr).length,
       textsFr: merged.cards.filter(c => c.textFr).length,
       rulings: merged.rulings ? { cards: merged.rulings.cards.length, count: merged.rulings.cards.reduce((n, e) => n + e.rulings.length, 0), updatedAt: merged.rulings.updatedAt || null } : null,
+      rulingsFrMissing: rulingsFrMissing().length,
       errata: Object.keys(getErrata()).length,
       lastSet: merged.cards.at(-1)?.setName || null,
       banlist: banlist ? { updatedAt: banlist.updatedAt, formats: banlist.formats } : null,
@@ -420,7 +564,7 @@ function createContent({ dir, distDir }) {
     };
   }
 
-  return { rebuild, resolve, install, installCards, importFolder, restorePrevious, reset, status, getState, setState, exportLayers, importLayers, layerDates };
+  return { rebuild, resolve, install, installCards, importFolder, restorePrevious, reset, status, getState, setState, exportLayers, importLayers, layerDates, rulingsFrMissing };
 }
 
 module.exports = { createContent, mergeCatalog, layerProblem, textChanges, applyErrata, KINDS };

@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { createContent, mergeCatalog } = require('../electron/content.cjs');
+const { createContent, mergeCatalog, layerProblem } = require('../electron/content.cjs');
 
 /** A small « dist » (base) and an empty userData/catalogue. */
 function setup({ generatedAt = '2026-11-17T19:00:00.000Z', banDate = '2026-11-17' } = {}) {
@@ -106,7 +106,7 @@ test('« Revenir au contenu d’origine » removes every layer', () => {
   content.install('cartes', cardsLayer(), { 'cards/vnd-001-221.webp': Buffer.from('x') });
   content.install('bannies', { createdAt: '2026-11-23T10:00:00.000Z', data: { version: 2, updatedAt: '2026-11-23', formats: { standard: { banned: [] } } } });
   const s = content.reset();
-  assert.deepEqual(s.layers, { cartes: null, traductions: null, bannies: null, rulings: null });
+  assert.deepEqual(s.layers, { cartes: null, traductions: null, bannies: null, rulings: null, monde: null });
   assert.equal(content.resolve('/card-hashes.json'), null);
   assert.equal(content.resolve('/banlist.json'), null);
   assert.equal(content.resolve('/cards/vnd-001-221.webp'), null);
@@ -120,7 +120,7 @@ test('a new app version with a more recent base removes the older layers', () =>
   fs.writeFileSync(path.join(a.dist, 'card-hashes.json'), JSON.stringify({ ...read(path.join(a.dist, 'card-hashes.json')), generatedAt: '2026-12-01T00:00:00.000Z' }));
   fs.writeFileSync(path.join(a.dist, 'banlist.json'), JSON.stringify({ version: 2, updatedAt: '2026-11-23', formats: { standard: { banned: [] } } }));
   const s = a.content.rebuild();
-  assert.deepEqual(s.layers, { cartes: null, traductions: null, bannies: null, rulings: null });
+  assert.deepEqual(s.layers, { cartes: null, traductions: null, bannies: null, rulings: null, monde: null });
   assert.equal(s.messages.length, 2);
   assert.match(s.messages[0].text, /déjà dans cette version de l’appli, elle a été retirée/);
   assert.equal(fs.existsSync(path.join(a.root, 'catalogue', 'couches', 'cartes')), false);
@@ -249,4 +249,76 @@ test('importFolder: refused for another AI model, another detector or a folder w
   assert.throws(() => content.importFolder(contentFolder(root, { detectorSha256: 'other' })), /autre détecteur/);
   assert.throws(() => content.importFolder(root), /ne contient pas de cartes/);
   assert.equal(content.status().cards, 0, 'nothing installed');
+});
+
+// PLAN-tournois-monde.md § 7 / § 8.5 : champs additifs 2026-12 de la couche « monde » (tous optionnels)
+const mondeV3 = (meta) => ({
+  kind: 'monde', format: 1, createdAt: '2026-12-01T12:00:00.000Z', source: { label: 'Sources monde', url: 'https://riftboundfrance.fr/tournois' },
+  data: {
+    schema: 2, fetchedAt: '2026-12-01T12:00:00.000Z', sources: [],
+    meta: meta ?? {
+      window: { days: 30, from: '2026-11-01', to: '2026-12-01' },
+      events: [{ slug: 'some-showdown', name: 'Some Showdown', date: '2026-11-28', src: ['rfr'] }],
+      details: { 'rfr:some-showdown': { fieldLegends: [{ name: 'Nasus', count: 61, sample: 'field' }], fieldTotal: 545 } },
+      byZone: { EU: { n: 912, legends: [] } },
+      byZonePrev: { EU: { n: 870, legends: [] } },
+      history: [{ week: '2026-W49', at: '2026-12-01', zones: { EU: { n: 912, shares: { nasus: 0.149 } } } }],
+      winRates: {},
+      decks: { 'deck-ornn-fire-below-the-mountain-369328': { code: 'L:sfd-189-221', cards: [], event: 'rfr:some-showdown', preloaded: true, fetchedAt: '2026-12-01T12:00:00.000Z' }, 's5-chengdu-city-challenge-2026-11-29-1st-your-lillia': { code: 'L:unl-189-219', cards: [] } },
+    },
+    news: { riot: [], community: [] }, rules: [], credits: [],
+  },
+});
+
+test('couche « monde » : champs additifs 2026-12 acceptés ; historique malformé refusé ; v2 sans nouveaux champs toujours acceptée', () => {
+  // v3 complète (window, byZonePrev, history, event/preloaded, fieldLegends/fieldTotal)
+  assert.equal(layerProblem(mondeV3(), 'monde', '/tmp'), null);
+  // v2 actuelle (sans les nouveaux champs) : toujours acceptée
+  assert.equal(layerProblem(mondeV3({
+    events: [{ slug: 'some-showdown', name: 'Some Showdown', date: '2026-11-28', src: ['rfr'] }],
+    details: {}, byZone: {}, winRates: {}, decks: {},
+  }), 'monde', '/tmp'), null);
+  // refus avec le bon message : historique malformé (semaine, > 60, zones)
+  const hist = (h) => mondeV3({ window: { days: 30 }, events: [], details: {}, byZone: {}, byZonePrev: {}, winRates: {}, decks: {}, history: h });
+  assert.equal(layerProblem(hist([{ week: '2026-49', at: '2026-12-01', zones: {} }]), 'monde', '/tmp'), 'historique invalide');
+  assert.equal(layerProblem(hist([{ week: '2026-W49', at: '', zones: {} }]), 'monde', '/tmp'), 'historique invalide');
+  assert.equal(layerProblem(hist(Array.from({ length: 61 }, (_, i) => ({ week: `2026-W${String(i % 50 + 1).padStart(2, '0')}${i > 49 ? '' : ''}`, at: '2026-12-01', zones: {} }))), 'monde', '/tmp'), 'historique invalide');
+  assert.equal(layerProblem(hist([{ week: '2026-W49', at: '2026-12-01', zones: [] }]), 'monde', '/tmp'), 'historique invalide');
+  // fenêtre, zones précédentes, decklist : refusés malformés
+  assert.equal(layerProblem(mondeV3({ window: { days: 0 }, events: [], details: {}, byZone: {}, byZonePrev: {}, history: [], winRates: {}, decks: {} }), 'monde', '/tmp'), 'fenêtre invalide');
+  assert.equal(layerProblem(mondeV3({ window: undefined, events: [], details: {}, byZone: {}, byZonePrev: [], history: [], winRates: {}, decks: {} }), 'monde', '/tmp'), 'zones précédentes invalides');
+  assert.equal(layerProblem(mondeV3({ events: [], details: {}, byZone: {}, byZonePrev: {}, history: [], winRates: {}, decks: { 'deck-ornn-1': { code: 'L:x', cards: [], event: 12 } } }), 'monde', '/tmp'), 'decklist invalide');
+  assert.equal(layerProblem(mondeV3({ events: [], details: {}, byZone: {}, byZonePrev: {}, history: [], winRates: {}, decks: { 'Bad Slug!': { code: 'L:x', cards: [] } } }), 'monde', '/tmp'), 'decklist invalide');
+  assert.equal(layerProblem(mondeV3({ events: [], details: { 'rfr:x': { fieldTotal: 'beaucoup' } }, byZone: {}, byZonePrev: {}, history: [], winRates: {}, decks: {} }), 'monde', '/tmp'), 'détail d’événement invalide');
+  assert.equal(layerProblem(mondeV3({ events: [], details: { 'rfr:x': { fieldLegends: {} } }, byZone: {}, byZonePrev: {}, history: [], winRates: {}, decks: {} }), 'monde', '/tmp'), 'détail d’événement invalide');
+});
+
+// PLAN-actus.md § 8.5 (test 17) : news.items + news.calendar dans la couche « monde »
+const mondeActus = (news) => ({
+  kind: 'monde', format: 1, createdAt: '2026-12-01T12:00:00.000Z', source: { label: 'Sources monde', url: 'https://riftboundfrance.fr/tournois' },
+  data: {
+    schema: 2, fetchedAt: '2026-12-01T12:00:00.000Z', sources: [],
+    meta: { events: [], details: {}, byZone: {}, byZonePrev: {}, history: [], winRates: {}, decks: {} },
+    news, rules: [], credits: [],
+  },
+});
+const itemOk = { id: 'prb:some-slug', src: 'prb', lang: 'fr', date: '2026-11-13', title: 'Liste de bannissements', text: '…', url: 'https://playriftbound.com/fr-fr/news/announcements/some-slug', theme: 'rules', level: 'main', flags: ['ban'], srcCat: 'Annonce', img: 'data:image/webp;base64,AAAA', country: null };
+
+test('couche « monde » actus (PLAN-actus.md) : news.items + news.calendar acceptés ; img invalide ou > 40 000 car. refusée ; ancienne couche acceptée', () => {
+  assert.equal(layerProblem(mondeActus({ riot: [], community: [], fr: [], items: [itemOk], calendar: [{ date: '2027-01-29', kind: 'release', title: 'Legacy', detail: 'EN, FR', src: 'ort' }] }), 'monde', '/tmp'), null);
+  // ancienne couche (sans items/calendar) : toujours acceptée
+  assert.equal(layerProblem(mondeActus({ riot: [], community: [], fr: [] }), 'monde', '/tmp'), null);
+  // refusées : src/lang/date/thème/niveau invalides, img non data URL ou trop grand, > 200 items
+  assert.equal(layerProblem(mondeActus({ riot: [], community: [], items: [{ ...itemOk, src: 'evil' }] }), 'monde', '/tmp'), 'actu invalide');
+  assert.equal(layerProblem(mondeActus({ riot: [], community: [], items: [{ ...itemOk, lang: 'de' }] }), 'monde', '/tmp'), 'actu invalide');
+  assert.equal(layerProblem(mondeActus({ riot: [], community: [], items: [{ ...itemOk, date: '13/11/2026' }] }), 'monde', '/tmp'), 'actu invalide');
+  assert.equal(layerProblem(mondeActus({ riot: [], community: [], items: [{ ...itemOk, theme: 'ban' }] }), 'monde', '/tmp'), 'actu invalide');
+  assert.equal(layerProblem(mondeActus({ riot: [], community: [], items: [{ ...itemOk, level: 'important' }] }), 'monde', '/tmp'), 'actu invalide');
+  assert.equal(layerProblem(mondeActus({ riot: [], community: [], items: [{ ...itemOk, url: 'javascript:alert(1)' }] }), 'monde', '/tmp'), 'actu invalide');
+  assert.equal(layerProblem(mondeActus({ riot: [], community: [], items: [{ ...itemOk, img: 'https://evil.example/x.webp' }] }), 'monde', '/tmp'), 'actu invalide');
+  assert.equal(layerProblem(mondeActus({ riot: [], community: [], items: [{ ...itemOk, img: 'data:image/webp;base64,' + 'A'.repeat(40001) }] }), 'monde', '/tmp'), 'actu invalide');
+  assert.equal(layerProblem(mondeActus({ riot: [], community: [], items: Array.from({ length: 201 }, (_, i) => ({ ...itemOk, id: 'prb:s' + i })) }), 'monde', '/tmp'), 'actus invalides');
+  // calendrier malformé refusé
+  assert.equal(layerProblem(mondeActus({ riot: [], community: [], items: [], calendar: [{ date: '2027-01-29', kind: 'ban', title: 'x', src: 'ort' }] }), 'monde', '/tmp'), 'entrée de calendrier invalide');
+  assert.equal(layerProblem(mondeActus({ riot: [], community: [], items: [], calendar: [{ date: '29/01/2027', kind: 'release', title: 'x', src: 'ort' }] }), 'monde', '/tmp'), 'entrée de calendrier invalide');
 });

@@ -26,6 +26,35 @@ const ALLOWED = [
   /^https:\/\/api\.rifthunt\.com\/cards\/search\?q=banned%3A(standard|2v2|upcoming)$/,
   // pictures of the printings Riot's server has not (promos, variants): rifthuntImage()
   /^https:\/\/images\.rifthunt\.com\/cards\/large\/front\/[a-z0-9]{2,8}\/[a-z0-9]{1,8}\/[a-z0-9-]{1,120}\.webp\?v=[0-9a-f]{6,64}$/,
+  // World sources of the Jeux pages (archive/maquettes/ETUDE-sources-jeux.md): public
+  // pages only — no riftatlas API (/api/ is Disallow for everyone) and no /decks/view
+  // (Disallow for named AI crawlers; we stay out of it)
+  /^https:\/\/riftatlas\.com\/events\/?$/,
+  /^https:\/\/riftatlas\.com\/events\/[a-z0-9-]{3,80}\/?$/,
+  /^https:\/\/playriftbound\.com\/en-us\/news\/?$/, // the news list (articles already allowed above)
+  /^https:\/\/playriftbound\.com\/en-us\/rules-hub\/?$/, // the official rules documents (Core Rules PDF…), Codex « Règles »
+  /^https:\/\/cmsassets\.rgpub\.io\/[\w./%-]+\.pdf$/, // the rules PDFs linked from the rules hub
+  /^https:\/\/riftbound\.org\/news\/?$/,
+  // Révision v2 des sources « monde » (SPEC-sources-monde.md § 6.1) : riftboundfrance.fr
+  // (tournois, decklists, méta, actus — HTML + payload RSC) et openrift.app (événements JSON).
+  // Interdits, jamais dans la liste : riftboundfrance.fr/api/*, /admin*, riftatlas.com/api/*,
+  // riftatlas.com/decks/view*, openrift.app/decks*, /collections*, les hôtes d'affiliation (af.cardnexus.link)
+  /^https:\/\/riftboundfrance\.fr\/tournois\/?(\?set=[A-Za-z]{3,20})?$/,
+  /^https:\/\/riftboundfrance\.fr\/tournois\/[a-z0-9-]{3,100}\/?$/,
+  // Decklists : /decks/<slug> — « deck-… » (showdowns) MAIS AUSSI les slugs d'articles des
+  // City Challenges (« s5-chengdu-…-1st-your-lillia », vérifié le 2026-12-01 : page 200 lisible)
+  /^https:\/\/riftboundfrance\.fr\/decks\/[a-z0-9-]{5,120}\/?$/,
+  /^https:\/\/riftboundfrance\.fr\/meta\/?$/,
+  /^https:\/\/riftboundfrance\.fr\/articles\/?$/,
+  /^https:\/\/riftboundfrance\.fr\/articles\/[a-z0-9-]{3,120}\/?$/,
+  /^https:\/\/openrift\.app\/api\/v1\/meta\/events(\?limit=\d{1,3}&offset=\d{1,6})?$/,
+  /^https:\/\/openrift\.app\/api\/v1\/meta\/events\/[a-z0-9-]{3,120}$/,
+  /^https:\/\/openrift\.app\/api\/v1\/(sets|rules\/versions)$/,
+  // Actus — PLAN-actus.md § 4.1 : liste FR du site officiel + vignettes des actus
+  /^https:\/\/playriftbound\.com\/fr-fr\/news\/?$/,
+  /^https:\/\/riftbound\.org\/storage\/news\/[a-z0-9]{8,64}\.(webp|png|jpe?g)(\?v=[0-9a-f]{6,32})?$/,
+  /^https:\/\/riftbound\.org\/images\/news\/[a-z0-9-]{3,160}\.(webp|png|jpe?g)(\?v=[0-9a-f]{6,32})?$/, // format réel 2026-12-01
+  /^https:\/\/riftboundfrance\.fr\/img\/articles\/[a-z0-9_-]{1,80}\.(webp|png|jpe?g)$/,
 ];
 const MAX_BYTES = 30 * 1024 * 1024;
 const MAX_REDIRECTS = 3;
@@ -65,7 +94,8 @@ const drop = async (res) => { try { await res.body?.cancel(); } catch { /* ignor
  */
 async function fetchContent(url, { version = '0', etag, lastModified, binary = false, fetchImpl = fetch } = {}) {
   if (!allowed(url)) return { ok: false, reason: 'forbidden-url' };
-  const headers = { 'User-Agent': `RiftMancer/${version} (collection app, content update)` };
+  // SPEC-sources-monde.md § 6.2 : le dépôt GitHub du projet sert de moyen de contact (OpenRift le demande)
+  const headers = { 'User-Agent': `RiftMancer/${version} (+https://github.com/FaZox/RiftMancer; collection app, content update)` };
   if (etag) headers['If-None-Match'] = etag;
   if (lastModified) headers['If-Modified-Since'] = lastModified;
   const ctrl = new AbortController();

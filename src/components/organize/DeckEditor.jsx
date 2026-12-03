@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { HandDialog, HandIcon } from './DeckTools.jsx';
 import {
   ArrowLeft, Plus, Minus, Trash2, Heart, Undo2, Crown, Star,
@@ -28,6 +28,11 @@ import { useDialog } from '../common/Dialog.jsx';
 import DeckVersions from './DeckVersions.jsx';
 import OpponentNotes from './OpponentNotes.jsx';
 import { tx, locale } from '../../lib/i18n.js';
+
+import { groupKey } from '../../lib/cardsBrowser.js';
+import { ownedByOracle } from '../../lib/friendLists.js';
+
+import DeckBoard from '../board/DeckBoard.jsx';
 /**
  * Deck editor: list of cards (independent of what you own), rule check, and
  * the link with your physical copies (which copies are in this deck, what is
@@ -43,7 +48,13 @@ export default function DeckEditor({ deck, decks, org, copies, ownedByCard, coll
   // Card zoom opened from this deck (tap a card, or hold a card in « Ajouter »):
   // its buttons change the copies in the deck, not in the collection.
   const [zoomId, setZoomId] = useState(null);
+  const [boardOpen, setBoardOpen] = useState(false); // planche plein écran (PLAN-planche-deck.md)
   const onOpen = (id) => setZoomId(id);
+  // possédés par oracle (comme la Table de jeu) pour « Voir possédés » de la planche
+  const ownedOracle = useMemo(() => {
+    const groups = ownedByOracle(collection.stacks);
+    return (cardId) => groups.get(groupKey(getMatcher().getCardData(cardId))) || 0;
+  }, [collection.stacks]);
   const {
     m, people, activeLoan, lendable, check, own, inThisDeck, legend, champion, money,
     save, slots, countOf, setQty, assign, release, wishMissing, toggleSide, lendDeck, giveBack,
@@ -252,6 +263,7 @@ export default function DeckEditor({ deck, decks, org, copies, ownedByCard, coll
 
             <div className="flex flex-wrap gap-2">
               <button onClick={() => setDialog('export')} className="btn-ghost text-xs py-1.5 px-3 rounded-xl"><Share2 className="w-3.5 h-3.5" /> {tx('Partager')}</button>
+              <button onClick={() => setBoardOpen(true)} className="btn-ghost text-xs py-1.5 px-3 rounded-xl">▦ {tx('Planche')}</button>
               <button onClick={() => setDialog('hand')} className="btn-ghost text-xs py-1.5 px-3 rounded-xl"><HandIcon className="w-3.5 h-3.5" /> {tx('Main de départ')}</button>
               <button onClick={removeDeck} className="btn-ghost text-xs py-1.5 px-3 rounded-xl text-red-400"><Trash2 className="w-3.5 h-3.5" /> {tx('Supprimer le deck')}</button>
             </div>
@@ -268,7 +280,7 @@ export default function DeckEditor({ deck, decks, org, copies, ownedByCard, coll
         // above the « Ajouter » window (same z-index otherwise)
         <div className="relative z-[60]">
         <CardZoom cardId={zoomId} stacks={collection.stacks} byCard={wishlist.byCard}
-          onSetWanted={wishlist.setWanted} onAddCopy={() => {}} onClose={() => setZoomId(null)}
+          onSetWanted={wishlist.setWanted} wishlist={wishlist} onAddCopy={() => {}} onClose={() => setZoomId(null)}
           deckControls={deckZoomControls(ed, deck, ed.m.getCardData(zoomId), addTo === 'side' && picker === 'cards')} />
         </div>
       )}
@@ -280,6 +292,11 @@ export default function DeckEditor({ deck, decks, org, copies, ownedByCard, coll
       )}
       {picker === 'champion' && (
         <ChampionPicker legend={legend} ownedByCard={ownedByCard} onPick={pickChampion} onClose={() => setPicker(null)} onZoom={onOpen} />
+      )}
+      {boardOpen && (
+        <DeckBoard open deck={deck} boardId={`deck:${deck.id}`} title={`${tx('Mon deck')} · ${deck.name}`}
+          footer={`RiftMancer · ${tx('Decks')} · ${new Date().toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' })}`}
+          ownedOf={ownedOracle} onClose={() => setBoardOpen(false)} layout="mobile" />
       )}
     </div>
   );

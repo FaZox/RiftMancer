@@ -36,6 +36,20 @@ export const NO_LFS = lfsPointer('public/cards/ogn-001-298.webp') || lfsPointer(
   ? 'fichiers Git LFS absents (images des cartes, modèles)' : false;
 
 /**
+ * Catalog read from the official gallery only (`npm run catalog:update`): no
+ * French card names (those come from `npm run content:import`). A reason to
+ * skip the tests that need them, or false.
+ */
+function hasFrenchNames() {
+  try {
+    return JSON.parse(readFileSync(new URL('../public/card-hashes.json', import.meta.url), 'utf8')).cards.some(c => c.nameFr);
+  } catch {
+    return false; // public copy: no catalog at all
+  }
+}
+export const NO_FR = hasFrenchNames() ? false : 'catalogue sans noms français (galerie officielle seule)';
+
+/**
  * Source as written before the translation (src/lib/i18n.js): tests that read
  * the code look for the French texts, now inside tx(). aria-label={tx('X')} →
  * aria-label="X", tx('X') → 'X'.

@@ -1,0 +1,254 @@
+/* Univers Collection, nouvel aspect « couleurs actuelles » (PLAN-collection-ecrin.md,
+   maquette archive/maquettes/jeux/collection-or.html#A). Couleurs inchangées : bleus nuit
+   #0a1220 / #111c2e / #18263c, or #a8893a → #f3dc9a, vert #7fd6a4, accent = info #8fb8e8.
+   Tout est scopé [data-universe="collection"] ; le contenu des pages ne change pas. */
+
+/* ===================== Habillage PC ===================== */
+[data-universe="collection"] .cuniv { isolation: isolate; background: #0a1220; }
+[data-universe="collection"] .cuniv > .ctop, [data-universe="collection"] .cuniv > .cpage, [data-universe="collection"] .cuniv > .cstat { position: relative; z-index: 1; }
+
+/* Fond : aurore, motif d'hexagones, poussière d'or */
+.cbg { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.cbg-aur { position: absolute; inset: -20%; filter: blur(70px); opacity: .9; }
+.cbg-aur i { position: absolute; border-radius: 50%; will-change: transform; animation: cDrift 22s ease-in-out infinite alternate; }
+.cbg-aur i:nth-child(1) { width: 60%; height: 55%; left: -5%; top: -10%; background: #16243c99; }
+.cbg-aur i:nth-child(2) { width: 55%; height: 50%; right: -8%; top: 10%; background: #e8c97318; animation-duration: 28s; animation-delay: -6s; }
+.cbg-aur i:nth-child(3) { width: 70%; height: 45%; left: 20%; bottom: -15%; background: #2a3a5566; animation-duration: 34s; animation-delay: -12s; }
+@keyframes cDrift { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(6%, 4%) scale(1.12); } 100% { transform: translate(-5%, 6%) scale(.95); } }
+.cbg-hex { position: absolute; inset: 0; opacity: .5;
+  background: repeating-linear-gradient(60deg, #e8c9730f 0 1px, transparent 1px 30px), repeating-linear-gradient(-60deg, #e8c9730f 0 1px, transparent 1px 30px);
+  -webkit-mask: radial-gradient(ellipse at 50% 40%, #000, transparent 75%); mask: radial-gradient(ellipse at 50% 40%, #000, transparent 75%); }
+.cbg-dust i { position: absolute; bottom: -10px; background: #f3dc9a; box-shadow: 0 0 6px #e8c973, 0 0 14px #8fb8e8; transform: rotate(45deg); animation: cRise linear infinite; opacity: 0; }
+@keyframes cRise { 0% { transform: translate(0, 0) rotate(45deg); opacity: 0; } 10% { opacity: 1; } 90% { opacity: .7; } 100% { transform: translate(var(--dx), -100vh) rotate(45deg); opacity: 0; } }
+
+/* Barre du haut */
+.ctop { flex-shrink: 0; height: 66px; display: flex; align-items: center; gap: 14px; padding: 0 20px;
+  background: linear-gradient(180deg, #111c2eeb, #0a1220cc); border-bottom: 1px solid #e8c9738c; box-shadow: 0 6px 24px #0009; backdrop-filter: blur(10px); }
+.ctop:after { content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 2px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, #8fb8e8b3 15%, #e8c973 50%, #8fb8e8b3 85%, transparent); box-shadow: 0 0 12px #e8c973; }
+.ctop-brand { display: flex; align-items: center; gap: 11px; font: 700 17px/1.05 var(--font-display, Cinzel), Georgia, serif; letter-spacing: .1em; flex-shrink: 0; }
+.ctop-brand small { display: block; font: 600 9.5px "Source Sans 3", sans-serif; letter-spacing: .3em; color: #a8966a; text-transform: uppercase; }
+.ctop-emb { width: 42px; height: 48px; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: linear-gradient(160deg, #f3dc9a, #e8c973 40%, #a8893a);
+  display: grid; place-items: center; position: relative; overflow: hidden; flex-shrink: 0; }
+.ctop-emb span { font: 700 22px Cinzel, Georgia, serif; color: #0a1220; text-shadow: 0 1px 0 #fff6; position: relative; z-index: 1; }
+.ctop-emb:after { content: ""; position: absolute; inset: -50%; background: linear-gradient(110deg, transparent 40%, #ffffffcc 50%, transparent 60%); animation: cGlint 4.5s ease-in-out infinite; }
+@keyframes cGlint { 0%, 60% { transform: translateX(-60%); } 100% { transform: translateX(60%); } }
+.ctop-tabs { position: relative; display: flex; gap: 2px; margin-left: 10px; min-width: 0; }
+.ctop-tabs button { position: relative; display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 99px; white-space: nowrap;
+  font: 600 13px Cinzel, Georgia, serif; letter-spacing: .05em; color: #c3c8d2; transition: color .2s, background .2s; }
+.ctop-tabs button:hover { color: #f3dc9a; background: #e8c9731a; }
+.ctop-tabs button:focus-visible { outline: 2px solid #e8c973; outline-offset: 2px; }
+.ctop-tabs button.on { color: #0a1220; overflow: hidden;
+  background: radial-gradient(ellipse at 50% 20%, #fff6d6, #f3dc9a 30%, #e8c973 60%, #a8893a);
+  box-shadow: inset 0 1px 0 #fff, inset 0 -3px 6px #a8893ab3, 0 3px 14px #000a, 0 0 22px #e8c97373; }
+.ctop-tabs button.on:before { content: ""; position: absolute; inset: 0; background: linear-gradient(110deg, transparent 35%, #ffffff90 50%, transparent 65%); background-size: 250% 100%; animation: cSweep 3.5s ease-in-out infinite; }
+@keyframes cSweep { 0% { background-position: 150% 0; } 60%, 100% { background-position: -50% 0; } }
+.ctop-gem { position: absolute; bottom: -15px; width: 9px; height: 10px; transform: translateX(-50%); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: #8fb8e8; box-shadow: 0 0 10px #8fb8e8; transition: left .35s cubic-bezier(.6, 0, .2, 1); pointer-events: none; }
+.ctop-bd { font: 700 10px "Source Sans 3", sans-serif; background: #e8c973; color: #0a1220; border-radius: 99px; padding: 0 5px; }
+.ctop-bd.wish { background: #ff8a80; color: #2a0b08; }
+.ctop-tabs button.on .ctop-bd { background: #0a1220; color: #f3dc9a; }
+.ctop-right { margin-left: auto; display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.ctop-ic { width: 34px; height: 34px; border-radius: 50%; border: 1px solid #e8c97340; display: grid; place-items: center; color: #a9b1c2; }
+.ctop-ic svg { width: 17px; height: 17px; }
+.ctop-ic:hover, .ctop-ic.on { color: #e8c973; border-color: #e8c973; }
+.ctop-srch { display: flex; align-items: center; gap: 8px; width: 190px; height: 34px; padding: 0 12px; border-radius: 99px; border: 1px solid #e8c97359; background: #0a1220b3; color: #8a93a6; font-size: 13px; white-space: nowrap; }
+.ctop-srch svg { width: 15px; height: 15px; color: #e8c973; flex-shrink: 0; }
+.ctop-srch span { flex: 1; text-align: left; }
+.ctop-srch kbd { font: 600 10px "JetBrains Mono", monospace; color: #e8c973; }
+.ctop-srch:hover { border-color: #e8c973; }
+.ctop-scan { position: relative; width: 42px; height: 48px; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: linear-gradient(160deg, #f3dc9a, #a8893a); display: grid; place-items: center; color: #0a1220; }
+.ctop-scan svg { width: 20px; height: 20px; }
+.ctop-scan.on { box-shadow: 0 0 18px #e8c973; filter: brightness(1.1); }
+.ctop-scnt { position: absolute; top: 4px; right: 2px; font: 800 9.5px "Source Sans 3", sans-serif; font-style: normal; background: #0a1220; color: #f3dc9a; border-radius: 99px; padding: 0 4px; }
+.ctop .ctop-jeux { width: auto; padding: 8px 18px 8px 16px; }
+.ctop-tabs button.pulse { animation: cTabPulse .7s ease; }
+@keyframes cTabPulse { 40% { transform: scale(1.15); box-shadow: 0 0 30px #e8c973; } }
+
+/* Barre d'état */
+.cstat { flex-shrink: 0; height: 32px; display: flex; align-items: center; font-size: 12px; color: #c3c8d2;
+  background: linear-gradient(180deg, #111c2ed9, #0a1220); border-top: 1px solid #e8c97373; }
+.cstat > * { height: 100%; display: flex; align-items: center; gap: 6px; padding: 0 14px; white-space: nowrap; }
+.cstat > * + *:before { content: ""; width: 6px; height: 7px; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: #8fb8e8; box-shadow: 0 0 6px #8fb8e8; margin: 0 10px 0 -14px; flex-shrink: 0; }
+.cstat b { color: #e8c973; font-weight: 700; }
+.cstat em { font-style: normal; margin-left: 4px; }
+.cstat em.up { color: #7fd6a4; }
+.cstat em.dn { color: #ff8a80; }
+.cstat-lab { background: linear-gradient(160deg, #f3dc9a, #a8893a); color: #0a1220; font: 700 11px Cinzel, Georgia, serif; letter-spacing: .14em; padding: 0 18px; clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
+.cstat-btn:hover { color: #f3dc9a; }
+.cstat-dot { width: 7px; height: 7px; border-radius: 50%; font-style: normal; }
+.cstat-dot.ok { background: #7fd6a4; }
+.cstat-dot.warn { background: #f0c27a; }
+.cstat-wait { color: #e8c973; font-weight: 600; }
+.cstat-ver { margin-left: auto; font: 11px "JetBrains Mono", monospace; color: #8a93a6; }
+.cstat-ver:before { display: none; }
+
+/* Changement d'onglet : fondu + léger glissement (PLAN § 4.4) */
+[data-universe="collection"] .cpage { animation: cPageIn .38s cubic-bezier(.2, .7, .2, 1); }
+@keyframes cPageIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+/* ===================== Collection : styles posés (classes rf-*) ===================== */
+[data-universe="collection"] .rf-foil, [data-universe="collection"] .rf-shelf-title {
+  background: linear-gradient(100deg, #a8893a, #f3dc9a 28%, #fff 42%, #e8c973 56%, #a8893a 80%) 0 0 / 260% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent !important; -webkit-text-fill-color: transparent; animation: rfFoil 8s linear infinite; }
+@keyframes rfFoil { to { background-position: -260% 0; } }
+[data-universe="collection"] .rf-eyebrow { color: #8fb8e8 !important; text-shadow: 0 0 12px #8fb8e899; }
+[data-universe="collection"] .rf-hero { margin: 18px 22px 10px; border-radius: 24px; border: 1px solid transparent !important;
+  background: linear-gradient(160deg, #18263c8c, #111c2ebf) padding-box, linear-gradient(135deg, #e8c973, transparent 32%, #8fb8e8bf 68%, #c8a84e) border-box;
+  box-shadow: 0 26px 60px #000a, inset 0 1px 0 #ffffff18, inset 0 0 80px #8fb8e81a; overflow: hidden; }
+[data-universe="collection"] .rf-glass-in { background: #0a1220bf !important; border: 1px solid #e8c9734d !important; border-radius: 14px; }
+[data-universe="collection"] .rf-spark { padding: 8px 12px 10px; }
+/* Médailles en gemme */
+[data-universe="collection"] .rf-medal { filter: drop-shadow(0 6px 12px #0009); transition: transform .2s; }
+[data-universe="collection"] .rf-medal:hover { transform: translateY(-3px) scale(1.04); }
+[data-universe="collection"] .rf-medal > span:nth-child(1) { background: linear-gradient(160deg, #f3dc9a, #c8a84e 45%, #a8893a) !important; }
+[data-universe="collection"] .rf-medal > span:nth-child(2) { background: radial-gradient(circle at 50% 22%, #3d5577, #111c2e 72%) !important; }
+[data-universe="collection"] .rf-medal-ok .rf-medal-v { color: #7fd6a4; }
+/* Pièce maîtresse : rayons dorés qui tournent + halo du domaine (PLAN § 4.2) */
+[data-universe="collection"] .rf-masterpiece { isolation: isolate; }
+[data-universe="collection"] .rf-masterpiece:before { content: ""; position: absolute; left: 50%; top: 44%; width: 460px; height: 460px; transform: translate(-50%, -50%); z-index: -1; pointer-events: none;
+  background: repeating-conic-gradient(from 0deg, #e8c97352 0 4deg, transparent 4deg 15deg);
+  -webkit-mask: radial-gradient(circle, #000 12%, transparent 60%); mask: radial-gradient(circle, #000 12%, transparent 60%); animation: rfRays 50s linear infinite; }
+[data-universe="collection"] .rf-masterpiece:after { content: ""; position: absolute; left: 50%; top: 45%; width: 340px; height: 340px; transform: translate(-50%, -50%); z-index: -1; pointer-events: none;
+  background: radial-gradient(circle, color-mix(in srgb, var(--dom, #e8c973) 35%, transparent), transparent 65%); animation: rfBreath 4s ease-in-out infinite; }
+[data-universe="collection"] .rf-masterpiece > .rf-holo { filter: drop-shadow(0 0 26px color-mix(in srgb, var(--dom, #e8c973) 60%, transparent)); }
+@keyframes rfRays { to { transform: translate(-50%, -50%) rotate(360deg); } }
+@keyframes rfBreath { 50% { opacity: .5; transform: translate(-50%, -50%) scale(1.1); } }
+/* Hexagones d'extension : une couleur par extension (PLAN § 4.1) */
+.hp-set .hp-shell { background: linear-gradient(160deg, color-mix(in srgb, var(--sc) 55%, #fff), var(--sc) 50%, color-mix(in srgb, var(--sc) 45%, #000)); }
+.hp-set .hp-fill { background: linear-gradient(180deg, color-mix(in srgb, var(--sc) 85%, #fff3), color-mix(in srgb, var(--sc) 60%, #000a)); }
+.hp-set .hp-fill::before { background: radial-gradient(ellipse 14px 7px at 14px 7px, color-mix(in srgb, var(--sc) 85%, #fff3) 98%, transparent) repeat-x; background-size: 28px 14px; }
+.hp-set .hp-inner { background: radial-gradient(circle at 50% 30%, #18263c, #0a1220); }
+.hp-set .hp-pct b { color: #fff !important; }
+[data-universe="collection"] .rf-setname { color: color-mix(in srgb, var(--sc) 60%, #fff) !important; }
+/* Étagères en vitrine (PC) */
+[data-universe="collection"] .rf-shelf { position: relative; margin: 0 22px 20px; padding: 16px 0 34px !important; border-radius: 22px;
+  background: radial-gradient(700px 150px at 50% 0, #8fb8e838, transparent 70%), linear-gradient(180deg, #18263c73, #0a1220b3);
+  border: 1px solid #e8c97340; box-shadow: 0 22px 44px #0009, inset 0 1px 0 #ffffff14; }
+[data-universe="collection"] .rf-shelf:after { content: ""; position: absolute; left: 24px; right: 24px; bottom: 26px; height: 2px; border-radius: 2px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, #e8c973 20%, #f3dc9a 50%, #e8c973 80%, transparent); box-shadow: 0 0 14px #e8c973, 0 0 30px #8fb8e880; }
+[data-universe="collection"] .rf-shelf .rf-shelf-row { padding-bottom: 46px !important; }
+[data-universe="collection"] .rf-shelf .rf-tile { -webkit-box-reflect: below 6px linear-gradient(transparent 74%, #ffffff2e); }
+[data-universe="collection"] .rf-cta { border: 0 !important; border-radius: 99px; color: #0a1220 !important; clip-path: none !important;
+  background: linear-gradient(160deg, #f3dc9a, #c8a84e) !important; box-shadow: 0 4px 14px #0008, 0 0 16px #e8c97366; }
+/* Cartes : survol doré et lumineux, reflet selon la rareté (PLAN § 4.10) */
+[data-universe="collection"] .rf-tile { transition: transform .2s, filter .2s; }
+[data-universe="collection"] .rf-tile:hover { transform: translateY(-5px) scale(1.03); filter: brightness(1.08) saturate(1.2) drop-shadow(0 0 2px #e8c973) drop-shadow(0 0 18px #8fb8e8a6); z-index: 2; }
+[data-universe="collection"] .rf-tile:hover .rf-holo-on { animation: rfHoloHue 1.6s linear infinite; }
+@keyframes rfHoloHue { to { filter: hue-rotate(360deg); } }
+/* Cartes (Atelier) : panneau de filtres en verre */
+[data-universe="collection"] .rf-glass-panel { background: linear-gradient(180deg, #18263c80, #111c2ecc) !important; border-right: 1px solid #e8c9734d !important; box-shadow: 10px 0 30px #0007; }
+[data-universe="collection"] .rf-atelier-bar { background: #0a12208c; border-bottom-color: #e8c97338 !important; }
+/* Barres de défilement dorées */
+[data-universe="collection"] .cuniv ::-webkit-scrollbar { width: 10px; height: 10px; }
+[data-universe="collection"] .cuniv ::-webkit-scrollbar-track { background: transparent; }
+[data-universe="collection"] .cuniv ::-webkit-scrollbar-thumb { background: linear-gradient(#e8c973, #a8893a); border-radius: 9px; border: 2px solid #0a1220; }
+
+/* Cartes qui apparaissent en cascade (PLAN § 4.6) — classe posée par CascadeIn */
+.rf-cascade { animation: rfCard .5s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(var(--i, 0) * 28ms); }
+@keyframes rfCard { from { opacity: 0; transform: translateY(18px) scale(.96); } to { opacity: 1; transform: none; } }
+
+/* Animations coupées (réglage « Animations des cartes » ou système) */
+.rf-calm .cbg *, .rf-calm .ctop *, .rf-calm .ctop *:before, .rf-calm .ctop *:after, .rf-calm[data-universe="collection"] .cpage,
+.rf-calm .rf-foil, .rf-calm .rf-masterpiece:before, .rf-calm .rf-masterpiece:after, .rf-calm .rf-cascade, .rf-calm .rf-tile:hover .rf-holo-on { animation: none !important; }
+.rf-calm .rf-tile:hover { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .cbg *, .ctop *, .ctop *:before, .ctop *:after, [data-universe="collection"] .cpage, .rf-foil, .rf-masterpiece:before, .rf-masterpiece:after, .rf-cascade { animation: none !important; }
+}
+
+/* Chargement doré (PageLoading, PLAN § 4.5) — PC et téléphone */
+.rf-skel { padding: 24px 28px; opacity: 0; animation: rfSkelIn .2s ease .12s forwards; }
+.rf-skel i { display: block; border-radius: 10px; background: linear-gradient(100deg, #18263c 30%, #2a3a55 45%, #e8c97333 50%, #2a3a55 55%, #18263c 70%); background-size: 300% 100%; animation: rfShim 1.1s linear infinite; }
+.rf-skel-wide { height: 150px; margin-bottom: 18px; }
+.rf-skel-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 16px; }
+.rf-skel-grid i { aspect-ratio: 744 / 1039; }
+.mapp .rf-skel { padding: 14px; } .mapp .rf-skel-grid { grid-template-columns: repeat(3, 1fr); gap: 10px; } .mapp .rf-skel-wide { height: 110px; }
+@keyframes rfSkelIn { to { opacity: 1; } }
+@keyframes rfShim { from { background-position: 150% 0; } to { background-position: -150% 0; } }
+.rf-calm .rf-skel, .rf-calm .rf-skel i { animation: none !important; opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .rf-skel, .rf-skel i { animation: none !important; opacity: 1; } }
+
+/* Cartes en cascade à l'apparition d'une étagère ou de la grille (PLAN § 4.6) : 30 premières seulement */
+[data-universe="collection"] .cpage .rf-tile { animation: rfCard .5s cubic-bezier(.2, .7, .2, 1) both; }
+[data-universe="collection"] .cpage .rf-tile:nth-child(2) { animation-delay: 28ms; }
+[data-universe="collection"] .cpage .rf-tile:nth-child(3) { animation-delay: 56ms; }
+[data-universe="collection"] .cpage .rf-tile:nth-child(4) { animation-delay: 84ms; }
+[data-universe="collection"] .cpage .rf-tile:nth-child(5) { animation-delay: 112ms; }
+[data-universe="collection"] .cpage .rf-tile:nth-child(6) { animation-delay: 140ms; }
+[data-universe="collection"] .cpage .rf-tile:nth-child(7) { animation-delay: 168ms; }
+[data-universe="collection"] .cpage .rf-tile:nth-child(8) { animation-delay: 196ms; }
+[data-universe="collection"] .cpage .rf-tile:nth-child(9) { animation-delay: 224ms; }
+[data-universe="collection"] .cpage .rf-tile:nth-child(10) { animation-delay: 252ms; }
+[data-universe="collection"] .cpage .rf-tile:nth-child(11) { animation-delay: 280ms; }
+[data-universe="collection"] .cpage .rf-tile:nth-child(12) { animation-delay: 308ms; }
+[data-universe="collection"] .cpage .rf-tile:nth-child(13) { animation-delay: 336ms; }
+[data-universe="collection"] .cpage .rf-tile:nth-child(14) { animation-delay: 364ms; }
+[data-universe="collection"] .cpage .rf-tile:nth-child(15) { animation-delay: 392ms; }
+[data-universe="collection"] .cpage .rf-tile:nth-child(16) { animation-delay: 420ms; }
+[data-universe="collection"] .cpage .rf-tile:nth-child(17) { animation-delay: 448ms; }
+[data-universe="collection"] .cpage .rf-tile:nth-child(18) { animation-delay: 476ms; }
+[data-universe="collection"] .cpage .rf-tile:nth-child(19) { animation-delay: 504ms; }
+[data-universe="collection"] .cpage .rf-tile:nth-child(20) { animation-delay: 532ms; }
+[data-universe="collection"] .cpage .rf-tile:nth-child(21) { animation-delay: 560ms; }
+[data-universe="collection"] .cpage .rf-tile:nth-child(22) { animation-delay: 588ms; }
+[data-universe="collection"] .cpage .rf-tile:nth-child(23) { animation-delay: 616ms; }
+[data-universe="collection"] .cpage .rf-tile:nth-child(24) { animation-delay: 644ms; }
+[data-universe="collection"] .cpage .rf-tile:nth-child(25) { animation-delay: 672ms; }
+[data-universe="collection"] .cpage .rf-tile:nth-child(26) { animation-delay: 700ms; }
+[data-universe="collection"] .cpage .rf-tile:nth-child(27) { animation-delay: 728ms; }
+[data-universe="collection"] .cpage .rf-tile:nth-child(28) { animation-delay: 756ms; }
+[data-universe="collection"] .cpage .rf-tile:nth-child(29) { animation-delay: 784ms; }
+[data-universe="collection"] .cpage .rf-tile:nth-child(30) { animation-delay: 812ms; }
+[data-universe="collection"] .cpage .rf-tile:nth-child(n+31) { animation: none; }
+
+/* Pulsation de l'onglet Collection et éclat doré à chaque ajout (PLAN § 4.8) */
+.cburst { position: fixed; z-index: 9999; width: 10px; height: 10px; border-radius: 50%; pointer-events: none; box-shadow: 0 0 0 2px #e8c973; animation: cBurst .6s ease-out forwards; font-style: normal; }
+@keyframes cBurst { to { transform: scale(7); opacity: 0; } }
+/* Célébration à 100 % (PLAN § 4.9) */
+.ccele { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; cursor: pointer; }
+.ccele-rain { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.ccele-rain i { position: absolute; top: -20px; width: 7px; height: 8px; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: linear-gradient(160deg, #fff3c4, #e8c973, #a8893a); animation: cFall linear forwards; }
+@keyframes cFall { to { transform: translateY(105vh) rotate(540deg); } }
+.ccele-box { position: relative; text-align: center; padding: 22px 44px; border-radius: 18px; background: radial-gradient(circle at 50% 0, #3a2f14, #111c2e); border: 1px solid #e8c973; box-shadow: 0 0 60px #e8c97366, 0 30px 60px #000c; animation: cPop .5s both; }
+.ccele-box b { display: block; font: 700 30px Cinzel, Georgia, serif; }
+.ccele-box small { color: #c3c8d2; font-size: 13px; }
+.ccele-hx { width: 70px; height: 80px; margin: 0 auto 10px; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: linear-gradient(160deg, #fff3c4, #e8c973, #a8893a); display: grid; place-items: center; font: 700 20px Cinzel, Georgia, serif; color: #0a1220; }
+@keyframes cPop { from { opacity: 0; transform: scale(.6); } }
+.rf-calm .ccele-box, .rf-calm .cburst { animation: none !important; }
+
+/* ===================== Téléphone (PLAN-mobile-univers.md § 3) ===================== */
+[data-universe="collection"] .mapp { background: #0a1220; }
+[data-universe="collection"] .mapp > .cbg { z-index: 0; }
+[data-universe="collection"] .mapp > .cbg .cbg-aur { filter: blur(50px); }
+[data-universe="collection"] .mapp > .cbg .cbg-hex { background: repeating-linear-gradient(60deg, #e8c9730d 0 1px, transparent 1px 24px), repeating-linear-gradient(-60deg, #e8c9730d 0 1px, transparent 1px 24px); }
+[data-universe="collection"] .mapp > *:not(.cbg) { position: relative; z-index: 1; }
+[data-universe="collection"] .mapp > .utop { z-index: 30; }
+/* Le contenu ne forme pas de contexte d'empilement : sinon la fiche carte (fixed, z 45) et les feuilles restent sous la barre du haut (30) et la barre d'onglets */
+[data-universe="collection"] .mapp > .flex-1 { z-index: auto; }
+[data-universe="collection"] .mapp > .tabbar { z-index: 40; }
+/* hero en verre bordé or → accent */
+[data-universe="collection"] .mapp .mhero { margin: 12px 12px 0; padding: 14px; border-radius: 20px; border: 1px solid transparent;
+  background: linear-gradient(160deg, #18263c99, #111c2ecc) padding-box, linear-gradient(135deg, #e8c973, transparent 32%, #8fb8e8bb 68%, #c8a84e) border-box;
+  box-shadow: 0 16px 34px #000a, inset 0 1px 0 #ffffff18; overflow: hidden; }
+[data-universe="collection"] .mapp .mhero .spot { isolation: isolate; }
+[data-universe="collection"] .mapp .mhero .spot:after { content: ""; position: absolute; left: 50%; top: 45%; width: 240px; height: 240px; transform: translate(-50%, -50%); z-index: -1; pointer-events: none;
+  background: repeating-conic-gradient(#e8c97344 0 4deg, transparent 4deg 15deg); -webkit-mask: radial-gradient(circle, #000 12%, transparent 60%); mask: radial-gradient(circle, #000 12%, transparent 60%); animation: rfRays 50s linear infinite; }
+[data-universe="collection"] .mapp .mhero .eb { color: #8fb8e8; text-shadow: 0 0 10px #8fb8e899; font-weight: 700; }
+[data-universe="collection"] .mapp .medals4 { padding: 12px 14px 16px; }
+/* médailles en gemme */
+[data-universe="collection"] .mapp .medal4 { background: linear-gradient(160deg, #f3dc9a, #c8a84e 45%, #a8893a); filter: drop-shadow(0 4px 8px #0009); }
+[data-universe="collection"] .mapp .medal4:before { background: radial-gradient(circle at 50% 22%, #3a5578, #111c2e 72%); }
+/* vitrine des derniers ajouts (une rangée : reflets autorisés) */
+[data-universe="collection"] .mapp .rf-mvit { position: relative; margin: 0 12px; padding: 12px 12px 34px; border-radius: 18px;
+  background: radial-gradient(300px 90px at 50% 0, #8fb8e833, transparent 70%), linear-gradient(180deg, #18263caa, #0a1220cc); border: 1px solid #e8c97340; box-shadow: 0 14px 30px #0009; }
+[data-universe="collection"] .mapp .rf-mvit:after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 22px; height: 2px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, #e8c973 20%, #f3dc9a 50%, #e8c973 80%, transparent); box-shadow: 0 0 10px #e8c973; }
+[data-universe="collection"] .mapp .rf-mvit > * { -webkit-box-reflect: below 4px linear-gradient(transparent 74%, #ffffff2e); }
+[data-universe="collection"] .mapp .vtall { color: #0a1220 !important; background: linear-gradient(160deg, #f3dc9a, #c8a84e) !important; border: 0 !important; border-radius: 99px; clip-path: none !important; }
+[data-universe="collection"] .mapp .sect h4 { background: linear-gradient(100deg, #a8893a, #f3dc9a 28%, #fff 42%, #e8c973 56%, #a8893a 80%) 0 0 / 260% 100%; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: rfFoil 8s linear infinite; }
+[data-universe="collection"] .mapp .sect h4 small { -webkit-text-fill-color: #8a93a6; }
+/* barre du bas : fond rift-800 → rift-900, bordure or */
+[data-universe="collection"] .mapp .tabbar { background: linear-gradient(180deg, #111c2eee, #0a1220); border-top-color: #e8c9738c; }
+/* appui sur une carte (pas de survol au toucher) */
+[data-universe="collection"] .mapp .shelfrow > *:active, [data-universe="collection"] .mapp .cgrid > *:active { transform: scale(.97); }
+.rf-calm .mapp .mhero .spot:after, .rf-calm .mapp .sect h4 { animation: none !important; }

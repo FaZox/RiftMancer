@@ -1,7 +1,7 @@
 // @needs-card-content (scripts/run-tests.mjs: set aside without the card pictures and catalog)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { loadCatalog } from './helpers.mjs';
+import { loadCatalog, NO_FR } from './helpers.mjs';
 
 await loadCatalog();
 const { parseDeckList, formatDeckList } = await import('../src/lib/deckList.js');
@@ -30,7 +30,7 @@ Runes:
 Sideboard:
 2 Mystic Poro`;
 
-test('deck list import: English, French, codes, sections', () => {
+test('deck list import: English, French, codes, sections', { skip: NO_FR }, () => {
   const { deck, unknown, count } = parseDeckList(LIST);
   assert.equal(deck.legendId, 'ogn-251-298');
   assert.equal(deck.championId, 'ogn-030-298');
@@ -55,7 +55,7 @@ test('deck list export → import gives the same deck', () => {
   }
 });
 
-test('copy limit counts the full name: two different Jinx units are different cards', () => {
+test('copy limit counts the full name: two different Jinx units are different cards', { skip: NO_FR }, () => {
   const m = getMatcher();
   assert.notEqual(cardKey(m.getCardData('ogn-030-298')), cardKey(m.getCardData('ogn-202-298')));
   assert.equal(cardKey(m.getCardData('ogn-030-298')), cardKey(m.getCardData('ogn-030a-298')));

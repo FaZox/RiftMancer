@@ -1,0 +1,220 @@
+/* ── Univers Jeux — identité « Arène » (PLAN-jeux-arene.md, maquette archive/maquettes/jeux/identites.html#A)
+   Tout est scopé sous [data-universe="jeux"] (posé sur <html> par DesktopApp.jsx / App.jsx).
+   Traduit de identites.css (section « A · ARÈNE » et .pA) : Bahnschrift Condensed → Barlow Condensed
+   (OFL, chargée dans main.jsx), Bahnschrift en secours. Carbone #07080b/#0f1116/#181b22/#272c36,
+   texte #f2f4f7, discret #7f8694, cyan #16e0ff (toi / action), rose #ff2e63 (adversaire / direct). */
+
+/* Le scope mobile .mapp (src/index.css) lit ses couleurs dans les variables --r9…--g3 :
+   on les redéfinit ici, et les hexagones (--mhex) deviennent des parallélogrammes inclinés. */
+[data-universe="jeux"] {
+  --r9: #07080b; --r8: #0f1116; --r7: #181b22; --r6: #272c36; --r5: #7f8694; --r4: #a9b1c2; --r3: #c3c8d2; --r1: #f2f4f7;
+  --g6: #0a8aa3; --g5: #0fb8d4; --g4: #16e0ff; --g3: #7ff0ff;
+  --mhex: polygon(12% 0, 100% 0, 88% 100%, 0 100%);
+}
+
+[data-universe="jeux"] .arena {
+  flex: 1; min-width: 0; min-height: 0; display: grid; grid-template-rows: 56px minmax(0, 1fr) auto;
+  background: #07080b; color: #f2f4f7; font-family: "Source Sans 3", sans-serif; overflow: hidden;
+  background-image: linear-gradient(90deg, #ffffff07 1px, transparent 1px), linear-gradient(#ffffff07 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+/* ── Barre du haut (ArenaShell) ── */
+[data-universe="jeux"] .a-top { display: flex; align-items: center; gap: 20px; padding: 0 18px; background: #000; border-bottom: 2px solid #16e0ff; }
+[data-universe="jeux"] .a-logo { font: italic 700 22px/1 "Barlow Condensed", Bahnschrift, "Segoe UI", sans-serif; letter-spacing: .05em; color: #7f8694; }
+[data-universe="jeux"] .a-logo i { color: #16e0ff; margin: 0 2px; font-style: italic; }
+[data-universe="jeux"] .a-logo b { color: #f2f4f7; }
+[data-universe="jeux"] .a-tabs { display: flex; gap: 2px; height: 100%; align-items: center; }
+[data-universe="jeux"] .a-tabs a { display: grid; place-items: center; height: 34px; padding: 0 15px; transform: skewX(-14deg); cursor: pointer;
+  font: 600 13px "Barlow Condensed", Bahnschrift, "Segoe UI", sans-serif; letter-spacing: .14em; text-transform: uppercase; color: #7f8694; }
+[data-universe="jeux"] .a-tabs a span { transform: skewX(14deg); }
+[data-universe="jeux"] .a-tabs a:hover { color: #f2f4f7; background: #181b22; }
+[data-universe="jeux"] .a-tabs a.on { background: #16e0ff; color: #000; }
+[data-universe="jeux"] .a-live { margin-left: auto; font: 600 12px "Source Sans 3", sans-serif; letter-spacing: .16em; color: #ff2e63; display: flex; align-items: center; gap: 8px; text-transform: uppercase; white-space: nowrap; }
+[data-universe="jeux"] .a-live i { width: 8px; height: 8px; border-radius: 50%; background: #ff2e63; animation: aBlink 1.1s infinite; }
+[data-universe="jeux"] .a-search { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border: 1px solid #272c36; color: #7f8694; background: #0f1116; font-size: 13px; cursor: pointer; }
+[data-universe="jeux"] .a-search:hover { border-color: #16e0ff66; color: #f2f4f7; }
+[data-universe="jeux"] .a-search svg { width: 15px; height: 15px; }
+[data-universe="jeux"] .a-search kbd { font: 500 11px "JetBrains Mono", monospace; color: #7f8694; }
+[data-universe="jeux"] .a-swap { font: 600 12px "Barlow Condensed", Bahnschrift, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: #e8c973;
+  border: 1px solid #e8c97366; padding: 8px 14px 8px 20px; cursor: pointer; background: transparent;
+  clip-path: polygon(12px 0, 100% 0, 100% 100%, 0 100%, 0 12px); }
+[data-universe="jeux"] .a-swap:hover { background: #e8c97318; }
+[data-universe="jeux"] .a-mainwrap { min-height: 0; display: flex; min-width: 0; }
+
+/* ── Bandeau « EN DIRECT » ── */
+[data-universe="jeux"] .a-ticker { display: flex; align-items: center; height: 34px; background: #16e0ff; color: #000; overflow: hidden; }
+[data-universe="jeux"] .a-ticker > b { background: #000; color: #ff2e63; height: 100%; display: grid; place-items: center; padding: 0 26px 0 18px;
+  font: 700 12px "Barlow Condensed", Bahnschrift, sans-serif; letter-spacing: .22em; position: relative; z-index: 1;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 100%, 0 100%); }
+[data-universe="jeux"] .a-ticker .mq { overflow: hidden; flex: 1; }
+[data-universe="jeux"] .a-ticker .mq > div { display: flex; gap: 44px; white-space: nowrap; animation: aMq 45s linear infinite; width: max-content; }
+[data-universe="jeux"] .a-ticker .mq span { font: 600 13px "Source Sans 3", sans-serif; letter-spacing: .03em; }
+[data-universe="jeux"] .a-ticker .mq em { font-style: normal; font-weight: 700; margin-right: 10px; background: #000; color: #16e0ff; padding: 2px 7px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
+/* ── Briques réutilisées (QG, compteur…) ── */
+[data-universe="jeux"] .a-tag { display: inline-block; align-self: flex-start; background: #16e0ff; color: #000; font: 700 11px "Barlow Condensed", Bahnschrift, sans-serif; letter-spacing: .22em; text-transform: uppercase; padding: 4px 12px; transform: skewX(-14deg); }
+[data-universe="jeux"] .a-tag.pink { background: #ff2e63; color: #fff; }
+[data-universe="jeux"] .a-btn { background: #16e0ff; color: #000; font: 700 14px "Barlow Condensed", Bahnschrift, sans-serif; letter-spacing: .14em; text-transform: uppercase;
+  padding: 12px 22px; cursor: pointer; border: 0;
+  clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)); }
+[data-universe="jeux"] .a-btn.ghost { background: #ffffff14; color: #f2f4f7; }
+[data-universe="jeux"] .a-btn.a-pin.on { background: #16e0ff24; color: #16e0ff; box-shadow: inset 0 0 0 1px #16e0ff; }
+[data-universe="jeux"] .a-btn:hover { filter: brightness(1.15); }
+[data-universe="jeux"] .a-skew { display: inline-block; transform: skewX(-14deg); }
+[data-universe="jeux"] .a-unskew { display: inline-block; transform: skewX(14deg); }
+[data-universe="jeux"] .a-card { background: #0f1116; border: 1px solid #272c36; padding: 14px 16px; position: relative; min-height: 0; }
+[data-universe="jeux"] .a-card:before { content: ""; position: absolute; left: -1px; top: -1px; width: 46px; height: 3px; background: #16e0ff; }
+[data-universe="jeux"] .a-card h3 { font: 700 14px "Barlow Condensed", Bahnschrift, sans-serif; letter-spacing: .2em; text-transform: uppercase; margin: 0 0 10px; }
+[data-universe="jeux"] .a-card h3 span { color: #7f8694; font-weight: 500; }
+[data-universe="jeux"] .a-mono { font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; }
+
+/* ── QG PC (ArenaQG.jsx — maquette arene()) ── */
+[data-universe="jeux"] .a-main { display: grid; grid-template-columns: repeat(6, 1fr); grid-template-rows: minmax(0, 1fr) 232px; gap: 14px; padding: 16px 18px; min-height: 0; height: 100%; overflow: hidden; }
+[data-universe="jeux"] .a-hero { grid-column: span 4; position: relative; background: var(--art) 100% 30% / 72% auto no-repeat, #07080b;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 28px), calc(100% - 28px) 100%, 0 100%); }
+[data-universe="jeux"] .a-hero:before { content: ""; position: absolute; inset: 0;
+  background: linear-gradient(100deg, #07080bf7 0, #07080bd5 42%, #07080b10 78%), repeating-linear-gradient(0deg, #0000 0 3px, #00000035 3px 4px); }
+[data-universe="jeux"] .a-hero:after { content: ""; position: absolute; top: 0; bottom: 0; right: 150px; width: 14px; background: #16e0ff; transform: skewX(-14deg); box-shadow: 30px 0 0 -4px #ff2e63; }
+[data-universe="jeux"] .a-hero-in { position: relative; z-index: 1; padding: 26px 30px; display: flex; flex-direction: column; height: 100%; justify-content: flex-end; gap: 10px; }
+[data-universe="jeux"] .a-hero h1 { font: italic 700 60px/.92 "Barlow Condensed", Bahnschrift, sans-serif; text-transform: uppercase; max-width: 600px; margin: 0; }
+[data-universe="jeux"] .a-sub { color: #7f8694; font: 500 13px "Source Sans 3", sans-serif; letter-spacing: .16em; text-transform: uppercase; }
+[data-universe="jeux"] .a-bug { display: flex; gap: 3px; margin-top: 4px; }
+[data-universe="jeux"] .a-bug > div { background: #000d; border-top: 3px solid #16e0ff; padding: 7px 18px; }
+[data-universe="jeux"] .a-bug small { display: block; font: 600 10px "Barlow Condensed", Bahnschrift, sans-serif; letter-spacing: .22em; color: #7f8694; text-transform: uppercase; }
+[data-universe="jeux"] .a-bug b { font: 700 28px/1.15 "JetBrains Mono", monospace; color: #f2f4f7; }
+[data-universe="jeux"] .a-bug i { font-style: normal; font-size: 16px; color: #16e0ff; }
+[data-universe="jeux"] .a-cta { display: flex; gap: 8px; margin-top: 8px; }
+[data-universe="jeux"] .a-vs { grid-column: span 2; background: #0f1116; border: 1px solid #272c36; padding: 18px; display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+[data-universe="jeux"] .a-vsrow { display: grid; grid-template-columns: 1fr 44px 1fr; flex: 1; min-height: 120px; }
+[data-universe="jeux"] .a-pl { position: relative; background: var(--art) 50% 28% / 230% auto; display: flex; flex-direction: column; justify-content: flex-end; padding: 10px 12px; overflow: hidden; }
+[data-universe="jeux"] .a-pl:before { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, #000e, #0000 65%); }
+[data-universe="jeux"] .a-pl.me { clip-path: polygon(0 0, 100% 0, 82% 100%, 0 100%); border-bottom: 4px solid #16e0ff; }
+[data-universe="jeux"] .a-pl.op { clip-path: polygon(18% 0, 100% 0, 100% 100%, 0 100%); text-align: right; border-bottom: 4px solid #ff2e63; }
+[data-universe="jeux"] .a-pl b, [data-universe="jeux"] .a-pl small { position: relative; }
+[data-universe="jeux"] .a-pl b { font: 700 22px "Barlow Condensed", Bahnschrift, sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+[data-universe="jeux"] .a-pl.me b { color: #16e0ff; }
+[data-universe="jeux"] .a-pl.op b { color: #ff2e63; }
+[data-universe="jeux"] .a-pl small { font: 500 11px "Source Sans 3", sans-serif; color: #c9ced6; letter-spacing: .1em; text-transform: uppercase; }
+[data-universe="jeux"] .a-vsx { display: grid; place-items: center; font: italic 700 26px "Barlow Condensed", Bahnschrift, sans-serif; }
+[data-universe="jeux"] .a-clock { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+[data-universe="jeux"] .a-clock > div { background: #000; padding: 8px 0 6px; text-align: center; border-bottom: 2px solid #ff2e63; }
+[data-universe="jeux"] .a-clock b { font: 700 30px/1 "JetBrains Mono", monospace; display: block; }
+[data-universe="jeux"] .a-clock small { font: 600 9.5px "Barlow Condensed", Bahnschrift, sans-serif; color: #7f8694; letter-spacing: .2em; text-transform: uppercase; }
+[data-universe="jeux"] .a-where { font: 500 12px/1.5 "Source Sans 3", sans-serif; color: #7f8694; letter-spacing: .05em; }
+[data-universe="jeux"] .a-rk { display: grid; grid-template-columns: 24px 1fr 84px 46px; align-items: center; gap: 10px; min-height: 32px; font: 500 13.5px "Source Sans 3", sans-serif; padding: 0 6px; margin: 0 -6px; }
+[data-universe="jeux"] .a-rk .pic { width: 26px; height: 34px; background: var(--art) center 18% / cover; clip-path: polygon(16% 0, 100% 0, 84% 100%, 0 100%); }
+[data-universe="jeux"] .a-rk > b { font: 700 18px "JetBrains Mono", monospace; color: #7f8694; }
+[data-universe="jeux"] .a-rk .a-bar { height: 7px; background: #181b22; transform: skewX(-14deg); }
+[data-universe="jeux"] .a-rk .a-bar i { display: block; height: 100%; background: #4a5160; }
+[data-universe="jeux"] .a-rk .e { font: 700 13px "JetBrains Mono", monospace; text-align: right; }
+[data-universe="jeux"] .a-rk .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+[data-universe="jeux"] .a-form { display: flex; gap: 6px; align-items: flex-end; height: 130px; padding: 0 4px; }
+[data-universe="jeux"] .a-form i { flex: 1; transform: skewX(-14deg); }
+[data-universe="jeux"] .a-form i.w { height: 100%; background: #16e0ff; }
+[data-universe="jeux"] .a-form i.l { height: 38%; background: #ff2e63; }
+[data-universe="jeux"] .a-form i.d { height: 62%; background: #4a5160; }
+[data-universe="jeux"] .a-formlab { display: flex; justify-content: space-between; margin-top: 10px; font: 700 15px "JetBrains Mono", monospace; }
+[data-universe="jeux"] .a-formlab span:first-child { color: #16e0ff; }
+[data-universe="jeux"] .a-formlab span:last-child { color: #ff2e63; }
+[data-universe="jeux"] .a-empty { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; }
+[data-universe="jeux"] .a-empty h2 { font: italic 700 34px "Barlow Condensed", Bahnschrift, sans-serif; text-transform: uppercase; margin: 0; }
+[data-universe="jeux"] .a-empty p { color: #7f8694; margin: 0; max-width: 420px; }
+
+/* QG téléphone : les mêmes blocs en colonne */
+[data-universe="jeux"] .a-main.cols { display: flex; flex-direction: column; gap: 12px; overflow-y: auto; height: 100%; min-height: 0; padding: 12px 14px 20px; }
+/* téléphone : les blocs gardent leur hauteur, c'est la colonne qui défile */
+[data-universe="jeux"] .a-main.cols > * { flex-shrink: 0; }
+[data-universe="jeux"] .a-main.cols .a-hero, [data-universe="jeux"] .a-main.cols .a-vs, [data-universe="jeux"] .a-main.cols .a-card { grid-column: auto; }
+[data-universe="jeux"] .a-main.cols .a-hero { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%);
+  height: 250px; background: var(--art) 50% 25% / 190% auto no-repeat, #07080b; } /* PLAN-mobile-univers.md § 5 (maquette .uj .hero) */
+[data-universe="jeux"] .a-main.cols .a-card { padding: 12px; }
+[data-universe="jeux"] .a-main.cols .a-card:before { width: 40px; }
+[data-universe="jeux"] .a-main.cols .a-hero h1 { font-size: 40px; }
+[data-universe="jeux"] .a-main.cols .a-hero:after { right: 90px; width: 10px; }
+[data-universe="jeux"] .a-main.cols .a-hero-in { padding: 18px 20px; }
+[data-universe="jeux"] .a-main.cols .a-form { height: 84px; }
+[data-universe="jeux"] .a-main.cols .a-bug > div { padding: 5px 12px; }
+[data-universe="jeux"] .a-main.cols .a-bug b { font-size: 22px; }
+
+/* En-têtes d'écran mobile côté Jeux : typo Arène au lieu du Cinzel doré */
+[data-universe="jeux"] .mapp .mh h2 { font: italic 700 24px "Barlow Condensed", Bahnschrift, sans-serif; color: #f2f4f7; letter-spacing: .06em; text-transform: uppercase; }
+[data-universe="jeux"] .mapp .mh .ib { border-color: #272c36; color: #c9ced6; background: #0f1116; }
+[data-universe="jeux"] .mapp .m-eb { color: #16e0ff; }
+
+/* ── Barre du bas, téléphone, côté Jeux (maquette .pA .pnav) ── */
+[data-universe="jeux"] .mapp .tabbar { grid-template-columns: repeat(5, 1fr); background: #000; border-top: 1px solid #16e0ff33; }
+[data-universe="jeux"] .mapp .tabbar button { color: #7f8694; text-transform: uppercase; letter-spacing: .12em; font-weight: 600; }
+[data-universe="jeux"] .mapp .tabbar button .hx { clip-path: none; transform: skewX(-14deg); width: 30px; height: 24px; }
+[data-universe="jeux"] .mapp .tabbar button .hx svg { transform: skewX(14deg); }
+[data-universe="jeux"] .mapp .tabbar button.on { color: #000; }
+[data-universe="jeux"] .mapp .tabbar button.on .hx { background: #16e0ff; box-shadow: none; }
+[data-universe="jeux"] .mapp .tabbar button.on:before { background: #16e0ff; box-shadow: 0 0 8px #16e0ff; top: -6px; }
+[data-universe="jeux"] .mapp .tabbar .scanb { clip-path: none; transform: skewX(-14deg); border-radius: 0; width: 46px; height: 52px; margin-top: -20px;
+  background: #16e0ff; animation: none; color: #000; }
+[data-universe="jeux"] .mapp .tabbar .scanb svg { transform: skewX(14deg); }
+/* Pastille de bascule d'univers : cyan côté Collection, dorée côté Jeux */
+
+/* ── Compteur « Table » téléphone, habillage Arène (maquette phoneJ('A') / .pA) ── */
+[data-universe="jeux"] .ac { position: fixed; inset: 0; z-index: 80; background: #07080b; color: #f2f4f7; display: grid; grid-template-rows: 1fr 58px 1fr; font-family: "Source Sans 3", sans-serif; }
+[data-universe="jeux"] .ac .ps { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: var(--art) 50% 30% / 200% auto; overflow: hidden; cursor: pointer; border: 0; width: 100%; color: inherit; font: inherit; padding: 0; }
+[data-universe="jeux"] .ac .ps:before { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, #07080bf0 10%, #07080b88); }
+[data-universe="jeux"] .ac .ps > * { position: relative; }
+[data-universe="jeux"] .ac .ps.opp { transform: rotate(180deg); border-top: 4px solid #ff2e63; }
+[data-universe="jeux"] .ac .ps.me { border-bottom: 4px solid #16e0ff; }
+[data-universe="jeux"] .ac .sc { font: 700 92px/.9 "JetBrains Mono", monospace; }
+[data-universe="jeux"] .ac .ps.me .sc { color: #16e0ff; }
+[data-universe="jeux"] .ac .ps.opp .sc { color: #ff2e63; }
+[data-universe="jeux"] .ac .nm { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; font-weight: 600; }
+[data-universe="jeux"] .ac .pp { display: flex; gap: 5px; }
+[data-universe="jeux"] .ac .pp i { width: 20px; height: 9px; transform: skewX(-14deg); background: #272c36; }
+[data-universe="jeux"] .ac .ps.me .pp i.on { background: #16e0ff; }
+[data-universe="jeux"] .ac .ps.opp .pp i.on { background: #ff2e63; }
+[data-universe="jeux"] .ac .mid { background: #000; border-block: 1px solid #272c36; display: flex; align-items: center; justify-content: space-around; font-size: 20px; }
+[data-universe="jeux"] .ac .mid button { background: none; border: 0; color: #f2f4f7; font-size: 20px; cursor: pointer; display: grid; place-items: center; width: 44px; height: 44px; }
+[data-universe="jeux"] .ac .mid button:hover { color: #16e0ff; }
+[data-universe="jeux"] .ac .tm { text-align: center; font: 700 20px/1 "JetBrains Mono", monospace; }
+[data-universe="jeux"] .ac .tm small { display: block; font: 600 9.5px "Barlow Condensed", Bahnschrift, sans-serif; letter-spacing: .14em; margin-top: 3px; text-transform: uppercase; color: #7f8694; }
+[data-universe="jeux"] .ac .minus { position: absolute; bottom: 10px; right: 12px; width: 34px; height: 30px; background: #ffffff10; border: 1px solid #272c36; color: #7f8694; font: 700 16px "JetBrains Mono", monospace; cursor: pointer; }
+[data-universe="jeux"] .ac .minus:hover { color: #f2f4f7; border-color: #16e0ff66; }
+
+/* Animations Arène coupées si « Animations des cartes » off (classe rf-calm sur <html>) ou mouvement réduit */
+.rf-calm .a-ticker .mq > div, .rf-calm .a-live i { animation: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  [data-universe="jeux"] .a-ticker .mq > div, [data-universe="jeux"] .a-live i { animation: none !important; }
+}
+@keyframes aMq { to { transform: translateX(-50%); } }
+@keyframes aBlink { 50% { opacity: .2; } }
+
+/* ===== Barre du haut du téléphone (UniverseTopBar, PLAN-mobile-univers.md § 1) ===== */
+.mapp .utop { flex-shrink: 0; position: relative; z-index: 30; padding-top: env(safe-area-inset-top, 0px); }
+.mapp .utop-row { height: 50px; display: flex; align-items: center; gap: 9px; padding: 0 14px; }
+.mapp .utop-c { background: linear-gradient(180deg, #111c2eee, #0a1220cc); border-bottom: 1px solid #e8c9738c; }
+.mapp .utop-c:after { content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 2px; background: linear-gradient(90deg, transparent, #8fb8e8aa 15%, #e8c973 50%, #8fb8e8aa 85%, transparent); box-shadow: 0 0 10px #e8c973; }
+.mapp .utop-emb { width: 32px; height: 36px; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: linear-gradient(160deg, #f3dc9a, #e8c973 40%, #a8893a); display: grid; place-items: center; position: relative; overflow: hidden; flex-shrink: 0; }
+.mapp .utop-emb span { font: 700 17px Cinzel, Georgia, serif; color: #0a1220; position: relative; z-index: 1; }
+.mapp .utop-emb:after { content: ""; position: absolute; inset: -50%; background: linear-gradient(110deg, transparent 40%, #ffffffcc 50%, transparent 60%); animation: uGlint 4.5s ease-in-out infinite; }
+.mapp .utop-t { font: 700 14px/1.05 Cinzel, Georgia, serif; letter-spacing: .08em; }
+.mapp .utop-t small { display: block; font: 600 8.5px "Source Sans 3", sans-serif; letter-spacing: .28em; color: #a8966a; text-transform: uppercase; }
+.mapp .utop-foil { background: linear-gradient(100deg, #a8893a, #f3dc9a 28%, #fff 42%, #e8c973 56%, #a8893a 80%) 0 0 / 260% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: uFoil 7s linear infinite; }
+.mapp .utop-ic { margin-left: auto; width: 32px; height: 32px; border-radius: 50%; border: 1px solid #e8c97355; display: grid; place-items: center; color: #c3c8d2; font-size: 15px; }
+.mapp .utop-jeux { font: 700 12px "Barlow Condensed", Bahnschrift, sans-serif; letter-spacing: .16em; background: #16e0ff; color: #000; padding: 6px 12px; transform: skewX(-14deg); box-shadow: 3px 0 0 #ff2e63; white-space: nowrap; }
+.mapp .utop-j { background: #000; border-bottom: 2px solid #16e0ff; }
+.mapp .utop-j .a-logo { font-size: 18px; }
+.mapp .utop-live { margin-left: auto; font: 600 11px "Barlow Condensed", Bahnschrift, sans-serif; letter-spacing: .14em; color: #ff2e63; display: flex; align-items: center; gap: 5px; text-transform: uppercase; }
+.mapp .utop-live i { width: 6px; height: 6px; border-radius: 50%; background: #ff2e63; animation: aBlink 1.1s infinite; }
+.mapp .utop-col { margin-left: auto; font: 700 11px Cinzel, Georgia, serif; letter-spacing: .12em; color: #e8c973; border: 1px solid #e8c97377; padding: 5px 10px; clip-path: polygon(8px 0, 100% 0, 100% 100%, 0 100%, 0 8px); white-space: nowrap; }
+.mapp .utop-live + .utop-col { margin-left: 10px; }
+.mapp .utop-tick { height: 26px !important; }
+.mapp .utop-tick > b { font-size: 10px !important; padding: 0 16px 0 10px !important; }
+.mapp .utop-tick .mq span { font-size: 11px; }
+.mapp .utop-tick .mq > div { animation-duration: 30s; } /* PLAN-mobile-univers.md § 5 : défilement 30 s sur téléphone */
+@keyframes uGlint { 0%, 60% { transform: translateX(-60%); } 100% { transform: translateX(60%); } }
+@keyframes uFoil { to { background-position: -260% 0; } }
+.rf-calm .mapp .utop *, .rf-calm .mapp .utop *:after { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .mapp .utop *, .mapp .utop *:after { animation: none !important; } }
+
+/* le bandeau de la barre du haut : .mq est aussi une classe de badge mobile (index.css, position absolue) */
+.mapp .utop-tick .mq { position: relative; inset: auto; top: auto; right: auto; min-width: 0; height: 100%; padding: 0; display: flex; align-items: center; place-items: initial; background: none; color: inherit; font: inherit; clip-path: none; z-index: auto; flex: 1; overflow: hidden; }
+[data-universe="jeux"] .a-main.cols .a-hero { height: auto !important; min-height: 250px; }
+[data-universe="jeux"] .a-main.cols .a-hero-in { height: auto; min-height: 250px; }
+[data-universe="jeux"] .a-main.cols .a-cta { flex-wrap: wrap; }

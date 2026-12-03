@@ -186,6 +186,39 @@ export function promoBaseOf(cardId) {
   return promoBases.map.get(cardId) || null;
 }
 
+let basePrints = { cards: null, map: null };
+/**
+ * The normal printing of a card: the « base » print of the same oracle, else the
+ * id without its variant letter (« ogn-166a-298 » → « ogn-166-298 »). Null when
+ * the card already is a normal printing or no normal printing is known. Lets a
+ * promo / alternate-art printing be priced at the normal card's price.
+ */
+export function basePrintOf(cardId) {
+  const cards = getMatcher().cards || [];
+  if (basePrints.cards !== cards) {
+    const byId = new Map(cards.map(c => [c.id, c]));
+    const byOracle = new Map();
+    const variantId = /^([a-z]+-\d+)[a-z*]-(\d+)$/i;
+    const isNormal = (c) => (c.variant || 'base') === 'base' && !variantId.test(c.id);
+    for (const c of cards) if (c.oracle && isNormal(c) && !byOracle.has(c.oracle)) byOracle.set(c.oracle, c);
+    const map = new Map();
+    for (const c of cards) {
+      if (isNormal(c)) continue;
+      let b = c.oracle ? byOracle.get(c.oracle) : null;
+      if (!b) {
+        const m = variantId.exec(c.id);
+        if (m) {
+          const cand = byId.get(`${m[1]}-${m[2]}`);
+          if (cand && isNormal(cand)) b = cand;
+        }
+      }
+      if (b && b.id !== c.id) map.set(c.id, b);
+    }
+    basePrints = { cards, map };
+  }
+  return basePrints.map.get(cardId) || null;
+}
+
 export function priceInfo(prices, cardId, foil = false, ref = priceRef(), promo = false) {
   if (promo) {
     const q = prices?.promo?.[cardId];

@@ -6,6 +6,7 @@ import {
 import { usePrices, unitPrice } from '../lib/prices.js';
 import { useDialog } from '../components/common/Dialog.jsx';
 import { tx } from '../lib/i18n.js';
+import { BOARDS, loadRecords, putRecords } from '../lib/collectionDB.js';
 
 /**
  * Everything one can do to a deck (contents, rules check, physical copies,
@@ -114,6 +115,19 @@ export default function useDeckEditor({ deck, decks, org, copies, collection, wi
     if (!(await ask({ title: tx('Supprimer le deck « {name} » ?', { name: deck.name }), message: tx('Ses exemplaires redeviennent « sans emplacement ».'), confirmLabel: tx('Supprimer'), destructive: true }))) return;
     collection.clearLocation('deckId', deck.id);
     decks.remove(deck.id);
+    // La planche du deck aussi : tombstone dans `boards` (PLAN-planche-deck.md § 3.1)
+    try {
+      const cur = (await loadRecords(BOARDS)).find(b => b.id === `deck:${deck.id}`);
+      const now = Date.now();
+      await putRecords(BOARDS, [{
+        ...(cur || { id: `deck:${deck.id}`, ref: { kind: 'deck', id: deck.id }, v: 1, items: [], layoutKey: '', createdAt: now }),
+        id: `deck:${deck.id}`,
+        deleted: true,
+        updatedAt: now,
+      }]);
+    } catch (err) {
+      console.error('[boards] remove failed:', err);
+    }
     onDone?.();
   };
 

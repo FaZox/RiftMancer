@@ -95,7 +95,9 @@ test('CardMatcher (app path): initialize + identifyPixels', { skip: NO_LFS }, as
     const r = await m.identifyPixels(rgba, w, h);
     assert.equal(r.accepted, true);
     assert.ok(['rad-r02', 'ven-r02', 'ogn-042-298', 'unl-r02'].includes(r.card.id));
-    assert.deepEqual(r.sameArt.map(c => c.id).sort(), ['ogn-042-298', 'rad-r02', 'unl-r02', 'ven-r02']); // unl-r02: manual addition (model/manual-cards/)
+    // unl-r02: manual addition (model/manual-cards/), absent from a catalog read from the gallery only
+    const reprints = ['ogn-042-298', 'rad-r02', 'unl-r02', 'ven-r02'].filter(id => cards.some(c => c.id === id));
+    assert.deepEqual(r.sameArt.map(c => c.id).sort(), reprints);
     assert.ok(r.similarity > 0.5 && r.similarity <= 1);
     assert.ok(r.top.length >= 5 && r.top[0].card.id === r.card.id);
   } finally {

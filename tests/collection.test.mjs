@@ -1,7 +1,7 @@
 // @needs-card-content (scripts/run-tests.mjs: set aside without the card pictures and catalog)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { loadCatalog } from './helpers.mjs';
+import { loadCatalog, NO_FR } from './helpers.mjs';
 
 await loadCatalog();
 const { parseCollectionCsv, parseCsv } = await import('../src/lib/csvImport.js');
@@ -39,7 +39,7 @@ test('Riftmana export → import', () => {
   assert.ok(entries.every(e => e.language === 'French'));
 });
 
-test('generic French spreadsheet', () => {
+test('generic French spreadsheet', { skip: NO_FR }, () => {
   const csv = 'Quantité;Nom;Langue;Foil\n2;Jinx - Démolisseuse;FR;non\n1;Fendoir;EN;oui\n1;Inconnue;FR;non';
   const { entries, unknown } = parseCollectionCsv(csv);
   assert.equal(unknown.length, 1);

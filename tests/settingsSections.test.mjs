@@ -26,6 +26,31 @@ test('phone: list of sections, each on its own page with the back arrow', () => 
   assert.match(tab, /useBackHandler\(!!open/);
 });
 
+test('pastilles des hexagones: les règles de ton de src/lib/sectionTones.js', async () => {
+  const { sectionTone, DAY, HOUR } = await import('../src/lib/sectionTones.js');
+  const now = Date.now();
+  // synchro : ok < 24 h, neutre entre 24 h et 7 j, warn au-delà ou non appairé
+  assert.equal(sectionTone({ paired: true, lastSync: now - 2 * HOUR, lastBackup: now, ai: 'ready', now }).sync, 'ok');
+  assert.equal(sectionTone({ paired: true, lastSync: now - 2 * DAY, lastBackup: now, ai: 'ready', now }).sync, null);
+  assert.equal(sectionTone({ paired: true, lastSync: now - 8 * DAY, lastBackup: now, ai: 'ready', now }).sync, 'warn');
+  assert.equal(sectionTone({ paired: false, lastSync: null, lastBackup: now, ai: 'ready', now }).sync, 'warn');
+  // sauvegarde : ok < 7 j, warn au-delà ou aucune
+  assert.equal(sectionTone({ paired: true, lastSync: now, lastBackup: now - DAY, ai: 'ready', now }).backup, 'ok');
+  assert.equal(sectionTone({ paired: true, lastSync: now, lastBackup: now - 8 * DAY, ai: 'ready', now }).backup, 'warn');
+  assert.equal(sectionTone({ paired: true, lastSync: now, lastBackup: null, ai: 'ready', now }).backup, 'warn');
+  // contenu : à jour = ok, mises à jour en attente = warn
+  assert.equal(sectionTone({ paired: true, lastSync: now, lastBackup: now, notices: null, ai: 'ready', now }).content, 'ok');
+  assert.equal(sectionTone({ paired: true, lastSync: now, lastBackup: now, notices: { cartes: {} }, ai: 'ready', now }).content, 'warn');
+  // scanner : IA prête = ok, IA en erreur = warn, sinon neutre
+  assert.equal(sectionTone({ paired: true, lastSync: now, lastBackup: now, ai: 'ready', now }).scan, 'ok');
+  assert.equal(sectionTone({ paired: true, lastSync: now, lastBackup: now, ai: 'error', now }).scan, 'warn');
+  assert.equal(sectionTone({ paired: true, lastSync: now, lastBackup: now, ai: 'loading', now }).scan, null);
+  // les autres sections sont neutres, et toutes les clés sont là
+  const t = sectionTone({ paired: true, lastSync: now, lastBackup: now, ai: 'ready', now });
+  assert.deepEqual(Object.keys(t).sort(), ['about', 'backup', 'content', 'dev', 'display', 'game', 'help', 'price', 'scan', 'sync']);
+  assert.deepEqual(Object.values(t).filter(x => x == null).length, 6);
+});
+
 test('Affichage: text size Normal / Grand through the platform zoom; Jeu: default format for new decks', async () => {
   const { TEXT_ZOOM } = await import('../src/lib/textSize.js');
   assert.deepEqual(TEXT_ZOOM, { normal: 1, large: 1.15 });

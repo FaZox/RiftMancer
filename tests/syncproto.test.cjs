@@ -186,16 +186,19 @@ test('catalog hash (SHA-256) computed by the phone matches the PC catalogVersion
   assert.equal(await catalogHash(text), crypto.createHash('sha256').update(Buffer.from(text)).digest('hex'));
 });
 
-test('matches and learned examples are synced like the other collections', async () => {
+test('matches, learned examples and deck boards are synced like the other collections', async () => {
   const pc = await startPc();
   const a = await pairPhone(pc, 'A');
   const b = await pairPhone(pc, 'B');
   const match = { id: 'm1', updatedAt: 10, deleted: false, result: 'win', myLegendId: 'ogn-251-298', oppLegendId: 'ogn-253-298', date: 5 };
-  const res = await a.request('/api/sync', { method: 'POST', body: { since: 0, push: { matches: [match] } } });
-  assert.ok(res.collections.includes('matches') && res.collections.includes('learned'));
+  const board = { id: 'deck:4f1c', ref: { kind: 'deck', id: '4f1c' }, v: 1, items: [{ t: 'pen', c: '#ff2e63', w: 6, p: [[412, 300], [420, 305]] }], layoutKey: 'a1b2c3', updatedAt: 11, deleted: false };
+  const res = await a.request('/api/sync', { method: 'POST', body: { since: 0, push: { matches: [match], boards: [board] } } });
+  assert.ok(res.collections.includes('matches') && res.collections.includes('learned') && res.collections.includes('boards'));
   assert.deepEqual(pc.store.load('matches').map(m => m.id), ['m1']);
+  assert.deepEqual(pc.store.load('boards').map(m => m.id), ['deck:4f1c']);
   const other = await b.request('/api/sync', { method: 'POST', body: { since: 0, push: {} } });
   assert.deepEqual(other.pull.matches.map(m => m.result), ['win']);
+  assert.deepEqual(other.pull.boards.map(m => m.layoutKey), ['a1b2c3']);
   pc.close();
 });
 

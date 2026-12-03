@@ -38,7 +38,7 @@ const BOLTS = [
 
 const svgBox = { position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none' };
 
-export default function RiftStage({ colors, landscape, legend = false, plaque, compact = false, still = false, heightClass = 'h-[min(66vh,560px)] lg:h-[min(80vh,820px)]', children, onTop }) {
+export default function RiftStage({ colors, legend = false, plaque, compact = false, still = false, heightClass = 'h-[min(66vh,560px)] lg:h-[min(80vh,820px)]', children, onTop }) {
   // Unique gradient ids: several stages can be on the same page (deck editor)
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
   // « Animations des cartes » off: no scene at all, the card simply shown, still
@@ -47,7 +47,7 @@ export default function RiftStage({ colors, landscape, legend = false, plaque, c
       <section className={`relative bg-rift-900 ${heightClass}`}>
         {/* The whole card always fits: a box with a fixed size, the card inside at its own ratio */}
         <div className="absolute inset-6 flex items-center justify-center">
-          <div className={`rounded-[10px] overflow-hidden shadow-[0_10px_30px_rgba(0,0,0,.5)] max-w-full max-h-full ${landscape ? 'w-full aspect-[7/5]' : 'h-full aspect-[744/1039]'}`}>
+          <div className={`rounded-[10px] overflow-hidden shadow-[0_10px_30px_rgba(0,0,0,.5)] max-w-full max-h-full h-full aspect-[744/1039]`}>
             {children}
           </div>
         </div>
@@ -63,12 +63,9 @@ export default function RiftStage({ colors, landscape, legend = false, plaque, c
   const groundFill = '#1b0f3a';
   const cracks = legend ? WALL_CRACKS_C : WALL_CRACKS_B;
 
-  // Card box, in scene coordinates: battlefields wide; portrait cards 250 / 390 of the scene (bigger than
-  // the designs' 200, to read the card; still under the Retour and FR / EN buttons)
-  const card = landscape ? { left: 34, width: 322 } : null;
-  const cardBox = card
-    ? { left: pct(card.left, W), width: pct(card.width, W) }
-    : { left: 'var(--rf-cl)', width: 'var(--rf-cw)' };
+  // Card box, in scene coordinates: 250 / 390 of the scene (bigger than the designs' 200,
+  // to read the card; still under the Retour and FR / EN buttons)
+  const cardBox = { left: 'var(--rf-cl)', width: 'var(--rf-cw)' };
 
   return (
     <section className={`rf-on relative overflow-hidden bg-[#07060d] [--rf-cl:17.95%] [--rf-cw:64.1%] ${compact ? '' : heightClass}`}

@@ -3,11 +3,13 @@
  * the photo with the cards found, their identification, and the bulk actions.
  * State and handlers: usePhotoScan.js.
  */
-import React from 'react';
-import { Loader2, RotateCcw, ScanLine, Download, Plus, CheckSquare, Square, ChevronsRight, Camera } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Loader2, RotateCcw, ScanLine, Download, Plus, CheckSquare, Square, ChevronsRight, Camera, X } from 'lucide-react';
 import ImageDropZone from '../identify/ImageDropZone.jsx';
 import DetectionCanvas, { DETECTION_COLORS } from '../identify/DetectionCanvas.jsx';
-import { isAcceptedDetection } from '../../lib/photoScan.js';
+import { isAcceptedDetection, resolveMatchCardData } from '../../lib/photoScan.js';
+import { cellLabel } from '../../lib/gridScan.js';
+import { euro, unitPrice, usePrices } from '../../lib/prices.js';
 
 // Grid: green = recognised (or chosen by hand), orange = to choose
 const GRID_OK = { r: 127, g: 214, b: 164 };
@@ -45,6 +47,14 @@ export default function PhotoScanView({ photo, header: scanHeader, language, gri
     allChecked,
   } = photo;
 
+  // Grille fixée (lignes × colonnes) : une carte non identifiée bloque « Ajouter » tant qu'elle n'est pas corrigée ou retirée
+  const gridFixed = !!grid?.expected;
+  const [retired, setRetired] = useState(new Set());
+  useEffect(() => { setRetired(new Set()); }, [fileName]);
+  const prices = usePrices();
+  const blocked = gridFixed && detections.some((d, i) => !retired.has(i) && !d.activeCardId && !isAcceptedDetection(d));
+  const blockedN = gridFixed ? detections.filter((d, i) => !retired.has(i) && !d.activeCardId && !isAcceptedDetection(d)).length : 0;
+
   const bulkActionsBar = matchedCount > 0 && (
     <div className="flex items-center gap-2">
       <button onClick={toggleSelectAll} className="btn-ghost text-xs py-1.5 px-2.5 rounded-xl">
@@ -71,8 +81,23 @@ export default function PhotoScanView({ photo, header: scanHeader, language, gri
     <div className="space-y-2">
       {detections.map((det, idx) => {
         const color = grid ? gridColor(det) : DETECTION_COLORS[idx % DETECTION_COLORS.length];
+        const unidentified = gridFixed && !retired.has(idx) && !det.activeCardId && !isAcceptedDetection(det);
+        const cd = resolveMatchCardData(det);
+        const price = cd ? euro(unitPrice(prices, cd.id, !!cd.foil)) : null;
         return (
           <div key={idx} ref={el => { if (refsArray) refsArray.current[idx] = el; }}>
+            {grid && det.slot ? (
+              <div className="glist" style={{ gridTemplateColumns: '46px 1fr auto auto' }}>
+                <span className="chip">{cellLabel(det.slot, det.cols || grid.expected?.cols || 3)}</span>
+                <span className="gn">{cd ? cd.name : '…'}</span>
+                <span className="gp">{price}</span>
+                {unidentified && (
+                  <button onClick={() => setRetired(r => new Set(r).add(idx))} className="btn sm" style={{ height: 24, display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                    <X className="w-3 h-3" /> {tx('Retirer cette case')}
+                  </button>
+                )}
+              </div>
+            ) : null}
             <CardDetailPanel
               detection={det}
               index={idx}
@@ -215,12 +240,14 @@ export default function PhotoScanView({ photo, header: scanHeader, language, gri
             {detections.length ? tx('{size} / {length} cochée{v2}', { size: checkedIndices.size, length: detections.length, v2: checkedIndices.size > 1 ? 's' : '' }) : tx('Aucune carte reconnue')}
           </p>
           <p className="text-[12px] text-rift-400 leading-snug">
-            {detections.some(d => gridColor(d) === GRID_ASK) ? tx('Orange : touchez la carte pour choisir') : detections.length ? tx('Vérifiez, puis ajoutez') : tx('Reprenez la photo, plus près ou mieux éclairée')}
+            {blocked
+              ? tx('{n} carte{v1} non identifiée{v1} : corrige « laquelle ? » ou retire la case — l’ajout est bloqué', { n: blockedN, v1: blockedN > 1 ? 's' : '' })
+              : detections.some(d => gridColor(d) === GRID_ASK) ? tx('Orange : touchez la carte pour choisir') : detections.length ? tx('Vérifiez, puis ajoutez') : tx('Reprenez la photo, plus près ou mieux éclairée')}
           </p>
         </div>
-        <button onClick={grid.onNext} className="btn-primary text-sm py-2.5 px-4 flex-shrink-0">
+        <button onClick={grid.onNext} disabled={blocked} className="btn-primary text-sm py-2.5 px-4 flex-shrink-0">
           <ChevronsRight className="w-4 h-4" />
-          {checkedIndices.size ? tx('Ajouter {size} · page suivante', { size: checkedIndices.size }) : tx('Page suivante')}
+          {checkedIndices.size ? tx('Ajouter les {n} cartes', { n: checkedIndices.size }) : tx('Page suivante')}
         </button>
       </div>
     )}

@@ -27,7 +27,7 @@ import { openDB } from 'idb';
 import { toCardmarket } from './conditions.js';
 
 const DB_NAME = 'riftbound-collection';
-const DB_VERSION = 7;
+const DB_VERSION = 8;
 const COPIES = 'copies';
 const META = 'meta';
 const WISHLIST = 'wishlist';
@@ -50,10 +50,16 @@ const MATCHES = 'matches';
 // Scanner examples learned from the user's corrections (learning.js):
 //   learned { id, cardId, f (base64 fingerprint) }
 const LEARNED = 'learned';
+
+// Planche de deck (PLAN-planche-deck.md § 3.1) — annotations par deck, synchronisées:
+//   boards  { id: "deck:<id deck>" | "world:<slug rfr>", ref: { kind, id|slug }, v: 1,
+//             items: [{ t, c, w, p|a|b, s }], layoutKey, createdAt, updatedAt, deleted }
+export const BOARDS = 'boards';
+
 const LEGACY_STORAGE_KEY = 'riftbound_scanned_cards';
 
 /** Collections synced between devices (future: boxes, decks, loans, people). */
-export const SYNCED_COLLECTIONS = [COPIES, WISHLIST, ...ORGANISATION, TRADES, MATCHES, LEARNED];
+export const SYNCED_COLLECTIONS = [COPIES, WISHLIST, ...ORGANISATION, TRADES, MATCHES, LEARNED, BOARDS];
 
 const desktop = typeof window !== 'undefined' ? window.riftboundDesktop : undefined;
 export const isDesktop = !!desktop;
@@ -134,6 +140,9 @@ function getDB() {
         if (oldVersion < 7) {
           db.createObjectStore(LEARNED, { keyPath: 'id' }).createIndex('by_dirty', 'dirty');
         }
+        if (oldVersion < 8) {
+          db.createObjectStore(BOARDS, { keyPath: 'id' }).createIndex('by_dirty', 'dirty');
+        }
       },
       // Another tab (browser version) runs a newer app and needs to upgrade
       // the database: release it instead of blocking that tab, then reload.
@@ -164,7 +173,7 @@ export function newId() {
 }
 
 /** Build a new copy record. */
-export function makeCopy({ cardId, language, foil, promo, condition, boxId, deckId, loanId, paid, paidAt, binderPage, binderSlot, binderCols }, now = Date.now()) {
+export function makeCopy({ cardId, language, foil, promo, condition, boxId, deckId, loanId, paid, paidAt, binderPage, binderSlot, binderCols, source }, now = Date.now()) {
   return {
     id: newId(),
     cardId,
@@ -179,6 +188,8 @@ export function makeCopy({ cardId, language, foil, promo, condition, boxId, deck
     paidAt: /^\d{4}-\d{2}-\d{2}$/.test(paidAt || '') ? paidAt : null, // purchase date (YYYY-MM-DD), optional
     // page and pocket in a binder (binder.js), only in a box
     ...(boxId && binderPage > 0 ? { binderPage, binderSlot: binderSlot > 0 ? binderSlot : null, binderCols: binderCols > 0 ? binderCols : null } : {}),
+    // where the copy came from: 'scan' | 'manual' | 'trade' | 'import' (older copies: none) — shown in the Chronique
+    ...(['scan', 'manual', 'trade', 'import'].includes(source) ? { source } : {}),
     createdAt: now,
     updatedAt: now,
     deleted: false,

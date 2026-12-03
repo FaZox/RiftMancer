@@ -10,7 +10,6 @@ import { getLocalizedName, getLocalizedText, rulesTextHtml, displayLanguage } fr
 import ErrataNote from '../common/ErrataNote.jsx';
 import PrintsList from './PrintsList.jsx';
 import { MIGHT_ICON, rarityIcon, symbolsReady, domainIcon } from '../../lib/symbols.js';
-import { useHelpPage } from '../../lib/help.js';
 import RulingsList from './RulingsList.jsx';
 import { useBackHandler } from '../../lib/backButton.js';
 import { usePrefs } from '../../lib/uiPrefs.js';
@@ -19,6 +18,25 @@ import {
 } from '../../data/sampleCards.js';
 import { conditionShort } from '../../lib/conditions.js';
 import { tx, locale } from '../../lib/i18n.js';
+
+import { usePcInterface } from '../../lib/pcInterface.js';
+
+import CardReliquary from './CardReliquary.jsx';
+
+import { PurchaseEditor } from './PurchaseEditor.jsx';
+
+export { PurchaseEditor } from './PurchaseEditor.jsx';
+
+/**
+ * Card sheet. On the phone it IS the « Reliquaire » mobile (full screen, 4 hexagons at
+ * the edge of the card, swipe = Portail, dossier as a bottom sheet, « ＋ Ma collection »):
+ * same props as below + list / forge / onAddCopies / org / defaultLanguage.
+ * On a PC window it keeps the classic zoom (used by the deck / value / organize pages).
+ */
+export default function CardZoom(props) {
+  if (!usePcInterface) return <CardReliquary {...props} />;
+  return <CardZoomPc {...props} />;
+}
 
 const TABS = [
   { id: 'infos', label: tx('Infos') },
@@ -31,9 +49,8 @@ const TABS = [
  * Infos / Prix / Ma collection, and « Ajouter » always at hand.
  */
 // onRemoveCopy (collection): one copy of a stack less; onUpdateCard: change a stack (promo)
-export default function CardZoom({ cardId: openedId, language: initialLanguage, stacks, wanted, byCard, onSetWanted, onAddCopy, onRemoveCopy = null, onUpdateCard = null, onClose, onPrev = null, onNext = null, position = null, deckControls = null }) {
+function CardZoomPc({ cardId: openedId, language: initialLanguage, stacks, wanted, byCard, onSetWanted, onAddCopy, onRemoveCopy = null, onUpdateCard = null, onClose, onPrev = null, onNext = null, position = null, deckControls = null }) {
   useBackHandler(true, onClose);
-  useHelpPage('card'); // its tour the first time a card is opened
   const [prefs] = usePrefs();
   // « Impressions et variantes »: another printing can be shown in the same sheet
   const [cardId, setCardId] = useState(openedId);
@@ -105,7 +122,6 @@ export default function CardZoom({ cardId: openedId, language: initialLanguage, 
   const ownedValue = prices ? owned.reduce((v, s) => v + (unitPrice(prices, cardId, s.foil, priceRef(), s.promo) || 0) * s.quantity, 0) : null;
   const domains = (cardData.domains?.length ? cardData.domains : (cardData.domain ? [cardData.domain] : [])).filter(Boolean);
   const colors = (domains.length ? domains : ['colorless']).map(d => (DOMAIN_COLORS[d] || DOMAIN_COLORS.colorless).hex);
-  const isLandscape = cardData.type === 'battlefield';
   const normalInfo = priceInfo(prices, cardId, false);
   const price = normalInfo.value;
   // Foil price in the chosen reference (only when the card has a foil price)
@@ -134,7 +150,6 @@ export default function CardZoom({ cardId: openedId, language: initialLanguage, 
           <RiftStage
             key={cardId /* replays the animation for each card */}
             colors={colors}
-            landscape={isLandscape}
             heightClass={'h-[min(70vh,calc(100vw*1.436))] lg:h-full'} /* phone: the 390 × 560 scene takes the whole width */
             still={!prefs.cardAnimations && cardData.type !== 'legend' /* legends keep their scene */}
             legend={isPrecious}
@@ -144,7 +159,7 @@ export default function CardZoom({ cardId: openedId, language: initialLanguage, 
                 <button onClick={onClose} aria-label={tx('Retour')} className="absolute top-3 left-3 z-10 w-11 h-11 flex items-center justify-center bg-rift-900/70 border border-gold-500/40 text-rift-100">
                   <ArrowLeft className="w-5 h-5" />
                 </button>
-                <div role="group" aria-label={tx('Langue')} data-help="card.lang" className="absolute top-3 right-3 z-10 flex bg-rift-900/70 border border-gold-500/45">
+                <div role="group" aria-label={tx('Langue')} className="absolute top-3 right-3 z-10 flex bg-rift-900/70 border border-gold-500/45">
                   {['French', 'English'].map(l => (
                     <button key={l} onClick={() => setLanguage(l)} aria-pressed={language === l}
                       className={`w-11 h-10 text-[13px] font-bold ${language === l ? 'bg-gold-500/20 text-gold-400' : 'text-rift-400'}`}>
@@ -170,16 +185,8 @@ export default function CardZoom({ cardId: openedId, language: initialLanguage, 
               </>
             )}
           >
-            {isLandscape ? (
-              // Battlefield: the file is stored turned 90° — shown turned back, uncut.
-              <span className="relative block w-full aspect-[7/5] overflow-hidden" role="img" aria-label={name}>
-                <img src={imgSrc} alt="" onError={onImgError} className="absolute top-1/2 left-1/2 max-w-none object-cover"
-                  style={{ width: '71.43%', height: '140%', transform: 'translate(-50%, -50%) rotate(90deg)' }} />
-              </span>
-            ) : (
-              <img src={imgSrc} alt={name} onError={onImgError}
-                className="block w-full h-auto" />
-            )}
+            <img src={imgSrc} alt={name} onError={onImgError}
+              className="block w-full h-auto" />
           </RiftStage>
           {noHd && <p className="px-5 -mt-1 mb-2 text-center text-[12px] text-rift-400">{tx('Image en haute définition après la première synchro')}</p>}
           {/* PC: details on the right of the card */}
@@ -214,7 +221,7 @@ export default function CardZoom({ cardId: openedId, language: initialLanguage, 
           </section>
 
           {/* Tabs */}
-          <div className="seg mx-5 mt-4" role="tablist" aria-label={tx('Sections')} data-help="card.tabs">
+          <div className="seg mx-5 mt-4" role="tablist" aria-label={tx('Sections')}>
             {TABS.map(t => (
               <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)} className="!text-[13px]">{tabLabel(t)}</button>
             ))}
@@ -236,16 +243,18 @@ export default function CardZoom({ cardId: openedId, language: initialLanguage, 
                       <div className="flex items-center gap-3 p-2.5 bg-rift-800" title={tx('Coût de recyclage : {n} rune(s) {domain}', { n: cardData.power, domain: domainLabel(cardData.domain || domains[0] || 'colorless') })}>
                         <span className="flex items-center gap-0.5">
                           {Array.from({ length: cardData.power }, (_, i) => (domainIcon(cardData.domain || domains[0])
-                            ? <img key={i} src={domainIcon(cardData.domain || domains[0])} alt="" className="w-5 h-5" />
-                            : <span key={i} className="w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center text-white" style={{ background: (DOMAIN_COLORS[cardData.domain] || DOMAIN_COLORS.colorless).hex }}>◆</span>))}
+                            ? <img key={i} src={domainIcon(cardData.domain || domains[0])} alt="" className="w-8 h-8" />
+                            : <span key={i} className="w-8 h-8 rounded-full text-[13px] font-bold flex items-center justify-center text-white" style={{ background: (DOMAIN_COLORS[cardData.domain] || DOMAIN_COLORS.colorless).hex }}>◆</span>))}
                         </span>
                         <span className="text-[13px] text-rift-400">{tx('Recyclage')}</span>
                       </div>
                     )}
                     {cardData.might != null && (
                       <div className="flex items-center gap-3 p-2.5 bg-rift-800">
-                        <span className="hexagon w-9 h-9 flex items-center justify-center bg-[#5a1d19] text-[#ffb4ab] font-bold">{cardData.might}</span>
-                        {symbolsReady() && <img src={MIGHT_ICON} alt="" className="w-4 h-4 -mr-1.5" />}
+                        {symbolsReady()
+                          ? <img src={MIGHT_ICON} alt={tx('Puissance')} title={tx('Puissance')} className="w-9 h-9 object-contain" />
+                          : <span className="hexagon w-9 h-9 flex items-center justify-center bg-[#5a1d19] text-[#ffb4ab] font-bold" />}
+                        <span className="font-bold text-[#ffb4ab]">{cardData.might}</span>
                         <span className="text-[13px] text-rift-400">{tx('Puissance')}</span>
                       </div>
                     )}
@@ -253,7 +262,8 @@ export default function CardZoom({ cardId: openedId, language: initialLanguage, 
                 )}
                 {text && (
                   <div className="border border-[#e8a33a]/55 bg-[#e8a33a]/10 p-3">
-                    {!text.translated && <p className="text-[11px] text-state-warn mb-1">{tx('Traduction indisponible — texte anglais')}</p>}
+                    {text.unofficial && <p className="text-[11px] text-gold-400 mb-1">{tx('Traduction française non officielle')}</p>}
+                    {!text.translated && !text.unofficial && <p className="text-[11px] text-state-warn mb-1">{tx('Traduction indisponible — texte anglais')}</p>}
                     <ErrataNote cardData={cardData} text={text} language={language}>
                       <div className="text-[15px] text-rift-100 leading-relaxed" dangerouslySetInnerHTML={{ __html: rulesTextHtml(text) }} />
                     </ErrataNote>
@@ -376,7 +386,7 @@ export default function CardZoom({ cardId: openedId, language: initialLanguage, 
             </div>
           ) : onRemoveCopy ? (
             // Opened from the collection: how many copies (in this language), one less, one more
-            <div data-help="card.count" className="flex-1 lg:flex-none flex items-center gap-3 min-h-[50px] px-3 bg-rift-800 border border-gold-500/50">
+            <div className="flex-1 lg:flex-none flex items-center gap-3 min-h-[50px] px-3 bg-rift-800 border border-gold-500/50">
               <span className="text-sm text-rift-300 mr-auto lg:mr-2">
                 {tx('Dans ma collection')} · {langShort}
                 {ownedTotal > langCount && <span className="block text-[12px] text-rift-500">{tx('{ownedTotal} en tout', { ownedTotal })}</span>}
@@ -398,7 +408,7 @@ export default function CardZoom({ cardId: openedId, language: initialLanguage, 
             onClick={() => onSetWanted(cardId, currentWanted > 0 ? 0 : 1)}
             aria-pressed={currentWanted > 0}
             aria-label={currentWanted > 0 ? tx('Retirer des souhaits') : tx('Ajouter aux souhaits')}
-            data-help="card.wish"
+
             className="w-[50px] h-[50px] flex items-center justify-center bg-rift-800 border border-gold-500/50"
           >
             <Heart className={`w-5 h-5 ${currentWanted > 0 ? 'text-[#ff8ab8] fill-[#ff8ab8]' : 'text-gold-400'}`} />
@@ -406,40 +416,6 @@ export default function CardZoom({ cardId: openedId, language: initialLanguage, 
         </div>
       </div>
       </div>
-    </div>
-  );
-}
-
-/** « Mon achat » (Prix tab): the price paid for one copy and the purchase date, for every copy of the card. */
-function PurchaseEditor({ owned, paid, paidAt, onSave }) {
-  const fmt = (v) => (v ? String(Math.round(v * 100) / 100).replace('.', ',') : '');
-  const [price, setPrice] = useState(fmt(paid));
-  const [date, setDate] = useState(paidAt || '');
-  const n = owned.reduce((k, s) => k + s.quantity, 0);
-  const save = () => {
-    const v = parseFloat(price.replace(',', '.'));
-    onSave(Number.isFinite(v) && v > 0 ? Math.round(v * 100) / 100 : null, /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : null);
-  };
-  return (
-    <div className="panel p-3 space-y-2">
-      <p className="text-sm font-semibold text-rift-100">{tx('Mon achat')}</p>
-      <div className="flex flex-wrap items-end gap-2">
-        <label className="flex flex-col gap-1 text-[12px] text-rift-400">
-          {tx('Prix payé (un exemplaire)')}
-          <span className="inline-flex items-center gap-1 h-11 px-2 bg-rift-900 border border-rift-600 focus-within:border-gold-500/60">
-            <input type="text" inputMode="decimal" value={price} onChange={e => setPrice(e.target.value)} placeholder="—"
-              className="w-20 bg-transparent text-right text-[15px] text-rift-100 focus:outline-none" />
-            <span className="text-rift-500">€</span>
-          </span>
-        </label>
-        <label className="flex flex-col gap-1 text-[12px] text-rift-400">
-          {tx('Date d’achat')}
-          <input type="date" value={date} onChange={e => setDate(e.target.value)}
-            className="h-11 px-2 bg-rift-900 border border-rift-600 text-[15px] text-rift-100 focus:outline-none focus:border-gold-500/60 [color-scheme:dark]" />
-        </label>
-        <button type="button" onClick={save} className="btn-primary min-h-[44px] text-sm">{tx('Enregistrer')}</button>
-      </div>
-      <p className="text-[12px] text-rift-500">{n > 1 ? tx('Pour vos {n} exemplaires de cette carte.', { n }) : tx('Pour votre exemplaire de cette carte.')}</p>
     </div>
   );
 }

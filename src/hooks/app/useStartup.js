@@ -10,15 +10,20 @@ import { getDetector, DetectorState } from '../../lib/yoloDetector.js';
 import { runWeeklyChecks } from '../../lib/contentNotices.js';
 import { getMatcher } from '../../lib/cardMatcher.js';
 import { loadBanlist } from '../../lib/banlist.js';
+import { loadCardTextsFr } from '../../lib/cardLocale.js';
+import { loadRulingsFr } from '../../lib/rulingsFr.js';
 import { reloadAllViews } from '../../lib/collectionDB.js';
 import { initLearning } from '../../lib/learning.js';
 import { startRecognition } from '../../lib/recognition.js';
 import { initSync } from '../../lib/syncClient.js';
 import { initPrices } from '../../lib/prices.js';
 import { initAutoBackup } from '../../lib/localBackup.js';
+import { refreshWorld } from '../../lib/worldSources.js';
+import { notifyAfterRefresh } from '../../lib/actusNotify.js';
 import { initNativeAssets, removeDownloadedModels } from '../../lib/nativeAssets.js';
 import { tx } from '../../lib/i18n.js';
 import { initSymbols } from '../../lib/symbols.js';
+import { initSetImages } from '../../lib/setImages.js';
 
 export function useStartup({ initDetector, loadCollection }) {
   const [isLoading, setIsLoading] = useState(true);
@@ -44,11 +49,14 @@ export function useStartup({ initDetector, loadCollection }) {
         setLoadStage('matcher');
         await initNativeAssets();
         await initSymbols(); // Riftbound's symbols (rarity gems, Might) when the app has them
+        await initSetImages(); // booster pictures of the sets (PC « Collection »), when present
         // Preferences v4: models downloaded from the PC by older versions
         removeDownloadedModels().then(gone => { if (gone) console.log('[App] Old downloaded detection models removed'); });
         const matcher = getMatcher();
         await matcher.initialize();
         loadBanlist();
+        loadCardTextsFr(); // unofficial French texts of the cards riftboundfr.fr does not cover
+        loadRulingsFr();
         // PC: content updated (Réglages → Contenu, lot 4) → new catalog and banned list at once
         window.riftboundDesktop?.content?.onChanged(async () => {
           await matcher.initialize();
@@ -69,6 +77,8 @@ export function useStartup({ initDetector, loadCollection }) {
         // Phone ↔ PC sync state (manual sync; no-op on the PC app, which is the hub)
         initSync();
         if (window.riftboundDesktop) runWeeklyChecks(); // lot 4.3: at most once a week, nothing installed without a click
+        // Jeux pages: world sources (Méta « Monde », Actus) read in the background at startup, at most once every 6 h (cache)
+        if (window.riftboundDesktop) refreshWorld().then(notifyAfterRefresh).catch(() => { /* offline: the pages keep the cached layer */ }); // + PC notifications « banlist / règles » (PLAN-actus.md § 6.10)
         initAutoBackup(); // phone: daily backup when something changed (lot 3.1)
         initPrices();
 

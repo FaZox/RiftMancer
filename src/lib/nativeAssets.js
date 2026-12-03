@@ -83,6 +83,14 @@ export function imageFallbacks(cardId) {
   return list;
 }
 
+/**
+ * Sources for a large display, best first: full image, then the fallbacks (on
+ * the phone the full image only exists after a sync with the PC).
+ */
+export function largeImageSources(cardId) {
+  return [...new Set([fullImageSrc(cardId), ...imageFallbacks(cardId)])];
+}
+
 /** onError handler for <img>: walk the fallback list once. */
 export function handleImageError(e, cardId) {
   const img = e.currentTarget;

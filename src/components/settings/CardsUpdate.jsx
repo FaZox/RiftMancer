@@ -12,6 +12,7 @@ import { cardImages, cardFeatures, checkParity, paritySample, commonFingerprint 
 import { computeGroups, groupPatches, COMMON_BOTTOM } from '../../lib/artGroups.js';
 import { clearNotice } from '../../lib/contentNotices.js';
 import { tx, tp } from '../../lib/i18n.js';
+import { writeNewCards } from '../../lib/news.js';   // PLAN-actus.md § 7.2 (rf_new_cards)
 import { frenchFromPrints } from '../../lib/prints.js';
 
 /**
@@ -136,6 +137,7 @@ export default function CardsUpdateSheet({ open, onClose, pageText = null, valid
         count: cards.length + patches.size,
         data: { cards, patches: [...patches.values()], removed: result.manualOfficial },
       }, files);
+      writeNewCards(result.added.map(a => a.card.id));   // § 7.2 : cartes INSTALLÉES (pour « Pour toi »)
       if (validators) await api.content.saveValidators('cartes', validators);
       clearNotice('cartes');
       setSkipped(skipped);

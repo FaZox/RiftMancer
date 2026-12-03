@@ -1,4 +1,5 @@
 import { tx, locale } from './i18n.js';
+import { groupKey } from './cardsBrowser.js';
 /**
  * Between friends, without a server (lot 10). Each one exports a small file
  * with his doubles and his wishes — card ids and quantities only: no purchase
@@ -38,6 +39,21 @@ export function myListId(storage = globalThis.localStorage) {
 export function ownedByCard(stacks) {
   const m = new Map();
   for (const s of stacks) m.set(s.cardData.id, (m.get(s.cardData.id) || 0) + s.quantity);
+  return m;
+}
+
+/**
+ * Copies owned per card, ALL its printings together (the oracle link, like the
+ * variants grouping — PLAN-tournois-monde § 5.3, décision § 11 Q1 : a card
+ * owned as an alternative art / promo printing counts as owned).
+ * → Map<groupKey, n> (groupKey = src/lib/cardsBrowser.js).
+ */
+export function ownedByOracle(stacks) {
+  const m = new Map();
+  for (const s of stacks) {
+    const k = groupKey(s.cardData);
+    m.set(k, (m.get(k) || 0) + s.quantity);
+  }
   return m;
 }
 

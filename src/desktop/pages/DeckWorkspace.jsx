@@ -1,6 +1,6 @@
 // PC deck editor (layout B: deck | catalog | preview).
 import { zoomGesture } from '../../lib/zoomGesture.js';
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Plus, Minus, Heart, Share2, Trash2, UserCheck, Undo2, Crown, Star, ArrowDownToLine, ArrowUpFromLine } from 'lucide-react';
 import useDeckEditor, { deckZoomControls } from '../../hooks/useDeckEditor.js';
 import CardmarketWantsButton from '../../components/common/CardmarketWantsButton.jsx';
@@ -20,7 +20,13 @@ import StatusPill from '../../components/common/StatusPill.jsx';
 import { useDialog } from '../../components/common/Dialog.jsx';
 import DeckVersions from '../../components/organize/DeckVersions.jsx';
 import OpponentNotes from '../../components/organize/OpponentNotes.jsx';
-import { tx } from '../../lib/i18n.js';
+import { tx, locale } from '../../lib/i18n.js';
+
+import { getMatcher } from '../../lib/cardMatcher.js';
+import { groupKey } from '../../lib/cardsBrowser.js';
+import { ownedByOracle } from '../../lib/friendLists.js';
+
+import DeckBoard from '../../components/board/DeckBoard.jsx';
 
 // ─── Editor ────────────────────────────────────────────────────────────────
 export function DeckWorkspace({ deck, decks, org, copies, collection, wishlist, ownedByCard, onBack }) {
@@ -32,6 +38,20 @@ export function DeckWorkspace({ deck, decks, org, copies, collection, wishlist, 
   const onOpen = (id) => setZoomId(id);
   const { m, check, own, legend, champion, money, slots, countOf, setQty, toggleSide, save, inThisDeck, lendable, activeLoan } = ed;
   const [dialog, setDialog] = useState(null); // 'export' | 'lend'
+  const [boardOpen, setBoardOpen] = useState(false); // planche plein écran (PLAN-planche-deck.md)
+  // possédés par oracle (comme la Table de jeu) pour « Voir possédés » de la planche
+  const ownedOracle = useMemo(() => {
+    const groups = ownedByOracle(collection.stacks);
+    return (cardId) => groups.get(groupKey(getMatcher().getCardData(cardId))) || 0;
+  }, [collection.stacks]);
+  // raccourci P : ouvre la planche depuis le deck ouvert
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key.toLowerCase() === 'p' && !dialog && !zoomId && !/INPUT|TEXTAREA/.test(e.target?.tagName || '')) setBoardOpen(true);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [dialog, zoomId]);
   const [pick, setPick] = useState(legend ? 'cards' : 'legend'); // what the catalog adds: cards | legend | champion
   const [toSide, setToSide] = useState(false);
   const [catalogW, setCatalogW] = useState(() => {
@@ -119,6 +139,7 @@ export function DeckWorkspace({ deck, decks, org, copies, collection, wishlist, 
         </div>
         <span className="flex-1" />
         <button onClick={() => setDialog('hand')} className="btn-ghost h-10 px-3 text-sm"><HandIcon className="w-4 h-4" /> {tx('Main de départ')}</button>
+        <button onClick={() => setBoardOpen(true)} className="btn-ghost h-10 px-3 text-sm">▦ {tx('Planche')}</button>
         <button onClick={() => setDialog('export')} className="btn-ghost h-10 px-3 text-sm"><Share2 className="w-4 h-4" /> {tx('Partager')}</button>
         <button onClick={() => ed.removeDeck(onBack)} className="btn-ghost h-10 px-3 text-sm text-[#ff8a80]"><Trash2 className="w-4 h-4" /> {tx('Supprimer')}</button>
       </header>
@@ -238,8 +259,13 @@ export function DeckWorkspace({ deck, decks, org, copies, collection, wishlist, 
       {dialog === 'lend' && <LendDeckDialog deck={deck} count={lendable.length} people={org.people} onLend={ed.lendDeck} onClose={() => setDialog(null)} />}
       {zoomId && (
         <CardZoom cardId={zoomId} stacks={collection.stacks} byCard={wishlist.byCard}
-          onSetWanted={wishlist.setWanted} onAddCopy={() => {}} onClose={() => setZoomId(null)}
+          onSetWanted={wishlist.setWanted} wishlist={wishlist} onAddCopy={() => {}} onClose={() => setZoomId(null)}
           deckControls={deckZoomControls(ed, deck, m.getCardData(zoomId), toSide && pick === 'cards')} />
+      )}
+      {boardOpen && (
+        <DeckBoard open deck={deck} boardId={`deck:${deck.id}`} title={`${tx('Mon deck')} · ${deck.name}`}
+          footer={`RiftMancer · ${tx('Decks')} · ${new Date().toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' })}`}
+          ownedOf={ownedOracle} onClose={() => setBoardOpen(false)} layout="pc" />
       )}
     </div>
   );

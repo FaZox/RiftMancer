@@ -3,6 +3,21 @@
 Entries are in English from 21/11/2026; the earlier history is in French (*l’historique antérieur est en français*).
 
 
+## [Unreleased] - 2026-12-02 · Deck board (PLAN-planche-deck.md)
+
+- **Deck board** (« Planche »): a full-screen overlay on top of the page that lays the open deck flat — legend, runes and battlefields on the left, the main deck sorted by cost, the sideboard under a « SIDEBOARD » line. Zoom (wheel under the cursor, +/−, « Fit », double-click a card, pinch on the phone) with a mini-map; annotations (pen, arrow, circle, text, eraser; 4 colors, 3 widths, undo Ctrl+Z) saved per deck and synced PC ↔ phone (new `boards` collection, IndexedDB v8); « View owned » greys the missing cards with « −n » (counted by oracle, side included); PNG export 2000 px (or 1500 px) with the annotations, « Copy image » on PC, saved to `Documents/Riftbound/` on Android. Opened with the ▦ button or the P key from a tournament deck (Table de jeu) and from one of your decks (PC and phone). One single source of positions (`src/lib/deckBoard.js`) for the DOM, the mini-map and the PNG, so the export matches the screen.
+
+## [Unreleased] - 2026-12-01 · News feed (PLAN-actus.md)
+
+- **News** (Jeux › Actus, maquette 01 « Fil »): theme tabs (All · Rules & banlist · Competitive · Upcoming releases · FR articles) with counters, « For you » banner (banlist touching your decks, new cards in your Wishlist, next Cercle game night), feed of cards « thumbnail + theme + title + summary + source + Read on the site ↗ » with the banlist in effect pinned on top and secondary items folded at the bottom, calendar column (Upcoming / In effect / Sources) on PC and a scrolling calendar band on the phone. Official news are now read in FR and EN (EN-only ones get an « EN » badge), riftbound.org and Riftbound France get thumbnails, OpenRift gives the release/rules calendar; thumbnails are downloaded and shrunk on the PC (WebP 320 px, data URL in the world layer) and reach the phone at sync. Automatic ranking by a pure rules table (videos, giveaways and conventions removed, rumors flagged), 60-day history. The QG « Live » ticker also shows the main news of the last 14 days, and the PC notifies each new banlist / rules update (Settings → Content, on by default).
+
+## [Unreleased] - 2026-12-01 · World tournaments
+
+- **World tournaments** (Jeux › Méta › Monde › Tournois): the list shows only past tournaments with results (Riftbound France S/A + finished OpenRift « competitive »), each row with the winner (portrait, player, legend) and the top 3 legends as chips. The detail opens on a winner banner (illustration, « Voir le deck », « Copier dans Decks », full-deck price), the legends played as bars with a golden marker for the legend's share in the zone's 30-day meta, and the published decks as a table: rank, player, legend, **price** (full deck at market price, side included) and **your missing cards with their cost** — a card owned as another printing of the same card counts as owned. Decklists are preloaded (the 8 best-published decks of each recent S/A tournament), « lire à la demande » shows all of them; opening one lists its cards with the missing ones in pink, banned cards always shown, and COPIER / ♥ MANQUANTES. The Metagame tab shows the 30-day shares per zone with the change vs the previous 30 days (▲/▼) and the indicative win rates. The phone gets the same content as a list → tournament → deck stack, read-only (« Lecture depuis le PC »).
+
+## [Unreleased] - 2026-11-30 · Help layer removed
+- **Removed** the on-screen help (guided tours, « ? » mode, round « ? » button, `data-help` marks, `src/lib/help.js`, `HelpLayer.jsx`). Settings → Help keeps the presentation, the problem report and the keyboard shortcuts.
+
 ## [Unreleased] - 2026-11-22 · Cardmarket links of cards with several versions
 
 - **Cardmarket links**: when Cardmarket has several products of one name in an expansion and rifthunt gives no address, the link adds Cardmarket's « -V<n>-<Rarity> » (numbered in Cardmarket's order, the numbers rifthunt's other versions leave): « Radiance-Promos/Akali-Brash-V2-Rare » instead of « Radiance-Promos/Akali-Brash », which did not exist; same for alternate arts such as « Origins/Jinx-Rebel-V2-Showcase ».

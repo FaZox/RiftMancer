@@ -43,7 +43,7 @@ export default function GlobalSearch({ open, mode, onClose, onOpen, scannedCards
       {open && data && <SearchPalette open mode={mode} data={data} onPick={pick} onClose={onClose} />}
       {zoom && (
         <CardZoom cardId={zoom} stacks={scannedCards} byCard={wishlist?.byCard}
-          onSetWanted={wishlist?.setWanted} onAddCopy={onAddCopy} onClose={() => setZoom(null)} />
+          onSetWanted={wishlist?.setWanted} wishlist={wishlist} onAddCopy={onAddCopy} onClose={() => setZoom(null)} />
       )}
     </>
   );

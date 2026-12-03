@@ -1,4 +1,3 @@
-import { resetTours } from '../../lib/help.js';
 import React, { useEffect, useState } from 'react';
 import { FileText, Keyboard } from 'lucide-react';
 import ShortcutsDialog from '../common/ShortcutsDialog.jsx';
@@ -28,7 +27,10 @@ import { deckFormats } from '../../lib/deckRules.js';
 import { GAME } from '../../lib/probability.js';
 import { APP_VERSION } from '../../lib/appVersion.js';
 import { COUNTER_TARGET_KEY } from '../matches/ScoreCounter.jsx';
+import { readSkip, writeSkip } from '../../lib/threshold.js';
 import { tx, getLang, setLang, LANGUAGES as APP_LANGUAGES } from '../../lib/i18n.js';
+
+import { sectionTone } from '../../lib/sectionTones.js';
 
 /**
  * Réglages (B.4): the same nine sections on the PC and the phone, from what
@@ -82,6 +84,41 @@ export function useSectionStatus() {
     about: `v${APP_VERSION}`,
     dev: tx('Collecte banc d’essai'),
   };
+}
+
+/**
+ * Pastille de chaque section (« Hexagones ») : 'ok' (vert) / 'warn' (orange) /
+ * null (neutre) — règles pures dans src/lib/sectionTones.js (testées).
+ */
+export function useSectionTone() {
+  const notices = useContentNotices();
+  const [s, setS] = useState(getSyncState);
+  const [pc, setPc] = useState(null);
+  const [lastPhoneBackup, setLastPhoneBackup] = useState(null);
+  useEffect(() => {
+    if (isDesktop) { window.riftboundDesktop.sync.info().then(setPc).catch(() => {}); return undefined; }
+    listBackups().then(l => setLastPhoneBackup(l[0]?.at || null)).catch(() => {});
+    return subscribeSync(setS);
+  }, []);
+  const ai = getMatcher().ai?.state;
+  const waiting = !!(notices.cartes || notices.traductions);
+  if (isDesktop) {
+    const dev = pc?.devices?.[0];
+    return sectionTone({
+      paired: !!pc?.devices?.length,
+      lastSync: dev?.lastSync || null,
+      lastBackup: pc?.lastBackup || null,
+      notices: waiting ? { cartes: notices.cartes, traductions: notices.traductions } : null,
+      ai,
+    });
+  }
+  return sectionTone({
+    paired: !!s.paired,
+    lastSync: s.lastSync || null,
+    lastBackup: lastPhoneBackup,
+    notices: null, // les « notices » de contenu ne concernent que le PC
+    ai,
+  });
 }
 
 function Choice({ options, value, onChange, label }) {
@@ -177,8 +214,16 @@ function CardsDefaults({ batchDefaults, onUpdateDefaults }) {
 function DisplaySection() {
   const [allFrench, setAllFrench] = useDisplayFrench();
   const [prefs, setPrefs] = usePrefs();
+  const [skipSeuil, setSkipSeuil] = useState(() => readSkip());
   return (
     <div>
+      {/* Écran de choix au démarrage (PLAN-ouverture-seuil.md) : inverse de rf_seuil_skip */}
+      <Field label={tx('Écran de choix au démarrage')} help={tx('Montre au lancement un écran pour choisir entre Collection et Jeux. Ctrl+J (PC) change d’univers à tout moment.')}>
+        <label className="flex items-center gap-3 text-[15px] text-rift-100 cursor-pointer min-h-[40px]">
+          <input type="checkbox" checked={!skipSeuil} onChange={(e) => { writeSkip(!e.target.checked); setSkipSeuil(!e.target.checked); }} className="w-4 h-4 accent-[#c8aa6e]" />
+          {tx('Choisir Collection ou Jeux au lancement')}
+        </label>
+      </Field>
       {/* Language of the app (i18n.js): both names shown, readable whatever the current language */}
       <Field label="Language · Langue" help={tx('Les noms et textes des cartes suivent la langue de l’appli. L’appli redémarre.')}>
         <Choice label="Language · Langue" options={APP_LANGUAGES} value={getLang()} onChange={v => { if (v !== getLang()) setLang(v); }} />
@@ -238,7 +283,6 @@ function HelpSection() {
     <div className="space-y-4">
       <Field label={tx('Présentation')} help={tx('Les écrans du premier lancement : scanner, valider, sauvegarder et appairer.')}>
         <button onClick={() => requestOpen({ kind: 'welcome' })} className="btn-ghost min-h-[40px] px-4 text-[14px]">{tx('Revoir la présentation')}</button>
-        <button onClick={() => resetTours} className="btn-ghost min-h-[40px] px-4 text-[14px]">{tx('Revoir les explications des boutons')}</button>
       </Field>
       <Field label={tx('Un problème ?')} help={tx('Un fichier à envoyer à la personne qui vous aide : versions, réglages, dernières erreurs. Aucune carte, aucun nom, aucun mot de passe.')}>
         <button onClick={report} disabled={busy} className="btn-secondary min-h-[40px] px-4 text-[14px]"><FileText className="w-4 h-4" /> {busy ? tx('Création…') : tx('Créer un rapport')}</button>

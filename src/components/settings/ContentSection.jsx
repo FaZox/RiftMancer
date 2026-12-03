@@ -1,12 +1,11 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Ban, BookOpen, FileUp, FolderInput, Languages, Layers, Pencil, RefreshCw, RotateCcw } from 'lucide-react';
+import { Ban, BellRing, BookOpen, FileUp, FolderInput, Languages, Layers, Pencil, RefreshCw, RotateCcw } from 'lucide-react';
 import { RULINGS_URL, parseRulings, buildRulings, rulingsLayer } from '../../lib/rulings.js';
 import { RIFTHUNT_CARDS_URL, parseRifthuntCards } from '../../lib/rifthunt.js';
 import { BanEditSheet, BanUpdateSheet } from './BanUpdate.jsx';
 import TranslationsSheet from './TranslationsUpdate.jsx';
 import CardsUpdateSheet from './CardsUpdate.jsx';
 import PricesCard from './PricesCard.jsx';
-import { useHelpPage } from '../../lib/help.js';
 import PacksRow from './PackUpdate.jsx';
 import { useContentNotices, clearNotice } from '../../lib/contentNotices.js';
 import { SectionCard } from '../common/SectionCard.jsx';
@@ -16,6 +15,8 @@ import { isDesktop, getMeta } from '../../lib/collectionDB.js';
 import { getMatcher } from '../../lib/cardMatcher.js';
 import { banSummary, getBanlist } from '../../lib/banlist.js';
 import { tx, locale } from '../../lib/i18n.js';
+import { getPrefs, setPrefs } from '../../lib/uiPrefs.js';
+import { Field } from '../common/SectionCard.jsx';
 
 /**
  * Réglages → Contenu (lot 4, B.6.1): the cards, French translations and banned
@@ -65,6 +66,11 @@ export function ContentCards({ info, actions = {}, cardsStatus = null }) {
         <p className="text-[13px] text-rift-400 mt-0.5">
           {tx('Riftbound FAQ (riftboundfaq.com), Christian « Near » Ivicevic · licence CC BY-SA 4.0 · non officiel · via rifthunt.com')}
         </p>
+        {info.rulingsFrMissing > 0 && (
+          <p className="text-[13px] text-state-warn mt-0.5">
+            {tx('{n} ruling(s) en anglais sans traduction française pour l’instant — à traduire dans rulings-fr.json.', { n: n(info.rulingsFrMissing) })}
+          </p>
+        )}
         {actions.rulings}
       </SectionCard>
     </>
@@ -154,7 +160,7 @@ function PcContent() {
           <>
             <WeeklyToggle api={api} kind="cartes" info={info} setInfo={setInfo} />
             <div className="flex flex-wrap justify-end gap-2 mt-3">
-              <button data-help="content.cards" onClick={() => setSheet('cards')} className="btn-secondary text-[13px] py-2 px-3"><RefreshCw className="w-4 h-4" /> {tx('Rechercher')}</button>
+              <button onClick={() => setSheet('cards')} className="btn-secondary text-[13px] py-2 px-3"><RefreshCw className="w-4 h-4" /> {tx('Rechercher')}</button>
               <button onClick={importFolder} className="btn-ghost text-[13px] py-2 px-3"><FolderInput className="w-4 h-4" /> {tx('Importer un dossier…')}</button>
               {notices.cartes && <button onClick={() => setSheet('cardsPending')} className="btn-primary text-[13px] py-2 px-3">{tx('Installer')} {notices.cartes.added ? `les ${notices.cartes.added}` : 'les corrections'}</button>}
             </div>
@@ -235,12 +241,25 @@ function PhoneContent() {
 }
 
 /** Réglages → Contenu. `title`: phone heading (the PC page has its own). */
+/** Interrupteur « Notifier les nouvelles banlists et règles » (PLAN-actus.md § 6.10, activé par défaut). */
+function ActusNotifyToggle() {
+  const [on, setOn] = useState(() => getPrefs().actusNotify !== false);
+  return (
+    <SectionCard icon={BellRing} title={tx('Actus')}>
+      <Field label={tx('Notifier les nouvelles banlists et règles')}
+        help={tx('PC : une notification à chaque nouvelle banlist ou mise à jour des règles lue depuis le site officiel.')}>
+        <input type="checkbox" checked={on} onChange={(e) => { setOn(e.target.checked); setPrefs({ actusNotify: e.target.checked }); }} className="w-4 h-4 accent-[#c8aa6e]" />
+      </Field>
+    </SectionCard>
+  );
+}
+
 export default function ContentSection({ title = false }) {
-  useHelpPage('content');
   return (
     <div className="space-y-3">
       {title && <h2 className="text-sm font-semibold text-rift-100 flex items-center gap-2"><Layers className="w-4 h-4 text-gold-400" /> {tx('Contenu')}</h2>}
       {isDesktop ? <PcContent /> : <PhoneContent />}
+      <ActusNotifyToggle />
     </div>
   );
 }

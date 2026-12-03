@@ -53,5 +53,29 @@ export default function useWishlist() {
     putWishlist([rec]).catch(err => console.error('[Wishlist] Save failed:', err));
   }, []);
 
-  return { items, byCard, setWanted, setMaxPrice };
+  /** Priority of a wish: 1 (« Un jour ») | 2 (« Bientôt », default) | 3 (« Urgent »). */
+  const setPriority = useCallback((cardId, priority) => {
+    const id = `wish:${cardId}`;
+    const cur = itemsRef.current.find(i => i.id === id);
+    if (!cur) return;
+    const p = priority === 1 || priority === 3 ? priority : 2;
+    const rec = { ...cur, priority: p, updatedAt: Date.now() };
+    const next = itemsRef.current.map(i => (i.id === id ? rec : i));
+    itemsRef.current = next;
+    setItems(next);
+    putWishlist([rec]).catch(err => console.error('[Wishlist] Save failed:', err));
+  }, []);
+
+  /** Restores a wish record exactly as it was (Undo after « Retirer des souhaits »). */
+  const restoreWish = useCallback((record) => {
+    if (!record?.id) return;
+    const rec = { ...record, deleted: false, updatedAt: Date.now() };
+    const next = itemsRef.current.filter(i => i.id !== rec.id);
+    next.push(rec);
+    itemsRef.current = next;
+    setItems(next);
+    putWishlist([rec]).catch(err => console.error('[Wishlist] Save failed:', err));
+  }, []);
+
+  return { items, byCard, setWanted, setMaxPrice, setPriority, restoreWish };
 }

@@ -1,0 +1,228 @@
+/* ── Écran d'ouverture « Le Seuil » ─────────────────────────────────────────
+   PLAN-ouverture-seuil.md (PC : accueil.html#A + seuil.html#0 « Éventail »)
+   PLAN-mobile-univers.md § 2 (téléphone : mobile-univers.html .su, coupe horizontale).
+   Tout est scopé sous .thx (calque plein écran, z-index 150) pour ne rien
+   écraser dans l'app. Les variantes Majesté / Coffre / Portail / Orbite de
+   seuil.html#1-4 ne sont PAS implémentées (décision du plan). */
+
+.thx {
+  --hex: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  position: fixed; inset: 0; z-index: 150; background: #000; overflow: hidden;
+  font-family: "Source Sans 3", system-ui, sans-serif;
+}
+.thx.fading { transition: opacity .45s ease; opacity: 0; pointer-events: none; }
+.thx.calm.fading { transition-duration: .15s; }
+
+/* R doré (médaillon central) + reflet qui passe toutes les 4,5 s */
+.thx .emb { width: 64px; height: 73px; clip-path: var(--hex); flex: none;
+  background: linear-gradient(160deg, #f3dc9a, #e8c973 40%, #a8893a);
+  display: grid; place-items: center; position: relative; overflow: hidden;
+  box-shadow: 0 0 30px #e8c97366; }
+.thx .emb span { font: 700 34px var(--font-display, "Cinzel", Georgia, serif); color: #0a1220; position: relative; z-index: 1; }
+.thx .emb:after { content: ""; position: absolute; inset: -50%;
+  background: linear-gradient(110deg, transparent 40%, #ffffffcc 50%, transparent 60%);
+  animation: thx-glint 4.5s ease-in-out infinite; }
+@keyframes thx-glint { 0%, 60% { transform: translateX(-60%); } 100% { transform: translateX(60%); } }
+
+/* Or qui scintille (titres « Collection ») */
+.thx .foil, .thx .rf-foil {
+  background: linear-gradient(100deg, #a8893a, #f3dc9a 28%, #fff 42%, #e8c973 56%, #a8893a 80%) 0 0 / 260% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: thx-foil 7s linear infinite; }
+@keyframes thx-foil { to { background-position: -260% 0; } }
+
+/* Case « ouvrir directement sur mon dernier univers » */
+.thx .remember { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 8;
+  display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #c3c8d2;
+  background: #0a1220cc; border: 1px solid #ffffff1c; border-radius: 99px; padding: 6px 14px; white-space: nowrap; }
+.thx .remember input { accent-color: #e8c973; }
+.thx .remember kbd { font: 600 10.5px "JetBrains Mono", monospace; border: 1px solid #ffffff33; border-radius: 4px; padding: 0 5px; color: #e8c973; }
+
+/* Étiquette « Dernière fois » sur le côté du dernier univers */
+.thx .last { position: absolute; z-index: 4; font: 700 9px "Source Sans 3", sans-serif; letter-spacing: .16em;
+  text-transform: uppercase; padding: 3px 8px; border-radius: 99px; color: #0a1220; background: #e8c973; }
+
+/* Pastille « ⇄ Deck affiché » + popover PC (.dpop) */
+.thx .deckc { position: absolute; right: 8%; bottom: calc(16% - 44px); z-index: 4;
+  font: 600 12px "Barlow Condensed", Bahnschrift, sans-serif; letter-spacing: .06em;
+  color: #c9ced6; background: #000c; border: 1px solid #16e0ff77; padding: 6px 12px; cursor: pointer; }
+.thx .deckc b { color: #16e0ff; }
+.thx .deckc:hover { border-color: #16e0ff; background: #16e0ff1a; }
+.thx .dpop { position: absolute; right: 8%; bottom: calc(16% - 8px); z-index: 9; width: 330px;
+  background: #0f1116; border: 1px solid #16e0ff; box-shadow: 0 20px 40px #000c; padding: 12px;
+  font-family: "Barlow Condensed", Bahnschrift, sans-serif; color: #f2f4f7; }
+.thx .dpop h4 { font: 700 11px "Barlow Condensed", Bahnschrift, sans-serif; letter-spacing: .2em; margin: 0 0 8px;
+  display: flex; justify-content: space-between; text-transform: uppercase; }
+.thx .dpop h4 button { color: #7f8694; cursor: pointer; background: none; border: 0; font: inherit; }
+.thx .dpop .opt { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+  padding: 7px; border: 1px solid #272c36; margin-bottom: 5px; cursor: pointer; background: none; color: inherit; font: inherit; }
+.thx .dpop .opt img { width: 32px; height: 32px; object-fit: cover; object-position: 50% 20%;
+  clip-path: polygon(15% 0, 100% 0, 85% 100%, 0 100%); }
+.thx .dpop .opt b { font: 600 13px "Barlow Condensed", Bahnschrift, sans-serif; }
+.thx .dpop .opt small { display: block; font-size: 10px; color: #7f8694; letter-spacing: .06em; }
+.thx .dpop .opt.on { border-color: #16e0ff; background: #16e0ff14; }
+.thx .dpop .opt.on:after { content: "✓"; margin-left: auto; color: #16e0ff; font-weight: 700; }
+.thx .dpop .opt.rand img { clip-path: var(--hex); }
+
+/* Feuille de choix du deck, mobile (.sheet) */
+.thx .sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 40;
+  background: #0f1116; border-top: 2px solid #16e0ff; padding: 14px 14px 26px;
+  transform: translateY(100%); transition: transform .35s cubic-bezier(.2,.7,.2,1);
+  font-family: "Barlow Condensed", Bahnschrift, sans-serif; color: #f2f4f7; }
+.thx .sheet.on { transform: none; }
+.thx .sheet h4 { font: 700 12px "Barlow Condensed", Bahnschrift, sans-serif; letter-spacing: .2em;
+  margin: 0 0 10px; display: flex; justify-content: space-between; text-transform: uppercase; }
+.thx .sheet h4 button { color: #7f8694; background: none; border: 0; cursor: pointer; font: inherit; }
+.thx .sheet .opt { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+  padding: 8px; border: 1px solid #272c36; margin-bottom: 6px; cursor: pointer; background: none; color: inherit; font: inherit; }
+.thx .sheet .opt img { width: 34px; height: 34px; object-fit: cover; object-position: 50% 20%;
+  clip-path: polygon(15% 0, 100% 0, 85% 100%, 0 100%); }
+.thx .sheet .opt b { font: 600 13px "Barlow Condensed", Bahnschrift, sans-serif; }
+.thx .sheet .opt small { display: block; font-size: 10px; color: #7f8694; letter-spacing: .08em; }
+.thx .sheet .opt.on { border-color: #16e0ff; background: #16e0ff14; }
+.thx .sheet .opt.on:after { content: "✓"; margin-left: auto; color: #16e0ff; font-weight: 700; }
+.thx .sheet .opt.rand img { clip-path: var(--hex); }
+
+/* ══════════ PC · .s1 — coupe verticale en biais (accueil.html#A) ══════════ */
+.thx .s1 { position: absolute; inset: 0; --x: 50; overflow: hidden; background: #000; }
+.thx .s1 .side { position: absolute; inset: 0; border: 0; padding: 0; text-align: left;
+  transition: clip-path .7s cubic-bezier(.7,0,.2,1); cursor: pointer; background: none; }
+.thx .s1 .side:focus-visible { outline: 3px solid #e8c973; outline-offset: -3px; z-index: 5; }
+.thx .s1 .col { clip-path: polygon(0 0, calc(var(--x)*1% + 6%) 0, calc(var(--x)*1% - 6%) 100%, 0 100%);
+  background: radial-gradient(800px 600px at 25% 40%, #1d3052, #0a1220 70%); }
+.thx .s1 .jx { clip-path: polygon(calc(var(--x)*1% + 6%) 0, 100% 0, 100% 100%, calc(var(--x)*1% - 6%) 100%);
+  background: #07080b;
+  background-image: linear-gradient(90deg, #ffffff08 1px, transparent 1px), linear-gradient(#ffffff08 1px, transparent 1px);
+  background-size: 44px 44px; text-align: right; }
+.thx .s1 .col .aur { position: absolute; inset: 0;
+  background: radial-gradient(500px 300px at 20% 80%, #e8c97322, transparent 70%), radial-gradient(400px 300px at 30% 10%, #8fb8e81a, transparent 70%);
+  animation: thx-breath 6s ease-in-out infinite alternate; }
+@keyframes thx-breath { to { opacity: .5; } }
+.thx .s1 .col .fan { position: absolute; left: 12%; top: 20%; width: 420px; height: 360px; }
+.thx .s1 .col .fan img { position: absolute; bottom: 0; left: 50%; width: 150px; max-width: none; height: auto; border-radius: 9px;
+  box-shadow: 0 18px 30px #000c; transform-origin: 50% 120%; transition: transform .5s; }
+.thx .s1 .col .fan .backcard { position: absolute; bottom: 0; left: 50%; width: 150px; height: 210px; border-radius: 9px;
+  border: 2px solid #c8a84e; background: radial-gradient(circle at 50% 45%, #1d2c47, #0a1220 70%); display: grid; place-items: center;
+  box-shadow: 0 18px 30px #000c; transform-origin: 50% 120%; transition: transform .5s; }
+.thx .s1 .col .fan .backcard .emb { width: 64px; height: 73px; }
+.thx .s1 .col .lab { position: absolute; left: 8%; bottom: 16%; z-index: 3; }
+.thx .s1 .big { font: 700 64px/1 var(--font-display, "Cinzel", Georgia, serif); letter-spacing: .04em; }
+.thx .s1 .col .sub { color: #c3c8d2; font-size: 15px; margin-top: 8px; }
+.thx .s1 .col .sub b { color: #e8c973; }
+.thx .s1 .col .sub .up { color: #7fd6a4; }
+.thx .s1 .col .last { left: 8%; top: 6%; }
+.thx .s1 .jx .lab { position: absolute; right: 8%; bottom: 16%; text-align: right; z-index: 3; }
+.thx .s1 .jx .big { font: 700 italic 84px/1 "Barlow Condensed", Bahnschrift, sans-serif; color: #f2f4f7; letter-spacing: .02em; }
+.thx .s1 .jx .big i { color: #16e0ff; font-style: normal; }
+.thx .s1 .jx .sub { color: #7f8694; font: 600 14px "Barlow Condensed", Bahnschrift, sans-serif; letter-spacing: .14em; text-transform: uppercase; margin-top: 8px; }
+.thx .s1 .jx .sub b { color: #ff2e63; }
+.thx .s1 .jx .hero { position: absolute; right: 6%; top: 10%; width: 460px; height: 330px;
+  background: var(--art) 50% 25% / 200% auto; clip-path: polygon(14% 0, 100% 0, 86% 100%, 0 100%);
+  filter: saturate(1.2); opacity: .85; transition: transform .6s; }
+.thx .s1 .jx .hero:after { content: ""; position: absolute; inset: 0;
+  background: linear-gradient(0deg, #07080b, transparent 50%), repeating-linear-gradient(0deg, #0000 0 3px, #00000040 3px 4px); }
+.thx .s1 .jx .str { position: absolute; top: 0; bottom: 0; width: 16px; background: #16e0ff;
+  transform: skewX(-14deg); right: 44%; box-shadow: 32px 0 0 -4px #ff2e63; opacity: .9; }
+.thx .s1 .seam { position: absolute; top: -5%; bottom: -5%; width: 4px; left: calc(var(--x)*1%);
+  transform: translateX(-50%) rotate(6.8deg); background: linear-gradient(180deg, #e8c973, #fff 45%, #16e0ff);
+  box-shadow: 0 0 18px #e8c973, 0 0 40px #16e0ff88; transition: left .7s cubic-bezier(.7,0,.2,1); pointer-events: none; }
+.thx .s1 .mid { position: absolute; left: calc(var(--x)*1%); top: 50%; transform: translate(-50%,-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  transition: left .7s cubic-bezier(.7,0,.2,1), opacity .3s; pointer-events: none; z-index: 3; }
+.thx .s1 .mid .q { font: 700 13px var(--font-display, "Cinzel", Georgia, serif); letter-spacing: .24em; color: #f3dc9a;
+  background: #0a1220d9; border: 1px solid #e8c97366; padding: 6px 16px; border-radius: 99px; white-space: nowrap; }
+.thx .s1 .mid .q i { font-style: normal; color: #8fb8e8; }
+.thx .s1.lc { --x: 54; }   /* dernier univers = Collection → un peu plus large */
+.thx .s1.lj { --x: 46; }   /* dernier univers = Jeux → un peu plus étroit */
+.thx .s1:has(.col:hover) { --x: 62; }
+.thx .s1:has(.jx:hover) { --x: 38; }
+.thx .s1:has(.col:hover) .col .fan img, .thx .s1:has(.col:hover) .col .fan .backcard { transform: rotate(var(--r, 0deg)) translateY(-14px); }
+.thx .s1:has(.jx:hover) .jx .hero { transform: scale(1.05); }
+.thx .s1.go-c { --x: 112 !important; }
+.thx .s1.go-j { --x: -12 !important; }
+.thx .s1.go-c .mid, .thx .s1.go-j .mid { opacity: 0; }
+
+/* ══════════ Mobile · .su — coupe horizontale (mobile-univers.html scrSeuil) ══════════ */
+.thx .su { position: absolute; inset: 0; --y: 50; overflow: hidden; background: #000; touch-action: pan-y; }
+.thx .su .zc, .thx .su .zj { position: absolute; inset: 0; border: 0; padding: 0; display: block;
+  transition: clip-path .7s cubic-bezier(.7,0,.2,1); cursor: pointer; }
+.thx .su .zc:focus-visible, .thx .su .zj:focus-visible { outline: 3px solid #e8c973; outline-offset: -3px; z-index: 5; }
+.thx .su .zc { clip-path: polygon(0 0, 100% 0, 100% calc(var(--y)*1% - 4%), 0 calc(var(--y)*1% + 4%));
+  background: radial-gradient(400px 360px at 40% 25%, #1d3052, #0a1220 75%); }
+.thx .su .zj { clip-path: polygon(0 calc(var(--y)*1% + 4%), 100% calc(var(--y)*1% - 4%), 100% 100%, 0 100%);
+  background: #07080b;
+  background-image: linear-gradient(90deg, #ffffff08 1px, transparent 1px), linear-gradient(#ffffff08 1px, transparent 1px);
+  background-size: 32px 32px; }
+.thx .su .zc .fanm { position: absolute; left: 50%; top: 70px; width: 0; height: 200px; }
+.thx .su .zc .fanm img { position: absolute; bottom: 0; left: -46px; width: 92px; max-width: none; height: auto; border-radius: 6px;
+  box-shadow: 0 12px 20px #000c; transform-origin: 50% 130%; transition: transform .5s; }
+.thx .su .zc .fanm .backcard { position: absolute; bottom: 0; left: -46px; width: 92px; height: 130px; border-radius: 6px;
+  border: 2px solid #c8a84e; background: radial-gradient(circle at 50% 45%, #1d2c47, #0a1220 70%); display: grid; place-items: center;
+  box-shadow: 0 12px 20px #000c; transform-origin: 50% 130%; transition: transform .5s; }
+.thx .su .zc .fanm .backcard .emb { width: 34px; height: 39px; }
+.thx .su .zc .fanm .backcard .emb span { font-size: 18px; }
+.thx .su .zc .lab { position: absolute; left: 0; right: 0; top: 282px; text-align: center; z-index: 3; }
+.thx .su .zc .lab .big { font: 700 34px var(--font-display, "Cinzel", Georgia, serif); letter-spacing: .04em; }
+.thx .su .zc .lab small { display: block; font-size: 12px; color: #c3c8d2; margin-top: 2px; }
+.thx .su .zc .lab small b { color: #e8c973; }
+.thx .su .zc .lab small .up { color: #7fd6a4; }
+.thx .su .zc .last { left: 14px; top: 46px; }
+.thx .su .zj .art { position: absolute; left: 10%; right: 10%; top: calc(var(--y)*1% + 60px); height: 170px;
+  background: var(--art) 50% 25% / 190% auto; clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%); opacity: .85; }
+.thx .su .zj .art:after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, #07080b, transparent 55%); }
+.thx .su .zj .str { position: absolute; top: calc(var(--y)*1% + 40px); bottom: 0; width: 10px; right: 16%;
+  background: #16e0ff; transform: skewX(-14deg); box-shadow: 20px 0 0 -3px #ff2e63; opacity: .9; }
+.thx .su .zj .lab { position: absolute; left: 0; right: 0; bottom: 96px; text-align: center; z-index: 3; }
+.thx .su .zj .lab .big { font: 700 italic 50px/1 "Barlow Condensed", Bahnschrift, sans-serif; color: #f2f4f7; }
+.thx .su .zj .lab .big i { color: #16e0ff; font-style: normal; }
+.thx .su .zj .lab small { display: block; font: 600 10.5px "Barlow Condensed", Bahnschrift, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: #7f8694; margin-top: 4px; }
+.thx .su .zj .lab small b { color: #ff2e63; }
+.thx .su .zj .last { right: 14px; bottom: 96px; left: auto; top: auto; }
+.thx .su .seam { position: absolute; left: -5%; right: -5%; height: 3px; top: calc(var(--y)*1%);
+  transform: translateY(-50%) rotate(-4.6deg); background: linear-gradient(90deg, #e8c973, #fff 50%, #16e0ff);
+  box-shadow: 0 0 14px #e8c973, 0 0 30px #16e0ff88; transition: top .7s cubic-bezier(.7,0,.2,1); pointer-events: none; }
+.thx .su .mid { position: absolute; left: 50%; top: calc(var(--y)*1%); transform: translate(-50%,-50%);
+  display: flex; align-items: center; gap: 8px; transition: top .7s cubic-bezier(.7,0,.2,1), opacity .3s;
+  pointer-events: none; z-index: 3; }
+.thx .su .mid .emb { width: 44px; height: 50px; }
+.thx .su .mid .emb span { font-size: 22px; }
+.thx .su .mid .q { font: 700 10px var(--font-display, "Cinzel", Georgia, serif); letter-spacing: .2em; color: #f3dc9a;
+  background: #0a1220e6; border: 1px solid #e8c97366; padding: 5px 10px; border-radius: 99px; white-space: nowrap; }
+.thx .su .mid .q i { font-style: normal; color: #8fb8e8; }
+.thx .su.lc { --y: 56; }   /* dernier univers = Collection → un peu plus haut */
+.thx .su.lj { --y: 44; }   /* dernier univers = Jeux → un peu plus bas */
+.thx .su:has(.zc:hover) { --y: 62; }
+.thx .su:has(.zj:hover) { --y: 38; }
+.thx .su:has(.zc:hover) .zc .fanm img, .thx .su:has(.zc:hover) .zc .fanm .backcard { transform: rotate(var(--r, 0deg)) translateY(-10px); }
+.thx .su.go-c { --y: 112 !important; }
+.thx .su.go-j { --y: -12 !important; }
+.thx .su.go-c .mid, .thx .su.go-j .mid { opacity: 0; }
+.thx .su .deckc { right: auto; left: 50%; transform: translateX(-50%); bottom: 64px;
+  font-size: 10.5px; padding: 5px 10px; white-space: nowrap; }
+.thx .su .rem { bottom: 24px; font-size: 10.5px; padding: 5px 10px; gap: 6px; }
+
+/* ══════════ Animations coupées (rf-calm / prefers-reduced-motion) : statique,
+   pas d'agrandissement au survol (liseré doré seulement), fondu 150 ms au choix ══════════ */
+.thx.calm .emb:after, .thx.calm .foil, .thx.calm .rf-foil, .thx.calm .col .aur { animation: none; }
+.thx.calm .s1:has(.col:hover) { --x: 50; }
+.thx.calm .s1:has(.jx:hover) { --x: 50; }
+.thx.calm .su:has(.zc:hover) { --y: 50; }
+.thx.calm .su:has(.zj:hover) { --y: 50; }
+.thx.calm .s1:has(.col:hover) .col { outline: 2px solid #e8c973; outline-offset: -2px; }
+.thx.calm .s1:has(.jx:hover) .jx { outline: 2px solid #16e0ff; outline-offset: -2px; }
+.thx.calm .su:has(.zc:hover) .zc { outline: 2px solid #e8c973; outline-offset: -2px; }
+.thx.calm .su:has(.zj:hover) .zj { outline: 2px solid #16e0ff; outline-offset: -2px; }
+.thx.calm .s1:has(.col:hover) .col .fan img, .thx.calm .s1:has(.col:hover) .col .fan .backcard,
+.thx.calm .su:has(.zc:hover) .zc .fanm img, .thx.calm .su:has(.zc:hover) .zc .fanm .backcard { transform: rotate(var(--r, 0deg)); }
+.thx.calm .s1:has(.jx:hover) .jx .hero { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .thx .emb:after, .thx .foil, .thx .col .aur { animation: none !important; }
+  .thx .s1 .side, .thx .su .zc, .thx .su .zj, .thx .s1 .seam, .thx .s1 .mid, .thx .su .seam, .thx .su .mid { transition-duration: .15s; }
+}
+
+/* Ordre d'empilement explicite : les moitiés (boutons, parfois promus en calque par le
+   survol / clip-path) ne doivent jamais passer devant la ligne ni le médaillon R. */
+.thx .s1 .side, .thx .su .zc, .thx .su .zj { z-index: 1; }
+.thx .s1 .seam, .thx .su .seam { z-index: 2; }
+.thx .s1 .mid, .thx .su .mid { z-index: 6; }
+.thx .s1 .mid .emb, .thx .su .mid .emb { position: relative; }

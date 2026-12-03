@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useBackHandler } from '../../lib/backButton.js';
 import { tx } from '../../lib/i18n.js';
 
@@ -21,8 +22,9 @@ export default function Dialog({ open, title, children, confirmLabel = tx('Valid
     return () => { window.removeEventListener('keydown', onKey); clearTimeout(t); };
   }, [open, onCancel]);
   if (!open) return null;
-  return (
-    <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 bg-rift-900/85 backdrop-blur-sm fade-in"
+  // portail + z-[100] : au-dessus des calques plein écran posés sur <body> (planche de deck, 95)
+  return createPortal(
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-rift-900/85 backdrop-blur-sm fade-in"
       onMouseDown={(e) => { if (e.target === e.currentTarget) onCancel?.(); }}>
       <div ref={boxRef} role="alertdialog" aria-modal="true" aria-labelledby="rb-dialog-title"
         className="panel hex-cut w-full max-w-[360px] sm:max-w-[480px] p-5">
@@ -38,7 +40,8 @@ export default function Dialog({ open, title, children, confirmLabel = tx('Valid
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

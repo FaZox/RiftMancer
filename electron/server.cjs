@@ -21,12 +21,14 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
+const os = require('node:os');
 const crypto = require('node:crypto');
 const { PC_CSP } = require('./csp.cjs');
 const sc = require('./syncCrypto.cjs');
+const salleMod = require('./salle.cjs');
 const { etx } = require('./i18n.cjs');
 
-const SYNCED_COLLECTIONS = ['copies', 'wishlist', 'boxes', 'decks', 'people', 'loans', 'trades', 'matches', 'learned'];
+const SYNCED_COLLECTIONS = ['copies', 'wishlist', 'boxes', 'decks', 'people', 'loans', 'trades', 'matches', 'learned', 'boards'];
 const MAX_BODY = 16 * 1024 * 1024;
 
 // Origins allowed to call the server from another page (CORS): the Android
@@ -77,13 +79,107 @@ const PAIRING_WINDOW = 5 * 60 * 1000;
 const APP_VERSION = require('../package.json').version;
 const MAX_CONFLICTS = 50; // listed in a sync history line (the count is complete)
 
-function createServer({ store, distDir, getName, onSynced, getPrices, content = null }) {
+function createServer({ store, distDir, getName, onSynced, getPrices, content = null, port = 47321 }) {
   let catalogCache = { mtime: 0, version: null };
   // Pairing is only accepted while the QR code is shown on the PC.
   let pairingUntil = 0;
   function openPairing(ms = PAIRING_WINDOW) {
     pairingUntil = Date.now() + ms;
     return pairingUntil;
+  }
+
+  // ── Salle de tournoi hébergée par ce PC (PLAN § 5 « PC d'abord ») ──
+  // Une salle à la fois, persistée (elle survit au redémarrage tant qu'elle
+  // n'est pas terminée). Le code à 6 caractères est le seul secret : les
+  // routes /api/salle/* sont non chiffrées mais exigent ce code (et le
+  // rate-limit global s'applique).
+  let currentSalle = store?.getMeta ? salleMod.deserialize(store.getMeta('salleActuelle', null)) : null;
+  if (currentSalle?.status === 'done') { currentSalle = null; store?.setMeta?.('salleActuelle', null); }
+  const persistSalle = () => store?.setMeta?.('salleActuelle', salleMod.serialize(currentSalle));
+  const lanAddress = () => {
+    for (const addrs of Object.values(os.networkInterfaces())) {
+      for (const a of addrs || []) if ((a.family === 'IPv4' || a.family === 4) && !a.internal) return a.address;
+    }
+    return null;
+  };
+  async function readJson(req) {
+    let raw;
+    try { raw = await readBody(req); } catch { return null; }
+    if (!raw.length) return {};
+    try { const v = JSON.parse(raw.toString('utf8')); return v && typeof v === 'object' ? v : null; } catch { return null; }
+  }
+  /** Mauvais code ou body illisible : 404 générique + failure enregistré (on ne révèle rien). */
+  function salleRefused(req, res) { recordFailure(req); sendJSON(res, 404, { error: 'not found' }); }
+  function salleGuard(req, res, body) {
+    if (!body || !salleMod.isValidCode(body.code) || !currentSalle || currentSalle.code !== body.code) { salleRefused(req, res); return false; }
+    return true;
+  }
+  async function handleSalle(req, res, pathname) {
+    if (blocked(req)) return sendJSON(res, 429, { error: 'too many attempts' });
+    if (pathname === '/api/salle/creer' && req.method === 'POST') {
+      const body = await readJson(req);
+      if (!body || !salleMod.isValidId(body.hostId)) return salleRefused(req, res);
+      if (currentSalle && currentSalle.status !== 'done') currentSalle = salleMod.closeSalle(currentSalle); // remplacée
+      const host = lanAddress();
+      currentSalle = salleMod.createSalle({ name: body.name, hostId: body.hostId, hostName: getName() });
+      persistSalle();
+      return sendJSON(res, 200, {
+        ok: true, code: currentSalle.code, host, port,
+        qr: JSON.stringify({ app: 'riftmancer', kind: 'salle', code: currentSalle.code, host, port }),
+        salle: salleMod.snapshot(currentSalle),
+      });
+    }
+    if (pathname === '/api/salle/etat' && req.method === 'GET') {
+      const q = new URL(req.url, 'http://x').searchParams;
+      if (!salleMod.isValidCode(q.get('code')) || !currentSalle || currentSalle.code !== q.get('code')) return salleRefused(req, res);
+      return sendJSON(res, 200, { ok: true, salle: salleMod.snapshot(currentSalle), me: q.get('joueur') });
+    }
+    if (req.method !== 'POST') return salleRefused(req, res);
+    const body = await readJson(req);
+    if (!salleGuard(req, res, body)) return;
+    try {
+      if (pathname === '/api/salle/rejoindre') {
+        const { salle, player } = salleMod.addPlayer(currentSalle, { id: body.id, name: body.name });
+        currentSalle = salle; persistSalle();
+        return sendJSON(res, 200, { ok: true, player, salle: salleMod.snapshot(currentSalle) });
+      }
+      if (pathname === '/api/salle/quitter') {
+        currentSalle = salleMod.removePlayer(currentSalle, body.id);
+        if (!currentSalle.players.length) { currentSalle = null; }
+        persistSalle();
+        return sendJSON(res, 200, { ok: true, salle: currentSalle ? salleMod.snapshot(currentSalle) : null });
+      }
+      const hostOnly = body.hostId === currentSalle.hostId;
+      if (pathname === '/api/salle/demarrer') {
+        if (!hostOnly) return salleRefused(req, res);
+        currentSalle = salleMod.startRound(currentSalle); persistSalle();
+        return sendJSON(res, 200, { ok: true, salle: salleMod.snapshot(currentSalle) });
+      }
+      if (pathname === '/api/salle/ronde') {
+        if (!hostOnly) return salleRefused(req, res);
+        currentSalle = salleMod.nextRound(currentSalle); persistSalle();
+        return sendJSON(res, 200, { ok: true, salle: salleMod.snapshot(currentSalle) });
+      }
+      if (pathname === '/api/salle/resultat') {
+        currentSalle = salleMod.reportScore(currentSalle, { match: body.match, score: body.score, by: body.by });
+        persistSalle();
+        return sendJSON(res, 200, { ok: true, salle: salleMod.snapshot(currentSalle) });
+      }
+      if (pathname === '/api/salle/terminer') {
+        if (!hostOnly) return salleRefused(req, res);
+        currentSalle = salleMod.closeSalle(currentSalle); persistSalle();
+        return sendJSON(res, 200, { ok: true, salle: salleMod.snapshot(currentSalle), results: salleMod.resultsOf(currentSalle) });
+      }
+      if (pathname === '/api/salle/supprimer') {
+        if (!hostOnly) return salleRefused(req, res);
+        currentSalle = null; persistSalle();
+        return sendJSON(res, 200, { ok: true });
+      }
+      return salleRefused(req, res);
+    } catch (err) {
+      if (err instanceof salleMod.SalleError) return sendJSON(res, 409, { error: err.code, message: err.message });
+      throw err;
+    }
   }
 
   /** SHA-256 of public/banlist.json (the phone checks the file it downloads). */
@@ -411,6 +507,8 @@ function createServer({ store, distDir, getName, onSynced, getPrices, content = 
         if (!auth) return;
         return sendSecure(res, auth, getPrices?.() || { prices: null, history: [] });
       }
+      // Salle de tournoi (PC hôte) : non chiffrée, code de salle requis (handleSalle).
+      if (url.pathname.startsWith('/api/salle/')) return handleSalle(req, res, url.pathname);
       if (url.pathname.startsWith('/api/')) return sendJSON(res, 404, { error: 'not found' });
       if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'method not allowed');
       return serveStatic(req, res, url.pathname);
@@ -421,7 +519,7 @@ function createServer({ store, distDir, getName, onSynced, getPrices, content = 
     }
   });
 
-  return { server, catalogVersion, openPairing, currentHelloHash };
+  return { server, catalogVersion, openPairing, currentHelloHash, salle: () => currentSalle };
 }
 
 module.exports = { createServer, clockSkew };

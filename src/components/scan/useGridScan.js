@@ -5,12 +5,16 @@
  * « page suivante », back to the camera for the next page.
  * → { phase: 'aim' | 'capture' | 'review', view, session, capture, next, retake, finish }
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getDetector } from '../../lib/yoloDetector.js';
 import { frameSignature } from '../../lib/cornerCache.js';
 import { createGridWatcher, GRID } from '../../lib/gridScan.js';
 import { nextBinderPage, pageCount } from '../../lib/binder.js';
 import { playScanSound } from '../../lib/scanSounds.js';
+
+import { usePrefs } from '../../lib/uiPrefs.js';
+
+import { GRID_MAX_ROWS, GRID_MAX_COLS } from './GridSetup.jsx';
 import { tx } from '../../lib/i18n.js';
 
 const EMPTY_VIEW = { state: 'empty', count: 0, progress: 0, boxes: [], W: 0, H: 0 };
@@ -63,9 +67,20 @@ export default function useGridScan({ camera, photo, showNotification, binder = 
   const page = boxId ? (chosen?.boxId === boxId ? chosen.page : nextBinderPage(binder.copies, boxId)) : null;
   const already = boxId ? pageCount(binder.copies, boxId, page) : 0;
   const setPage = useCallback((p) => setChosen({ boxId, page: Math.max(1, p | 0) }), [boxId]);
+  // Détection « auto » ou « lignes × colonnes » (préférences, plan scanner §5.1)
+  const [prefs, setPrefs] = usePrefs();
+  // « Passer en auto pour cette page » : override local, remis à zéro après la photo
+  const [onceAuto, setOnceAuto] = useState(false);
+  const expected = useMemo(() => (onceAuto ? false : prefs.gridMode === 'fixed')
+    ? (onceAuto ? null : { rows: Math.max(1, Math.min(GRID_MAX_ROWS, prefs.gridRows | 0 || 3)), cols: Math.max(1, Math.min(GRID_MAX_COLS, prefs.gridCols | 0 || 3)) })
+    : null, [onceAuto, prefs.gridMode, prefs.gridRows, prefs.gridCols]);
+  const expectedKey = expected ? `${expected.rows}x${expected.cols}` : 'auto';
   const [view, setView] = useState(EMPTY_VIEW);
   const [session, setSession] = useState({ pages: 0, cards: 0 });
-  const watcher = useRef(createGridWatcher());
+  const watcher = useRef(null);
+  if (!watcher.current || watcher.current.key !== expectedKey) {
+    watcher.current = { key: expectedKey, w: createGridWatcher({ expected }) };
+  }
   const lastSig = useRef(null);
   const busy = useRef(false);
   const cam = useRef(camera);
@@ -87,7 +102,7 @@ export default function useGridScan({ camera, photo, showNotification, binder = 
       cam.current.stopCamera();
       setView(EMPTY_VIEW);
       setPhase('review');
-      await ph.current.analyseImage(img, `Page ${pages.current + 1}`, { grid: true });
+      await ph.current.analyseImage(img, `Page ${pages.current + 1}`, { grid: true, expected });
     } catch (err) {
       console.error('[Grille] photo failed:', err);
       showNotification?.(tx('La photo de la page a échoué : réessayez'), 'error');
@@ -95,7 +110,7 @@ export default function useGridScan({ camera, photo, showNotification, binder = 
     } finally {
       busy.current = false;
     }
-  }, [showNotification]);
+  }, [showNotification, expected]);
 
   // Live look: where the cards are and whether they are sharp (detection only)
   useEffect(() => {
@@ -112,7 +127,7 @@ export default function useGridScan({ camera, photo, showNotification, binder = 
           let sig = null;
           try { sig = frameSignature(frame); } catch { /* no signature: page change unknown */ }
           const boxes = dets.map(d => ({ cx: d.box.cx, cy: d.box.cy, w: d.box.w, h: d.box.h, kp: d.keypoints || null }));
-          const r = watcher.current.step({ boxes, sig, W: frame.width, H: frame.height });
+          const r = watcher.current.w.step({ boxes, sig, W: frame.width, H: frame.height });
           setView({ ...r, boxes, W: frame.width, H: frame.height });
           if (r.state === 'fire') { await capture(); break; }
         }
@@ -131,27 +146,38 @@ export default function useGridScan({ camera, photo, showNotification, binder = 
 
   /** Adds the checked cards, then the next page (this one is not taken again). */
   const next = useCallback(() => {
+    setOnceAuto(false);
     const extraFor = boxId
       ? (det) => ({ binderPage: page, binderSlot: det.slot || null, binderCols: det.cols || null })
       : null;
     const added = ph.current.addCheckedToExport(extraFor) || 0;
     setSession(s => ({ pages: s.pages + 1, cards: s.cards + added }));
     if (boxId) setChosen({ boxId, page: page + 1 });
-    watcher.current.captured(lastSig.current);
+    watcher.current.w.captured(lastSig.current);
     backToCamera();
   }, [backToCamera, boxId, page]);
 
   /** Nothing added: the same page again. */
   const retake = useCallback(() => {
-    watcher.current.reset();
+    setOnceAuto(false);
+    watcher.current.w.reset();
     backToCamera();
   }, [backToCamera]);
 
   const finish = useCallback(() => {
-    watcher.current.reset();
+    watcher.current.w.reset();
     setSession({ pages: 0, cards: 0 });
     setChosen(null);
   }, []);
 
-  return { phase, view, session, capture, next, retake, finish, binder: boxId ? { page, setPage, already } : null };
+  const grid = {
+    mode: expected ? 'fixed' : 'auto',
+    rows: expected?.rows ?? 3,
+    cols: expected?.cols ?? 3,
+    expected,
+    setMode: (m) => { setOnceAuto(false); setPrefs({ gridMode: m }); },
+    setSize: (rows, cols) => { setPrefs({ gridRows: rows, gridCols: cols }); },
+    passAuto: () => setOnceAuto(true),
+  };
+  return { phase, view, session, capture, next, retake, finish, grid, binder: boxId ? { page, setPage, already } : null };
 }
