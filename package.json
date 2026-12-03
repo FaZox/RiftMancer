@@ -137,6 +137,13 @@
     },
     "app-builder-lib": {
       "minimatch": "^11.0.9"
+    },
+    "tar": "^8.1.1",
+    "rimraf@^6": {
+      "glob": {
+        ".": "^14.0.6",
+        "minimatch": "^11.0.9"
+      }
     }
   }
 }
