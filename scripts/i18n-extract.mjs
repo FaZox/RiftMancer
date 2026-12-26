@@ -1,10 +1,9 @@
 /**
- * Translation check (dev tool and tests/i18n.test.mjs): every text of the
- * interface in tx('…') / tp(n, '…', '…') and whether src/i18n/en.js has it.
- *   node scripts/i18n-extract.mjs            → counts, and the missing texts
- *   node scripts/i18n-extract.mjs --json F   → writes the missing texts to F (to translate)
+ * Translation check (dev tool and tests/i18n.test.mjs): every stable key t('domaine.cle')
+ * used in src/ and whether src/i18n/fr + en have it.
+ *   node scripts/i18n-extract.mjs   → counts, and the unknown keys
  */
-import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, extname, relative, sep } from 'node:path';
 import { parse } from '@babel/parser';
 import traverseMod from '@babel/traverse';
@@ -17,47 +16,37 @@ function files(p) {
   return ['.js', '.jsx'].includes(extname(p)) ? [p] : [];
 }
 
-/** { key → [file:line, …] } of every tx / tp text under `dirs`, and the calls that are not plain texts. */
+/** { tkeys: t() stable keys → [file:line…], dynamic: t() calls whose key is not a written string }, under `dirs`. */
 export function collectTexts(root, dirs = ['src']) {
-  const keys = new Map();
   const dynamic = [];
+  const tkeys = new Map();
   for (const f of dirs.flatMap(d => files(join(root, d)))) {
     const rel = relative(root, f).split(sep).join('/');
-    if (rel === 'src/i18n/en.js' || rel === 'src/lib/i18n.js') continue;
+    if (rel === 'src/lib/i18n.js') continue;
     const src = readFileSync(f, 'utf8');
-    if (!/\bt[xp]\(/.test(src)) continue;
+    if (!/\bt\(/.test(src)) continue;
+    const importsT = /import\s*\{[^}]*\bt\b[^}]*\}\s*from\s*'[^']*\/i18n(\.js)?'/.test(src);
+    if (!importsT) continue;
     const ast = parse(src, { sourceType: 'module', plugins: ['jsx'] });
     traverse(ast, {
       CallExpression(path) {
         const c = path.node.callee;
-        if (c.type !== 'Identifier' || (c.name !== 'tx' && c.name !== 'tp')) return;
-        const args = c.name === 'tx' ? [path.node.arguments[0]] : path.node.arguments.slice(1, 3);
-        for (const a of args) {
-          const where = `${rel}:${path.node.loc.start.line}`;
-          if (a?.type === 'StringLiteral') {
-            if (!keys.has(a.value)) keys.set(a.value, []);
-            keys.get(a.value).push(where);
-          } else dynamic.push(where);
-        }
+        if (c.type !== 'Identifier' || c.name !== 't' || path.scope.getBinding('t')?.kind !== 'module') return;
+        const a = path.node.arguments[0];
+        const where = `${rel}:${path.node.loc.start.line}`;
+        if (a?.type === 'StringLiteral') { if (!tkeys.has(a.value)) tkeys.set(a.value, []); tkeys.get(a.value).push(where); } else dynamic.push(where);
       },
     });
   }
-  return { keys, dynamic };
+  return { dynamic, tkeys };
 }
 
 if (process.argv[1] && process.argv[1].endsWith('i18n-extract.mjs')) {
   const root = process.cwd();
-  const EN = (await import(`file:///${join(root, 'src/i18n/en.js').split(sep).join('/')}?t=${Date.now()}`)).default;
-  const { keys, dynamic } = collectTexts(root);
-  const missing = [...keys.keys()].filter(k => !(k in EN));
-  const unused = Object.keys(EN).filter(k => !keys.has(k));
-  console.log(`${keys.size} textes, ${keys.size - missing.length} traduits, ${missing.length} à traduire, ${unused.length} traductions inutilisées`);
-  if (dynamic.length) console.log(`${dynamic.length} appels tx / tp sans texte écrit en dur : ${dynamic.slice(0, 10).join(', ')}`);
-  const out = process.argv.indexOf('--json');
-  if (out > 0) {
-    const byFile = {};
-    for (const k of missing) { const f = keys.get(k)[0].split(':')[0]; (byFile[f] ||= []).push(k); }
-    writeFileSync(process.argv[out + 1], JSON.stringify(byFile, null, 1));
-    console.log(`→ ${process.argv[out + 1]}`);
-  }
+  const FR = (await import('../src/i18n/fr/index.js')).default;
+  const { tkeys, dynamic } = collectTexts(root);
+  const unknown = [...tkeys.keys()].filter(k => !(k in FR));
+  console.log(`${tkeys.size} clés utilisées, ${unknown.length} inconnues, ${Object.keys(FR).length} définies`);
+  if (unknown.length) console.log(unknown.slice(0, 20).join('\n'));
+  if (dynamic.length) console.log(`${dynamic.length} appels t() sans clé écrite en dur : ${dynamic.slice(0, 10).join(', ')}`);
 }

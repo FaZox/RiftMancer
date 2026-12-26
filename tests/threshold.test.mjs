@@ -71,3 +71,20 @@ test('readSkip / writeSkip : rf_seuil_skip', () => {
   writeSkip(false, storage);
   assert.equal(readSkip(storage), false);
 });
+
+test('shouldShowThreshold : une seule fois par jour', () => {
+  const base = { hasCards: true, today: '2026-12-18' };
+  assert.equal(shouldShowThreshold({ ...base, lastShown: '2026-12-17' }), true);
+  assert.equal(shouldShowThreshold({ ...base, lastShown: null }), true);
+  assert.equal(shouldShowThreshold({ ...base, lastShown: '2026-12-18' }), false);
+});
+
+test('markShownToday / readLastShown / dayKey', async () => {
+  const { markShownToday, readLastShown, dayKey } = await import('../src/lib/threshold.js');
+  const store = new Map();
+  const storage = { getItem: k => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)) };
+  assert.equal(readLastShown(storage), null);
+  markShownToday(storage, '2026-12-18');
+  assert.equal(readLastShown(storage), '2026-12-18');
+  assert.equal(dayKey(new Date(2026, 0, 5)), '2026-01-05');
+});

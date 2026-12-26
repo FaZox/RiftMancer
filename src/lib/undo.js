@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * « Annuler » after a simple deletion (lot 6 a): instead of asking « Supprimer ? »,
  * delete at once and show the UndoBar for a few seconds. Any screen can offer

@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * « Rechercher de nouvelles cartes » (lot 4.2 of AMELIORATIONS-APPLI.md),
  * part 1: read Riot's official card gallery — the same source and the same
@@ -5,11 +6,11 @@
  * Pure functions (tested in tests/galleryCards.test.mjs); the page is
  * downloaded by the PC app's main process (electron/contentFetch.cjs).
  */
-import { PageReadError } from './banUpdate.js';import { tx } from './i18n.js';
+import { PageReadError } from './banUpdate.js';import { t } from './i18n.js';
 
 
 export const GALLERY_URL = 'https://playriftbound.com/en-us/card-gallery/';
-const UNREADABLE = tx('La galerie officielle a changé et n’a pas pu être lue. Rien n’a été modifié.');
+const UNREADABLE = t('cartes.la_galerie_officielle_a_change_et');
 
 /** The gallery's cards (raw), wherever the page keeps them (__NEXT_DATA__). */
 export function extractGalleryCards(html) {
@@ -138,10 +139,10 @@ export function catalogChanges(normalized, catalog, { onlyFilled = false } = {})
 
 /** « 12 nouvelles cartes (Vendetta), 2 cartes modifiées » */
 export function galleryText({ added, changed }) {
-  if (!added.length && !changed.length) return tx('Aucune nouvelle carte : le catalogue est à jour.');
+  if (!added.length && !changed.length) return t('cartes.aucune_nouvelle_carte_le_catalogue_est');
   const sets = [...new Set(added.map(a => a.card.setName).filter(Boolean))];
   const parts = [];
   if (added.length) parts.push(`${added.length} nouvelle${added.length > 1 ? 's' : ''} carte${added.length > 1 ? 's' : ''}${sets.length ? ` (${sets.join(', ')})` : ''}`);
-  if (changed.length) parts.push(tx('{length} carte{v1} modifiée{v2}', { length: changed.length, v1: changed.length > 1 ? 's' : '', v2: changed.length > 1 ? 's' : '' }));
+  if (changed.length) parts.push(t('cartes.carte_modifiee', { n: changed.length }));
   return `${parts.join(', ')}.`;
 }

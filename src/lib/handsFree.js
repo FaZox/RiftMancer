@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Hands-free scan (lot 8.1, B.6.8): the phone on a stand (or the PC's
  * webcam) watches the table; a scan starts when a NEW card is put down and

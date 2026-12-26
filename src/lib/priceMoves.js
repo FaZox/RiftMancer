@@ -1,4 +1,5 @@
-import { priceInfo, priceChange, priceAlerts, priceRef, pct, euro } from './prices.js';import { tx } from './i18n.js';
+// @ts-check
+import { priceInfo, priceChange, priceAlerts, priceRef, pct, euro } from './prices.js';import { t } from './i18n.js';
 
 
 /**
@@ -59,7 +60,7 @@ export function moveLine(m, name) {
 
 /** « Souhait : Ahri est passée sous 8 € ». */
 export function wishLine(item, name) {
-  return tx('Souhait : {name} est passée sous {replace}', { name, replace: euro(item.maxPrice).replace(/,00(?=\s€)/, '') });
+  return t('valeur.souhait_est_passee_sous', { name, replace: euro(item.maxPrice).replace(/,00(?=\s€)/, '') });
 }
 
 // The summary is shown once per price update (not at every start)
@@ -75,5 +76,5 @@ export function takeNewUpdate(updatedAt, storage = globalThis.localStorage) {
 
 /** Réglages → Prix status: « Tendance · alertes à 20 % ». */
 export function alertStatus(prefs) {
-  return prefs.priceAlertPct > 0 ? tx('alertes à {priceAlertPct} %', { priceAlertPct: prefs.priceAlertPct }) : tx('alertes coupées');
+  return prefs.priceAlertPct > 0 ? t('valeur.alertes_a', { priceAlertPct: prefs.priceAlertPct }) : t('valeur.alertes_coupees');
 }

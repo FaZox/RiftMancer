@@ -1,10 +1,15 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import { stockKey } from '../../lib/deckAvailability.js';
+import DeckStockSummary from './DeckStockSummary.jsx';
+import TournamentPrep from '../jeux/TournamentPrep.jsx';
+import { readNextEvent } from '../../lib/arena.js';
+import React, { useEffect, useMemo, useState, lazy, Suspense } from 'react';
+import { requestOpen } from '../../lib/navRequest.js';
+import { openMatchups } from '../../lib/featureTips.js';
 import { HandDialog, HandIcon } from './DeckTools.jsx';
 import {
-  ArrowLeft, Plus, Minus, Trash2, Heart, Undo2, Crown, Star,
-  Share2, UserCheck, Swords, ArrowDownToLine, ArrowUpFromLine,
-} from 'lucide-react';
-import { RiftCard } from '../collection/RiftStage.jsx';
+  ArrowLeft, Plus, Minus, Trash2, Heart, Undo2, BarChart3, Crown, Star,
+  Share2, UserCheck, Users, Swords, ArrowDownToLine, ArrowUpFromLine, Compass, LayoutGrid } from 'lucide-react';
+import { RiftCard } from '../collection/RiftCard.jsx';
 import CardPicker from './CardPicker.jsx';
 import { ExportDeckDialog, LendDeckDialog } from './DeckDialogs.jsx';
 import DeckCurve from './DeckCurve.jsx';
@@ -15,36 +20,45 @@ import { getLocalizedName, displayLanguage } from '../../lib/cardLocale.js';
 import { thumbSrc, fullImageSrc, downloadedImageSrc, handleImageError } from '../../lib/nativeAssets.js';
 import {
   ZONES, RULES, isChampionFor, legendChampion,
-  cardDomains, cardKey,
+  cardDomains,
 } from '../../lib/deckRules.js';
 import { domainLabel, DOMAIN_COLORS } from '../../data/sampleCards.js';
-import { euro } from '../../lib/prices.js';
+import { estimateText } from '../../lib/prices.js';
 
 import { useBackHandler } from '../../lib/backButton.js';
 import useDeckEditor, { deckZoomControls } from '../../hooks/useDeckEditor.js';
-import CardZoom from '../collection/CardZoom.jsx';
+import CardReliquary from '../collection/CardReliquary.jsx';
 import CardmarketWantsButton from '../common/CardmarketWantsButton.jsx';
 import { useDialog } from '../common/Dialog.jsx';
 import DeckVersions from './DeckVersions.jsx';
 import OpponentNotes from './OpponentNotes.jsx';
-import { tx, locale } from '../../lib/i18n.js';
+import { t, locale } from '../../lib/i18n.js';
+import { readPlayStyle, subscribePlayStyle } from '../../lib/playStyle.js';
 
 import { groupKey } from '../../lib/cardsBrowser.js';
 import { ownedByOracle } from '../../lib/friendLists.js';
 
 import DeckBoard from '../board/DeckBoard.jsx';
+import { LenderSheet } from '../jeux/bourse.jsx';
+import { navLabelNow } from '../../lib/navLabels.js';
+
+const DeckCoach = lazy(() => import('./DeckCoach.jsx'));
 /**
  * Deck editor: list of cards (independent of what you own), rule check, and
  * the link with your physical copies (which copies are in this deck, what is
  * missing).
  */
-export default function DeckEditor({ deck, decks, org, copies, ownedByCard, collection, wishlist, onBack }) {
+export default function DeckEditor({ deck, decks, org, copies, ownedByCard, collection, wishlist, cardActions, onBack }) {
   useBackHandler(true, onBack);
   const [picker, setPicker] = useState(null); // null | 'cards' | 'legend' | 'champion'
-  const [dialog, setDialog] = useState(null); // null | 'export' | 'lend'
+  const [dialog, setDialog] = useState(null); // null | 'export' | 'lend' | 'borrow'
+  const [playStyle, setPlayStyle] = useState(() => readPlayStyle());
+  useEffect(() => subscribePlayStyle(setPlayStyle), []);
+  const casual = playStyle === 'amis'; // vues Adversaires / Préparation : masquées pour les joueurs « entre amis »
   const [view, setView] = useState('deck'); // 'deck' | 'opponents' (lot 7.4)
   const [addTo, setAddTo] = useState('deck'); // where « Ajouter des cartes » puts cards: 'deck' | 'side'
   const ed = useDeckEditor({ deck, decks, org, copies, collection, wishlist });
+  const { inform } = useDialog();
   // Card zoom opened from this deck (tap a card, or hold a card in « Ajouter »):
   // its buttons change the copies in the deck, not in the collection.
   const [zoomId, setZoomId] = useState(null);
@@ -74,19 +88,19 @@ export default function DeckEditor({ deck, decks, org, copies, ownedByCard, coll
       <section key={z.id} className="space-y-1.5">
         <h3 className="font-display text-[14px] font-bold text-gold-400">
           {z.label} · {total}
-          {z.id === 'side' && <span className="font-body font-normal text-[11px] text-rift-400"> / {RULES.sideboard} {tx('en tournoi')}</span>}
+          {z.id === 'side' && <span className="font-body font-normal text-[12px] text-rift-400"> / {RULES.sideboard} {t('decks.en_tournoi')}</span>}
         </h3>
         {zs.length === 0 && (
-          <p className="text-[11px] text-rift-500">
+          <p className="text-[12px] text-rift-500">
             {z.id === 'side'
-              ? tx('Aucune carte. Appuyez sur « Réserve » sur une carte du deck pour l’y déplacer, ou choisissez « Ajouter en réserve ».')
-              : tx('Aucune carte.')}
+              ? t('decks.aucune_carte_appuyez_sur_reserve_sur')
+              : t('collection.aucune_carte')}
           </p>
         )}
         {/* PC (wide screens): two columns of rows */}
         <div className="2xl:grid 2xl:grid-cols-2 2xl:gap-x-6">
         {zs.map(s => {
-          const o = own.byName.get(cardKey(s.card));
+          const o = own.byName.get(stockKey(s.card));
           const movable = s.zone !== 'rune' && s.zone !== 'battlefield';
           const last = s.quantity === 1;
           return (
@@ -96,39 +110,39 @@ export default function DeckEditor({ deck, decks, org, copies, ownedByCard, coll
               </button>
               <div className="flex-1 min-w-0">
                 <p className="text-xs lg:text-sm font-semibold text-rift-100 truncate">
-                  {s.card.energy != null && <span className="hexagon inline-flex w-[22px] h-[22px] items-center justify-center bg-[#1d3a5c] text-[#8fd0ff] text-[11px] font-bold mr-1.5 align-middle">{s.card.energy}</span>}
+                  {s.card.energy != null && <span className="hexagon inline-flex w-[22px] h-[22px] items-center justify-center bg-[#1d3a5c] text-[#8fd0ff] text-[12px] font-bold mr-1.5 align-middle">{s.card.energy}</span>}
                   {getLocalizedName(s.card, displayLanguage())}
                   {deck.championId === s.cardId && <Star className="inline w-3 h-3 ml-1 text-gold-400" />}
                   {check.bannedIds.has(s.cardId) && <StatusPill kind="bannie" className="ml-1.5 align-middle" />}
                 </p>
                 {o && (
-                  <p className="text-[11px] lg:text-xs text-rift-400">
+                  <p className="text-[12px] lg:text-xs text-rift-400">
                     {s.card.might != null && (
-                      <span title={tx('Puissance')} className="inline-flex items-center gap-0.5 px-1 mr-1.5 bg-[#4a1f1a] border border-[#e2463a]/50 text-[#ffb4a2] font-bold align-middle">
+                      <span title={t('cartes.puissance')} className="inline-flex items-center gap-0.5 px-1 mr-1.5 bg-[#4a1f1a] border border-[#e2463a]/50 text-[#ffb4a2] font-bold align-middle">
                         <Swords className="w-2.5 h-2.5" />{s.card.might}
                       </span>
                     )}
-                    {o.inDeck} {tx('dans le deck ·')} {o.free} {tx('libre')}{o.free > 1 ? 's' : ''}
-                    {o.missing > 0 && <span className="text-red-400"> · {o.missing} {tx('manquante')}{o.missing > 1 ? 's' : ''}</span>}
+                    {o.inDeck} {t('decks.dans_le_deck_2')} {o.free} {t('decks.libre')}{o.free > 1 ? 's' : ''}
+                    {o.missing > 0 && <span className="text-red-400"> · {o.missing} {t('collection.manquante')}{o.missing > 1 ? 's' : ''}</span>}
                   </p>
                 )}
               </div>
               {movable && (
-                <button onClick={() => toggleSide(s)} title={s.zone === 'side' ? tx('Remettre dans le deck') : tx('Mettre en réserve (sideboard)')}
-                  className="h-9 px-2 bg-rift-800 border border-rift-600 flex items-center gap-1 text-[11px] text-rift-300">
+                <button onClick={() => toggleSide(s)} title={s.zone === 'side' ? t('decks.remettre_dans_le_deck') : t('decks.mettre_en_reserve_sideboard')}
+                  className="h-9 px-2 bg-rift-800 border border-rift-600 flex items-center gap-1 text-[12px] text-rift-300">
                   {s.zone === 'side'
-                    ? <><ArrowUpFromLine className="w-3.5 h-3.5" /> {tx('Deck')}</>
-                    : <><ArrowDownToLine className="w-3.5 h-3.5" /> {tx('Réserve')}</>}
+                    ? <><ArrowUpFromLine className="w-3.5 h-3.5" /> {t('matchs.deck_2')}</>
+                    : <><ArrowDownToLine className="w-3.5 h-3.5" /> {t('decks.reserve_2')}</>}
                 </button>
               )}
               <div className="flex items-center gap-0.5">
                 <button onClick={() => setQty(s.cardId, s.zone, s.quantity - 1)}
-                  aria-label={last ? tx('Retirer la carte') : tx('Retirer un exemplaire')} title={last ? tx('Retirer la carte') : tx('Retirer un exemplaire')}
+                  aria-label={last ? t('matchs.retirer_la_carte') : t('scanner.retirer_un_exemplaire')} title={last ? t('matchs.retirer_la_carte') : t('scanner.retirer_un_exemplaire')}
                   className={`w-9 h-9 bg-rift-800 border flex items-center justify-center ${last ? 'border-red-400/50 text-red-400' : 'border-rift-600 text-rift-200'}`}>
                   {last ? <Trash2 className="w-4 h-4" /> : <Minus className="w-3.5 h-3.5" />}
                 </button>
                 <span className="w-6 text-center text-sm font-mono text-rift-100">{s.quantity}</span>
-                <button onClick={() => setQty(s.cardId, s.zone, s.quantity + 1)} aria-label={tx('Ajouter un exemplaire')}
+                <button onClick={() => setQty(s.cardId, s.zone, s.quantity + 1)} aria-label={t('collection.ajouter_un_exemplaire')}
                   className="w-9 h-9 bg-rift-800 border border-rift-600 flex items-center justify-center text-rift-200"><Plus className="w-3.5 h-3.5" /></button>
               </div>
             </div>
@@ -142,63 +156,67 @@ export default function DeckEditor({ deck, decks, org, copies, ownedByCard, coll
   // Physical copies and other options: last on the phone, left column on the PC
   const copiesBlock = (
     <>
-          <h3 className="font-display text-[14px] font-bold text-gold-400 pt-2">{tx('Mes exemplaires')}</h3>
+          <h3 className="font-display text-[14px] font-bold text-gold-400 pt-2">{t('decks.mes_exemplaires')}</h3>
           <div className="panel p-3 space-y-2">
             <p className="text-[13px] text-rift-200">
-              <strong>{inThisDeck}</strong> {tx('exemplaire')}{inThisDeck > 1 ? 's' : ''} {tx('rangé')}{inThisDeck > 1 ? 's' : ''} {tx('dans ce deck')}
+              <strong>{inThisDeck}</strong> {t('collection.exemplaire')}{inThisDeck > 1 ? 's' : ''} {t('decks.range')}{inThisDeck > 1 ? 's' : ''} {t('decks.dans_ce_deck')}
               {own.missing > 0
-                ? <> · <span className="text-red-400">{tx('il manque')} {own.missing} {tx('carte')}{own.missing > 1 ? 's' : ''}</span> {tx('(ni dans le deck, ni libres)')}</>
-                : <> · <span className="text-green-400">{tx('vous avez toutes les cartes')}</span></>}
+                ? <> · <span className="text-red-400">{t('decks.il_manque')} {own.missing} {t('collection.carte')}{own.missing > 1 ? 's' : ''}</span> {t('decks.ni_dans_le_deck_ni_libres')}</>
+                : <> · <span className="text-green-400">{t('decks.toutes_les_cartes_sont_disponibles')}</span></>}
             </p>
+            <DeckStockSummary ownership={own} copies={copies} boxes={org.boxes.items} />
             <div className="flex flex-wrap gap-2">
-              <button onClick={assign} className="btn-primary text-xs py-1.5 px-3 rounded-xl">{tx('Mettre mes exemplaires libres dans ce deck')}</button>
-              {inThisDeck > 0 && <button onClick={release} className="btn-ghost text-xs py-1.5 px-3 rounded-xl"><Undo2 className="w-3.5 h-3.5" /> {tx('Vider le deck')}</button>}
-              {own.missing > 0 && <button onClick={wishMissing} className="btn-ghost text-xs py-1.5 px-3 rounded-xl"><Heart className="w-3.5 h-3.5" /> {tx('Manquantes → souhaits')}</button>}
-              {own.missing > 0 && <CardmarketWantsButton items={ed.missingItems} label={tx('Manquantes → Cardmarket')} className="btn-ghost text-xs py-1.5 px-3 rounded-xl" />}
+              <button onClick={assign} className="btn-primary text-xs py-1.5 px-3 rounded-xl">{t('decks.mettre_mes_exemplaires_libres_dans_ce')}</button>
+              {inThisDeck > 0 && <button onClick={release} className="btn-ghost text-xs py-1.5 px-3 rounded-xl"><Undo2 className="w-3.5 h-3.5" /> {t('decks.vider_le_deck')}</button>}
+              {own.missing > 0 && <button onClick={wishMissing} className="btn-ghost text-xs py-1.5 px-3 rounded-xl"><Heart className="w-3.5 h-3.5" /> {t('collection.manquantes_souhaits')}</button>}
+              {own.missing > 0 && <button onClick={() => setDialog('borrow')} className="btn-ghost text-xs py-1.5 px-3 rounded-xl"><Users className="w-3.5 h-3.5" /> {t('valeur.qui_me_les_prete')}</button>}
+              {own.missing > 0 && <CardmarketWantsButton items={ed.missingItems} label={t('decks.manquantes_cardmarket')} className="btn-ghost text-xs py-1.5 px-3 rounded-xl" />}
               {!activeLoan && lendable.length > 0 && (
-                <button onClick={() => setDialog('lend')} className="btn-ghost text-xs py-1.5 px-3 rounded-xl"><UserCheck className="w-3.5 h-3.5" /> {tx('Prêter le deck')}</button>
+                <button onClick={() => setDialog('lend')} className="btn-ghost text-xs py-1.5 px-3 rounded-xl"><UserCheck className="w-3.5 h-3.5" /> {t('decks.preter_le_deck')}</button>
               )}
             </div>
             {activeLoan && (
               <div className="flex items-center gap-2 rounded-lg bg-sky-500/10 border border-sky-500/30 px-2.5 py-1.5 text-xs text-sky-200">
                 <UserCheck className="w-4 h-4 flex-shrink-0" />
-                <span className="mr-auto">{tx('Prêté à')} <strong>{people.byId.get(activeLoan.personId)?.name || '—'}</strong> {tx('depuis le')} {new Date(activeLoan.startedAt).toLocaleDateString(locale())}</span>
-                <button onClick={giveBack} className="btn-ghost text-[11px] py-1 px-2 rounded-lg text-green-400"><Undo2 className="w-3 h-3" /> {tx('Rendu')}</button>
+                <span className="mr-auto">{t('decks.prete_a')} <strong>{people.byId.get(activeLoan.personId)?.name || '—'}</strong> {t('decks.depuis_le')} {new Date(activeLoan.startedAt).toLocaleDateString(locale())}</span>
+                <button onClick={giveBack} className="btn-ghost text-[12px] py-1 px-2 rounded-lg text-green-400"><Undo2 className="w-3 h-3" /> {t('valeur.rendu')}</button>
               </div>
             )}
             {money && (
               <p className="text-xs text-rift-300">
-                {tx('Valeur du deck :')} <span className="font-semibold text-gold-400">{euro(money.value)}</span>
-                {money.missingCost > 0 && <> {tx('· cartes manquantes :')} <span className="font-semibold text-red-300">{euro(money.missingCost)}</span></>}
-                {money.unpriced > 0 && <span className="text-rift-500"> · {money.unpriced} {tx('sans prix')}</span>}
+                {t('decks.valeur_du_deck')} <span className="font-semibold text-gold-400">{estimateText(money)}</span>
+                {(money.missingCost.priced + money.missingCost.unpriced > 0) && <> {t('decks.cartes_manquantes')} <span className="font-semibold text-red-300">{estimateText(money.missingCost)}</span></>}
+                {money.unpriced > 0 && <span className="text-rift-500"> · {money.unpriced} {t('collection.sans_prix')}</span>}
               </p>
             )}
-            <p className="text-[11px] text-rift-500">{tx('« Libre » = exemplaire qui n’est dans aucun deck et n’est pas prêté (il peut être dans une boîte). Toutes impressions et langues d’une même carte comptent.')}</p>
+            <p className="text-[12px] text-rift-500">{t('decks.libre_exemplaire_qui_n_est_dans')}</p>
           </div>
     </>
   );
 
   return (
-    <div className="flex-1 overflow-y-auto pb-20 lg:pb-8">
+    <div className="play-tool deck-studio flex-1 overflow-y-auto pb-20 lg:pb-8">
       <div className="px-4 pt-4 pb-4 space-y-4 lg:px-8 lg:pt-6 lg:max-w-[1800px]">
-        <div className="flex items-center gap-2">
-          <button onClick={onBack} className="p-2 rounded-lg text-rift-300 hover:bg-rift-700" aria-label={tx('Retour')}><ArrowLeft className="w-5 h-5" /></button>
+        <div className="flex flex-wrap lg:flex-nowrap items-center justify-end gap-2">
+          <button onClick={onBack} className="p-2 rounded-lg text-rift-300 hover:bg-rift-700" aria-label={t('collection.retour')}><ArrowLeft className="w-5 h-5" /></button>
           <input
             value={deck.name}
             onChange={e => save({ name: e.target.value })}
-            aria-label={tx('Nom du deck')}
-            className="flex-1 min-w-0 h-11 px-2 bg-transparent border border-transparent hover:border-rift-600 font-display text-[19px] font-bold text-gold-400 focus:outline-none focus:border-gold-500/60"
+            aria-label={t('decks.nom_du_deck')}
+            className="flex-1 min-w-[calc(100%-4rem)] lg:min-w-0 h-11 px-2 bg-transparent border border-transparent hover:border-rift-600 font-display text-[19px] font-bold text-gold-400 focus:outline-none focus:border-gold-500/60"
           />
           <FormatChip value={check.format} onChange={(format) => save({ format })} />
-          <DeckVersions deck={deck} matches={org.matches.items} onSave={(d) => save({ versions: d.versions })} />
+          <DeckVersions deck={deck} matches={org.matches.items} onSave={(d) => decks.save({ id: deck.id, versions: d.versions, versionSeq: d.versionSeq })} />
         </div>
-        <div className="seg" role="group" aria-label={tx('Vue du deck')}>
-          <button aria-pressed={view === 'deck'} onClick={() => setView('deck')}>{tx('Deck')}</button>
-          <button aria-pressed={view === 'opponents'} onClick={() => setView('opponents')}>{tx('Adversaires')}</button>
+        <div className="seg" role="group" aria-label={t('decks.vue_du_deck')}>
+          <button aria-pressed={view === 'deck'} onClick={() => setView('deck')}>{t('matchs.deck_2')}</button>
+          {!casual && <button aria-pressed={view === 'opponents'} onClick={() => setView('opponents')}>{t('decks.adversaires')}</button>}
+          {!casual && <button aria-pressed={view === 'prep'} onClick={() => setView('prep')}>{t('tournois.preparation_de_tournoi')}</button>}
         </div>
 
-        {view === 'opponents' ? (
-          <OpponentNotes deck={deck} matches={org.matches.items} onSave={(d) => save({ opponents: d.opponents })} />
+        {view === 'prep' && !casual ? <TournamentPrep event={readNextEvent(undefined, 'compet')} deck={deck} org={org} copies={copies}
+          onEdit={() => setView('deck')} onPdf={() => setDialog('export')} /> : view === 'opponents' && !casual ? (
+          <OpponentNotes deck={deck} matches={org.matches.items} onSave={(d, base) => decks.saveConfirmed({ id: d.id, opponents: d.opponents }, base)} />
         ) : (<>
 
         {/* PC: two columns — legend, champion and rules on the left, cards on the right */}
@@ -207,13 +225,13 @@ export default function DeckEditor({ deck, decks, org, copies, ownedByCard, coll
             {/* Legend + chosen champion, each rising out of its rift */}
             <div className="grid grid-cols-2 gap-3">
               <HeroStage
-                label={tx('Légende')} icon={Crown} card={legend} legend
-                sub={legend ? cardDomains(legend).map(domainLabel).join(' · ') : tx('Définit les 2 domaines du deck')}
+                label={t('cartes.legende')} icon={Crown} card={legend} legend
+                sub={legend ? cardDomains(legend).map(domainLabel).join(' · ') : t('decks.definit_les_2_domaines_du_deck')}
                 onPick={() => setPicker('legend')} onOpen={onOpen}
               />
               <HeroStage
-                label={tx('Champion choisi')} icon={Star} card={champion}
-                sub={legend ? tx('Unité « {legendChampion} »', { legendChampion: legendChampion(legend) }) : tx('Choisissez d’abord la Légende')}
+                label={t('meta.champion_choisi')} icon={Star} card={champion}
+                sub={legend ? t('decks.unite', { legendChampion: legendChampion(legend) }) : t('decks.choisissez_d_abord_la_legende')}
                 onPick={() => legend && setPicker('champion')} onOpen={onOpen} disabled={!legend}
               />
             </div>
@@ -231,7 +249,7 @@ export default function DeckEditor({ deck, decks, org, copies, ownedByCard, coll
                 </div>
               ))}
             </div>
-            <DeckCheckBanner check={check} />
+            <DeckCheckBanner check={check} onAddChampion={ed.addMissingChampion} />
 
             <div className="hidden lg:block space-y-4">{copiesBlock}</div>
           </aside>
@@ -240,12 +258,12 @@ export default function DeckEditor({ deck, decks, org, copies, ownedByCard, coll
 
             {/* Cards: choose where « Ajouter » puts them (deck or sideboard) */}
             <div className="space-y-2 lg:space-y-0 lg:flex lg:gap-3">
-              <div className="seg lg:flex-1" role="group" aria-label={tx('Ajouter dans')}>
-                <button aria-pressed={addTo === 'deck'} onClick={() => setAddTo('deck')}>{tx('Ajouter au deck')}</button>
-                <button aria-pressed={addTo === 'side'} onClick={() => setAddTo('side')}>{tx('Ajouter en réserve')}</button>
+              <div className="seg lg:flex-1" role="group" aria-label={t('decks.ajouter_dans')}>
+                <button aria-pressed={addTo === 'deck'} onClick={() => setAddTo('deck')}>{t('decks.ajouter_au_deck')}</button>
+                <button aria-pressed={addTo === 'side'} onClick={() => setAddTo('side')}>{t('decks.ajouter_en_reserve')}</button>
               </div>
               <button onClick={() => setPicker('cards')} className="btn-primary w-full lg:w-auto lg:px-8 text-[15px] min-h-[48px]">
-                <Plus className="w-4 h-4" /> {addTo === 'side' ? tx('Ajouter des cartes en réserve') : tx('Ajouter des cartes')}
+                <Plus className="w-4 h-4" /> {addTo === 'side' ? t('decks.ajouter_des_cartes_en_reserve') : t('decks.ajouter_des_cartes')}
               </button>
             </div>
 
@@ -257,15 +275,17 @@ export default function DeckEditor({ deck, decks, org, copies, ownedByCard, coll
               value={deck.note || ''}
               onChange={e => save({ note: e.target.value })}
               rows={2}
-              placeholder={tx('Notes (stratégie, mulligan…)')}
+              placeholder={t('decks.notes_strategie_mulligan')}
               className="w-full bg-rift-800/50 border border-rift-600/30 rounded-xl text-xs text-rift-100 p-2 focus:outline-none focus:border-gold-500/60"
             />
 
             <div className="flex flex-wrap gap-2">
-              <button onClick={() => setDialog('export')} className="btn-ghost text-xs py-1.5 px-3 rounded-xl"><Share2 className="w-3.5 h-3.5" /> {tx('Partager')}</button>
-              <button onClick={() => setBoardOpen(true)} className="btn-ghost text-xs py-1.5 px-3 rounded-xl">▦ {tx('Planche')}</button>
-              <button onClick={() => setDialog('hand')} className="btn-ghost text-xs py-1.5 px-3 rounded-xl"><HandIcon className="w-3.5 h-3.5" /> {tx('Main de départ')}</button>
-              <button onClick={removeDeck} className="btn-ghost text-xs py-1.5 px-3 rounded-xl text-red-400"><Trash2 className="w-3.5 h-3.5" /> {tx('Supprimer le deck')}</button>
+              <button onClick={() => setDialog('export')} className="btn-ghost text-xs py-1.5 px-3 rounded-xl"><Share2 className="w-3.5 h-3.5" /> {t('decks.partager')}</button>
+              <button onClick={() => setBoardOpen(true)} className="btn-ghost text-xs py-1.5 px-3 rounded-xl"><LayoutGrid className="w-3.5 h-3.5" aria-hidden="true" /> {navLabelNow('planche')}</button>
+              <button onClick={() => setDialog('hand')} className="btn-ghost text-xs py-1.5 px-3 rounded-xl disabled:opacity-45" disabled={check.counts.main === 0} title={check.counts.main === 0 ? t('decks.ajoute_d_abord_des_cartes') : undefined}><HandIcon className="w-3.5 h-3.5" /> {t('commun.tester_une_main')}</button>
+              <button onClick={() => setDialog('coach')} className="btn-ghost text-xs py-1.5 px-3 rounded-xl disabled:opacity-45" disabled={check.counts.main === 0} title={check.counts.main === 0 ? t('decks.ajoute_d_abord_des_cartes') : undefined}><Compass className="w-4 h-4" /> {t('decks.coach')}</button>
+              <button onClick={() => openMatchups(requestOpen, deck.id)} className="btn-ghost text-xs py-1.5 px-3 rounded-xl"><BarChart3 className="w-3.5 h-3.5" /> {t('commun.matchups_du_deck')}</button>
+              <button onClick={removeDeck} className="btn-ghost text-xs py-1.5 px-3 rounded-xl text-red-400"><Trash2 className="w-3.5 h-3.5" /> {t('decks.supprimer_le_deck')}</button>
             </div>
             <div className="lg:hidden space-y-4">{copiesBlock}</div>
           </div>
@@ -273,29 +293,31 @@ export default function DeckEditor({ deck, decks, org, copies, ownedByCard, coll
         </>)}
       </div>
 
-      {dialog === 'export' && <ExportDeckDialog deck={deck} onClose={() => setDialog(null)} />}
+      {dialog === 'export' && <ExportDeckDialog deck={deck} own={ed.own} onClose={() => setDialog(null)} />}
       {dialog === 'hand' && <HandDialog deck={deck} onClose={() => setDialog(null)} />}
+      {dialog === 'coach' && <Suspense fallback={null}><DeckCoach deck={deck} decks={decks} copies={copies} loans={org.loans.items} onClose={() => setDialog(null)} /></Suspense>}
+      {dialog === 'borrow' && <LenderSheet deck={deck} org={org} copies={copies} wishlist={wishlist} notify={(message) => inform({ title: t('nav.prets'), message })} onClose={() => setDialog(null)} />}
       {dialog === 'lend' && <LendDeckDialog deck={deck} count={lendable.length} people={people} onLend={lendDeck} onClose={() => setDialog(null)} />}
       {zoomId && (
         // above the « Ajouter » window (same z-index otherwise)
         <div className="relative z-[60]">
-        <CardZoom cardId={zoomId} stacks={collection.stacks} byCard={wishlist.byCard}
-          onSetWanted={wishlist.setWanted} wishlist={wishlist} onAddCopy={() => {}} onClose={() => setZoomId(null)}
+        <CardReliquary cardId={zoomId} stacks={collection.stacks} byCard={wishlist.byCard}
+          onSetWanted={wishlist.setWanted} wishlist={wishlist} {...cardActions} org={org} onClose={() => setZoomId(null)}
           deckControls={deckZoomControls(ed, deck, ed.m.getCardData(zoomId), addTo === 'side' && picker === 'cards')} />
         </div>
       )}
       {picker === 'cards' && (
-        <CardPicker title={tx('Ajouter à « {name} »', { name: deck.name })} legend={legend} ownedByCard={ownedByCard} countOf={countOf} onPick={addCard} onClose={() => setPicker(null)} onZoom={onOpen} />
+        <CardPicker title={t('decks.ajouter_a', { name: deck.name })} legend={legend} ownedByCard={ownedByCard} countOf={countOf} onPick={addCard} onClose={() => setPicker(null)} onZoom={onOpen} />
       )}
       {picker === 'legend' && (
-        <CardPicker title={tx('Choisir la Légende')} onlyType="legend" ownedByCard={ownedByCard} onPick={addCard} onClose={() => setPicker(null)} onZoom={onOpen} />
+        <CardPicker title={t('decks.choisir_la_legende')} onlyType="legend" ownedByCard={ownedByCard} onPick={addCard} onClose={() => setPicker(null)} onZoom={onOpen} />
       )}
       {picker === 'champion' && (
         <ChampionPicker legend={legend} ownedByCard={ownedByCard} onPick={pickChampion} onClose={() => setPicker(null)} onZoom={onOpen} />
       )}
       {boardOpen && (
-        <DeckBoard open deck={deck} boardId={`deck:${deck.id}`} title={`${tx('Mon deck')} · ${deck.name}`}
-          footer={`RiftMancer · ${tx('Decks')} · ${new Date().toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' })}`}
+        <DeckBoard open deck={deck} boardId={`deck:${deck.id}`} title={`${t('matchs.mon_deck')} · ${deck.name}`}
+          footer={`RiftMancer · ${t('nav.decks')} · ${new Date().toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' })}`}
           ownedOf={ownedOracle} onClose={() => setBoardOpen(false)} layout="mobile" />
       )}
     </div>
@@ -309,8 +331,8 @@ function HeroStage({ label, icon: Icon, card, sub, onPick, onOpen, disabled, leg
   return (
     <div className={`min-w-0 ${disabled ? 'opacity-50' : ''}`}>
       {card ? (
-        <button onClick={() => onOpen(card.id)} className="block w-full px-1.5 pt-3 pb-3" aria-label={`Voir ${getLocalizedName(card, displayLanguage())}`}>
-          <RiftCard key={card.id} colors={colors} legend={legend} plaque={legend ? tx('LÉGENDE') : null}>
+        <button onClick={() => onOpen(card.id)} className="block w-full px-2.5 lg:px-1.5 pt-3 pb-3" aria-label={`Voir ${getLocalizedName(card, displayLanguage())}`}>
+          <RiftCard key={card.id} colors={colors} legend={legend} plaque={legend ? t('collection.legende') : null}>
             <HeroImage cardId={card.id} />
           </RiftCard>
         </button>
@@ -318,14 +340,14 @@ function HeroStage({ label, icon: Icon, card, sub, onPick, onOpen, disabled, leg
         <button onClick={onPick} disabled={disabled} style={{ aspectRatio: '744 / 1039' }}
           className="w-full flex flex-col items-center justify-center gap-2 bg-[#07060d] border border-dashed border-rift-600 text-rift-400">
           <Icon className="w-7 h-7" />
-          <span className="text-xs">{tx('Choisir')}</span>
+          <span className="text-xs">{t('decks.choisir')}</span>
         </button>
       )}
       <div className="pt-1.5 text-center">
-        <p className="text-[11px] text-rift-400 uppercase tracking-wider">{label}</p>
+        <p className="text-[12px] text-rift-400 uppercase tracking-wider">{label}</p>
         <p className="text-[13px] font-semibold text-rift-100 truncate">{card ? getLocalizedName(card, displayLanguage()) : '—'}</p>
-        <p className="text-[11px] text-rift-500 truncate">{sub}</p>
-        {card && <button onClick={onPick} disabled={disabled} className="text-[11px] text-gold-400 hover:underline mt-0.5">{tx('Changer')}</button>}
+        <p className="text-[12px] text-rift-500 truncate">{sub}</p>
+        {card && <button onClick={onPick} disabled={disabled} className="text-[12px] min-h-[44px] text-gold-400 hover:underline mt-0.5">{t('decks.changer')}</button>}
       </div>
     </div>
   );
@@ -353,12 +375,12 @@ function ChampionPicker({ legend, ownedByCard, onPick, onClose, onZoom }) {
     .filter(c => c && isChampionFor(c, legend));
   return (
     <CardPicker
-      title={tx('Choisir le champion « {legendChampion} »', { legendChampion: legendChampion(legend) })}
+      title={t('decks.choisir_le_champion_2', { legendChampion: legendChampion(legend) })}
       onlyType="unit"
       initialQuery={legendChampion(legend) || ''}
       legend={legend}
       ownedByCard={ownedByCard}
-      onPick={(c) => (options.some(o => o.id === c.id) ? onPick(c) : inform({ title: tx('Champion impossible'), message: tx('Le champion doit être une unité « {legendChampion} ».', { legendChampion: legendChampion(legend) }) }))}
+      onPick={(c) => (options.some(o => o.id === c.id) ? onPick(c) : inform({ title: t('decks.champion_impossible'), message: t('decks.le_champion_doit_etre_une_unite', { legendChampion: legendChampion(legend) }) }))}
       onZoom={onZoom}
       onClose={onClose}
     />

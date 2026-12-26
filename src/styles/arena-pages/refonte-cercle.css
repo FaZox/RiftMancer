@@ -1,0 +1,19 @@
+/* Refonte ergonomie Arène — lot « cercle » (maquette archive/maquettes/jeux/ergonomie-arene.html). */
+[data-universe="jeux"] .cc-root { display: flex; flex-direction: column; gap: 14px; }
+[data-universe="jeux"] .cc-bar { display: flex; align-items: center; gap: 8px; }
+[data-universe="jeux"] .cc-bar > :first-child { flex: 1; min-width: 0; }
+[data-universe="jeux"] .cc-bar .jp-h span { font-size: 12px; color: rgb(var(--p-carbon-500)); font-weight: 400; letter-spacing: 0; }
+[data-universe="jeux"] .cc-swap { padding: 9px 16px; font-size: 12px; }
+[data-universe="jeux"] .cc-ico { padding: 7px 14px; font-size: 18px; line-height: 1; }
+[data-universe="jeux"] .cc-tab { display: flex; flex-direction: column; gap: 12px; }
+[data-universe="jeux"] .cc-more { position: relative; }
+[data-universe="jeux"] .cc-menu-back { position: fixed; inset: 0; z-index: 60; }
+[data-universe="jeux"] .cc-menu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 61; width: min(320px, 88vw); display: flex; flex-direction: column; gap: 8px; padding: 10px; background: rgb(var(--p-c-0f1218)); border: 1px solid rgb(var(--p-carbon-600)); box-shadow: 0 12px 32px rgb(var(--p-c-000000) / 0.667); }
+[data-universe="jeux"] .cc-scrim { position: fixed; inset: 0; z-index: 200; background: rgb(var(--p-c-000000) / 0.6); display: flex; justify-content: flex-end; }
+[data-universe="jeux"] .cc-panel { width: min(420px, 100vw); height: 100%; overflow-y: auto; padding: 16px; background: rgb(var(--p-c-0b0d12)); border-left: 1px solid rgb(var(--p-carbon-600)); }
+[data-universe="jeux"] .cc-panel-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+[data-universe="jeux"] .cc-panel .sceau { display: flex; flex-direction: column; gap: 12px; }
+@media (max-width: 720px) {
+  [data-universe="jeux"] .cc-scrim { align-items: flex-end; }
+  [data-universe="jeux"] .cc-panel { width: 100%; height: auto; max-height: 88vh; border-left: 0; border-top: 1px solid rgb(var(--p-carbon-600)); padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+}

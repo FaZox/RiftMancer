@@ -26,7 +26,7 @@ import { grid16 } from '../../src/lib/engines/grid16.js';
 import { createOnnxEngine, ENGINE_CONFIGS } from '../../src/lib/engines/onnxEngine.js';
 import { mulberry32, simulatePhoto, realPhoto } from './simulate.mjs';
 import { barColour, barReference, frameCheck } from './frameCheck.mjs';
-import { alignedSignature, alignedScore, pickAlignedWinner, DEFAULT_ALIGNED_OPTIONS, encodeSignature, decodeSignature } from '../../src/lib/alignedVerify.js';
+import { alignedSignature, alignedScore, pickAlignedWinner, DEFAULT_ALIGNED_OPTIONS, encodeSignature, decodeSignature } from './alignedVerify.js';
 
 const pct = (x) => (x == null || Number.isNaN(x) ? '   —  ' : `${(100 * x).toFixed(1).padStart(5)} %`);
 

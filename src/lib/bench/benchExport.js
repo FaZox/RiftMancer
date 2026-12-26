@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * « Exporter la collecte » (MODULE-BANC.md 4.1, 4.3): one ZIP with the tree
  * of the bench (exportPlan), written piece by piece.
@@ -60,7 +61,7 @@ function downloadSink(name) {
  * Exports `items` (photos of « Ma collecte »). `onProgress(done, total)`.
  * @returns {Promise<{ where: string, photos: number, cards: number }>}
  */
-export async function exportCollecte(items, { onProgress } = {}) {
+export async function exportCollecte(items, { onProgress } = /** @type {any} */ ({})) {
   if (!items.length) throw new Error('La collecte est vide.');
   const { files, entries } = exportPlan(items); // checks every label first
   const name = zipName();

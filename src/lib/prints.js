@@ -1,13 +1,14 @@
-import { tx } from './i18n.js';
+// @ts-check
+import { t } from './i18n.js';
 
-/** Printings of one card (« Impressions et variantes », PrintsList.jsx): pure helpers, tested in tests/rifthunt.test.mjs. */
+/** Printings of one card (« Impressions et variantes »): pure helpers, tested in tests/rifthunt.test.mjs. */
 export const VARIANT_LABEL = {
-  base: tx('Normale'),
-  alternate: tx('Illustration alternative'),
-  overnumbered: tx('Overnumbered'),
-  signature: tx('Signature'),
-  showcase: tx('Showcase'),
-  promo: tx('Promo'),
+  base: t('cartes.normale'),
+  alternate: t('cartes.illustration_alternative'),
+  overnumbered: t('cartes.overnumbered'),
+  signature: t('cartes.signature'),
+  showcase: t('cartes.showcase'),
+  promo: t('cartes.promo'),
 };
 const ORDER = ['base', 'alternate', 'overnumbered', 'signature', 'showcase', 'promo'];
 

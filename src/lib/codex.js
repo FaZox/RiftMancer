@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Codex (PLAN-jeux-pages.md § 3) : 100 % local — les mots-clés extraits des
  * textes des vraies cartes du catalogue (variantes ignorées : une seule carte
@@ -15,6 +16,11 @@ const SKIP = new Set(['Tap']);
 /** « abc def » → « abcdef » (comparaison insensible). */
 export function foldText(s) {
   return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '');
+}
+
+/** Le texte saisi (déjà passé par foldText) correspond-il à un des noms de la carte, français compris ? */
+export function nameMatches(card, folded, nameFr) {
+  return [card.nameEn, card.name, nameFr || card.nameFr].some(name => foldText(name).includes(folded));
 }
 
 /**
@@ -44,6 +50,36 @@ export function extractKeywords(cards, { min = 4, max = 24 } = {}) {
     }
   }
   return [...m.values()].filter(o => o.n >= min).sort((a, b) => b.n - a.n).slice(0, max);
+}
+
+/** Rappels lus dans une autre langue : Map('DEFLECT' → 'Les adversaires doivent payer…'). */
+export function keywordReminders(cards, textOf) {
+  const out = new Map();
+  for (const c of cards || []) for (const x of (textOf(c) || '').matchAll(KW_RE)) {
+    const k = x[1].toUpperCase();
+    if (x[2] && !SKIP.has(x[1]) && !out.has(k)) out.set(k, x[2]);
+  }
+  return out;
+}
+
+/**
+ * Définition d'un mot-clé dans les règles officielles françaises lues par l'appli
+ * (couche `regles`, [{ n, t, l }]), retrouvée par le titre de sa règle : les numéros
+ * peuvent changer d'une révision à l'autre ; le glossaire « Mots-clés » passe avant les autres chapitres. `rank` : quel titre, s'il y en a plusieurs. '' si absente.
+ */
+export function officialKeywordText(rules, title, rank = 0) {
+  const heads = (rules || []).filter(r => r.l === 2);
+  const glossary = heads.slice(heads.findIndex(r => r.t === 'Mots-clés') + 1);
+  const head = glossary.filter(r => r.t === title)[rank] || heads.find(r => r.t === title);
+  if (!head) return '';
+  const sub = rules.filter(r => r.n.startsWith(`${head.n}.`));
+  const short = sub.find(r => /(version condensée|abréviation) de/.test(r.t) && !/n'est pas la version/.test(r.t));
+  // « … est la version condensée de : » → la définition est la sous-règle suivante
+  const rule = short && /:\s*$/.test(short.t) ? sub.find(r => r.n === `${short.n}.1`) : short || sub[0];
+  if (!rule) return '';
+  const text = rule.t.replace(/^[\s\S]*?(?:version condensée|abréviation) de\s*:?\s*/, '').replace(/^Sur les cartes\s*:\s*/, '')
+    .replace(/\s*Voir règle [\s\S]*$/, '').replace(/\[M\]/g, ':rb_might:').replace(/\[A\]/g, ':rb_rune_rainbow:').trim();
+  return (/^«[^«»]*»\.?$/.test(text) ? text.replace(/^«\s*|\s*»\.?$/g, '') : text).trim();
 }
 
 /** Recherche plein texte dans les mots-clés (fold). */
@@ -83,7 +119,7 @@ export function searchRulings(rulingsData, q) {
   for (const e of rulingsData?.cards || []) {
     for (const r of e.rulings || []) {
       const hay = foldText(r.question) + foldText(String(r.html || '').replace(/<[^>]*>/g, ' '));
-      if (hay.includes(f)) out.push({ card: e.name, id: r.id, question: r.question, html: r.html });
+      if (hay.includes(f)) out.push({ card: e.name, id: r.id, question: r.question, html: r.html, url: r.url || e.url || null });
     }
   }
   return out.slice(0, 30);

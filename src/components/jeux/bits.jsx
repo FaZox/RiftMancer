@@ -1,8 +1,9 @@
 import React from 'react';
+import { artVars } from '../../lib/legendFocus.js';
 
 import { getCardImageUrl, getCardThumbUrl, getMatcher } from '../../lib/cardMatcher.js';
 
-import { tx } from '../../lib/i18n.js';
+import { t } from '../../lib/i18n.js';
 
 /**
  * Briques communes aux pages Jeux, PC et téléphone (maquettes
@@ -18,7 +19,7 @@ export const thumbOf = (id) => getCardThumbUrl(id);
 /** Portrait de carte en parallélogramme (maquette .pp). Sans carte : `char` en initiale. */
 export function Pp({ id, cls = '', char = null }) {
   return (
-    <span className={`jp-pp ${cls}`} style={{ '--a': artOf(id) }} aria-hidden="true">
+    <span className={`jp-pp ${cls}`} style={artVars(id)} aria-hidden="true">
       {!id && char ? <b>{char}</b> : null}
     </span>
   );
@@ -35,11 +36,17 @@ export function legendIdByName(name) {
   if (legendIdCache.cards !== cards) legendIdCache = { cards, map: new Map() };
   if (legendIdCache.map.has(want)) return legendIdCache.map.get(want);
   const c = cards.find(c => /legend/i.test(c.type || '')
-    && (normLg(c.tags?.[0]) === want || normLg(c.name) === want || normLg(`${c.tags?.[0] || ''}, ${c.name || ''}`) === want));
+    // le champion n'est pas toujours la première étiquette (Kennen : « Yordle », « Kennen »)
+    && (normLg(c.tags?.[0]) === want || normLg(c.name) === want || normLg(c.nameEn) === want // « Riven - The Exile »
+      || (c.tags || []).some(t => normLg(`${t}, ${c.name || ''}`) === want || normLg(`${t}, ${c.nameEn || ''}`) === want)
+      || (c.tags || []).slice(1).some(t => normLg(t) === want)));
   const id = c?.id || null;
   legendIdCache.map.set(want, id);
   return id;
 }
+
+/** Nom du champion d'une Légende du catalogue : la dernière étiquette (Nasus : « Dog », « Shurima », « Nasus »). */
+export const championName = (id) => (id ? getMatcher().getCardData(id)?.tags?.at(-1) : null) || '—';
 
 /** Avatar joueur en parallélogramme coloré (maquette .av). */
 export function Av({ p, sm = false }) {
@@ -84,8 +91,8 @@ export function H({ children, sub }) {
 /** QR code (lib qrcode → dataURL). */
 export function Qr({ dataUrl, sm = false, label }) {
   return (
-    <div className={`jp-qr${sm ? ' sm' : ''}`} role="img" aria-label={label || tx('QR code')}>
-      {dataUrl ? <img src={dataUrl} alt={label || tx('QR code')} /> : null}
+    <div className={`jp-qr${sm ? ' sm' : ''}${dataUrl ? '' : ' empty'}`} role="img" aria-label={label || t('commun.qr_code')}>
+      {dataUrl ? <img src={dataUrl} alt={label || t('commun.qr_code')} /> : <span aria-hidden="true">QR</span>}
     </div>
   );
 }

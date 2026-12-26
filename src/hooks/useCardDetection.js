@@ -3,6 +3,7 @@ import { getDetector, DetectorState } from '../lib/yoloDetector.js';
 import { getMatcher, toCardData } from '../lib/cardMatcher.js';
 import { CornerCache, frameSignature } from '../lib/cornerCache.js';
 import { cameraAutoAccept } from '../lib/scanRules.js';
+import { ensureScanner } from '../lib/recognition.js';
 
 /**
  * Hook for single-frame card detection (tap to scan).
@@ -31,13 +32,9 @@ export function useCardDetection() {
   const initDetector = useCallback(async () => {
     const detector = getDetector();
     detectorRef.current = detector;
-    setDetectorState(DetectorState.LOADING);
+    if (detector.state !== DetectorState.READY) setDetectorState(DetectorState.LOADING);
     setDetectorInfo({ error: null });
-    try {
-      await detector.initialize();
-    } catch (error) {
-      console.error('[Detection] Init failed:', error);
-    }
+    await ensureScanner(); // never rejects: a failure is the detector's ERROR state
     setDetectorState(detector.state);
     setDetectorInfo({ error: detector.error });
   }, []);

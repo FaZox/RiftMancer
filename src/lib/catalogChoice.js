@@ -1,4 +1,5 @@
-import { tx } from './i18n.js';
+// @ts-check
+import { t } from './i18n.js';
 import { sameDetector } from './scanRules.js';
 /**
  * Which card catalog the phone uses: the one bundled with the app, or the one
@@ -17,16 +18,16 @@ export function chooseCatalog(bundled, downloaded) {
   if (!downloaded?.cards?.length) return { use: 'bundled', reason: null };
   const sha = (c) => c?.embeddings?.modelSha256 || null;
   if (sha(bundled) && sha(downloaded) !== sha(bundled)) {
-    return { use: 'bundled', reason: sha(downloaded) ? tx('signatures IA d’un autre modèle') : 'pas de signatures IA' };
+    return { use: 'bundled', reason: sha(downloaded) ? t('cartes.signatures_ia_d_un_autre_modele') : 'pas de signatures IA' };
   }
   const det = (c) => c?.embeddings?.detectorSha256 || null;
   if (det(bundled) && !sameDetector(det(downloaded), det(bundled))) {
-    return { use: 'bundled', reason: tx('seuils faits pour un autre détecteur') };
+    return { use: 'bundled', reason: t('cartes.seuils_faits_pour_un_autre_detecteur') };
   }
   const a = downloaded.generatedAt || '';
   const b = bundled?.generatedAt || '';
-  if (a && b) return a >= b ? { use: 'downloaded', reason: null } : { use: 'bundled', reason: tx('plus ancien que celui de l’appli') };
-  if (b && !a) return { use: 'bundled', reason: tx('plus ancien que celui de l’appli') };
-  if (downloaded.cards.length < (bundled?.cards?.length || 0)) return { use: 'bundled', reason: tx('moins de cartes que celui de l’appli') };
+  if (a && b) return a >= b ? { use: 'downloaded', reason: null } : { use: 'bundled', reason: t('cartes.plus_ancien_que_celui_de_l') };
+  if (b && !a) return { use: 'bundled', reason: t('cartes.plus_ancien_que_celui_de_l') };
+  if (downloaded.cards.length < (bundled?.cards?.length || 0)) return { use: 'bundled', reason: t('cartes.moins_de_cartes_que_celui_de') };
   return { use: 'downloaded', reason: null };
 }

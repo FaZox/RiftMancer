@@ -1,11 +1,11 @@
-import React from 'react';import { tx } from '../../lib/i18n.js';
+import React from 'react';import { t } from '../../lib/i18n.js';
 
 
 // Languages offered as one-tap buttons before scanning. Other languages
 // (e.g. Chinese) stay available in Settings and on each collection row.
 const QUICK_LANGUAGES = [
-  { value: 'English', short: tx('EN') },
-  { value: 'French', short: tx('FR') },
+  { value: 'English', short: t('collection.en') },
+  { value: 'French', short: t('matchs.fr') },
 ];
 
 /**
@@ -13,7 +13,7 @@ const QUICK_LANGUAGES = [
  */
 export default function LanguageToggle({ value, onChange }) {
   return (
-    <div className="seg flex-shrink-0" role="group" aria-label={tx('Langue des cartes que vous allez scanner')} title={tx('Langue des cartes que vous allez scanner')}>
+    <div className="seg flex-shrink-0" role="group" aria-label={t('scanner.langue_des_cartes_que_vous_allez')} title={t('scanner.langue_des_cartes_que_vous_allez')}>
       {QUICK_LANGUAGES.map((l) => (
         <button
           key={l.value}
@@ -26,7 +26,7 @@ export default function LanguageToggle({ value, onChange }) {
         </button>
       ))}
       {!QUICK_LANGUAGES.some(l => l.value === value) && (
-        <span className="px-2 self-center text-[11px] text-rift-300">{value}</span>
+        <span className="px-2 self-center text-[12px] text-rift-300">{value}</span>
       )}
     </div>
   );

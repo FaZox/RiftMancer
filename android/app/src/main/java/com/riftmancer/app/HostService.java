@@ -41,7 +41,8 @@ public class HostService extends Service {
         } else {
             startForeground(NOTIFICATION_ID, n);
         }
-        return START_STICKY;
+        // Pas de relance seule : sans le plugin, il n'y aurait qu'une notification sans serveur.
+        return START_NOT_STICKY;
     }
 
     @Override

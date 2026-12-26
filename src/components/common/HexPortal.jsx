@@ -13,11 +13,12 @@ export default function HexPortal({ pct = 0, art = null, size = 84, children = n
   const level = Math.max(Math.min(1, Math.max(0, pct)) * 100, big ? 4 : 5);
   const Tag = onClick ? 'button' : 'div';
   return (
-    <Tag type={onClick ? 'button' : undefined} onClick={onClick || undefined} aria-label={title}
+    <Tag type={onClick ? 'button' : undefined} onClick={onClick || undefined}
       className={`hp ${big ? 'hp-big' : ''} ${complete ? 'hp-done' : ''} ${color ? 'hp-set' : ''} ${className}`} style={{ width: w, height: h, ...(color ? { '--sc': color } : null) }}>
       <span className="hp-shell" aria-hidden="true" />
       <span className="hp-inner" aria-hidden="true"><span className="hp-fill" style={{ height: `${level}%` }} /></span>
       {art && <span className="hp-art" aria-hidden="true" style={{ backgroundImage: `url(${thumbSrc(art)})` }} />}
+      {title && <span className="sr-only">{title} </span>}
       <span className="hp-pct">{children}</span>
     </Tag>
   );

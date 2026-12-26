@@ -1,50 +1,44 @@
-﻿import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Heart, Plus, Minus, Trash2, Swords } from 'lucide-react';
+﻿import { wantedFor } from '../../lib/cardSheet.js';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { Swords } from 'lucide-react';
 import { getMatcher } from '../../lib/cardMatcher.js';
-import { usePrices, unitPrice, euro, priceRef } from '../../lib/prices.js';
+import { usePrices, unitPrice, priceRef } from '../../lib/prices.js';
 import EnergyBadge from '../common/EnergyBadge.jsx';
 import useTilt from '../common/useTilt.js';
-import ErrataNote from '../common/ErrataNote.jsx';
-import ReliquaryRulings from './ReliquaryRulings.jsx';
-import ReliquaryPrice from './ReliquaryPrice.jsx';
 import AddCopiesPanel from './AddCopiesPanel.jsx';
+import MoveDialog from '../organize/MoveDialog.jsx';
 import WishPane from './WishPane.jsx';
 import { offerUndo } from '../../lib/undo.js';
-import { PurchaseEditor } from './PurchaseEditor.jsx';
 import Sheet from '../common/Sheet.jsx';
 import { usePcInterface } from '../../lib/pcInterface.js';
 import { deckWithCards } from '../../lib/cardsBrowser.js';
-import { fullImageSrc, downloadedImageSrc, thumbSrc, isNative, handleImageError } from '../../lib/nativeAssets.js';
-import { getLocalizedText, rulesTextHtml, displayLanguage, displayName } from '../../lib/cardLocale.js';
+import { thumbSrc, isNative, handleImageError } from '../../lib/nativeAssets.js';
+import { displayLanguage } from '../../lib/cardLocale.js';
 import { MASK_ICON, rarityIcon, symbolsReady, domainIcon, typeIcon } from '../../lib/symbols.js';
-import { rulingsFor } from '../../lib/rulings.js';
-import { printsOf, printKindLabel } from '../../lib/prints.js';
 import { useBackHandler } from '../../lib/backButton.js';
 import { motionOk } from '../../lib/motion.js';
-import { DOMAIN_COLORS, LANGUAGES, domainLabel, rarityLabel, typeLabel } from '../../data/sampleCards.js';
-import { conditionShort } from '../../lib/conditions.js';
+import { DOMAIN_COLORS, domainLabel, rarityLabel, typeLabel } from '../../data/sampleCards.js';
 import { flyIn, popHexes, portalOut, portalIn, flipHexes, slideDossier, pivot, flyCopies } from './reliquaryFx.js';
-import { tx } from '../../lib/i18n.js';
+import { t, locale } from '../../lib/i18n.js';
+import { isBorrow } from '../../lib/bourse.js';
+import { Hex, hdSources, preload, maskStyle } from './reliquary/shared.jsx';
+import useReliquaryData from './reliquary/useReliquaryData.js';
+import InfosTab from './reliquary/InfosTab.jsx';
+import CopiesTab from './reliquary/CopiesTab.jsx';
+import PricesTab from './reliquary/PricesTab.jsx';
+import WhereTab from './reliquary/WhereTab.jsx';
+import PrintsStrip from './reliquary/PrintsStrip.jsx';
+import RulingsTab from './reliquary/RulingsTab.jsx';
+import DeckUsage from './reliquary/DeckUsage.jsx';
+import Header from './reliquary/Header.jsx';
 
-const maskStyle = (src) => ({ backgroundColor: 'currentColor', WebkitMask: `url(${src}) center / contain no-repeat`, mask: `url(${src}) center / contain no-repeat` });
-const preload = (src) => new Promise((resolve) => { const i = new Image(); i.onload = () => resolve(true); i.onerror = () => resolve(false); i.src = src; });
-const hdSources = (id) => [...new Set([fullImageSrc(id), downloadedImageSrc(id)].filter(Boolean))].filter(s => !s.includes('/thumbs/'));
 
-/** Hexagon next to the card (70 × 80, gold edge, night fill). */
-const Hex = React.forwardRef(function Hex({ label, aria, className = '', style, children }, ref) {
-  return (
-    <div ref={ref} role="img" aria-label={aria} title={aria} className={`absolute ${className}`} style={{ width: 70, height: 80, ...style }}>
-      <span className="hexagon absolute inset-0 bg-gold-500/80" aria-hidden="true" />
-      <span className="hexagon absolute inset-[2px] bg-[#0a1220]" aria-hidden="true" />
-      <span className="absolute inset-0 flex flex-col items-center justify-center gap-px text-center leading-none">{children}<small className="uppercase text-gold-400" style={{ fontSize: 8.5, letterSpacing: '.06em' }}>{label}</small></span>
-    </div>
-  );
-});
 
 /**
  * « Reliquaire » (PC card sheet): the card on a lit altar with four hexagons around it, the neighbouring
- * cards floating behind it, and the full file in tabs. Same props as CardZoom (+ list / index / forge /
- * onAddCopies / org). Navigation with the « Portail » effect. Android keeps CardZoom.
+ * cards floating behind it, and the full file in tabs. Props: list / index / forge /
+ * onAddCopies / org). Navigation with the « Portail » effect. Phone: full screen.
  */
 export default function CardReliquary({
   cardId: openedId, language: initialLanguage, stacks, wanted, byCard, onSetWanted, onAddCopy, onAddCopies = null,
@@ -74,7 +68,7 @@ export default function CardReliquary({
   const [showPaid, setShowPaid] = useState(false);
   const { prices } = usePrices();
   const [imgSrc, setImgSrc] = useState(thumbSrc(openedId));
-  const currentWanted = byCard ? (byCard.get(cardId)?.quantity || 0) : wanted;
+  const currentWanted = wantedFor(byCard, wanted, cardId);
 
   const rootRef = useRef(null);
   const cardRef = useRef(null);
@@ -173,8 +167,11 @@ export default function CardReliquary({
     })();
   }, [cardId]);
 
+  // « Ranger » : pile d'exemplaires dont on choisit la boîte / le deck / le prêt
+  const [moving, setMoving] = useState(null);
   useEffect(() => {
     const onKey = (e) => {
+      if (moving) { if (e.key === 'Escape') setMoving(null); return; }
       if (e.target?.closest?.('input, textarea, select')) { if (e.key === 'Escape') onClose(); return; }
       if (e.key === 'Escape') onClose();
       else if (e.key === 'ArrowLeft') goRel(-1);
@@ -189,27 +186,20 @@ export default function CardReliquary({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onClose, goRel]);
+  }, [onClose, goRel, moving]);
 
   // ─── Data ──────────────────────────────────────────────────────────────────
-  const owned = useMemo(() => stacks.filter(s => s.cardData.id === cardId), [stacks, cardId]);
+  const { owned, name, text, ownedTotal, domains, ownedValue, paidAvg, paidDate, prints, rulingsN, mainDomain, dc } = useReliquaryData({ cardId, cardData, stacks, language, prices });
   if (!cardData) return null;
-  const name = displayName(cardData, language);
-  const text = getLocalizedText(cardData, language);
-  const ownedTotal = owned.reduce((n, s) => n + s.quantity, 0);
-  const domains = (cardData.domains?.length ? cardData.domains : (cardData.domain ? [cardData.domain] : [])).filter(Boolean);
-  const colors = (domains.length ? domains : ['colorless']).map(d => (DOMAIN_COLORS[d] || DOMAIN_COLORS.colorless).hex);
-  const ownedValue = prices ? owned.reduce((v, s) => v + (unitPrice(prices, cardId, s.foil, priceRef(), s.promo) || 0) * s.quantity, 0) : null;
-  const paidStacks = owned.filter(s => s.paid > 0);
-  const paidCount = paidStacks.reduce((n, s) => n + s.quantity, 0);
-  const paidAvg = paidCount ? paidStacks.reduce((v, s) => v + s.paid * s.quantity, 0) / paidCount : null;
-  const paidDate = owned.map(s => s.paidAt).filter(Boolean).sort().at(-1) || null;
-  const m = getMatcher();
-  const prints = printsOf(cardData, m.cards || []);
-  const rulings = rulingsFor(cardData, m.rulings, m.cards || []);
-  const rulingsN = rulings?.rulings?.length || 0;
-  const mainDomain = domains[0] || 'colorless';
-  const dc = colors[0];
+  // Prêt de carte (emprunt en cours) : la carte vient-elle d'un prêt ou non ?
+  const borrowedFrom = (org?.loans?.items || []).find(l => isBorrow(l) && !l.deleted && !l.returnedAt && (l.items || []).some(i => i.cardId === cardId));
+  const borrowLine = (
+    <p className={`text-[12.5px] mt-1 mb-2 ${borrowedFrom ? 'text-sky-300' : 'text-rift-500'}`}>
+      {borrowedFrom
+        ? `🤝 ${t('collection.pretee_par', { name: org?.people?.byId?.get(borrowedFrom.personId)?.name || '…' })}${borrowedFrom.dueAt ? ` · ${t('collection.a_rendre_le', { date: new Date(borrowedFrom.dueAt).toLocaleDateString(locale()) })}` : ''}`
+        : ownedTotal > 0 ? t('collection.pas_un_pret_cette_carte_est') : null}
+    </p>
+  );
 
   const submitForge = (o) => {
     const rect = cardRef.current?.getBoundingClientRect();
@@ -228,7 +218,10 @@ export default function CardReliquary({
 
   const toggleWish = () => {
     const next = currentWanted > 0 ? 0 : 1;
+    const rec = byCard?.get(cardId);
     onSetWanted(cardId, next);
+    // prix d'alerte ou priorité : le retrait par le cœur se rattrape
+    if (!next && wishlist?.restoreWish && (rec?.maxPrice || (rec?.priority && rec.priority !== 2))) offerUndo({ message: t('collection.retiree_des_souhaits', { nom: name }), run: () => wishlist.restoreWish(rec) });
     if (next > 0) setTab('wish');
     else if (tab === 'wish') setTab('infos');
   };
@@ -236,16 +229,17 @@ export default function CardReliquary({
     const rec = byCard?.get(cardId);
     onSetWanted(cardId, 0);
     if (tab === 'wish') setTab('infos');
-    if (rec && wishlist?.restoreWish) offerUndo({ message: tx('♥ {nom} retirée des souhaits', { nom: name }), run: () => wishlist.restoreWish(rec) });
+    if (rec && wishlist?.restoreWish) offerUndo({ message: t('collection.retiree_des_souhaits', { nom: name }), run: () => wishlist.restoreWish(rec) });
   };
 
   const TABS = [
-    ...(currentWanted > 0 ? [{ id: 'wish', label: `♥ ${tx('Souhait')}`, wish: true }] : []),
-    { id: 'infos', label: tx('Infos') },
-    { id: 'mine', label: tx('Ma collection'), n: ownedTotal },
-    { id: 'price', label: tx('Prix') },
-    { id: 'prints', label: tx('Impressions'), n: prints.length > 1 ? prints.length : 0 },
-    { id: 'rulings', label: tx('Rulings'), n: rulingsN },
+    ...(currentWanted > 0 ? [{ id: 'wish', label: `♥ ${t('collection.souhait')}`, wish: true }] : []),
+    { id: 'infos', label: t('collection.infos') },
+    { id: 'mine', label: t('nav.ma_collection'), n: ownedTotal },
+    { id: 'price', label: t('collection.prix') },
+    { id: 'where', label: t('collection.wh_onglet') },
+    { id: 'prints', label: t('collection.impressions'), n: prints.length > 1 ? prints.length : 0 },
+    { id: 'rulings', label: t('collection.rulings'), n: rulingsN },
   ];
   const setHex = (i) => (el) => { hexRefs.current[i] = el; };
   const mightIcon = symbolsReady();
@@ -254,7 +248,7 @@ export default function CardReliquary({
     if (!id) return null;
     const a = Math.abs(off);
     return (
-      <button key={off} type="button" tabIndex={-1} onClick={() => go(id, off > 0 ? 1 : -1)} aria-label={off > 0 ? tx('Carte suivante') : tx('Carte précédente')}
+      <button key={off} type="button" tabIndex={-1} onClick={() => go(id, off > 0 ? 1 : -1)} aria-label={off > 0 ? t('collection.carte_suivante') : t('collection.carte_precedente')}
         className="absolute top-1/2 left-1/2 w-[260px] -ml-[130px] -mt-[182px] -z-10 transition-[transform,opacity,filter] duration-[550ms]"
         style={{ transform: `translateX(${off * 235}px) translateZ(${-260 * a}px) rotateY(${-off * 32}deg)`, opacity: a === 1 ? 0.55 : 0.22, filter: `brightness(.6)${a > 1 ? ' blur(1.5px)' : ''}` }}>
         <img src={thumbSrc(id)} alt="" onError={e => handleImageError(e, id)} className="block w-full h-auto" draggable={false} />
@@ -291,19 +285,10 @@ export default function CardReliquary({
     <button key={t.id} role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}
       className={`relative px-3.5 pt-2.5 pb-[11px] font-bold text-[13px] tracking-[.02em] flex items-center gap-[7px] ${tab === t.id ? (t.wish ? 'text-[#ff8a80]' : 'text-gold-400') : 'text-rift-400 hover:text-rift-100'}`}>
       {t.label}
-      {t.n ? <i ref={t.id === 'mine' ? badgeRef : undefined} className={`hexagon not-italic min-w-[18px] h-5 px-[3px] bg-gold-500/20 text-gold-400 text-[11px] grid place-items-center ${t.id === 'mine' && bump ? 'rf-bump' : ''}`}>{t.n}</i> : null}
+      {t.n ? <i ref={t.id === 'mine' ? badgeRef : undefined} className={`hexagon not-italic min-w-[18px] h-5 px-[3px] bg-gold-500/20 text-gold-400 text-[12px] grid place-items-center ${t.id === 'mine' && bump ? 'rf-bump' : ''}`}>{t.n}</i> : null}
       <span className={`absolute left-2.5 right-2.5 -bottom-px h-0.5 transition-transform duration-200 ${t.wish ? 'bg-[#ff8a80]' : 'bg-gold-400'} ${tab === t.id ? 'scale-x-100' : 'scale-x-0'}`} />
     </button>
   );
-  const zbtn = 'h-[38px] px-4 border border-rift-600 text-rift-300 font-bold text-[12.5px] hex-cut-sm hover:border-gold-500/60';
-  const zbtnP = 'h-[38px] px-4 bg-gold-500 text-rift-900 font-bold text-[12.5px] hex-cut-sm hover:brightness-110 inline-flex items-center gap-1.5';
-  const Fact = ({ k, children }) => (
-    <div className="border border-rift-600 bg-[#0a1220aa] px-3 py-2.5">
-      <small className="block text-[11px] tracking-[.14em] uppercase text-rift-500 mb-1">{k}</small>
-      <b className="text-[14px] text-rift-100 flex items-center gap-1.5">{children}</b>
-    </div>
-  );
-  const idSpan = 'h-[30px] inline-flex items-center gap-[7px] px-[11px] border border-rift-600 bg-[#0a1220aa] text-[12.5px] font-semibold text-rift-300';
 
   const tabPanels = (
     <>
@@ -321,116 +306,24 @@ export default function CardReliquary({
   />
 )}
 {tab === 'infos' && (
-  <>
-    <div className="relative border border-gold-500/25 px-5 py-[18px] text-[15px] leading-[1.7] text-rift-100" style={{ background: 'linear-gradient(180deg,#111c2ef0,#0d1626f0)' }}>
-      <span className="absolute -left-px -top-px w-[18px] h-[18px] border-l-2 border-t-2 border-gold-400" aria-hidden="true" />
-      <span className="absolute -right-px -bottom-px w-[18px] h-[18px] border-r-2 border-b-2 border-gold-400" aria-hidden="true" />
-      {text ? (
-        <ErrataNote cardData={cardData} text={text} language={language}>
-          <div dangerouslySetInnerHTML={{ __html: rulesTextHtml(text, { gold: true }) }} />
-        </ErrataNote>
-      ) : <i className="text-rift-500">{tx('Cette carte n’a pas de texte de règles.')}</i>}
-    </div>
-    <div className="flex justify-between items-center mt-2 mb-[18px] text-[11.5px] text-rift-500">
-      <span>{!text ? '' : text.unofficial ? tx('Traduction française non officielle · terminologie officielle Riftbound') : !text.translated ? tx('Traduction indisponible — texte anglais') : language === 'French' ? tx('Texte officiel (français)') : tx('Texte officiel (anglais)')}</span>
-      <div className="flex border border-rift-600" role="group" aria-label={tx('Langue')}>
-        {['French', 'English'].map(l => (
-          <button key={l} type="button" onClick={() => setLanguage(l)} aria-pressed={language === l}
-            className={`px-2.5 py-[3px] text-[11.5px] font-bold ${language === l ? 'bg-gold-500/20 text-gold-400' : 'text-rift-400'}`}>{l === 'French' ? tx('FR') : tx('EN')}</button>
-        ))}
-      </div>
-    </div>
-    <div className="grid grid-cols-3 gap-2.5 mb-4">
-      <Fact k={tx('Type')}>{typeIcon(cardData.type) && <span className="block w-4 h-4" style={maskStyle(typeIcon(cardData.type))} aria-hidden="true" />}{typeLabel(cardData.type)}</Fact>
-      <Fact k={tx('Domaine')}>{domains.length ? domains.map(d => <span key={d} className="inline-flex items-center gap-1.5">{domainIcon(d) && <img src={domainIcon(d)} alt="" className="w-4 h-4" />}{domainLabel(d)}</span>) : '—'}</Fact>
-      <Fact k={tx('Rareté')}>{rarityIcon(cardData.rarity) && <img src={rarityIcon(cardData.rarity)} alt="" className="w-4 h-4 object-contain" />}{rarityLbl}</Fact>
-      <Fact k={tx('Extension')}>{cardData.setName}</Fact>
-      <Fact k={tx('Numéro')}>{cardData.code || cardData.collectorNumber}</Fact>
-      <Fact k={tx('Illustration')}><span className="text-[12.5px]">{cardData.illustrator || '—'}</span></Fact>
-    </div>
-    {cardData.power > 0 && (
-      <p className="flex items-center gap-2 text-[13px] text-rift-300 mb-3" title={tx('Coût de recyclage : {n} rune(s) {domain}', { n: cardData.power, domain: domainLabel(mainDomain) })}>
-        {tx('Coût de recyclage :')}
-        <span className="flex">{Array.from({ length: cardData.power }, (_, i) => (domainIcon(mainDomain) ? <img key={i} src={domainIcon(mainDomain)} alt="" className="w-6 h-6" /> : <span key={i} className="w-5 h-5 rounded-full" style={{ background: dc }} />))}</span>
-        {tx('{n} rune(s)', { n: cardData.power })}
-      </p>
-    )}
-    {cardData.tags?.length > 0 && (
-      <div className="flex gap-1.5 flex-wrap">{cardData.tags.map(t => <span key={t} className="text-[12px] border border-rift-600 px-[9px] py-0.5 text-rift-400">{t}</span>)}</div>
-    )}
-  </>
+  <InfosTab cardData={cardData} text={text} language={language} setLanguage={setLanguage} domains={domains} mainDomain={mainDomain} dc={dc} rarityLbl={rarityLbl} />
 )}
 
-{tab === 'mine' && (ownedTotal > 0 ? (
-  <>
-    <div className="flex items-center gap-4 mb-3.5">
-      <div className="hexagon w-[72px] h-[82px] grid place-items-center font-display text-[30px] font-bold text-rift-900" style={{ background: 'linear-gradient(160deg,#e8c973,#a8893a)' }}>{ownedTotal}</div>
-      <p className="text-[13px] text-rift-400"><b className="block text-[16px] text-rift-100">{tx('{n} exemplaire(s) dans ta collection', { n: ownedTotal })}</b>
-        {tx('{n} version(s)', { n: owned.length })}{ownedValue > 0 && <> · {tx('valeur ≈')} {euro(ownedValue)}</>}</p>
-    </div>
-    {owned.map(s => {
-      const lg = LANGUAGES.find(l => l.value === s.language);
-      const place = s.boxId ? tx('Boîte : {name}', { name: org?.boxes?.byId?.get(s.boxId)?.name || '…' }) : s.deckId ? tx('Deck : {name}', { name: org?.decks?.byId?.get(s.deckId)?.name || '…' }) : s.loanId ? tx('Prêtée') : tx('Sans emplacement');
-      return (
-        <div key={s.key} className="grid grid-cols-[auto_1fr_auto_auto] gap-3.5 items-center px-3 py-2.5 border border-rift-600 bg-[#0a1220aa] mb-1.5">
-          <div className="hexagon w-9 h-10 grid place-items-center font-bold text-[12px] text-rift-100 bg-rift-700" style={s.foil ? { background: 'linear-gradient(135deg,#ff5fa2,#ffd86b,#6bffb8,#6bc7ff,#b06bff)', color: '#0a1220' } : undefined}>{s.foil ? '★' : lg?.short || s.language}</div>
-          <div>
-            <b className="text-rift-100 text-[13.5px]">{lg?.label || s.language}{s.foil ? ' · Foil' : ''} · {conditionShort(s.condition)}{s.promo ? ` · ${tx('Promo')}` : ''}</b>
-            <small className="block text-rift-500 text-[12px]">📦 {place}</small>
-          </div>
-          <div className="text-rift-400 text-[12px] text-right">{s.paid > 0 ? `${tx('Payé')} ${euro(s.paid)}` : <span className="opacity-60">{tx('prix payé ?')}</span>}</div>
-          <div className="flex items-center gap-1">
-            {onRemoveCopy && <button type="button" onClick={() => onRemoveCopy(s)} aria-label={s.quantity === 1 ? tx('Supprimer cet exemplaire') : tx('Un exemplaire de moins')} className={`w-7 h-[30px] border border-rift-600 font-bold ${s.quantity === 1 ? 'text-state-bad' : 'text-gold-400'}`}>{s.quantity === 1 ? <Trash2 className="w-3.5 h-3.5 mx-auto" /> : '−'}</button>}
-            <span className="min-w-[26px] text-center font-bold text-gold-400">{s.quantity}</span>
-            {onRemoveCopy && <button type="button" onClick={() => (onAddCopies ? onAddCopies({ cardId, quantity: 1, language: s.language, foil: s.foil, condition: s.condition, boxId: s.boxId, deckId: s.deckId }) : onAddCopy(cardId, s.language || language))} aria-label={tx('Ajouter un exemplaire')} className="w-7 h-[30px] border border-rift-600 text-gold-400 font-bold">+</button>}
-          </div>
-        </div>
-      );
-    })}
-    <div className="flex gap-2 mt-3 flex-wrap">
-      <button type="button" className={zbtnP} onClick={() => (onAddCopies ? setForgeOpen(true) : onAddCopy(cardId, language))}>+ {tx('Ajouter un exemplaire')}</button>
-      {onUpdateCard && <button type="button" className={zbtn} onClick={() => { const s = owned[0]; onUpdateCard(s, { ...s, promo: !s.promo }); }}>{owned[0]?.promo ? tx('Ce ne sont pas des promos') : tx('Marquer comme promo')}</button>}
-      {onUpdateCard && <button type="button" className={zbtn} onClick={() => { setTab('price'); setShowPaid(true); }}>{tx('Modifier mon prix payé')}</button>}
-    </div>
-  </>
-) : (
-  <div className="text-rift-500 py-[30px] text-center">{tx('Tu n’as pas encore cette carte.')}
-    <div className="flex gap-2 mt-3 justify-center flex-wrap">
-      <button type="button" className={zbtnP} onClick={() => (onAddCopies ? setForgeOpen(true) : onAddCopy(cardId, language))}>+ {tx('Ajouter un exemplaire')}</button>
-      <button type="button" className={zbtn} onClick={toggleWish}>♥ {tx('Ajouter aux souhaits')}</button>
-    </div>
-  </div>
-))}
+{tab === 'mine' && (
+  <CopiesTab cardId={cardId} language={language} owned={owned} ownedTotal={ownedTotal} ownedValue={ownedValue} org={org} borrowedFrom={borrowedFrom} borrowLine={borrowLine}
+    onAddCopy={onAddCopy} onAddCopies={onAddCopies} onRemoveCopy={onRemoveCopy} onUpdateCard={onUpdateCard}
+    setMoving={setMoving} setForgeOpen={setForgeOpen} setTab={setTab} setShowPaid={setShowPaid} toggleWish={toggleWish} />
+)}
 
 {tab === 'price' && (
-  <>
-    {showPaid && owned.length > 0 && onUpdateCard && (
-      <div className="mb-4"><PurchaseEditor key={cardId} owned={owned} paid={paidAvg} paidAt={paidDate} onSave={(paid, paidAt) => { owned.forEach(s => onUpdateCard(s, { ...s, paid, paidAt })); setShowPaid(false); }} /></div>
-    )}
-    <ReliquaryPrice prices={prices} cardId={cardId} cardData={cardData} paidAvg={paidAvg} hasOwned={owned.length > 0 && !!onUpdateCard} onEditPaid={() => setShowPaid(s => !s)} threshold={byCard?.get(cardId)?.maxPrice > 0 ? byCard.get(cardId).maxPrice : null} />
-  </>
+  <PricesTab prices={prices} cardId={cardId} cardData={cardData} byCard={byCard} owned={owned} onUpdateCard={onUpdateCard} showPaid={showPaid} setShowPaid={setShowPaid} paidAvg={paidAvg} paidDate={paidDate} />
 )}
 
-{tab === 'prints' && (
-  <div className="grid gap-3.5" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(118px, 1fr))' }}>
-    {(prints.length ? prints : [cardData]).map(p => {
-      const n = stacks.filter(s => s.cardData.id === p.id).reduce((a, s) => a + s.quantity, 0);
-      const cur = p.id === cardId;
-      return (
-        <button key={p.id} type="button" onClick={() => pickPrint(p.id)} aria-current={cur || undefined} className="text-center text-[11.5px] text-rift-400">
-          <span className={`block mb-1.5 rounded-md ${cur ? 'ring-2 ring-gold-400' : ''} ${p.rarity === 'showcase' || p.rarity === 'epic' ? 'rf-holo rf-holo-on relative' : ''}`}>
-            <img src={thumbSrc(p.id)} onError={e => handleImageError(e, p.id)} alt="" loading="lazy" className="w-full h-auto rounded-md" />
-          </span>
-          <b className="flex justify-center items-center gap-[5px] text-rift-100 text-[12px]">{rarityIcon(p.rarity) && <img src={rarityIcon(p.rarity)} alt="" className="w-3.5 h-3.5 object-contain" />}{p.setName || p.set}</b>
-          {String(p.code || '').split('/')[0]} · {n ? <span className="text-state-ok">{tx('possédée')}</span> : tx('manquante')}
-          {printKindLabel(p) && <span className="block text-rift-500">{printKindLabel(p)}</span>}
-        </button>
-      );
-    })}
-  </div>
-)}
+{tab === 'where' && <WhereTab cardId={cardId} ownedTotal={ownedTotal} byCard={byCard} onSetWanted={onSetWanted} />}
 
-{tab === 'rulings' && <ReliquaryRulings cardData={cardData} />}
+{tab === 'prints' && <PrintsStrip prints={prints} cardData={cardData} stacks={stacks} cardId={cardId} pickPrint={pickPrint} />}
+
+{tab === 'rulings' && <RulingsTab cardData={cardData} />}
     </>
   );
 
@@ -455,13 +348,13 @@ export default function CardReliquary({
         onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
         {raysOn && <div className="rays" aria-hidden="true" />}
         <div className="ztop">
-          <button type="button" className="x" onClick={onClose} aria-label={tx('Fermer')}>✕</button>
+          <button type="button" className="x" onClick={onClose} aria-label={t('collection.fermer')}>✕</button>
           <div className="eb">
             {rarityIcon(cardData.rarity) && <img src={rarityIcon(cardData.rarity)} alt="" />}
             <span className="truncate">{cardData.setName} · {cardData.code?.split('/')[0] || cardData.collectorNumber}</span>
           </div>
           <button type="button" className={`hrt ${currentWanted > 0 ? 'on' : ''}`} onClick={toggleWish}
-            aria-pressed={currentWanted > 0} aria-label={currentWanted > 0 ? tx('Retirer des souhaits') : tx('Ajouter aux souhaits')}>♥</button>
+            aria-pressed={currentWanted > 0} aria-label={currentWanted > 0 ? t('collection.retirer_des_souhaits') : t('collection.ajouter_aux_souhaits')}>♥</button>
         </div>
 
         <div ref={stageRef} className="stage" onPointerDown={onPointerDown} onPointerUp={onPointerUp}>
@@ -470,7 +363,7 @@ export default function CardReliquary({
             if (!id) return null;
             return (
               <button key={off} type="button" tabIndex={-1} className={`ghost ${off < 0 ? 'l' : 'r'}`} onClick={() => go(id, off)}
-                aria-label={off > 0 ? tx('Carte suivante') : tx('Carte précédente')}>
+                aria-label={off > 0 ? t('collection.carte_suivante') : t('collection.carte_precedente')}>
                 <img src={thumbSrc(id)} alt="" onError={(e) => handleImageError(e, id)} draggable={false} />
               </button>
             );
@@ -481,18 +374,18 @@ export default function CardReliquary({
               onError={(e) => { if (imgSrc !== thumbSrc(cardId)) setImgSrc(thumbSrc(cardId)); else handleImageError(e, cardId); }}
               className="block w-full h-auto" /></span>
           </div>
-          <Hex ref={setHex(0)} className="sat s1" style={{ width: 54, height: 62 }} label={tx('Énergie')} aria={cardData.energy != null ? tx('Énergie {n}', { n: cardData.energy }) : tx('Énergie : aucune')}>
+          <Hex ref={setHex(0)} className="sat s1" style={{ width: 54, height: 62 }} label={t('cartes.energie')} aria={cardData.energy != null ? t('collection.energie', { n: cardData.energy }) : t('collection.energie_aucune')}>
             {cardData.energy != null ? <span className="men">{cardData.energy}</span> : <span className="text-rift-500 text-lg">—</span>}
           </Hex>
-          <Hex ref={setHex(1)} className="sat s2" style={{ width: 54, height: 62 }} label={tx('Puiss.')} aria={cardData.might != null ? tx('Puissance {n}', { n: cardData.might }) : tx('Puissance : aucune')}>
+          <Hex ref={setHex(1)} className="sat s2" style={{ width: 54, height: 62 }} label={t('collection.puiss')} aria={cardData.might != null ? t('collection.puissance', { n: cardData.might }) : t('collection.puissance_aucune')}>
             {cardData.might != null ? (
               <b>{mightIcon ? <span className="mmask" style={maskStyle(MASK_ICON.might)} aria-hidden="true" /> : '⚔'} {cardData.might}</b>
             ) : <span className="text-rift-500 text-lg">—</span>}
           </Hex>
-          <Hex ref={setHex(2)} className="sat s3" style={{ width: 54, height: 62 }} label={rarityLbl} aria={`${tx('Rareté')} : ${rarityLbl}`}>
+          <Hex ref={setHex(2)} className="sat s3" style={{ width: 54, height: 62 }} label={rarityLbl} aria={`${t('cartes.rarete')} : ${rarityLbl}`}>
             {rarityIcon(cardData.rarity) ? <img src={rarityIcon(cardData.rarity)} alt="" className="big" /> : <span className="text-gold-400 text-lg">◆</span>}
           </Hex>
-          <Hex ref={setHex(3)} className="sat s4" style={{ width: 54, height: 62 }} label={domainLabel(domains[0] || 'colorless')} aria={`${tx('Domaine')} : ${domains.map(domainLabel).join(', ') || '—'}`}>
+          <Hex ref={setHex(3)} className="sat s4" style={{ width: 54, height: 62 }} label={domainLabel(domains[0] || 'colorless')} aria={`${t('cartes.domaine')} : ${domains.map(domainLabel).join(', ') || '—'}`}>
             {domains.length && domainIcon(domains[0]) ? <img src={domainIcon(domains[0])} alt="" className="big" /> : <span className="text-rift-500 text-lg">—</span>}
           </Hex>
           </div>
@@ -500,56 +393,52 @@ export default function CardReliquary({
 
         {((hasList && list.length > 1) || (!hasList && position)) && (
           <div className="pager">
-            <button type="button" onClick={() => goRel(-1)} disabled={hasList ? idx <= 0 : !onPrev} aria-label={tx('Carte précédente')}>‹</button>
+            <button type="button" onClick={() => goRel(-1)} disabled={hasList ? idx <= 0 : !onPrev} aria-label={t('collection.carte_precedente')}>‹</button>
             <span className="tabular-nums">{hasList ? <><b>{idx + 1}</b> / {list.length}</> : position}</span>
-            <button type="button" onClick={() => goRel(1)} disabled={hasList ? idx >= list.length - 1 : !onNext} aria-label={tx('Carte suivante')}>›</button>
-            <span className="sw">{tx('← balaie →')}</span>
+            <button type="button" onClick={() => goRel(1)} disabled={hasList ? idx >= list.length - 1 : !onNext} aria-label={t('collection.carte_suivante')}>›</button>
+            <span className="sw">{t('collection.balaie')}</span>
           </div>
         )}
 
         <div className="ctas">
           {deckControls ? (
-            <div className="add !flex !items-center !justify-start gap-3 !bg-rift-800 !text-rift-100 border border-gold-500/50" style={{ clipPath: 'none', borderRadius: 2 }}>
-              <span className="text-[13px] text-rift-300">{deckControls.label || tx('Dans le deck')}</span>
-              <button type="button" onClick={deckControls.onMinus} disabled={!deckControls.count} aria-label={tx('Un exemplaire de moins dans le deck')} className="w-9 h-9 border border-rift-600 flex items-center justify-center disabled:opacity-30">{deckControls.count === 1 ? <Trash2 className="w-4 h-4 text-state-bad" /> : <Minus className="w-4 h-4" />}</button>
-              <b className="font-display text-xl text-gold-400 min-w-6 text-center">{deckControls.count}</b>
-              <button type="button" onClick={deckControls.onPlus} aria-label={tx('Un exemplaire de plus dans le deck')} className="w-9 h-9 bg-gold-500 text-rift-900 flex items-center justify-center"><Plus className="w-4 h-4" /></button>
-            </div>
+            <DeckUsage deckControls={deckControls} mobile />
           ) : (
             <>
               <button type="button" className="add" onClick={() => (onAddCopies ? setForgeOpen(true) : onAddCopy(cardId, language))}>
-                ＋ {onAddCopies ? tx('Ma collection') : tx('Ajouter un exemplaire')}
+                ＋ {onAddCopies ? t('nav.ma_collection') : t('collection.ajouter_un_exemplaire')}
               </button>
               {org?.decks && (
-                <button type="button" className="dk" onClick={() => setDeckFor(true)}>+ {tx('Deck')}</button>
+                <button type="button" className="dk" onClick={() => setDeckFor(true)}>+ {t('matchs.deck_2')}</button>
               )}
             </>
           )}
         </div>
 
         <div ref={dossierRef} className={`dos ${dosFull ? 'full' : ''}`} onClick={onDosClick}>
-          <div className="grab" title={tx('Tirer pour agrandir')}
+          <div className="grab" title={t('collection.tirer_pour_agrandir')}
             onPointerDown={onGrabDown} onPointerMove={onGrabMove} onPointerUp={onGrabUp} />
           <h3 className="truncate px-[18px]">{name}</h3>
           <div className="idl">
-            <span>{typeIcon(cardData.type) && <span className="mmask" style={maskStyle(typeIcon(cardData.type))} aria-hidden="true" />}{typeLabel(cardData.type)}{(cardData.superTypes || []).includes('champion') ? ` · ${tx('Champion')}` : ''}</span>
+            <span>{typeIcon(cardData.type) && <span className="mmask" style={maskStyle(typeIcon(cardData.type))} aria-hidden="true" />}{typeLabel(cardData.type)}{(cardData.superTypes || []).includes('champion') ? ` · ${t('cartes.champion')}` : ''}</span>
             <span>{domains.map(d => domainIcon(d) && <img key={d} src={domainIcon(d)} alt="" />)}{domains.map(domainLabel).join(' / ') || '—'}</span>
-            {cardData.energy != null && <span><span className="men">{cardData.energy}</span> {tx('Énergie')}</span>}
-            {cardData.might != null && <span>{mightIcon ? <span className="mmask" style={maskStyle(MASK_ICON.might)} aria-hidden="true" /> : '⚔'} {cardData.might} {tx('Puissance')}</span>}
+            {cardData.energy != null && <span><span className="men">{cardData.energy}</span> {t('cartes.energie')}</span>}
+            {cardData.might != null && <span>{mightIcon ? <span className="mmask" style={maskStyle(MASK_ICON.might)} aria-hidden="true" /> : '⚔'} {cardData.might} {t('cartes.puissance')}</span>}
           </div>
-          <div className="tabsm" role="tablist" aria-label={tx('Sections')}>{TABS.map(ztabM)}</div>
+          <div className="tabsm" role="tablist" aria-label={t('collection.sections')}>{TABS.map(ztabM)}</div>
           <div className="db" role="tabpanel">{tabPanels}</div>
         </div>
 
+        {moving && <MoveDialog stack={moving} org={org} onMove={org.moveStack} onClose={() => setMoving(null)} />}
         {forgeOpen && onAddCopies && (
-          <Sheet open title={`＋ ${tx('Ajouter à ma collection')}`} onClose={() => setForgeOpen(false)}>
+          <Sheet open title={`＋ ${t('collection.ajouter_a_ma_collection')}`} onClose={() => setForgeOpen(false)}>
             <AddCopiesPanel key={cardId} cardData={cardData} defaultLanguage={initialLanguage || defaultLanguage} org={org} onAdd={submitForge} onCancel={() => setForgeOpen(false)} />
           </Sheet>
         )}
         {deckFor && org?.decks && (
-          <Sheet open title={tx('Ajouter à un deck')} onClose={() => setDeckFor(false)}>
+          <Sheet open title={t('collection.ajouter_a_un_deck')} onClose={() => setDeckFor(false)}>
             {org.decks.items.length === 0 ? (
-              <p className="text-sm text-rift-400 py-4">{tx('Aucun deck pour l’instant : créez-en un dans l’onglet Decks.')}</p>
+              <p className="text-sm text-rift-400 py-4">{t('collection.aucun_deck_pour_l_instant_creez')}</p>
             ) : (
               <div className="flex flex-col">
                 {org.decks.items.map(d => (
@@ -567,7 +456,8 @@ export default function CardReliquary({
     );
   }
 
-  return (
+  // Portail sur <body> : dans la page (z-index 1), la barre du haut resterait au-dessus de la fiche
+  return createPortal(
     <div ref={rootRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label={name}
       className="fixed inset-0 z-[70] text-rift-100 outline-none overflow-hidden"
       style={{ '--dc': dc, transition: '--dc .7s' }}
@@ -592,10 +482,10 @@ export default function CardReliquary({
             </div>
 
             {/* the four hexagons, outside the card, no link between them */}
-            <Hex ref={setHex(0)} label={tx('Énergie')} aria={cardData.energy != null ? tx('Énergie {n}', { n: cardData.energy }) : tx('Énergie : aucune')} style={{ right: 'calc(100% + 16px)', top: 36 }}>
+            <Hex ref={setHex(0)} label={t('cartes.energie')} aria={cardData.energy != null ? t('collection.energie', { n: cardData.energy }) : t('collection.energie_aucune')} style={{ right: 'calc(100% + 16px)', top: 36 }}>
               {cardData.energy != null ? <EnergyBadge value={cardData.energy} size="lg" /> : <span className="text-rift-500 text-lg">—</span>}
             </Hex>
-            <Hex ref={setHex(1)} label={tx('Puissance')} aria={cardData.might != null ? tx('Puissance {n}', { n: cardData.might }) : tx('Puissance : aucune')} style={{ left: 'calc(100% + 16px)', top: 36 }}>
+            <Hex ref={setHex(1)} label={t('cartes.puissance')} aria={cardData.might != null ? t('collection.puissance', { n: cardData.might }) : t('collection.puissance_aucune')} style={{ left: 'calc(100% + 16px)', top: 36 }}>
               {cardData.might != null ? (
                 <span className="flex items-center gap-[3px] text-rift-100">
                   {mightIcon ? <span className="block w-[22px] h-[22px]" style={maskStyle(MASK_ICON.might)} aria-hidden="true" /> : <span aria-hidden="true">⚔</span>}
@@ -603,10 +493,10 @@ export default function CardReliquary({
                 </span>
               ) : <span className="text-rift-500 text-lg">—</span>}
             </Hex>
-            <Hex ref={setHex(2)} label={rarityLbl} aria={`${tx('Rareté')} : ${rarityLbl}`} style={{ right: 'calc(100% + 16px)', bottom: 60 }}>
+            <Hex ref={setHex(2)} label={rarityLbl} aria={`${t('cartes.rarete')} : ${rarityLbl}`} style={{ right: 'calc(100% + 16px)', bottom: 60 }}>
               {rarityIcon(cardData.rarity) ? <img src={rarityIcon(cardData.rarity)} alt="" className="w-7 h-7 object-contain" /> : <span className="text-gold-400 text-lg">◆</span>}
             </Hex>
-            <Hex ref={setHex(3)} label={domainLabel(domains[0] || 'colorless')} aria={`${tx('Domaine')} : ${domains.map(domainLabel).join(', ') || '—'}`} style={{ left: 'calc(100% + 16px)', bottom: 60 }}>
+            <Hex ref={setHex(3)} label={domainLabel(domains[0] || 'colorless')} aria={`${t('cartes.domaine')} : ${domains.map(domainLabel).join(', ') || '—'}`} style={{ left: 'calc(100% + 16px)', bottom: 60 }}>
               {domains.length ? (
                 <span className="flex gap-0.5">{domains.slice(0, 2).map(d => (domainIcon(d) ? <img key={d} src={domainIcon(d)} alt="" className="w-6 h-6" /> : <span key={d} className="w-5 h-5 rounded-full" style={{ background: (DOMAIN_COLORS[d] || DOMAIN_COLORS.colorless).hex }} />))}</span>
               ) : <span className="text-rift-500 text-lg">—</span>}
@@ -620,48 +510,23 @@ export default function CardReliquary({
           </div>
           {((hasList && list.length > 1) || (!hasList && position)) && (
             <div className="relative z-[2] flex items-center gap-3.5 mt-1.5 text-rift-400 text-[12.5px]">
-              <button type="button" onClick={() => goRel(-1)} disabled={hasList ? idx <= 0 : !onPrev} aria-label={tx('Carte précédente')} className="hexagon w-10 h-[46px] bg-gold-500/20 text-gold-400 text-[18px] hover:bg-gold-500/35 disabled:opacity-30">‹</button>
+              <button type="button" onClick={() => goRel(-1)} disabled={hasList ? idx <= 0 : !onPrev} aria-label={t('collection.carte_precedente')} className="hexagon w-10 h-[46px] bg-gold-500/20 text-gold-400 text-[18px] hover:bg-gold-500/35 disabled:opacity-30">‹</button>
               <span className="tabular-nums font-display text-[15px]">{hasList ? <><b className="text-gold-400">{idx + 1}</b> / {list.length}</> : position}</span>
-              <button type="button" onClick={() => goRel(1)} disabled={hasList ? idx >= list.length - 1 : !onNext} aria-label={tx('Carte suivante')} className="hexagon w-10 h-[46px] bg-gold-500/20 text-gold-400 text-[18px] hover:bg-gold-500/35 disabled:opacity-30">›</button>
+              <button type="button" onClick={() => goRel(1)} disabled={hasList ? idx >= list.length - 1 : !onNext} aria-label={t('collection.carte_suivante')} className="hexagon w-10 h-[46px] bg-gold-500/20 text-gold-400 text-[18px] hover:bg-gold-500/35 disabled:opacity-30">›</button>
             </div>
           )}
-          {noHd && <p className="absolute bottom-3 left-0 right-0 text-center text-[11px] text-rift-500">{tx('Image en haute définition après la première synchro')}</p>}
+          {noHd && <p className="absolute bottom-3 left-0 right-0 text-center text-[12px] text-rift-500">{t('collection.image_en_haute_definition_apres_la')}</p>}
         </div>
 
         {/* ── Dossier ── */}
         <div className="relative min-w-0 h-full flex flex-col min-h-0 pt-[34px] pr-10 pb-6 pl-2.5" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-          <button type="button" onClick={onClose} aria-label={tx('Fermer')} title={tx('Fermer')}
+          <button type="button" onClick={onClose} aria-label={t('collection.fermer')} title={t('collection.fermer')}
             className="hexagon absolute top-[18px] right-[22px] z-20 w-10 h-[46px] bg-white/10 text-rift-300 hover:bg-gold-500/30 hover:text-gold-400 flex items-center justify-center text-[16px]">✕</button>
           <div ref={dossierRef} className="rf-dossier flex flex-col min-h-0 flex-1">
-            <div className="text-[11px] tracking-[.2em] uppercase text-gold-400 flex gap-2.5 items-center">
-              {rarityIcon(cardData.rarity) && <img src={rarityIcon(cardData.rarity)} alt="" className="w-4 h-4 object-contain" />}
-              <span>{cardData.setName} · {cardData.code?.split('/')[0] || cardData.collectorNumber}</span>
-            </div>
-            <h2 className="font-display text-[38px] leading-[1.1] font-bold text-rift-100 tracking-[.02em] mt-1.5 mb-2.5">{name}</h2>
-            <div className="flex flex-wrap gap-2 mb-[18px]">
-              <span className={idSpan}>{typeIcon(cardData.type) && <span className="block w-4 h-4" style={maskStyle(typeIcon(cardData.type))} aria-hidden="true" />}{typeLabel(cardData.type)}</span>
-              <span className={idSpan}>{domains.map(d => domainIcon(d) && <img key={d} src={domainIcon(d)} alt="" className="w-4 h-4" />)}{domains.map(domainLabel).join(' / ') || '—'}</span>
-              {cardData.energy != null && <span className={idSpan}><EnergyBadge value={cardData.energy} size="inline" /> {tx('Énergie')}</span>}
-              {cardData.might != null && <span className={idSpan}>{mightIcon ? <span className="block w-4 h-4" style={maskStyle(MASK_ICON.might)} aria-hidden="true" /> : '⚔'} {cardData.might} {tx('Puissance')}</span>}
-              {onAddCopies && (
-                <button type="button" onClick={() => setForgeOpen(o => !o)} aria-pressed={forgeOpen}
-                  className={`${idSpan} !border-gold-400 !text-rift-900 font-extrabold hover:brightness-110`} style={{ background: 'linear-gradient(160deg,#e8c973,#a8893a)' }}>＋ {tx('Ma collection')}</button>
-              )}
-              <button type="button" onClick={toggleWish} aria-pressed={currentWanted > 0}
-                aria-label={currentWanted > 0 ? tx('Retirer des souhaits') : tx('Ajouter aux souhaits')}
-                className={`${idSpan} ${onAddCopies ? '' : 'ml-auto'} !border-[#ff8a8066] !text-[#ff8a80]`}>
-                <Heart className={`w-3.5 h-3.5 ${currentWanted > 0 ? 'fill-[#ff8a80]' : ''}`} aria-hidden="true" /> {tx('Souhaits')}
-              </button>
-            </div>
+            <Header cardData={cardData} name={name} domains={domains} mightIcon={mightIcon} onAddCopies={onAddCopies} forgeOpen={forgeOpen} setForgeOpen={setForgeOpen} toggleWish={toggleWish} currentWanted={currentWanted} />
 
             {deckControls && (
-              <div className="mb-4 flex items-center gap-3 min-h-[46px] px-3 bg-rift-800 border border-gold-500/50">
-                <span className="text-sm text-rift-300 mr-auto">{deckControls.label || tx('Dans le deck')}</span>
-                <button type="button" onClick={deckControls.onMinus} disabled={!deckControls.count} aria-label={tx('Un exemplaire de moins dans le deck')}
-                  className="w-9 h-9 flex items-center justify-center border border-rift-600 disabled:opacity-30">{deckControls.count === 1 ? <Trash2 className="w-4 h-4 text-state-bad" /> : <Minus className="w-4 h-4" />}</button>
-                <span className="w-8 text-center font-display text-xl font-bold text-gold-400">{deckControls.count}</span>
-                <button type="button" onClick={deckControls.onPlus} aria-label={tx('Un exemplaire de plus dans le deck')} className="w-9 h-9 flex items-center justify-center bg-gold-500 text-rift-900"><Plus className="w-4 h-4" /></button>
-              </div>
+            <DeckUsage deckControls={deckControls} />
             )}
 
             {forgeOpen && onAddCopies ? (
@@ -670,7 +535,7 @@ export default function CardReliquary({
               </div>
             ) : (
               <>
-                <div className="flex gap-1 border-b border-rift-600 mb-4" role="tablist" aria-label={tx('Sections')}>{TABS.map(ztab)}</div>
+                <div className="flex gap-1 border-b border-rift-600 mb-4" role="tablist" aria-label={t('collection.sections')}>{TABS.map(ztab)}</div>
                 <section className="flex-1 min-h-0 overflow-auto pr-2.5 [scrollbar-width:thin]" role="tabpanel">
                   {tabPanels}
                 </section>
@@ -679,6 +544,8 @@ export default function CardReliquary({
           </div>
         </div>
       </div>
-    </div>
+      {moving && <MoveDialog stack={moving} org={org} onMove={org.moveStack} onClose={() => setMoving(null)} />}
+    </div>,
+    document.body,
   );
 }

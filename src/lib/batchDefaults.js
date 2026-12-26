@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Default values of new copies (scan and manual add), and what « Rétablir les
  * valeurs par défaut » goes back to — the one source for the PC and the phone.

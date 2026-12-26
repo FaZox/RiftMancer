@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Binders (scanner « Grille », step 3): a box whose copies also know their
  * page and pocket — « Classeur rouge · p. 4, case 7 ». Fields of a copy
@@ -90,4 +91,32 @@ export function binderPages(copies) {
     return { page: p.page, cols, cells };
   });
   return { pages: out, loose };
+}
+
+/** Pages shown at most when nothing is scanned that far (a typed « 9999 pages » stays usable). */
+export const BOOK_MAX = 400;
+
+/**
+ * The open binder: every page from the first one, the empty ones too, up to the
+ * size given to the box or the last page scanned. Page size: the one scanned,
+ * else the one of the box, else 3 × 3. { pages: [{ page, cols, rows, cells }], loose, placed }
+ */
+export function binderBook(box, copies) {
+  const { pages, loose } = binderPages(copies);
+  const cols = box?.pageCols > 0 ? box.pageCols : pages[0]?.cols || 3;
+  const rows = box?.pageRows > 0 ? box.pageRows : 3;
+  const byPage = new Map(pages.map(p => [p.page, p]));
+  const last = Math.max(pages.length ? pages[pages.length - 1].page : 0, Math.min(BOOK_MAX, box?.pages || 0));
+  const total = last && last % 2 ? last + 1 : last;
+  const out = Array.from({ length: total }, (_, i) => {
+    const p = byPage.get(i + 1);
+    const c = p?.cols || cols;
+    const cells = [...(p?.cells || [])];
+    // binderPages draws at least 3 rows: a binder with smaller pages loses the empty ones
+    if (c === cols) while (cells.length > c * rows && !cells[cells.length - 1].copies.length) cells.pop();
+    // a page is never drawn smaller than the size given to the binder
+    if (!p || c === cols) while (cells.length < c * rows) cells.push({ slot: cells.length + 1, copies: [] });
+    return { page: i + 1, cols: c, rows: Math.ceil(cells.length / c), cells };
+  });
+  return { pages: out, loose, placed: pages.reduce((n, p) => n + p.cells.reduce((k, x) => k + x.copies.length, 0), 0) };
 }

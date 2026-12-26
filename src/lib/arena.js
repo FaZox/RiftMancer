@@ -1,4 +1,5 @@
-import { tx } from './i18n.js';
+// @ts-check
+import { t } from './i18n.js';
 /**
  * QG de l'univers Jeux (PLAN-jeux-arene.md § 5.3) : logique pure, testée sous
  * Node (tests/arena.test.mjs). Aucune lecture de DOM ici hormis le storage
@@ -10,12 +11,13 @@ import { tx } from './i18n.js';
  *   - matchupRecords    top Légendes adverses rencontrées (bilan), d'après computeStats
  *   - countdown         compte à rebours vers une date
  *   - nextEvent         prochaine soirée, stockée localement (rf_next_event)
- *   - tickerMessages    le bandeau « EN DIRECT » : uniquement ce que l'app possède déjà
+ *   - tickerMessages    le bandeau « Infos » : uniquement ce que l'app possède déjà
  */
 
 import { computeStats, matchResult } from './matchStats.js';
 import { validateDeck, frenchDate } from './deckRules.js';
 
+export const TOURNAMENT_KEY = 'rf_next_tournament';
 export const NEXT_EVENT_KEY = 'rf_next_event';
 export const MOMENT_WINDOW_MS = 14 * 864e5;
 
@@ -49,7 +51,7 @@ const hashSeed = (s) => {
  *      pas les variantes), tirée avec `seed` → 'random'.
  * `legends` : cardData des références de Légendes. Retourne { deck, legendId, source, clearPin }.
  */
-export function openingDeck({ decks, matches, pinnedId = null, legends = [], seed = '' }) {
+export function openingDeck({ decks, matches, pinnedId = null, legends = [], seed = '', now = Date.now() }) {
   const live = (decks || []).filter(d => !d.deleted);
   const pin = pinnedId ? String(pinnedId) : null;
   if (pin && pin !== 'random') {
@@ -58,7 +60,7 @@ export function openingDeck({ decks, matches, pinnedId = null, legends = [], see
     return { deck: null, legendId: null, source: 'gone', clearPin: true };
   }
   if (pin !== 'random' && live.length) {
-    const d = deckOfTheMoment(live, matches);
+    const d = deckOfTheMoment(live, matches, now);
     if (d) return { deck: d, legendId: d.legendId || null, source: 'moment', clearPin: false };
   }
   const L = (legends || []).filter(Boolean);
@@ -68,7 +70,7 @@ export function openingDeck({ decks, matches, pinnedId = null, legends = [], see
 }
 
 /** openingDeck + gestion de la clé : épinglé supprimé → on efface rf_seuil_deck et on retombe en 2/3. */
-export function openingDeckSession({ decks, matches, legends = [], seed = '', storage = globalThis.localStorage } = {}) {
+export function openingDeckSession({ decks, matches, legends = [], seed = '', storage = globalThis.localStorage } = /** @type {any} */ ({})) {
   let r = openingDeck({ decks, matches, pinnedId: readPinnedDeck(storage), legends, seed });
   if (r.clearPin) {
     writePinnedDeck(null, storage);
@@ -122,6 +124,28 @@ export function matchupRecords(matches, legendOf = (id) => id, n = 5) {
   return computeStats(matches || [], { legendOf }).byOpponent.slice(0, n);
 }
 
+/** Rivalité la plus fréquente, son bilan et la Légende adverse la plus jouée. */
+export function rivalry(matches = [], legendOf = id => id) {
+  const rows = new Map();
+  for (const match of matches) {
+    if (!match || match.deleted || (match.mode && match.mode !== '1v1') || !match.oppName) continue;
+    const key = String(match.oppName).trim().toLocaleLowerCase('fr');
+    const row = rows.get(key) || { name: match.oppName, n: 0, win: 0, loss: 0, draw: 0, legends: new Map() };
+    row.n++;
+    const result = matchResult(match);
+    if (result === 'win') row.win++; else if (result === 'loss') row.loss++; else row.draw++;
+    if (match.oppLegendId) {
+      const id = legendOf(match.oppLegendId);
+      const item = row.legends.get(id) || { id, n: 0 };
+      item.n++; row.legends.set(id, item);
+    }
+    rows.set(key, row);
+  }
+  const row = [...rows.values()].sort((a,b) => b.n-a.n || a.name.localeCompare(b.name,'fr'))[0] || null;
+  if (row) row.legendId = [...row.legends.values()].sort((a,b)=>b.n-a.n)[0]?.id || null;
+  return row;
+}
+
 /** Compte à rebours vers `dateIso` : { d, h, m, s, past }. */
 export function countdown(dateIso, now = Date.now()) {
   const t = new Date(dateIso).getTime();
@@ -132,18 +156,20 @@ export function countdown(dateIso, now = Date.now()) {
 }
 
 /** La prochaine soirée enregistrée : { name, dateIso, place, format } ou null. Stockage local uniquement (pas de synchro dans ce lot). */
-export function readNextEvent(storage = globalThis.localStorage) {
+export function readNextEvent(storage = globalThis.localStorage, style = 'amis') {
   try {
-    const v = JSON.parse(storage?.getItem(NEXT_EVENT_KEY) || 'null');
+    const v = JSON.parse(storage?.getItem(style === 'compet' ? TOURNAMENT_KEY : NEXT_EVENT_KEY) || 'null');
     return v && typeof v === 'object' && v.dateIso ? v : null;
   } catch { return null; }
 }
 
-export function writeNextEvent(ev, storage = globalThis.localStorage) {
+export function writeNextEvent(ev, storage = globalThis.localStorage, style = 'amis') {
+  const key = style === 'compet' ? TOURNAMENT_KEY : NEXT_EVENT_KEY;
   try {
-    if (ev && ev.dateIso) storage?.setItem(NEXT_EVENT_KEY, JSON.stringify(ev));
-    else storage?.removeItem(NEXT_EVENT_KEY);
-  } catch { /* stockage indisponible */ }
+    if (ev && ev.dateIso) storage.setItem(key, JSON.stringify(ev));
+    else storage.removeItem(key);
+    return true;
+  } catch { return false; }
 }
 
 /** « J-5 · Soirée #7 » pour la barre du haut (null sans soirée prévue). */
@@ -152,24 +178,24 @@ export function nextEventLabel(ev, now = Date.now()) {
   const c = countdown(ev.dateIso, now);
   if (c.past) return null;
   const name = ev.name ? ` · ${ev.name}` : '';
-  return tx('J-{d}{name}', { d: c.d, name });
+  return t('matchs.j', { d: c.d, name });
 }
 
 /**
- * Messages du bandeau « EN DIRECT » — étiquettes BANLIST / CONTENU / VERSION /
+ * Messages du bandeau « Infos » (sans doublon) — étiquettes BANLIST / CONTENU / VERSION /
  * DECK / MATCH. Uniquement des sources déjà là (pas de réseau).
  */
-export function tickerMessages({ ban = null, notices = null, version = null, decks = [], matches = [], news = [], now = Date.now() } = {}) {
+export function tickerMessages({ ban = null, notices = null, version = null, decks = [], matches = [], news = [], now = Date.now() } = /** @type {any} */ ({})) {
   const out = [];
   // PLAN-actus.md § 6.9 : une banlist récente (≤ 14 j) remplace le texte BANLIST générique
   const banActu = (news || []).filter(n => (n.flags || []).includes('ban'))
     .filter(n => Number.isFinite(n.date) && now - n.date <= 14 * 864e5)
     .sort((a, b) => (b.date || 0) - (a.date || 0))[0];
   if (ban?.updatedAt) {
-    out.push({ tag: tx('BANLIST'), text: banActu ? String(banActu.title).slice(0, 90) : tx('Liste des cartes bannies à jour du {date}', { date: frenchDate(ban.updatedAt) }) });
+    out.push({ tag: t('matchs.banlist'), text: banActu ? String(banActu.title).slice(0, 90) : t('matchs.liste_des_cartes_bannies_a_jour', { date: frenchDate(ban.updatedAt) }) });
   }
   // Actus principales (level main, ≤ 14 j, une par thème, plus récentes d'abord, ≤ 3) après BANLIST
-  const NEWS_TAG = { rules: () => tx('RÈGLES'), comp: () => tx('COMPÉTITIF'), next: () => tx('SORTIES'), fr: () => tx('FR') };
+  const NEWS_TAG = { rules: () => t('matchs.regles'), comp: () => t('matchs.competitif'), next: () => t('matchs.sorties'), fr: () => t('matchs.fr') };
   const seenTheme = new Set();
   for (const n of (news || []).filter(n => n.level === 'main' && Number.isFinite(n.date) && now - n.date <= 14 * 864e5).sort((a, b) => (b.date || 0) - (a.date || 0))) {
     const th = n.theme || n.kind;
@@ -179,22 +205,32 @@ export function tickerMessages({ ban = null, notices = null, version = null, dec
     out.push({ tag: NEWS_TAG[th](), text: String(n.title || '').slice(0, 90) });
   }
   if (notices?.cartes?.added) {
-    out.push({ tag: tx('CONTENU'), text: tx('{n} nouvelle{v1} carte{v1} disponible{v1}', { n: notices.cartes.added, v1: notices.cartes.added > 1 ? 's' : '' }) });
+    out.push({ tag: t('matchs.contenu'), text: t('matchs.nouvelle_carte_disponible', { n: notices.cartes.added }) });
   } else if (notices?.traductions?.count) {
-    out.push({ tag: tx('CONTENU'), text: tx('{n} traduction{v1} disponible{v1}', { n: notices.traductions.count, v1: notices.traductions.count > 1 ? 's' : '' }) });
+    out.push({ tag: t('matchs.contenu'), text: t('matchs.traduction_disponible', { n: notices.traductions.count }) });
   }
   if (version) {
-    out.push({ tag: tx('VERSION'), text: tx('Version {v} installée — nouveautés dans Réglages', { v: version }) });
+    out.push({ tag: t('matchs.version'), text: t('matchs.version_installee_nouveautes_dans', { v: version }) });
   }
   for (const d of (decks || []).filter(d => !d.deleted)) {
     const v = validateDeck(d, { date: undefined });
-    if (!v.ok) out.push({ tag: tx('DECK'), text: tx('« {name} » n’est plus légal : {err}', { name: d.name || tx('Deck'), err: v.errors[0] || '' }) });
+    if (v.ok || (d.legendId && !v.legend)) continue; // Légende introuvable = catalogue pas encore chargé : pas de fausse alerte
+    const vars = { name: d.name || t('matchs.deck_2'), err: v.errors[0] || '' };
+    out.push({ tag: t('matchs.deck'), text: v.bannedIds.size ? t('matchs.n_est_plus_legal', vars) : t('matchs.est_a_completer', vars) });
   }
   const last = [...(matches || [])].filter(m => !m.deleted).sort((a, b) => (b.date || b.createdAt || 0) - (a.date || a.createdAt || 0))[0];
   if (last) {
-    const res = { win: tx('victoire'), loss: tx('défaite'), draw: tx('nul') }[matchResult(last)] || '';
-    const opp = last.oppName || last.oppLegendId || tx('adversaire');
-    out.push({ tag: tx('MATCH'), text: tx('Dernier match : {res} contre {opp}', { res, opp }) });
+    const res = { win: t('matchs.victoire_2'), loss: t('matchs.defaite_2'), draw: t('matchs.nul_2') }[matchResult(last)] || '';
+    const opp = last.oppName || last.oppLegendId || t('matchs.adversaire');
+    out.push({ tag: t('matchs.match'), text: t('matchs.dernier_match_contre', { res, opp }) });
   }
-  return out;
+  return out.filter((m, i) => out.findIndex(o => o.text === m.text) === i);
+}
+
+/** Latest identifiable archive, never inferred from an event name. */
+export function latestEvening(soirees = [], matches = []) {
+  const archive = soirees.find(s => s?.id && Array.isArray(s.players) && Array.isArray(s.results));
+  if (archive) return { archive, match: null };
+  const match = matches.filter(m => !m.deleted && m.eventName).sort((a,b) => (b.date || b.createdAt || 0) - (a.date || a.createdAt || 0))[0] || null;
+  return { archive: null, match };
 }

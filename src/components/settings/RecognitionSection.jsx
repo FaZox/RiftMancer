@@ -2,19 +2,19 @@ import React, { useState } from 'react';
 import { usePrefs } from '../../lib/uiPrefs.js';
 import { useAIStatus, startRecognition, retryRecognition, runSpeedTest } from '../../lib/recognition.js';
 import { getMatcher } from '../../lib/cardMatcher.js';
-import { tx } from '../../lib/i18n.js';
+import { t } from '../../lib/i18n.js';
 
 const STATE_LABEL = {
-  off: tx('Désactivée'),
-  loading: tx('Chargement du modèle…'),
-  ready: tx('Prête'),
-  error: tx('Indisponible : empreinte couleurs utilisée'),
+  off: t('reglages.desactivee'),
+  loading: t('reglages.chargement_du_modele'),
+  ready: t('reglages.prete'),
+  error: t('reglages.indisponible_empreinte_couleurs_utilisee'),
 };
 
 /** « Tester la vitesse »: detection model measured (see runSpeedTest). */
 const DETECTION_CHOICES = [
-  ['camera', tx('Caméra (320 px)')],
-  ['photo', tx('Photo et grilles (416 px)')],
+  ['camera', t('reglages.camera_320_px')],
+  ['photo', t('reglages.photo_et_grilles_416_px')],
 ];
 
 /**
@@ -28,8 +28,8 @@ export function RecognitionSection({ bare = false }) {
   const [test, setTest] = useState(null);
   const [detection, setDetection] = useState('camera');
   const options = [
-    ['ai', tx('IA (recommandé)'), tx('Modèle d’image DINOv2 combiné à l’empreinte couleurs : sur de vraies photos, environ 9 cartes sur 10 reconnues sans rien demander (7 sur 10 avec l’empreinte seule), sans plus d’erreurs. Modèle de 46 Mo, inclus dans l’application.')],
-    ['grid16', tx('Empreinte couleurs (léger)'), tx('Compare seulement les couleurs de l’illustration : plus rapide sur un vieux téléphone, mais demande plus souvent quelle carte c’est.')],
+    ['ai', t('reglages.ia_recommande'), t('reglages.modele_d_image_dinov2_combine_a')],
+    ['grid16', t('reglages.empreinte_couleurs_leger'), t('reglages.compare_seulement_les_couleurs_de_l')],
   ];
   const choose = (v) => {
     setPrefs({ recognition: v });
@@ -51,33 +51,33 @@ export function RecognitionSection({ bare = false }) {
         <button key={v} onClick={() => choose(v)} aria-pressed={engine === v}
           className={`w-full text-left px-3 py-2 border ${engine === v ? 'bg-gold-500/15 border-gold-500/60' : 'border-rift-600'}`}>
           <span className={`block text-sm ${engine === v ? 'text-gold-400 font-semibold' : 'text-rift-100'}`}>{l}</span>
-          <span className="block text-[11px] text-rift-400">{d}</span>
+          <span className="block text-[12px] text-rift-400">{d}</span>
         </button>
       ))}
       {getMatcher().catalogInfo?.ignored && (
-        <p className="text-[11px] text-amber-300">
-          {tx('Catalogue reçu du PC ignoré (')}{getMatcher().catalogInfo.ignored}{tx(') : catalogue de l’application utilisé. Mettez à jour l’application PC.')}
+        <p className="text-[12px] text-amber-300">
+          {t('reglages.catalogue_recu_du_pc_ignore')}{getMatcher().catalogInfo.ignored}{t('reglages.catalogue_de_l_application_utilise')}
         </p>
       )}
       {engine === 'ai' && (
         <div className="flex items-center gap-2 text-xs">
           <span className={`flex-1 ${status.state === 'error' ? 'text-red-400' : 'text-rift-300'}`}>
-            {tx('IA :')} {STATE_LABEL[status.state] || status.state}
-            {status.state === 'error' && status.error && <span className="block text-[11px] text-rift-400">{status.error}</span>}
+            {t('reglages.ia')} {status.state === 'off' ? t('reglages.demarre_avec_le_scanner') : STATE_LABEL[status.state] || status.state}
+            {status.state === 'error' && status.error && <span className="block text-[12px] text-rift-400">{status.error}</span>}
           </span>
           {status.state === 'error' && (
-            <button onClick={() => retryRecognition()} className="btn-ghost text-xs py-1.5 px-3">{tx('Réessayer')}</button>
+            <button onClick={() => retryRecognition()} className="btn-ghost text-xs py-1.5 px-3">{t('scanner.reessayer')}</button>
           )}
         </div>
       )}
       <div className="flex items-center gap-2 pt-1">
         <button onClick={speed} disabled={test?.running} className="btn-ghost text-xs py-1.5 px-3">
-          {test?.running ? tx('Test… {done}/{total}', { done: test.done, total: test.total }) : tx('Tester la vitesse')}
+          {test?.running ? t('reglages.test', { done: test.done, total: test.total }) : t('reglages.tester_la_vitesse')}
         </button>
-        <span className="flex-1 text-[11px] text-rift-400">{tx('20 cartes du catalogue : détection, puis identification.')}</span>
+        <span className="flex-1 text-[12px] text-rift-400">{t('reglages.20_cartes_du_catalogue_detection_puis')}</span>
       </div>
-      <label className="flex items-center gap-2 text-[11px] text-rift-400">
-        {tx('Détection testée')}
+      <label className="flex items-center gap-2 text-[12px] text-rift-400">
+        {t('reglages.detection_testee')}
         <select value={detection} onChange={e => setDetection(e.target.value)} disabled={test?.running}
           className="flex-1 bg-rift-900 border border-rift-600 text-rift-100 text-xs px-2 py-1">
           {DETECTION_CHOICES.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
@@ -85,19 +85,19 @@ export function RecognitionSection({ bare = false }) {
       </label>
       {test?.result && (
         <div className="text-xs text-rift-200 p-3 border border-rift-600/50 bg-rift-800/40 space-y-0.5">
-          <p>{tx('Moteur :')} <b>{test.result.engine === 'ai' ? tx('IA + couleurs') : tx('Empreinte couleurs')}</b> {tx('· cœurs utilisés :')} {test.result.threads}</p>
-          <p className="text-rift-400">{tx('Mémoire partagée :')} {test.result.sharedMemory ? 'oui' : 'non'} {tx('· page isolée :')} {test.result.isolated ? 'oui' : 'non'}</p>
-          <p>{tx('Détection (YOLO')} {test.result.yoloModel}) : <b>{test.result.yoloMs} {tx('ms')}</b> {tx('par carte')}</p>
-          {test.result.cropMs != null && <p>{tx('Découpe en perspective :')} <b>{test.result.cropMs} {tx('ms')}</b> {tx('par carte')}</p>}
-          <p>{tx('Identification :')} <b>{test.result.identifyMs} {tx('ms')}</b> {tx('par carte en moyenne')}</p>
+          <p>{t('reglages.moteur')} <b>{test.result.engine === 'ai' ? t('reglages.ia_couleurs') : t('reglages.empreinte_couleurs')}</b> {t('reglages.c_urs_utilises')} {test.result.threads}</p>
+          <p className="text-rift-400">{t('reglages.memoire_partagee')} {test.result.sharedMemory ? 'oui' : 'non'} {t('reglages.page_isolee')} {test.result.isolated ? 'oui' : 'non'}</p>
+          <p>{t('reglages.detection_yolo')} {test.result.yoloModel}) : <b>{test.result.yoloMs} {t('reglages.ms')}</b> {t('reglages.par_carte')}</p>
+          {test.result.cropMs != null && <p>{t('reglages.decoupe_en_perspective')} <b>{test.result.cropMs} {t('reglages.ms')}</b> {t('reglages.par_carte')}</p>}
+          <p>{t('reglages.identification')} <b>{test.result.identifyMs} {t('reglages.ms')}</b> {t('reglages.par_carte_en_moyenne')}</p>
           {test.result.engine === 'ai' && (
-            <p>{tx('Quand les couleurs hésitent (')}{test.result.aiUsed}/{test.result.n} {tx('ici) :')} <b>{test.result.withAIMs} {tx('ms')}</b>{tx(', dont modèle IA')} {test.result.aiMs} {tx('ms')}</p>
+            <p>{t('reglages.quand_les_couleurs_hesitent')}{test.result.aiUsed}/{test.result.n} {t('reglages.ici')} <b>{test.result.withAIMs} {t('reglages.ms')}</b>{t('reglages.dont_modele_ia')} {test.result.aiMs} {t('reglages.ms')}</p>
           )}
-          <p>{tx('Total :')} <b>{test.result.totalMs} {tx('ms')}</b> {tx('par carte')}</p>
+          <p>{t('reglages.total')} <b>{test.result.totalMs} {t('reglages.ms')}</b> {t('reglages.par_carte')}</p>
           {test.result.stableMs != null && (
-            <p>{tx('Scan auto, image immobile (coins réutilisés, sans YOLO) :')} <b>{test.result.stableMs} {tx('ms')}</b> {tx('par carte (')}{test.result.stableN}/{test.result.n})</p>
+            <p>{t('reglages.scan_auto_image_immobile_coins')} <b>{test.result.stableMs} {t('reglages.ms')}</b> {t('reglages.par_carte_2')}{test.result.stableN}/{test.result.n})</p>
           )}
-          <p className="text-rift-400">{tx('Cartes détectées')} {test.result.detected}/{test.result.n} {tx('· reconnues')} {test.result.right}/{test.result.n}</p>
+          <p className="text-rift-400">{t('reglages.cartes_detectees')} {test.result.detected}/{test.result.n} {t('reglages.reconnues')} {test.result.right}/{test.result.n}</p>
         </div>
       )}
       {test?.error && <p className="text-xs text-red-400">{test.error}</p>}
@@ -106,7 +106,7 @@ export function RecognitionSection({ bare = false }) {
   if (bare) return body;
   return (
     <section className="rounded-2xl bg-rift-800/60 border border-rift-600/20 p-5 space-y-3">
-      <h2 className="text-sm font-semibold text-rift-100">{tx('Moteur de reconnaissance')}</h2>
+      <h2 className="text-sm font-semibold text-rift-100">{t('reglages.moteur_de_reconnaissance')}</h2>
       {body}
     </section>
   );
@@ -122,17 +122,17 @@ export function LicencesLink() {
       const [notice, licence, others] = await Promise.all([read('/NOTICE.txt'), read('/LICENSE.txt'), read('/THIRD_PARTY_LICENSES.md')]);
       const own = [notice, licence].filter(Boolean).map(t => t.trim()).join('\n\n────────\n\n');
       setText(own || others
-        ? [own && tx('LICENCE DE L’APPLI\n\n{trim}', { trim: own.trim() }), others && others.trim()].filter(Boolean).join('\n\n════════════════════════\n\n')
-        : tx('Fichier des licences introuvable.'));
+        ? [own && t('reglages.licence_de_l_appli', { trim: own.trim() }), others && others.trim()].filter(Boolean).join('\n\n════════════════════════\n\n')
+        : t('reglages.fichier_des_licences_introuvable'));
     } catch {
-      setText(tx('Fichier des licences introuvable.'));
+      setText(t('reglages.fichier_des_licences_introuvable'));
     }
   };
   return (
     <div className="space-y-2">
-      <button onClick={toggle} className="btn-ghost text-xs py-1.5 px-3">{text === null ? tx('Licences') : tx('Masquer les licences')}</button>
+      <button onClick={toggle} className="btn-ghost text-xs py-1.5 px-3">{text === null ? t('reglages.licences') : t('reglages.masquer_les_licences')}</button>
       {text !== null && (
-        <pre className="max-h-80 overflow-auto whitespace-pre-wrap text-[11px] text-rift-300 p-3 border border-rift-600/50 bg-rift-900/60">{text}</pre>
+        <pre className="max-h-80 overflow-auto whitespace-pre-wrap text-[12px] text-rift-300 p-3 border border-rift-600/50 bg-rift-900/60">{text}</pre>
       )}
     </div>
   );

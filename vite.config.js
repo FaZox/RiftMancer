@@ -3,12 +3,14 @@ import react from '@vitejs/plugin-react';
 import basicSsl from '@vitejs/plugin-basic-ssl';
 import { VitePWA } from 'vite-plugin-pwa';
 import { readFileSync } from 'node:fs';
+import { visualizer } from 'rollup-plugin-visualizer';
 
 // One version for the whole app (package.json): PWA manifest, APK, installer.
 const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
 
 export default defineConfig({
   define: {
+    __SITUATION__: process.env.RF_SITUATION === '1',
     __BUILD_TIME__: JSON.stringify(Date.now()),
     // The only version of the app (lot 2.2): Réglages → À propos, bench metadata.
     __APP_VERSION__: JSON.stringify(version),
@@ -26,6 +28,8 @@ export default defineConfig({
       },
     },
     basicSsl(),
+    // ANALYZE=1 npm run build : carte du bundle dans dist/stats.html.
+    ...(process.env.ANALYZE === '1' ? [visualizer({ filename: 'dist/stats.html', gzipSize: true })] : []),
     VitePWA({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg', 'icon-192.png', 'icon-512.png'],
@@ -93,6 +97,18 @@ export default defineConfig({
   build: {
     outDir: 'dist',
     assetsInlineLimit: 0,
+    rollupOptions: {
+      output: {
+        // Découpage stable : react / onnxruntime-web / @tanstack / reste des dépendances.
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return undefined;
+          if (/node_modules\/(react|react-dom|scheduler)\//.test(id)) return 'react';
+          if (id.includes('onnxruntime-web')) return 'onnxruntime-web';
+          if (id.includes('@tanstack')) return 'tanstack';
+          return 'vendor';
+        },
+      },
+    },
   },
   server: {
     host: true,

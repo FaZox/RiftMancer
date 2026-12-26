@@ -6,6 +6,22 @@ version is docs/NOUVEAUTES.md). `npm run release -- <version>` takes
 `WHATS-NEW.txt` from it and refuses to build a package until the section of the
 version is written, in both files.
 
+## 2.5.0 — the Games universe, quests and sealed products
+
+- **Two universes**: Collection and Games, chosen at start. Games brings together decks, matches, game nights, the Circle, the meta and the rules, in “Friends” or “Competition” mode.
+- **Quests**: goals to move forward in a set, a champion, an illustrator or a finish, with your budget and the list of cards to buy.
+- **Sealed products**: your boosters, displays, box sets and decks with their price, preorders, and the history of what you open, sell or trade.
+- **Deck coach**: the curve, the odds of playing on each turn, and swaps suggested from your own cards. Also: 1,000 simulated hands, printable proxies and a deck board to save as a picture.
+- **Decks within reach**: the ones you can build, the missing cards and a purchase plan. One click adds any of the 7 known starter decks you own.
+- **Game nights and tournaments**: Swiss rounds, timer and standings, on one device or each on their own phone over Wi-Fi.
+- **The Circle**: a ladder between friends, seasons, challenges, loans and the story of your game nights, through simple files and without a server.
+- **Meta, Legends and news**: published tournaments and decks, guides to play a Legend or play against it, news and banned cards.
+- **Rules**: the official rulebook in French, with search, and the French names of the keywords. Load it once on the PC, from the Rules tab.
+- **Moments**: virtual boosters and a practice sealed deck, the mystery card of the day, your year in review and a full-screen tour of your collection.
+- **Scanner**: burst mode no longer stops on a doubt, uncertain cards are checked at the end, then a summary shows new cards and fulfilled wishes.
+- **Prices**: shown in euros, dollars, pounds or Canadian dollars, graded cards, and an alert when a wish reaches your price.
+- **Faster and easier to read**: shorter start-up, larger texts, better keyboard use and large-screen layout.
+
 ## 2.4.3 — price chart
 
 - **Price chart**: in a card's sheet and in Value, the curve over 1 month, 3 months, 6 months or all, with the price of a day under your finger.

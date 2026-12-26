@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { X, Copy, Check, Download, Upload, Printer, Link2 } from 'lucide-react';
+import { X, Copy, Check, Download, Upload, Printer, Link2, Scissors } from 'lucide-react';
 import { formatDeckList, parseDeckList } from '../../lib/deckList.js';
 import { isNative } from '../../lib/nativeAssets.js';
 import { encodeDeck } from '../../lib/deckShare.js';
@@ -7,22 +7,23 @@ import { deckToCommunityCode, registrationText } from '../../lib/deckCodes.js';
 import { validateDeck } from '../../lib/deckRules.js';
 import { getMatcher } from '../../lib/cardMatcher.js';
 import { buildDeckSheetHtml, printHtml } from '../../lib/deckSheet.js';
+import ProxyDialog from './ProxyDialog.jsx';
 import { saveTextFile } from '../../lib/saveText.js';
 
 import { useBackHandler } from '../../lib/backButton.js';
-import { tx } from '../../lib/i18n.js';
+import { t } from '../../lib/i18n.js';
+import ModalFrame from '../common/ModalFrame.jsx';
 export function Sheet({ title, onClose, children }) {
   useBackHandler(true, onClose);
   return (
-    <div className="fixed inset-0 z-50 bg-black/70 flex items-end sm:items-center justify-center p-4" onClick={onClose}>
-      <div className="w-full max-w-lg bg-rift-800 border border-rift-600/40 rounded-2xl p-4 space-y-3 max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
+    <ModalFrame onClose={onClose} label={typeof title === 'string' ? title : undefined} className="z-50 flex items-end sm:items-center justify-center p-4" backdropClassName="bg-black/70"
+      panelClassName="w-full max-w-lg bg-rift-800 border border-rift-600/40 rounded-2xl p-4 space-y-3 max-h-[90vh] overflow-y-auto">
         <div className="flex items-center gap-2">
           <h2 className="text-sm font-semibold text-rift-100 mr-auto truncate">{title}</h2>
-          <button onClick={onClose} className="p-1.5 rounded-lg text-rift-400 hover:bg-rift-700" aria-label={tx('Fermer')}><X className="w-5 h-5" /></button>
+          <button onClick={onClose} className="p-1.5 rounded-lg text-rift-400 hover:bg-rift-700" aria-label={t('collection.fermer')}><X className="w-5 h-5" /></button>
         </div>
         {children}
-      </div>
-    </div>
+    </ModalFrame>
   );
 }
 
@@ -45,7 +46,7 @@ export async function copyText(text, area) {
  * « Partager » (B.6.3, lot 7.1 / 7.2): the community deck code, the list as
  * text (English / French), « Copier pour l'inscription », the tournament sheet.
  */
-export function ExportDeckDialog({ deck, onClose }) {
+export function ExportDeckDialog({ deck, own, onClose }) {
   const [lang, setLang] = useState('English');
   const [copied, setCopied] = useState(false);
   const [codeCopied, setCodeCopied] = useState(false);
@@ -74,12 +75,14 @@ export function ExportDeckDialog({ deck, onClose }) {
       // Android: no printing from the app — save the sheet, open it to print or share.
       try {
         const where = await saveTextFile(`${deck.name.replace(/[\\/:*?"<>|]+/g, '_') || 'deck'}-feuille.html`, html, 'text/html');
-        setSheetMsg(tx('Feuille enregistrée : {where}', { where }));
+        setSheetMsg(t('decks.feuille_enregistree', { where }));
       } catch (err) {
         setSheetMsg(err.message);
       }
     } else printHtml(html);
   };
+
+  const [proxies, setProxies] = useState(false);
 
   const copy = async () => {
     if (await copyText(text, area.current)) { setCopied(true); setTimeout(() => setCopied(false), 1500); }
@@ -94,19 +97,19 @@ export function ExportDeckDialog({ deck, onClose }) {
   };
 
   return (
-    <Sheet title={tx('Partager « {name} »', { name: deck.name })} onClose={onClose}>
+    <Sheet open title={t('decks.partager_2', { name: deck.name })} onClose={onClose}>
       <div className="space-y-2">
-        <p className="text-xs text-rift-300">{tx('Code de deck')} {shared.problem ? tx('(code de l’appli)') : '(format commun, comme Piltover Archive)'} :</p>
+        <p className="text-xs text-rift-300">{t('decks.code_de_deck')} {shared.problem ? t('decks.code_de_l_appli') : '(format commun, comme Piltover Archive)'} :</p>
         <div className="flex gap-2">
-          <input readOnly value={code} aria-label={tx('Code de deck')} onFocus={e => e.target.select()} className="flex-1 min-w-0 bg-rift-900/70 border border-rift-600/40 text-[11px] font-mono text-rift-100 px-2 h-9" />
-          <button onClick={copyCode} className="btn-secondary text-xs h-9 px-3">{codeCopied ? <Check className="w-4 h-4" /> : <Link2 className="w-4 h-4" />} {codeCopied ? tx('Copié') : tx('Copier')}</button>
+          <input readOnly value={code} aria-label={t('decks.code_de_deck')} onFocus={e => e.target.select()} className="flex-1 min-w-0 bg-rift-900/70 border border-rift-600/40 text-[12px] font-mono text-rift-100 px-2 h-9" />
+          <button onClick={copyCode} className="btn-secondary text-xs h-9 px-3">{codeCopied ? <Check className="w-4 h-4" /> : <Link2 className="w-4 h-4" />} {codeCopied ? t('collection.copie') : t('collection.copier')}</button>
         </div>
-        {shared.problem && <p className="text-[11px] text-state-warn">{tx('Format commun impossible :')} {shared.problem}{tx('. Ce code ne s’ouvre que dans l’appli.')}</p>}
+        {shared.problem && <p className="text-[12px] text-state-warn">{t('decks.format_commun_impossible')} {shared.problem}{t('decks.ce_code_ne_s_ouvre_que')}</p>}
       </div>
       <div className="border-t border-rift-600/40 pt-3 space-y-2">
-        <p className="text-xs text-rift-300">{tx('Liste en texte :')}</p>
+        <p className="text-xs text-rift-300">{t('decks.liste_en_texte')}</p>
       <div className="flex gap-1.5">
-        {[['English', tx('Anglais (sites de decks)')], ['French', tx('Français')]].map(([v, l]) => (
+        {[['English', t('decks.anglais_sites_de_decks')], ['French', t('nav.francais')]].map(([v, l]) => (
           <button key={v} onClick={() => setLang(v)}
             className={`flex-1 py-1.5 rounded-lg text-xs border ${lang === v ? 'bg-gold-400/20 text-gold-400 border-gold-400/30' : 'text-rift-400 border-rift-600/30'}`}>{l}</button>
         ))}
@@ -114,7 +117,7 @@ export function ExportDeckDialog({ deck, onClose }) {
       <textarea ref={area} readOnly value={text} className={areaClass} onFocus={e => e.target.select()} />
       <div className="flex gap-2">
         <button onClick={copy} className="btn-primary flex-1 text-sm py-2 rounded-xl">
-          {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />} {copied ? tx('Copié') : tx('Copier')}
+          {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />} {copied ? t('collection.copie') : t('collection.copier')}
         </button>
         {!isNative && (
           <button onClick={save} className="btn-secondary text-sm py-2 px-4 rounded-xl"><Download className="w-4 h-4" /> .txt</button>
@@ -122,20 +125,27 @@ export function ExportDeckDialog({ deck, onClose }) {
       </div>
       </div>
       <div className="border-t border-rift-600/40 pt-3 space-y-2">
-        <p className="text-xs text-rift-300">{tx('Inscription à un tournoi : la liste en anglais, par sections (Legend, Champion, MainDeck, Battlefields, Runes, Sideboard).')}</p>
+        <p className="text-xs text-rift-300">{t('decks.inscription_a_un_tournoi_la_liste')}</p>
         <button onClick={copyReg} disabled={!reg.ok} className="btn-secondary w-full text-sm h-10">
-          {regCopied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />} {regCopied ? tx('Copié') : tx('Copier pour l’inscription')}
+          {regCopied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />} {regCopied ? t('collection.copie') : t('decks.copier_pour_l_inscription')}
         </button>
-        {!reg.ok && <p className="text-[12px] text-state-bad">{tx('Pas encore :')} {reg.reason}</p>}
+        {!reg.ok && <p className="text-[12px] text-state-bad">{t('decks.pas_encore')} {reg.reason}</p>}
       </div>
       <div className="border-t border-rift-600/40 pt-3 space-y-2">
-        <p className="text-xs text-rift-300">{tx('Feuille de deck pour un tournoi :')}</p>
+        <p className="text-xs text-rift-300">{t('decks.feuille_de_deck_pour_un_tournoi')}</p>
         <div className="flex gap-2">
-          <input value={player} onChange={e => setPlayer(e.target.value)} placeholder={tx('Nom du joueur')} className="flex-1 min-w-0 bg-rift-900/70 border border-rift-600/40 text-sm text-rift-100 px-2 h-9" />
-          <button onClick={printSheet} className="btn-secondary text-xs h-9 px-3"><Printer className="w-4 h-4" /> {isNative ? tx('Enregistrer') : tx('Imprimer / PDF')}</button>
+          <input value={player} onChange={e => setPlayer(e.target.value)} placeholder={t('decks.nom_du_joueur')} className="flex-1 min-w-0 bg-rift-900/70 border border-rift-600/40 text-sm text-rift-100 px-2 h-9" />
+          <button onClick={printSheet} className="btn-secondary text-xs h-9 px-3"><Printer className="w-4 h-4" /> {isNative ? t('collection.enregistrer') : t('decks.imprimer_pdf')}</button>
         </div>
-        {sheetMsg && <p className="text-[11px] text-rift-400">{sheetMsg}</p>}
+        {sheetMsg && <p className="text-[12px] text-rift-400">{sheetMsg}</p>}
       </div>
+      {!isNative && (
+        <div className="border-t border-rift-600/40 pt-3 space-y-2">
+          <p className="text-xs text-rift-300">{t('decks.proxys_pour_tester_le_deck_en')}</p>
+          <button onClick={() => setProxies(true)} className="btn-secondary w-full text-sm h-10"><Scissors className="w-4 h-4" /> {t('decks.preparer_les_proxys')}</button>
+        </div>
+      )}
+      {proxies && <ProxyDialog deck={deck} own={own} onClose={() => setProxies(false)} />}
     </Sheet>
   );
 }
@@ -155,22 +165,22 @@ export function ImportDeckDialog({ onImport, onClose }) {
   };
 
   return (
-    <Sheet title={tx('Importer une liste de deck')} onClose={onClose}>
-      <p className="text-[11px] text-rift-400">
-        {tx('Collez un code de deck (format commun, comme Piltover Archive, ou code de l’appli) ou une liste copiée d’un site de decks : « 3 Nom de la carte » par ligne, en anglais ou en français, avec ou sans titres (Legend, Champion, MainDeck, Battlefields, Runes, Sideboard).')}
+    <Sheet open title={t('decks.importer_une_liste_de_deck')} onClose={onClose}>
+      <p className="text-[12px] text-rift-400">
+        {t('decks.collez_un_code_de_deck_format')}
       </p>
-      <input value={name} onChange={e => setName(e.target.value)} placeholder={tx('Nom du deck')} className={selectClass} />
-      <textarea value={text} onChange={e => setText(e.target.value)} placeholder={tx('Legend:\n1 Jinx - Loose Cannon\nChampion:\n1 Jinx - Demolitionist\nMainDeck:\n3 …')} className={areaClass} />
+      <input value={name} onChange={e => setName(e.target.value)} placeholder={t('decks.nom_du_deck')} className={selectClass} />
+      <textarea value={text} onChange={e => setText(e.target.value)} placeholder={t('decks.legend_1_jinx_loose_cannon_champion')} className={areaClass} />
       <label className="btn-ghost text-xs py-1.5 px-3 rounded-xl inline-flex cursor-pointer">
-        <Upload className="w-3.5 h-3.5" /> {tx('Ouvrir un fichier .txt')}
+        <Upload className="w-3.5 h-3.5" /> {t('decks.ouvrir_un_fichier_txt')}
         <input type="file" accept=".txt,text/plain" onChange={pickFile} className="hidden" />
       </label>
       {parsed && (
         <div className="text-xs space-y-1">
-          <p className="text-rift-200">{total} {tx('carte')}{total > 1 ? 's' : ''} {tx('reconnue')}{total > 1 ? 's' : ''}{parsed.deck.legendId ? '' : tx(' · pas de Légende trouvée')}</p>
+          <p className="text-rift-200">{total} {t('collection.carte')}{total > 1 ? 's' : ''} {t('scanner.reconnue_2')}{total > 1 ? 's' : ''}{parsed.deck.legendId ? '' : t('decks.pas_de_legende_trouvee')}</p>
           {parsed.unknown.length > 0 && (
             <div className="text-amber-300">
-              <p>{parsed.unknown.length} {tx('ligne')}{parsed.unknown.length > 1 ? 's' : ''} {tx('non reconnue')}{parsed.unknown.length > 1 ? 's' : ''} {tx('(ignorée')}{parsed.unknown.length > 1 ? 's' : ''}) :</p>
+              <p>{parsed.unknown.length} {t('decks.ligne')}{parsed.unknown.length > 1 ? 's' : ''} {t('decks.non_reconnue')}{parsed.unknown.length > 1 ? 's' : ''} {t('decks.ignoree')}{parsed.unknown.length > 1 ? 's' : ''}) :</p>
               <ul className="list-disc pl-5 text-rift-400">{parsed.unknown.slice(0, 8).map((l, i) => <li key={i}>{l}</li>)}</ul>
               {parsed.unknown.length > 8 && <p className="text-rift-500">…</p>}
             </div>
@@ -178,7 +188,7 @@ export function ImportDeckDialog({ onImport, onClose }) {
         </div>
       )}
       <button disabled={!parsed || total === 0} onClick={() => onImport({ name: name.trim(), ...parsed.deck })} className="btn-primary w-full text-sm py-2.5 rounded-xl">
-        {tx('Créer le deck')}
+        {t('decks.creer_le_deck')}
       </button>
     </Sheet>
   );
@@ -199,14 +209,14 @@ export function LendDeckDialog({ deck, count, people, onLend, onClose }) {
   };
 
   return (
-    <Sheet title={tx('Prêter « {name} »', { name: deck.name })} onClose={onClose}>
-      <p className="text-xs text-rift-300">{tx('Les')} {count} {tx('exemplaires rangés dans ce deck seront marqués comme prêtés. Ils restent dans le deck ; « Rendu » les remet en place.')}</p>
+    <Sheet open title={t('decks.preter', { name: deck.name })} onClose={onClose}>
+      <p className="text-xs text-rift-300">{t('decks.les')} {count} {t('decks.exemplaires_ranges_dans_ce_deck_seront')}</p>
       <select value={isNew ? '__new' : personId} onChange={e => setPersonId(e.target.value)} className={selectClass}>
         {people.items.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
-        <option value="__new">{tx('+ Nouvelle personne…')}</option>
+        <option value="__new">{t('collection.nouvelle_personne')}</option>
       </select>
-      {isNew && <input autoFocus value={newName} onChange={e => setNewName(e.target.value)} placeholder={tx('Nom de la personne')} className={selectClass} />}
-      <button disabled={!ok} onClick={lend} className="btn-primary w-full text-sm py-2.5 rounded-xl">{tx('Prêter le deck')}</button>
+      {isNew && <input autoFocus value={newName} onChange={e => setNewName(e.target.value)} placeholder={t('collection.nom_de_la_personne')} className={selectClass} />}
+      <button disabled={!ok} onClick={lend} className="btn-primary w-full text-sm py-2.5 rounded-xl">{t('decks.preter_le_deck')}</button>
     </Sheet>
   );
 }

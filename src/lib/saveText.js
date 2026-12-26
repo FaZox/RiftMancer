@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Saves a text file (CSV, deck list…):
  *   - Android app: Documents/Riftbound/<name> (or the app folder if refused);
@@ -6,7 +7,7 @@
  */
 
 import { Capacitor } from '@capacitor/core';
-import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';import { tx } from './i18n.js';
+import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';import { t } from './i18n.js';
 
 
 export async function saveTextFile(name, text, mime = 'text/plain') {
@@ -19,7 +20,7 @@ export async function saveTextFile(name, text, mime = 'text/plain') {
         /* try the next folder */
       }
     }
-    throw new Error(tx('Enregistrement impossible'));
+    throw new Error(t('reglages.enregistrement_impossible'));
   }
   const url = URL.createObjectURL(new Blob([text], { type: `${mime};charset=utf-8` }));
   const a = document.createElement('a');
@@ -32,7 +33,7 @@ export async function saveTextFile(name, text, mime = 'text/plain') {
   return name;
 }
 
-const blobToBase64 = (blob) => new Promise((resolve, reject) => {
+export const blobToBase64 = (blob) => new Promise((resolve, reject) => {
   const r = new FileReader();
   r.onload = () => resolve(String(r.result).split(',')[1]);
   r.onerror = reject;
@@ -56,7 +57,7 @@ export async function saveBlobFile(name, blob) {
         /* try the next folder */
       }
     }
-    throw new Error(tx('Enregistrement impossible'));
+    throw new Error(t('reglages.enregistrement_impossible'));
   }
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');

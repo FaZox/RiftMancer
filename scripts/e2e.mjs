@@ -34,8 +34,25 @@ const art = await sharp(join(root, 'public/cards', `${CARD_ID}.webp`)).resize({ 
 await sharp({ create: { width: 1280, height: 960, channels: 3, background: '#2b2620' } })
   .composite([{ input: art, gravity: 'center' }]).jpeg({ quality: 90 }).toFile(image);
 
+const batchImage=join(dir,'photo-lot-dix.jpg');
+const batchIds=Array.from({length:10},(_,i)=>i<8?CARD_ID:'ogn-066a-298');
+const batchArt=await Promise.all(batchIds.map(async (id,i)=>({input:await sharp(join(root,'public/cards',id+'.webp')).resize({width:250,height:350,fit:'fill'}).png().toBuffer(),left:30+(i%5)*290,top:30+Math.floor(i/5)*400})));
+await sharp({create:{width:1480,height:800,channels:3,background:'#2b2620'}}).composite(batchArt).jpeg({quality:95}).toFile(batchImage);
+
+// A separate build exercises the real boundary with a deferred export adapter.
+// This harness is never included in the shipped app.
+if (!process.argv.some(arg => arg.startsWith('--only=') && !decodeURIComponent(arg).includes('Secours'))) {
+  const { build } = await import('vite');
+  await build({ configFile: false, root: join(root,'tests/e2e/rescue'), base: './', logLevel: 'error',
+    plugins: [{ name:'rescue-deferred-export', enforce:'pre',
+      resolveId(source, importer) { if (importer?.endsWith('/RescueScreen.jsx') && source.endsWith('/localBackup.js')) return '\0deferred-backup'; },
+      load(id) { if(id==='\0deferred-backup') return 'export const exportBackup = () => new Promise((resolve,reject) => { window.uxResolveExport=()=>resolve({copies:1,where:"test"});window.uxRejectExport=()=>reject(new Error("UX export failure")); });'; }
+    }], build: {outDir:join(root,'test-results/ux-plan/rescue-app'), emptyOutDir:true} });
+}
+
 const electron = createRequire(import.meta.url)('electron');
-const env = { ...process.env, DIST: join(root, 'dist'), IMAGE: image, CARD: card.nameFr || card.name, OUT: join(root, 'test-results/e2e') };
+const onlyArg = process.argv.find(arg => arg.startsWith('--only='))?.slice('--only='.length);
+const env = { ...process.env, DIST: join(root, 'dist'), IMAGE: image, BATCH_IMAGE:batchImage, CARD: card.nameFr || card.name, OUT: join(root, 'test-results/e2e'), ...(onlyArg ? { ONLY: decodeURIComponent(onlyArg) } : {}) };
 delete env.ELECTRON_RUN_AS_NODE; // set by some tools: Electron would start as plain Node
 const child = spawn(electron, [join(root, 'tests/e2e/parcours.cjs')], {
   cwd: root,

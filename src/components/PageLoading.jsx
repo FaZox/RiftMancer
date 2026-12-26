@@ -1,5 +1,5 @@
 import React from 'react';
-import { tx } from '../lib/i18n.js';
+import { t } from '../lib/i18n.js';
 
 /**
  * Shown while a page's code loads (pages are loaded on demand). Golden shimmering
@@ -8,7 +8,7 @@ import { tx } from '../lib/i18n.js';
  */
 export default function PageLoading() {
   return (
-    <div className="rf-skel flex-1 min-h-0 overflow-hidden" role="status" aria-label={tx('Chargement')}>
+    <div className="rf-skel flex-1 min-h-0 overflow-hidden" role="status" aria-label={t('nav.chargement')}>
       <i className="rf-skel-wide" />
       <div className="rf-skel-grid">{Array.from({ length: 12 }, (_, i) => <i key={i} />)}</div>
     </div>

@@ -1,3 +1,6 @@
+import { readPlayStyle } from '../../lib/playStyle.js';
+import EmptyState from '../common/EmptyState.jsx';
+import { Newspaper } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
 
 import { getBanlist } from '../../lib/banlist.js';
@@ -10,7 +13,7 @@ import { pourToi, pinnedBan, filterByTheme, relativeDate, THEME_TABS, THEME_STYL
 
 import { useMonde, worldNewsItems } from '../../lib/worldSources.js';
 
-import { tx, locale, getLang } from '../../lib/i18n.js';
+import { t, locale, getLang } from '../../lib/i18n.js';
 
 import { getPrefs, setPrefs } from '../../lib/uiPrefs.js';
 
@@ -32,7 +35,7 @@ import { MondeRefresh } from './mondeViews.jsx';
 export function useNews(org, wishlist) {
   const monde = useMonde();
   const ban = getBanlist();
-  const event = readNextEvent();
+  const event = readNextEvent(undefined, readPlayStyle());
   const items = useMemo(() => worldNewsItems(monde, { lang: getLang() }), [monde]);
   const alerts = useMemo(() => pourToi({
     ban, decks: org.decks.items, newCards: recentNewCardIds(), wishlist, event,
@@ -57,11 +60,11 @@ export function ActusHead({ filt, onFilt, items, short = false }) {
         tabs={tabs.map(([id, label]) => [id, label])}
         value={filt}
         onChange={onFilt}
-        ariaLabel={tx('Filtrer les actus')}
+        ariaLabel={t('meta.filtrer_les_actus')}
         counts={Object.fromEntries(tabs.map(([id, , n]) => [id, n]))}
       />
       <Grow />
-      <span className="jp-src ac-srcs">Sources <b>Officiel</b> · Riftbound France · riftbound.org · OpenRift</span>
+      <span className="jp-src ac-srcs">{t('meta.sources')} <b>{t('meta.officiel')}</b> · Riftbound France · riftbound.org · OpenRift</span>
       <MondeRefresh />
     </div>
   );
@@ -78,7 +81,7 @@ export function PourToi({ alerts, onAction }) {
   if (!alerts?.length) return null;
   return (
     <div className="ac-pourtoi">
-      <b>{tx('Pour toi')}</b>
+      <b>{t('meta.pour_toi')}</b>
       {alerts.map((a, i) => (
         <div className="ac-al" key={i}>
           <span className={`ac-ic ${a.cls || ''}`}>{a.ic}</span>
@@ -117,7 +120,7 @@ const dateShort = (ts) => new Date(ts).toLocaleDateString(locale(), { day: 'nume
 /** « il y a 18 j » (maquette) : relativeDate redonne la date au-delà de 6 jours, déjà affichée à côté. */
 const ago = (ts, now = Date.now()) => {
   const d = Math.floor((now - ts) / 864e5);
-  return d < 7 ? relativeDate(ts, now) : tx('il y a {n} j', { n: d });
+  return d < 7 ? relativeDate(ts, now) : t('meta.il_y_a_j', { n: d });
 };
 
 /** Carte d'actu (maquette .it : grille 160px 1fr, vignette en biseau). */
@@ -131,8 +134,8 @@ export function ActusItem({ n, pinned = false, compact = false, ban, now, onOpen
         <div className="ac-r1">
           <ThemeTag k={n.theme || 'comp'} />
           {n.lang === 'en' && getLang() === 'fr' && <span className="ac-en">EN</span>}
-          {(n.flags || []).includes('rumor') && <span className="ac-rum">{tx('rumeur')}</span>}
-          {pinned && <span className="ac-pin">● {tx('Épinglé · en vigueur')}</span>}
+          {(n.flags || []).includes('rumor') && <span className="ac-rum">{t('meta.rumeur')}</span>}
+          {pinned && <span className="ac-pin">● {t('meta.epingle_en_vigueur')}</span>}
         </div>
         <h4>{n.title}</h4>
         {n.text && <p>{n.text}</p>}
@@ -140,8 +143,8 @@ export function ActusItem({ n, pinned = false, compact = false, ban, now, onOpen
           <span className="ac-meta"><b>{n.src}</b> · {dateShort(n.date)} · {ago(n.date, now)}</span>
           <span className="jp-grow" />
           {n.theme === 'tour'
-            ? <button type="button" className="ac-src-a" onClick={() => onOpenTournament?.(n)}>{tx('Voir dans Tournois ›')}</button>
-            : n.url && <a className="ac-src-a" href={n.url} target="_blank" rel="noreferrer">{tx('Lire sur le site ↗')}</a>}
+            ? <button type="button" className="ac-src-a" onClick={() => onOpenTournament?.(n)}>{t('meta.voir_dans_tournois')}</button>
+            : n.url && <a className="ac-src-a" href={n.url} target="_blank" rel="noreferrer">{t('meta.lire_sur_le_site')}</a>}
         </div>
       </div>
     </div>
@@ -180,8 +183,8 @@ function NewCardsItem({ ids, wishlist, onOpenCard }) {
       </div>
       <div className="ac-bd">
         <div className="ac-r1"><ThemeTag k="next" /></div>
-        <h4>{tx('{n} nouvelles cartes au catalogue', { n: ids.length })}</h4>
-        <p>{wished.length ? `♥ ${tx('{k} dans tes Souhaits', { k: wished.length })} · ` : ''}{names.join(', ')}{ids.length > names.length ? '…' : ''}</p>
+        <h4>{t('meta.nouvelles_cartes_au_catalogue', { n: ids.length })}</h4>
+        <p>{wished.length ? `♥ ${t('meta.dans_tes_souhaits', { k: wished.length })} · ` : ''}{names.join(', ')}{ids.length > names.length ? '…' : ''}</p>
       </div>
     </div>
   );
@@ -197,7 +200,7 @@ function FoldRow({ n, now }) {
         <div className="ac-r2">
           <span className="ac-meta"><b>{n.src}</b> · {dateShort(n.date)} · {ago(n.date, now)}</span>
           <span className="jp-grow" />
-          {n.url && <a className="ac-src-a" href={n.url} target="_blank" rel="noreferrer">{tx('Lire sur le site ↗')}</a>}
+          {n.url && <a className="ac-src-a" href={n.url} target="_blank" rel="noreferrer">{t('meta.lire_sur_le_site')}</a>}
         </div>
       </div>
     </div>
@@ -230,9 +233,10 @@ export function Feed({ items, theme, ban, wishlist, now = Date.now(), onOpenTour
   const newCard = showNew ? <NewCardsItem ids={newIds} wishlist={wishlist} onOpenCard={onOpenCard} /> : null;
   if (!list.length && !newCard) {
     return (
-      <div className="ac-feed ac-scroll">
-        <p className="a-where">{items.length ? tx('Aucune actu pour ce thème sur 60 jours.') : tx('Les actus apparaîtront après une première lecture, depuis l’app PC.')}</p>
-        {!items.length && <p><MondeRefresh /></p>}
+      <div className="ac-feed ac-scroll ac-empty">
+        <EmptyState icon={Newspaper} title={items.length ? t('meta.aucune_actu_pour_ce_theme_sur') : t('meta.les_actus_apparaitront_apres_une')}>
+          {!items.length && <MondeRefresh />}
+        </EmptyState>
       </div>
     );
   }
@@ -244,13 +248,13 @@ export function Feed({ items, theme, ban, wishlist, now = Date.now(), onOpenTour
       {!newWished && newCard}
       {hasFold && !open && (
         <div className="ac-fold">
-          <span>{tx('Aussi :')}</span>
-          {foldCounts.bestof > 0 && <b>{tx('{n} « Best of »', { n: foldCounts.bestof })}</b>}
-          {foldCounts.na > 0 && <b>{tx('{n} annonce(s) Amérique du Nord', { n: foldCounts.na })}</b>}
-          {foldCounts.produit > 0 && <b>{tx('{n} produit(s)', { n: foldCounts.produit })}</b>}
-          {foldCounts.regles > 0 && <b>{tx('{n} version(s) des règles', { n: foldCounts.regles })}</b>}
+          <span>{t('meta.aussi')}</span>
+          {foldCounts.bestof > 0 && <b>{t('meta.best_of', { n: foldCounts.bestof })}</b>}
+          {foldCounts.na > 0 && <b>{t('meta.annonce_s_amerique_du_nord', { n: foldCounts.na })}</b>}
+          {foldCounts.produit > 0 && <b>{t('meta.produit_s', { n: foldCounts.produit })}</b>}
+          {foldCounts.regles > 0 && <b>{t('meta.version_s_des_regles', { n: foldCounts.regles })}</b>}
           <span className="jp-grow" />
-          <button type="button" className="ac-foldbtn" onClick={() => setOpen(true)}><u>{tx('Déplier ▾')}</u></button>
+          <button type="button" className="ac-foldbtn" onClick={() => setOpen(true)}><u>{t('meta.deplier')}</u></button>
         </div>
       )}
       {hasFold && open && (
@@ -258,7 +262,7 @@ export function Feed({ items, theme, ban, wishlist, now = Date.now(), onOpenTour
           {secondaries.map(n => <FoldRow key={n.id} n={n} now={now} />)}
           <div className="ac-fold">
             <span className="jp-grow" />
-            <button type="button" className="ac-foldbtn" onClick={() => setOpen(false)}><u>{tx('Replier ▴')}</u></button>
+            <button type="button" className="ac-foldbtn" onClick={() => setOpen(false)}><u>{t('meta.replier')}</u></button>
           </div>
         </>
       )}
@@ -283,14 +287,14 @@ export function useCalendarRows(news) {
   return useMemo(() => {
     const out = [];
     if (news.event?.dateIso) {
-      out.push({ dateIso: news.event.dateIso, kind: 'event', title: news.event.name || tx('Soirée du Cercle'), sub: [news.event.place, news.event.format].filter(Boolean).join(' · ') });
+      out.push({ dateIso: news.event.dateIso, kind: 'event', title: news.event.name || t('meta.soiree_du_cercle_2'), sub: [news.event.place, news.event.format].filter(Boolean).join(' · ') });
     }
     for (const c of news.calendar || []) {
-      out.push({ date: c.date, kind: c.kind, title: c.kind === 'release' ? tx('Sortie de {set}', { set: c.title }) : (c.rulesKind === 'tournament' ? tx('Règles de tournoi') : c.rulesKind === 'core' ? tx('Règles de base') : c.title), sub: c.detail || '' });
+      out.push({ date: c.date, kind: c.kind, title: c.kind === 'release' ? t('meta.sortie_de', { set: c.title }) : (c.rulesKind === 'tournament' ? t('meta.regles_de_tournoi') : c.rulesKind === 'core' ? t('meta.regles_de_base') : c.title), sub: c.detail || '' });
     }
     if (news.ban?.updatedAt) {
       const ts = /^\d{4}-\d{2}-\d{2}/.test(news.ban.updatedAt) ? Date.parse(`${news.ban.updatedAt}T12:00:00`) : Date.now();
-      out.push({ date: news.ban.updatedAt.slice(0, 10), kind: 'ban', title: tx('Banlist {set} en vigueur', { set: news.ban.set || 'Radiance' }), sub: tx('depuis {n} jours', { n: Math.max(0, Math.floor((Date.now() - ts) / 864e5)) }) });
+      out.push({ date: news.ban.updatedAt.slice(0, 10), kind: 'ban', title: t('meta.banlist_en_vigueur', { set: news.ban.set || 'Radiance' }), sub: t('meta.depuis_jours', { n: Math.max(0, Math.floor((Date.now() - ts) / 864e5)) }) });
     }
     return out.sort((a, b) => String(a.dateIso || a.date).localeCompare(String(b.dateIso || b.date)));
   }, [news.event, news.calendar, news.ban]);
@@ -309,21 +313,21 @@ export function CalSide({ rows }) {
   return (
     <div className="ac-aside ac-scroll">
       <div className="ac-card ac-cal">
-        <h3 className="ac-h">{tx('À venir')} <span>{tx('calendrier')}</span></h3>
-        {aVenir.length ? aVenir.map(calRow) : <p className="ac-note">{tx('Aucune date annoncée.')}</p>}
+        <h3 className="ac-h">{t('meta.a_venir')} <span>{t('meta.calendrier')}</span></h3>
+        {aVenir.length ? aVenir.map(calRow) : <p className="ac-note">{t('meta.aucune_date_annoncee')}</p>}
       </div>
       <div className="ac-card ac-cal">
-        <h3 className="ac-h">{tx('En vigueur')}</h3>
-        {enVigueur.length ? enVigueur.map(calRow) : <p className="ac-note">{tx('Rien en vigueur pour l’instant.')}</p>}
+        <h3 className="ac-h">{t('meta.en_vigueur')}</h3>
+        {enVigueur.length ? enVigueur.map(calRow) : <p className="ac-note">{t('meta.rien_en_vigueur_pour_l_instant')}</p>}
       </div>
       <div className="ac-card">
-        <h3 className="ac-h">{tx('Sources')} <span>{tx('lecture seule')}</span></h3>
+        <h3 className="ac-h">{t('meta.sources')} <span>{t('meta.lecture_seule')}</span></h3>
         <div className="ac-note ac-srcnote">
-          ✓ {tx('Site officiel (FR + EN seul)')}<br />
+          ✓ {t('meta.site_officiel_fr_en_seul')}<br />
           ✓ Riftbound France<br />
-          ✓ riftbound.org — {tx('sorties & rumeurs')}<br />
-          ✓ OpenRift — {tx('calendrier')}<br />
-          ✓ {tx('Mon app (banlist, catalogue, Cercle)')}
+          ✓ riftbound.org — {t('meta.sorties_rumeurs')}<br />
+          ✓ OpenRift — {t('meta.calendrier')}<br />
+          ✓ {t('meta.mon_app_banlist_catalogue_cercle')}
         </div>
       </div>
     </div>

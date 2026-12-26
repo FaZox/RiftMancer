@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Card detector: YOLO11s-pose (4 corners of each card), ONNX, in the app.
  *
@@ -8,6 +9,7 @@
  */
 
 import { isNative } from './nativeAssets.js';
+import { pickNativeOrt } from './engines/nativeOrt.js';
 import { letterbox, rgbaToCHW, decodePose, nms, unrotateDetection, fewCards, mergeOrientations } from './yoloCore.js';
 import { warpQuadRegion } from './perspectiveCrop.js';
 import { DETECTOR, setScanSize } from './scanRules.js';
@@ -31,6 +33,16 @@ export const MODEL_URL = DETECTOR.url;
  * the PC app's server); otherwise one thread.
  */
 export async function loadOrt(gpu) {
+  // Android app: native engine (NNAPI / XNNPACK) when the RiftOnnx plugin answers
+  if (isNative) {
+    const nativeOrt = await pickNativeOrt();
+    if (nativeOrt) return nativeOrt;
+  }
+  return loadWebOrt(gpu);
+}
+
+/** onnxruntime-web only (fallback of the native engine). */
+export async function loadWebOrt(gpu) {
   const ort = gpu ? await import('onnxruntime-web/webgpu') : await import('onnxruntime-web/wasm');
   ort.env.wasm.wasmPaths = '/ort/';
   ort.env.wasm.numThreads = canShareMemory() ? Math.max(1, Math.min(4, navigator.hardwareConcurrency || 1)) : 1;
@@ -105,7 +117,17 @@ class YOLODetector {
       this.modelUrl = modelUrl;
       console.log('[YOLO] Loading ONNX model:', modelUrl);
       let session = null;
-      if (gpu) {
+      const isNativeOrt = !!this.ort.native;
+      if (isNativeOrt) {
+        try {
+          session = await this._createSession(modelUrl, opts('nnapi'));
+        } catch (e) {
+          // Native engine refused the model: back to onnxruntime-web
+          console.warn('[YOLO] Native engine failed, retrying with WASM:', e?.message || e);
+          this.ort = await loadWebOrt(false);
+        }
+      }
+      if (!session && gpu) {
         try {
           session = await this._createSession(modelUrl, opts('webgpu'));
         } catch (e) {
@@ -147,7 +169,7 @@ class YOLODetector {
    * Detect cards in a video frame
    * @param {HTMLCanvasElement|HTMLVideoElement} source - Input frame
    * @param {{ mode?: 'camera' | 'photo' }} [opts] - scan mode (input size, MODE_SIZES)
-   * @returns {Array<Detection>} Array of detected cards with OBB coordinates
+   * @returns {Promise<Array<Record<string, any>>>} Array of detected cards with OBB coordinates
    *          (nothing when the detector is not ready — never a fake detection)
    *
    * Detection shape:
@@ -158,7 +180,7 @@ class YOLODetector {
    *   keypoints: [[x,y]×4]           // TL, TR, BR, BL corners (pose model only)
    * }
    */
-  async detect(source, { mode = 'photo' } = {}) {
+  async detect(source, { mode = 'photo' } = /** @type {any} */ ({})) {
     if (this.state !== DetectorState.READY) return [];
     const m = this.models[mode] || this.models.photo;
     if (!m) return [];

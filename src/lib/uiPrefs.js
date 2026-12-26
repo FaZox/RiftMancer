@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Display and Cardmarket preferences (both interfaces), kept on this device.
  *
@@ -14,7 +15,7 @@
  *   benchKeepHesitant  developer mode: keep doubtful scans for the bench
  */
 import { useEffect, useState } from 'react';
-import { CONDITIONS } from './conditions.js';import { tx } from './i18n.js';
+import { CONDITIONS } from './conditions.js';import { t } from './i18n.js';
 
 
 const KEY = 'rb.prefs';
@@ -63,12 +64,12 @@ const DEFAULTS = {
 
 // Cardmarket's own ids (website filters)
 export const CM_COUNTRIES = [
-  ['', tx('Tous les pays')], ['12', tx('France')], ['2', tx('Belgique')], ['4', tx('Suisse')], ['20', tx('Luxembourg')],
-  ['7', tx('Allemagne')], ['10', tx('Espagne')], ['17', tx('Italie')], ['23', tx('Pays-Bas')], ['1', tx('Autriche')], ['26', tx('Portugal')],
+  ['', t('nav.tous_les_pays')], ['12', t('nav.france')], ['2', t('nav.belgique')], ['4', t('nav.suisse')], ['20', t('nav.luxembourg')],
+  ['7', t('nav.allemagne')], ['10', t('nav.espagne')], ['17', t('nav.italie')], ['23', t('nav.pays_bas')], ['1', t('nav.autriche')], ['26', t('nav.portugal')],
 ];
-export const CM_LANGUAGES = [['1', tx('Anglais')], ['2', tx('Français')], ['3', tx('Allemand')], ['4', tx('Espagnol')], ['5', tx('Italien')]];
+export const CM_LANGUAGES = [['1', t('nav.anglais')], ['2', t('nav.francais')], ['3', t('nav.allemand')], ['4', t('nav.espagnol')], ['5', t('nav.italien')]];
 // Minimum condition of the Cardmarket links: the collection's own scale (Poor would filter nothing)
-export const CM_CONDITIONS = [['', tx('Tous')], ...CONDITIONS.filter(c => c.value !== 'Poor').map(c => [c.cm, c.label])];
+export const CM_CONDITIONS = [['', t('nav.tous')], ...CONDITIONS.filter(c => c.value !== 'Poor').map(c => [c.cm, c.label])];
 
 let prefs = load();
 const subs = new Set();
@@ -85,7 +86,7 @@ const subs = new Set();
  * gone (it took about 10 % of the cards absent from the catalog): everyone
  * is in Prudent, and the scanMode key is removed. v6: the « Grille » scan gains
  * the fixed « lignes × colonnes » mode (gridMode / gridRows / gridCols).
- * @returns {{ prefs: object, migrated: boolean }}
+ * @returns {{ prefs: Record<string, any>, migrated: boolean }}
  */
 export function migratePrefs(stored) {
   const p = { ...(stored || {}) };
@@ -143,6 +144,7 @@ function load() {
   } catch { return DEFAULTS; }
 }
 
+/** @returns {Record<string, any>} */
 export function getPrefs() { return prefs; }
 
 export function setPrefs(patch) {

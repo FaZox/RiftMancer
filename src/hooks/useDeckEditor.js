@@ -1,12 +1,15 @@
+import { championAddition } from '../lib/championAddition.js';
+import { stockKey } from '../lib/deckAvailability.js';
 import { useMemo } from 'react';
 import { getMatcher } from '../lib/cardMatcher.js';
 import {
-  validateDeck, deckOwnership, copiesToAssign, zoneForCard, cardKey,
+  validateDeck, deckOwnership, missingCards, copiesToAssign, zoneForCard,
 } from '../lib/deckRules.js';
+import { isBorrow } from '../lib/bourse.js';
 import { usePrices, unitPrice } from '../lib/prices.js';
 import { useDialog } from '../components/common/Dialog.jsx';
-import { tx } from '../lib/i18n.js';
-import { BOARDS, loadRecords, putRecords } from '../lib/collectionDB.js';
+import { t } from '../lib/i18n.js';
+import { useDeckActions } from '../components/organize/DeckActions.jsx';
 
 /**
  * Everything one can do to a deck (contents, rules check, physical copies,
@@ -17,31 +20,34 @@ export default function useDeckEditor({ deck, decks, org, copies, collection, wi
   const { ask, inform } = useDialog();
   const m = getMatcher();
   const { people, loans } = org;
-  const activeLoan = loans.items.find(l => l.deckId === deck.id && !l.returnedAt);
+  const activeLoan = loans.items.find(l => !isBorrow(l) && l.deckId === deck.id && !l.returnedAt);
   const lendable = useMemo(() => copies.filter(c => c.deckId === deck.id && !c.loanId), [copies, deck.id]);
   const check = useMemo(() => validateDeck(deck), [deck]);
-  const own = useMemo(() => deckOwnership(deck, copies), [deck, copies]);
+  const own = useMemo(() => deckOwnership(deck, copies, loans.items), [deck, copies, loans.items]);
   const inThisDeck = useMemo(() => copies.filter(c => c.deckId === deck.id).length, [copies, deck.id]);
   const legend = check.legend;
   const { prices } = usePrices();
   // Deck value (list at trend price) and what the missing cards would cost.
   const money = useMemo(() => {
     if (!prices) return null;
-    let value = 0; let missingCost = 0; let unpriced = 0;
+    let value = 0, missingCost = 0, unpriced = 0, priced = 0, missingUnknown = 0, missingPriced = 0;
     const items = [...(deck.cards || [])];
     if (deck.legendId) items.push({ cardId: deck.legendId, quantity: 1 });
     const missingLeft = new Map();
     for (const it of items) {
       const c = m.getCardData(it.cardId);
       const p = unitPrice(prices, it.cardId, false);
-      if (p == null) { unpriced += it.quantity; continue; }
-      value += p * it.quantity;
-      const k = cardKey(c);
+      const k = stockKey(c);
       if (c && !missingLeft.has(k)) missingLeft.set(k, own.byName.get(k)?.missing || 0);
       const miss = Math.min(it.quantity, missingLeft.get(k) || 0);
-      if (miss > 0) { missingCost += miss * p; missingLeft.set(k, missingLeft.get(k) - miss); }
+      if (miss > 0) missingLeft.set(k, missingLeft.get(k) - miss);
+      if (p == null) { unpriced += it.quantity; missingUnknown += miss; continue; }
+      priced += it.quantity;
+      value += p * it.quantity;
+      missingCost += miss * p;
+      missingPriced += miss;
     }
-    return { value, missingCost, unpriced };
+    return { value, priced, unpriced, missingCost: { value: missingCost, priced: missingPriced, unpriced: missingUnknown } };
   }, [prices, deck, own, m]);
   const champion = check.champion;
 
@@ -71,12 +77,12 @@ export default function useDeckEditor({ deck, decks, org, copies, collection, wi
   };
 
   const assign = () => {
-    const ids = copiesToAssign(deck, copies);
-    if (ids.length === 0) { inform({ title: tx('Rien à ranger'), message: tx('Aucun exemplaire libre à mettre dans ce deck.') }); return; }
+    const ids = copiesToAssign(deck, copies, loans.items);
+    if (ids.length === 0) { inform({ title: t('decks.rien_a_ranger'), message: t('decks.aucun_exemplaire_libre_a_mettre_dans') }); return; }
     collection.patchCopies(ids, { deckId: deck.id, boxId: null });
   };
   const release = async () => {
-    if (await ask({ title: tx('Retirer les exemplaires ?'), message: tx('Les {inThisDeck} exemplaires de ce deck redeviennent « sans emplacement ».', { inThisDeck }), confirmLabel: tx('Retirer') })) {
+    if (await ask({ title: t('decks.retirer_les_exemplaires'), message: t('decks.les_exemplaires_de_ce_deck_redeviennent', { inThisDeck }), confirmLabel: t('collection.retirer') })) {
       collection.clearLocation('deckId', deck.id);
     }
   };
@@ -84,14 +90,14 @@ export default function useDeckEditor({ deck, decks, org, copies, collection, wi
     let n = 0;
     for (const s of slots) {
       const c = m.getCardData(s.cardId);
-      const o = c && own.byName.get(cardKey(c));
+      const o = c && own.byName.get(stockKey(c));
       if (o?.missing > 0) {
         const cur = wishlist.byCard.get(s.cardId)?.quantity || 0;
         wishlist.setWanted(s.cardId, Math.max(cur, o.missing));
         n++;
       }
     }
-    inform({ title: tx('Souhaits'), message: n ? tx('{n} carte{v1} ajoutée{v2} à la liste de souhaits.', { n, v1: n > 1 ? 's' : '', v2: n > 1 ? 's' : '' }) : tx('Rien ne manque.') });
+    inform({ title: t('collection.souhaits'), message: n ? t('decks.carte_ajoutee_a_la_liste_de', { n }) : t('decks.rien_ne_manque') });
   };
   // Moves a slot between the deck and the sideboard.
   const toggleSide = (s) => {
@@ -111,46 +117,17 @@ export default function useDeckEditor({ deck, decks, org, copies, collection, wi
     collection.clearLocation('loanId', activeLoan.id);
     loans.save({ ...activeLoan, returnedAt: Date.now() });
   };
-  const removeDeck = async (onDone) => {
-    if (!(await ask({ title: tx('Supprimer le deck « {name} » ?', { name: deck.name }), message: tx('Ses exemplaires redeviennent « sans emplacement ».'), confirmLabel: tx('Supprimer'), destructive: true }))) return;
-    collection.clearLocation('deckId', deck.id);
-    decks.remove(deck.id);
-    // La planche du deck aussi : tombstone dans `boards` (PLAN-planche-deck.md § 3.1)
-    try {
-      const cur = (await loadRecords(BOARDS)).find(b => b.id === `deck:${deck.id}`);
-      const now = Date.now();
-      await putRecords(BOARDS, [{
-        ...(cur || { id: `deck:${deck.id}`, ref: { kind: 'deck', id: deck.id }, v: 1, items: [], layoutKey: '', createdAt: now }),
-        id: `deck:${deck.id}`,
-        deleted: true,
-        updatedAt: now,
-      }]);
-    } catch (err) {
-      console.error('[boards] remove failed:', err);
-    }
-    onDone?.();
-  };
+  const deckActions = useDeckActions({ decks, org, collection });
+  const removeDeck = (onDone) => deckActions.remove(deck, onDone);
 
-
-  // Cards still missing (none in this deck, none free), one entry per card name
-  const missingItems = useMemo(() => {
-    const seen = new Set(); const out = [];
-    const all = [...slots, ...(deck.legendId ? [{ cardId: deck.legendId }] : [])];
-    for (const s of all) {
-      const c = m.getCardData(s.cardId);
-      const k = c && cardKey(c);
-      if (!c || seen.has(k)) continue;
-      seen.add(k);
-      const miss = own.byName.get(k)?.missing || 0;
-      if (miss > 0) out.push({ cardData: c, quantity: miss });
-    }
-    return out;
-  }, [slots, deck.legendId, own]); // eslint-disable-line react-hooks/exhaustive-deps
+  const missingItems = useMemo(() => missingCards(deck, copies, own), [deck, copies, own]);
 
   return {
     missingItems,
     m, people, loans, activeLoan, lendable, check, own, inThisDeck, legend, champion, prices, money,
     save, slots, countOf, setQty, addCard, pickChampion, assign, release, wishMissing, toggleSide,
+    addMissingChampion: championAddition(deck, check, validateDeck)
+      ? () => addCard(check.champion) : undefined,
     lendDeck, giveBack, removeDeck,
   };
 }
@@ -165,7 +142,7 @@ export function deckZoomControls(ed, deck, cardData, side = false) {
   if (cardData.type === 'legend') {
     const count = deck.legendId === cardData.id ? 1 : 0;
     return {
-      label: tx('Légende du deck'), count,
+      label: t('decks.legende_du_deck'), count,
       onMinus: () => ed.save({ legendId: null }),
       onPlus: () => { if (!count) ed.save({ legendId: cardData.id }); },
     };
@@ -174,7 +151,7 @@ export function deckZoomControls(ed, deck, cardData, side = false) {
   const zone = side && natural === 'main' ? 'side' : natural;
   const count = (deck.cards || []).filter(s => s.cardId === cardData.id && s.zone === zone).reduce((n, s) => n + s.quantity, 0);
   return {
-    label: zone === 'side' ? tx('Dans la réserve') : tx('Dans le deck'), count,
+    label: zone === 'side' ? t('decks.dans_la_reserve') : t('collection.dans_le_deck'), count,
     onMinus: () => ed.setQty(cardData.id, zone, count - 1),
     onPlus: () => ed.setQty(cardData.id, zone, count + 1),
   };

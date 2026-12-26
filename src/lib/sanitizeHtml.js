@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Strict allow-list sanitizer for card rules text.
  *

@@ -11,7 +11,7 @@ import { RIFTHUNT_CARDS_URL, RIFTHUNT_SITE, cardSourceChanges } from '../../lib/
 import { cardImages, cardFeatures, checkParity, paritySample, commonFingerprint } from '../../lib/cardPipeline.js';
 import { computeGroups, groupPatches, COMMON_BOTTOM } from '../../lib/artGroups.js';
 import { clearNotice } from '../../lib/contentNotices.js';
-import { tx, tp } from '../../lib/i18n.js';
+import { t } from '../../lib/i18n.js';
 import { writeNewCards } from '../../lib/news.js';   // PLAN-actus.md § 7.2 (rf_new_cards)
 import { frenchFromPrints } from '../../lib/prints.js';
 
@@ -20,24 +20,24 @@ import { frenchFromPrints } from '../../lib/prints.js';
  * written before « Installer »; the parity of the fingerprints and AI
  * signatures is checked first, or nothing is installed.
  */
-const STEPS = ['Recherche', tx('Résumé'), 'Installation', tx('Terminé')];
+const STEPS = ['Recherche', t('reglages.resume'), 'Installation', t('echanges.termine')];
 const FIELD_FR = {
-  name: 'nom', nameEn: 'nom complet', number: tx('numéro'), code: 'code', set: 'extension', setName: 'extension',
-  domains: 'domaines', rarity: tx('rareté'), type: 'type', superTypes: 'type', energy: tx('énergie'), might: 'puissance',
-  tags: tx('étiquettes'), illustrator: 'illustrateur', text: 'texte', orientation: 'orientation',
+  name: 'nom', nameEn: 'nom complet', number: t('cartes.numero_2'), code: 'code', set: 'extension', setName: 'extension',
+  domains: 'domaines', rarity: t('reglages.rarete'), type: 'type', superTypes: 'type', energy: t('cartes.energie_2'), might: 'puissance',
+  tags: t('reglages.etiquettes'), illustrator: 'illustrateur', text: 'texte', orientation: 'orientation',
 };
 
 async function aiEngine() {
   const m = getMatcher();
   if (m.ai.state !== 'ready') await startRecognition();
   if (m.ai.state !== 'ready' || !m.ai.engine) {
-    throw new Error(tx('Le moteur IA est nécessaire pour calculer les signatures des nouvelles cartes : activez-le dans Réglages → Scanner.'));
+    throw new Error(t('reglages.le_moteur_ia_est_necessaire_pour'));
   }
   return m.ai.engine;
 }
 const imageOf = async (id) => {
   const r = await fetch(`/cards/${id}.webp`);
-  if (!r.ok) throw new Error(tx('Image de {id} introuvable.', { id }));
+  if (!r.ok) throw new Error(t('reglages.image_de_introuvable', { id }));
   return new Uint8Array(await r.arrayBuffer());
 };
 
@@ -89,15 +89,15 @@ export default function CardsUpdateSheet({ open, onClose, pageText = null, valid
         // 1. Parity on 50 cards of the shipped catalog: or nothing is installed.
         // (First launch without cards, NoCards.jsx: no card to compare with.)
         const sample = paritySample(m.cards);
-        setProgress({ label: tx('Vérification des empreintes'), done: 0, total: sample.length });
+        setProgress({ label: t('reglages.verification_des_empreintes'), done: 0, total: sample.length });
         const parity = sample.length ? await checkParity(sample, async (c) => cardFeatures(await imageOf(c.id), c.artBottom ?? 0.55, engine),
-          (done, total) => setProgress({ label: tx('Vérification des empreintes'), done, total })) : { ok: true };
-        if (!parity.ok) throw new Error(tx('Les empreintes recalculées ne sont pas identiques à celles du catalogue ({length} cartes sur {cards}) : rien n’a été installé.', { length: parity.failures.length, cards: parity.cards }));
+          (done, total) => setProgress({ label: t('reglages.verification_des_empreintes'), done, total })) : { ok: true };
+        if (!parity.ok) throw new Error(t('reglages.les_empreintes_recalculees_ne_sont_pas', { length: parity.failures.length, cards: parity.cards }));
         // 2. Images, thumbnails, fingerprints, AI signatures of the new cards.
         for (let i = 0; i < result.added.length; i++) {
           const { card, imageUrl } = result.added[i];
-          setProgress({ label: tx('Nouvelles cartes'), done: i, total: result.added.length });
-          const img = imageUrl ? await api.content.fetchImage(imageUrl) : { ok: false, message: tx('image introuvable') };
+          setProgress({ label: t('reglages.nouvelles_cartes'), done: i, total: result.added.length });
+          const img = imageUrl ? await api.content.fetchImage(imageUrl) : { ok: false, message: t('reglages.image_introuvable') };
           // one picture missing does not stop the others (it will be proposed again next time)
           if (!img.ok) { skipped.push(`${card.name} : ${img.message}`); continue; }
           const { card: webp, thumb } = await cardImages(img.bytes);
@@ -111,13 +111,13 @@ export default function CardsUpdateSheet({ open, onClose, pageText = null, valid
       const patches = new Map(result.changed.map(({ card, fields }) => [card.id, Object.fromEntries([['id', card.id], ...fields.map(k => [k, card[k] ?? null])])]));
       // Prints of one card (rifthunt): written with the changes, not listed
       for (const l of result.links || []) patches.set(l.id, { ...patches.get(l.id), ...l });
-      if (result.added.length && !cards.length && skipped.length) throw new Error(tx('Aucune image n’a pu être téléchargée : {first}', { first: skipped[0] }));
+      if (result.added.length && !cards.length && skipped.length) throw new Error(t('reglages.aucune_image_n_a_pu_etre', { first: skipped[0] }));
       if (cards.length) {
         const all = [...m.cards.filter(c => !result.manualOfficial.includes(c.id) && !cards.some(n => n.id === c.id)), ...cards];
         const newBytes = new Map(cards.map(c => [c.id, files[`cards/${c.id}.webp`]]));
         const common = [];
         for (let i = 0; i < all.length; i++) {
-          if (i % 25 === 0) setProgress({ label: tx('Groupes de rééditions'), done: i, total: all.length });
+          if (i % 25 === 0) setProgress({ label: t('reglages.groupes_de_reeditions'), done: i, total: all.length });
           const id = all[i].id;
           try { common.push(await commonFingerprint(newBytes.get(id) || await imageOf(id), COMMON_BOTTOM)); } catch { common.push(null); }
         }
@@ -127,7 +127,7 @@ export default function CardsUpdateSheet({ open, onClose, pageText = null, valid
           if (fresh) { if (p.artGroup) fresh.artGroup = p.artGroup; else delete fresh.artGroup; } else patches.set(p.id, { ...patches.get(p.id), id: p.id, artGroup: p.artGroup });
         }
       }
-      setProgress({ label: tx('Enregistrement'), done: 0, total: null });
+      setProgress({ label: t('reglages.enregistrement'), done: 0, total: null });
       // French of another printing of the same card, at once (riftboundfr.fr does not list promos)
       const withFrench = frenchFromPrints(cards, m.cards, result.links || []);
       cards.splice(0, cards.length, ...withFrench);
@@ -155,55 +155,55 @@ export default function CardsUpdateSheet({ open, onClose, pageText = null, valid
     return [
       ...result.added.map(({ card }) => ({ op: '+', label: card.nameEn || card.name, detail: card.setName || card.set })),
       ...result.changed.map(({ card, fields }) => ({ op: '~', label: card.nameEn || card.name, cardId: card.id, detail: [...new Set(fields.map(f => FIELD_FR[f] || f))].join(', ') })),
-      ...result.manualOfficial.map(id => ({ op: '-', label: id, detail: tx('ajout manuel remplacé par la carte officielle') })),
+      ...result.manualOfficial.map(id => ({ op: '-', label: id, detail: t('reglages.ajout_manuel_remplace_par_la_carte') })),
     ];
   }, [result]);
   const nothing = result && !items.length && !result.links?.length;
 
   return (
-    <Sheet open={open} onClose={step === 2 ? undefined : onClose} title={tx('Cartes')}>
+    <Sheet open={open} onClose={step === 2 ? undefined : onClose} title={t('nav.cartes')}>
       <div className="space-y-4">
         <Stepper steps={STEPS} current={step} />
-        {step === 0 && !error && <ProgressRow done={0} total={null} unit={tx('Lecture de la liste des cartes…')} />}
+        {step === 0 && !error && <ProgressRow done={0} total={null} unit={t('reglages.lecture_de_la_liste_des_cartes')} />}
         {error && (
           <Banner tone="bad">
             {error.text}
             <span className="flex flex-wrap gap-2 mt-2">
-              {error.reason === 'offline' && <button onClick={search} className="btn-secondary text-[13px] py-1.5 px-3"><RefreshCw className="w-4 h-4" /> {tx('Réessayer')}</button>}
-              {['refused', 'unavailable', 'http'].includes(error.reason) && <a href={GALLERY_URL} target="_blank" rel="noreferrer" className="btn-secondary text-[13px] py-1.5 px-3"><ExternalLink className="w-4 h-4" /> {tx('Ouvrir dans mon navigateur')}</a>}
+              {error.reason === 'offline' && <button onClick={search} className="btn-secondary text-[13px] py-1.5 px-3"><RefreshCw className="w-4 h-4" /> {t('scanner.reessayer')}</button>}
+              {['refused', 'unavailable', 'http'].includes(error.reason) && <a href={GALLERY_URL} target="_blank" rel="noreferrer" className="btn-secondary text-[13px] py-1.5 px-3"><ExternalLink className="w-4 h-4" /> {t('reglages.ouvrir_dans_mon_navigateur')}</a>}
             </span>
           </Banner>
         )}
         {step === 1 && result && (
           <>
             <p className="text-[15px] text-rift-100">{galleryText(result)}</p>
-            <p className="text-[13px] text-rift-400">{result.source === 'rifthunt' ? tx('Source : rifthunt.com (données de Riot)') : tx('Source : galerie officielle Riot')}</p>
-            {result.links?.length > 0 && <p className="text-[13px] text-rift-400">{tp(result.links.length, '{n} carte reliée à ses autres impressions.', '{n} cartes reliées à leurs autres impressions.')}</p>}
+            <p className="text-[13px] text-rift-400">{result.source === 'rifthunt' ? t('reglages.source_rifthunt_com_donnees_de_riot') : t('reglages.source_galerie_officielle_riot')}</p>
+            {result.links?.length > 0 && <p className="text-[13px] text-rift-400">{t('reglages.carte_reliee_a_ses_autres_impressions', { n: result.links.length })}</p>}
             {items.length > 0 && <DiffList items={items} />}
             {result.added.length > 0 && (
               <p className="text-[13px] text-rift-400">
-                {tx('Leurs prix arrivent à la prochaine mise à jour des prix, leurs noms français avec la prochaine mise à jour des traductions. L’installation vérifie d’abord les empreintes, puis télécharge')} {result.added.length} {tx('image')}{result.added.length > 1 ? 's' : ''} {tx('(quelques minutes).')}
+                {t('reglages.leurs_prix_arrivent_a_la_prochaine')} {result.added.length} {t('reglages.image')}{result.added.length > 1 ? 's' : ''} {t('reglages.quelques_minutes')}
               </p>
             )}
             <div className="flex justify-end gap-2 pt-2">
-              <button onClick={onClose} className="btn-ghost text-[14px] py-2 px-4">{nothing ? tx('Fermer') : tx('Annuler')}</button>
-              {!nothing && <button onClick={install} className="btn-primary text-[14px] py-2 px-4">{tx('Installer')}</button>}
+              <button onClick={onClose} className="btn-ghost text-[14px] py-2 px-4">{nothing ? t('collection.fermer') : t('collection.annuler')}</button>
+              {!nothing && <button onClick={install} className="btn-primary text-[14px] py-2 px-4">{t('reglages.installer')}</button>}
             </div>
           </>
         )}
         {step === 2 && (
           <>
-            <ProgressRow done={progress?.done ?? 0} total={progress?.total ?? null} unit={progress?.label || tx('Installation…')} />
-            <p className="text-[13px] text-rift-400">{tx('Ne fermez pas l’appli.')}</p>
+            <ProgressRow done={progress?.done ?? 0} total={progress?.total ?? null} unit={progress?.label || t('reglages.installation')} />
+            <p className="text-[13px] text-rift-400">{t('reglages.ne_fermez_pas_l_appli')}</p>
           </>
         )}
         {step === 3 && (
           <div className="text-center py-4 space-y-3">
             <span className="hex-cut inline-flex w-14 h-14 items-center justify-center bg-gold-400/15 text-gold-400"><CheckCircle2 size={28} /></span>
             <p className="text-[15px] text-rift-100">{galleryText(result)}</p>
-            {skippedNames.length > 0 && <p className="text-[13px] text-state-warn">{tp(skippedNames.length, '{n} image n’a pas pu être téléchargée : la carte sera proposée de nouveau.', '{n} images n’ont pas pu être téléchargées : ces cartes seront proposées de nouveau.')}</p>}
-            <p className="text-[13px] text-rift-400">{tx('Le téléphone recevra ces changements à la prochaine synchro.')}</p>
-            <button onClick={onClose} className="btn-primary text-[14px] py-2 px-4">{tx('Fermer')}</button>
+            {skippedNames.length > 0 && <p className="text-[13px] text-state-warn">{t('reglages.image_n_a_pas_pu_etre', { n: skippedNames.length })}</p>}
+            <p className="text-[13px] text-rift-400">{t('reglages.le_telephone_recevra_ces_changements_a')}</p>
+            <button onClick={onClose} className="btn-primary text-[14px] py-2 px-4">{t('collection.fermer')}</button>
           </div>
         )}
       </div>

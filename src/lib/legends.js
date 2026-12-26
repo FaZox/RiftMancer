@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * One Legend, several cards: the catalog has 145 legend cards for 58 Legends
  * (alternate arts, « star » versions, reprints). Their `name` is the title

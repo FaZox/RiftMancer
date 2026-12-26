@@ -9,14 +9,14 @@ const ago = (n) => new Date(TODAY - n * 86400000).toISOString().slice(0, 10);
 const pts = [...Array.from({ length: 22 }, (_, i) => ({ d: ago(180 - i * 7), v: 10 + i })), ...Array.from({ length: 31 }, (_, i) => ({ d: ago(30 - i), v: 40 + i }))];
 
 test('the periods keep the points of their last days', () => {
-  assert.deepEqual(CHART_RANGES.map(([k]) => k), ['1m', '3m', '6m', 'all']);
+  assert.deepEqual(CHART_RANGES.map(([k]) => k), ['1m', '3m', '1y', 'all']);
   assert.equal(rangePoints(pts, '1m', TODAY).length, 31);
   assert.equal(rangePoints(pts, '1m', TODAY)[0].d, ago(30));
   assert.ok(rangePoints(pts, '3m', TODAY).every(p => p.d >= ago(91)));
   assert.equal(rangePoints(pts, 'all', TODAY).length, pts.length);
   assert.equal(rangePoints([{ d: ago(1), v: null }, { d: ago(0), v: 2 }], 'all', TODAY).length, 1); // days without a price
   // the history covers 6 months, not more
-  assert.equal(rangeFull(pts, '6m', TODAY), false);
+  assert.equal(rangeFull(pts, '1y', TODAY), false);
   assert.equal(rangeFull(pts, '3m', TODAY), true);
   assert.equal(rangeFull(pts, 'all', TODAY), true);
 });

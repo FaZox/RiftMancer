@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Engines backed by an image model in ONNX (DINOv2, MobileNetV4, SigLIP 2…).
  *
@@ -87,7 +88,7 @@ export function regionRect(w, h, region, bottom) {
 
 /**
  * @param {string} id  key of ENGINE_CONFIGS
- * @param {object} cfg settings (defaults to ENGINE_CONFIGS[id])
+ * @param {Record<string, any>} cfg settings (defaults to ENGINE_CONFIGS[id])
  */
 export function createOnnxEngine(id, cfg = ENGINE_CONFIGS[id]) {
   if (!cfg) throw new Error(`Moteur inconnu : ${id}`);
@@ -102,10 +103,10 @@ export function createOnnxEngine(id, cfg = ENGINE_CONFIGS[id]) {
     dim: 0,
     regions: ['art', 'full'],
     size: 0,
-    /** @param {{ ort, model: string|Uint8Array, executionProviders?: string[] }} opts */
-    async init({ ort: ortModule, model, executionProviders = ['cpu'] }) {
+    /** @param {{ ort, model: string|Uint8Array, executionProviders?: string[], [k: string]: any }} opts */
+    async init({ ort: ortModule, model, executionProviders = ['cpu'], modelFile }) {
       ort = ortModule;
-      session = await ort.InferenceSession.create(model, { executionProviders, graphOptimizationLevel: 'all' });
+      session = await ort.InferenceSession.create(model, { executionProviders, graphOptimizationLevel: 'all', modelFile });
       inputName = session.inputNames.find(n => /pixel|image|input/i.test(n)) || session.inputNames[0];
       engine.size = typeof model === 'string' ? 0 : model.byteLength;
       // dimension from a first run

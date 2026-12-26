@@ -1,12 +1,16 @@
+import { requestOpen } from '../../lib/navRequest.js';
+import EmptyState from '../common/EmptyState.jsx';
+import { WifiOff } from 'lucide-react';
 import React, { useEffect, useMemo, useState } from 'react';
 import { onWorldEvent } from '../../lib/worldNav.js';
 
-import { tx, locale } from '../../lib/i18n.js';
+import { t, locale } from '../../lib/i18n.js';
 
 import { getMatcher } from '../../lib/cardMatcher.js';
 
 import { useMonde, refreshWorld, rfrCodeToDeck } from '../../lib/worldSources.js';
 import { notifyAfterRefresh } from '../../lib/actusNotify.js';
+import MetaFreshness from './MetaFreshness.jsx';
 
 import { deckCollectionSummary } from '../../lib/worldTournaments.js';
 
@@ -48,12 +52,32 @@ export const dateShortFr = (iso) => {
   return Number.isFinite(d.getTime()) ? d.toLocaleDateString(locale(), { day: 'numeric', month: 'short' }) : iso;
 };
 
+const dayMonth = (iso) => new Date(iso).toLocaleDateString(locale(), { day: '2-digit', month: '2-digit' });
+
+const SOURCE_NAMES = { rfr: 'Riftbound France', rfrMeta: 'Riftbound France (méta)', ort: 'OpenRift', atl: 'RiftAtlas' };
+
+/** Petit avertissement par source en panne : date des données gardées, format changé. */
+export function SourceWarnings({ state }) {
+  const bad = Object.entries(state || {}).filter(([, s]) => s?.error);
+  if (!bad.length) return null;
+  return (
+    <div role="status" style={{ width: '100%', color: '#e8c973', fontSize: 12 }}>
+      {bad.map(([key, s]) => (
+        <div key={key}>
+          ⚠ {SOURCE_NAMES[key] || key} : {s.okAt ? t('meta.donnees_du_source_indisponible', { date: dayMonth(s.okAt) }) : t('meta.source_indisponible')}
+          {s.error === 'format' && <> ({t('meta.format_change')})</>}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /**
  * Date de la dernière lecture + « Actualiser » (PC only, main process reads the pages).
  * Pendant la lecture : progression « listes / détails / decklists » + compteur ; en cas
  * d'échec : le message du refus est affiché (jamais contourné), avec le bouton pour réessayer.
  */
-export function MondeRefresh({ onDone, onError }) {
+export function MondeRefresh({ onDone, onError, label }) {
   const monde = useMonde();
   const [busy, setBusy] = useState(false);
   const [prog, setProg] = useState(null);   // { phase: 'listes'|'details'|'decks', done, total }
@@ -76,23 +100,23 @@ export function MondeRefresh({ onDone, onError }) {
     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
       {at > 0 && (
         <span className="jp-src">
-          {tx('Lu le {date}', { date: new Date(at).toLocaleString(locale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) })}
+          {t('meta.lu_le_2', { date: new Date(at).toLocaleString(locale(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) })}
         </span>
       )}
       {busy && prog && (
         <span className="jp-src" style={{ color: '#16e0ff' }}>
-          {prog.phase === 'details' ? tx('Détails des tournois…') : prog.phase === 'decks' ? tx('Decklists…') : prog.phase === 'images' ? tx('Vignettes…') : tx('Listes des sources…')}
-          {' '}{prog.total > 0 ? tx('{done}/{total}', { done: prog.done, total: prog.total }) : ''}
+          {prog.phase === 'details' ? t('meta.details_des_tournois') : prog.phase === 'decks' ? t('meta.decklists') : prog.phase === 'images' ? t('meta.vignettes') : t('meta.listes_des_sources')}
+          {' '}{prog.total > 0 ? t('meta.texte', { done: prog.done, total: prog.total }) : ''}
         </span>
       )}
       {error && (
         <span className="jp-src" style={{ color: '#ff8a80' }} title={error}>
-          {tx('Lecture refusée : {m}', { m: error })}
+          {monde?.fetchedAt ? t('meta.donnees_du_source_indisponible', { date: dayMonth(monde.fetchedAt) }) : t('meta.lecture_refusee', { m: error })}
         </span>
       )}
       {canRefresh() && (
         <button type="button" className="a-btn" disabled={busy} onClick={doRefresh}>
-          <span className="a-unskew">{busy ? tx('Lecture…') : tx('Actualiser')}</span>
+          <span className="a-unskew">{busy ? t('meta.lecture') : (label || t('meta.actualiser'))}</span>
         </button>
       )}
     </span>
@@ -122,24 +146,31 @@ export function writeListDays(n, storage = globalThis.localStorage) {
   try { storage?.setItem(DAYS_KEY, String(n)); } catch { /* ignore */ }
 }
 
-export const ZONE_LABELS = { ALL: () => tx('Tous'), EU: () => tx('Europe'), US: () => tx('États-Unis'), AS: () => tx('Asie'), OC: () => tx('Océanie'), OTHER: () => tx('Autres') };
+export const ZONE_LABELS = { ALL: () => t('nav.tous'), EU: () => t('meta.europe'), US: () => t('meta.etats_unis'), AS: () => t('meta.asie'), OC: () => t('meta.oceanie'), OTHER: () => t('cartes.autres') };
 
 /** « COPIER » : code rfr → deck dans Decks, même chemin que l’import de liste (SPEC § 2.4 / PLAN § 7). */
 export function copyWorldDeck(org, entry, notify) {
   const d = rfrCodeToDeck(entry.code, (id) => getMatcher().getCardData(id));
   if (!d.legendId && !d.cards.length) {
-    notify?.(tx('Aucune carte de cette liste n’est reconnue dans le catalogue.'), 'info');
+    notify?.(t('meta.aucune_carte_de_cette_liste_n'), 'info');
     return null;
   }
   const saved = org.decks.save({
-    name: entry.title || tx('Deck importé'),
+    name: entry.title || t('meta.deck_importe'),
     legendId: d.legendId,
     championId: d.championId,
     cards: d.cards,
     note: entry.tournamentContext || '',
     format: getPrefs().gameFormat || 'standard',
   });
-  notify?.(tx('Deck « {name} » créé dans Decks.', { name: saved.name }), 'success');
+  notify?.(t('meta.deck_cree_dans_decks', { name: saved.name }), 'success');
+  return saved;
+}
+
+/** Copy exactly once, then ask the personal editor to open that saved ID. */
+export function copyAndOpenWorldDeck(org, entry, notify) {
+  const saved = copyWorldDeck(org, entry, notify);
+  if (saved) requestOpen({ kind: 'deck', id: saved.id });
   return saved;
 }
 
@@ -160,7 +191,7 @@ export function worldMissingToWishes(entry, ownedOf, prices, wishlist, notify) {
       cost += c.missing * (c.unit || 0);
     }
   }
-  notify?.(tx('{n} cartes manquantes ajoutées aux Souhaits ({cost}).', { n, cost: euro(cost) }), 'success');
+  notify?.(t('meta.cartes_manquantes_ajoutees_aux_souhaits_2', { n, cost: euro(cost) }), 'success');
 }
 
 /**
@@ -177,28 +208,30 @@ export function MondeMeta({ layout = 'pc', org, wishlist, notify, owned, prices,
 
   if (!events.length) {
     return (
-      <div className="a-empty" style={{ gridColumn: '1 / -1' }}>
-        <span className="a-tag"><span className="a-unskew">{tx('MONDE')}</span></span>
-        <h2>{tx('Tournois publics')}</h2>
-        <p>{tx('Les résultats des tournois publics (RiftAtlas, Riftbound France, OpenRift) apparaîtront ici après une première lecture, depuis l’app PC.')}</p>
-        <p><MondeRefresh /></p>
-      </div>
+      <EmptyState icon={WifiOff} title={t('meta.tournois_publics')} hint={t('meta.les_resultats_des_tournois_publics')}>
+          <MondeRefresh label={t('meta.lire_les_tournois_maintenant')} />
+          <SourceWarnings state={monde?.meta?.sourceState} />
+        </EmptyState>
     );
   }
 
   return (
     <div className="wm-wrap">
+      <div className="wm-header">
       <div className="wm-sub">
         <Tabs
-          tabs={[['tournois', tx('Tournois')], ['meta', tx('Métagame')]]}
-          value={sub} onChange={setSub} ariaLabel={tx('Volet monde')}
+          tabs={[['tournois', t('nav.tournois')], ['meta', t('meta.metagame')]]}
+          value={sub} onChange={setSub} ariaLabel={t('meta.volet_monde')}
         />
         <Grow />
-        <Src>{tx('Sources')} <b>Riftbound France</b> · OpenRift · RiftAtlas</Src>
+        <Src>{t('meta.sources')} <b>Riftbound France</b> · OpenRift · RiftAtlas</Src>
+        <MetaFreshness />
         <MondeRefresh />
       </div>
+      <SourceWarnings state={monde?.meta?.sourceState} />
+      </div>
       {sub === 'tournois' ? (
-        <MondeTournois layout={layout} org={org} wishlist={wishlist} notify={notify} owned={owned} prices={prices} onOpenCard={onOpenCard} />
+        <MondeTournois layout={layout} onPrepare={() => requestOpen({ kind: 'page', id: 'qg' })} org={org} wishlist={wishlist} notify={notify} owned={owned} prices={prices} onOpenCard={onOpenCard} />
       ) : (
         <MondeMetagame layout={layout} />
       )}

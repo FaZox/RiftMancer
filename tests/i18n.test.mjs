@@ -2,30 +2,44 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
-import EN from '../src/i18n/en.js';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
 import { collectTexts } from '../scripts/i18n-extract.mjs';
+import FR_KEYS from '../src/i18n/fr/index.js';
+import EN_KEYS from '../src/i18n/en/index.js';
+import { DOMAINS } from '../scripts/i18n-domains.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 
-test('every tx / tp text has an English version, and no English text is left unused', () => {
-  const { keys, dynamic } = collectTexts(root);
-  const missing = [...keys.keys()].filter(k => !(k in EN));
-  assert.deepEqual(missing.slice(0, 20), [], `${missing.length} texts without English (node scripts/i18n-extract.mjs)`);
-  const unused = Object.keys(EN).filter(k => !keys.has(k));
-  assert.deepEqual(unused.slice(0, 20), [], `${unused.length} English texts no longer used`);
-  assert.deepEqual(dynamic, [], 'tx / tp take written texts (the check reads them)');
+test('no old tx / tp left, no t() with a computed key', () => {
+  const { dynamic } = collectTexts(root);
+  assert.deepEqual(dynamic, [], 't() takes a written key (the check reads them)');
+  const old = [];
+  const walk = (d) => { for (const n of readdirSync(d)) { const p = join(d, n); if (statSync(p).isDirectory()) walk(p); else if (/\.jsx?$/.test(n) && /\b(tx|tp)\(/.test(readFileSync(p, 'utf8'))) old.push(p); } };
+  walk(join(root, 'src'));
+  assert.deepEqual(old, [], 'tx( / tp( are gone (stable keys t())');
 });
 
-test('the English keeps the values and the edge spaces of the French text', () => {
-  const ph = (s) => [...s.matchAll(/\{(\w+)\}/g)].map(m => m[1]);
-  for (const [fr, en] of Object.entries(EN)) {
-    // every {value} of the English exists in the French; only the French plural endings ({v1}, {s2} = 's'…) may be dropped
-    const frPh = new Set(ph(fr));
-    for (const p of ph(en)) assert.ok(frPh.has(p), `{${p}} unknown in « ${fr} »`);
-    for (const p of frPh) if (!/^(v|s)\d*$/.test(p)) assert.ok(ph(en).includes(p), `{${p}} missing from the English of « ${fr} »`);
-    assert.equal(/^\s/.test(en), /^\s/.test(fr), `leading space of « ${fr} »`);
-    assert.equal(/\s$/.test(en), /\s$/.test(fr), `trailing space of « ${fr} »`);
+test('stable keys: same keys in French and English, same shapes, every t(\'domain.key\') of the code exists', () => {
+  const ph = (s) => [...s.matchAll(/\{(\w+)\}/g)].map(m => m[1]).filter(p => !/^(v|s)\d*$/.test(p)).sort();
+  const forms = (v) => (typeof v === 'string' ? [v] : [v.one, v.other]);
+  assert.deepEqual(Object.keys(FR_KEYS).filter(k => !(k in EN_KEYS)).slice(0, 20), [], 'keys without English');
+  assert.deepEqual(Object.keys(EN_KEYS).filter(k => !(k in FR_KEYS)).slice(0, 20), [], 'English keys without French');
+  for (const [k, fr] of Object.entries(FR_KEYS)) {
+    const en = EN_KEYS[k];
+    assert.ok(DOMAINS.includes(k.split('.')[0]), `unknown domain: ${k}`);
+    assert.equal(typeof en, typeof fr, `${k}: string in one language, plural in the other`);
+    if (typeof fr === 'object') assert.deepEqual(Object.keys(fr).sort(), ['one', 'other'], `${k}: a plural is { one, other }`);
+    forms(fr).forEach((f, i) => {
+      const e = forms(en)[i];
+      assert.deepEqual(ph(e), ph(f), `${k}: same {values} in French and English`);
+      assert.equal(/^\s/.test(e), /^\s/.test(f), `${k}: leading space`);
+      assert.equal(/\s$/.test(e), /\s$/.test(f), `${k}: trailing space`);
+    });
   }
+  const { tkeys } = collectTexts(root);
+  const unknown = [...tkeys.keys()].filter(k => !(k in FR_KEYS));
+  assert.deepEqual(unknown.slice(0, 20), [], `${unknown.length} t() keys unknown (src/i18n/fr/<domain>.js)`);
 });
 
 test('language: English by default, French when the system is French, the choice remembered; plurals per language', async () => {
@@ -47,13 +61,22 @@ test('language: English by default, French when the system is French, the choice
     setNav('en-GB');
     const i18n = await import(`../src/lib/i18n.js?case=${Date.now()}`);
     assert.equal(i18n.getLang(), 'en');
-    assert.equal(i18n.tx('Annuler'), 'Cancel');
-    assert.equal(i18n.tx('Texte sans traduction'), 'Texte sans traduction', 'missing: the French text');
+    assert.equal(i18n.t('collection.annuler'), 'Cancel');
+    const sample = Object.entries(FR_KEYS).find(([, v]) => typeof v === 'object');
+    assert.equal(i18n.t('commun.cle_inconnue'), 'commun.cle_inconnue', 'unknown key: the key itself');
+    if (sample) {
+      assert.equal(i18n.t(sample[0], { n: 0 }), EN_KEYS[sample[0]].other.replace('{n}', 0), 'English: 0 is plural');
+      assert.equal(i18n.t(sample[0], { n: 1 }), EN_KEYS[sample[0]].one.replace('{n}', 1));
+    }
+    assert.match(i18n.fmtPrice(3.5), /3\.50/, 'en-GB price');
     i18n.setLang('fr', { reload: false });
     assert.equal(store.get(LANG_KEY), 'fr');
     assert.equal(store.get(DISPLAY_FRENCH_KEY), '1', 'card names follow the language');
-    assert.equal(i18n.tx('Annuler'), 'Annuler');
-    assert.equal(i18n.tp(0, '{n} carte', '{n} cartes'), '0 carte', 'French: singular for 0');
+    assert.equal(i18n.t('collection.annuler'), 'Annuler');
+    if (sample) {
+      assert.equal(i18n.t(sample[0], { n: 0 }), FR_KEYS[sample[0]].one.replace('{n}', 0), 'French: 0 is singular (Intl.PluralRules)');
+      assert.equal(i18n.t(sample[0], { n: 2 }), FR_KEYS[sample[0]].other.replace('{n}', 2));
+    }
     assert.equal(i18n.locale(), 'fr-FR');
     i18n.setLang('en', { reload: false });
     assert.equal(store.get(DISPLAY_FRENCH_KEY), '0');

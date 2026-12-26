@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { MomentsButtons } from '../moments/MomentsEntry.jsx';
 
 import { Heart } from 'lucide-react';
 
@@ -15,17 +16,17 @@ import { allCards, isBaseCard } from '../../lib/catalog.js';
 
 import { compareCollector } from '../../lib/catalogOrder.js';
 
-import { setProgress, masterpiece, collectionSummary, recentAdds, setArt, localDay } from '../../lib/collectionStats.js';
+import { setProgress, masterpiece, collectionSummary, recentAdds, setArt, valueOnDay, lastDays, valueChange } from '../../lib/collectionStats.js';
 
-import { usePrices, valueHistory, unitPrice, priceRef, euro, stacksValue } from '../../lib/prices.js';
+import { estimateText, usePrices, valueHistory, unitPrice, priceRef, euro, stacksValue } from '../../lib/prices.js';
 
 import { displayName } from '../../lib/cardLocale.js';
 
 import { setImage } from '../../lib/setImages.js';
 
-import { thumbSrc } from '../../lib/nativeAssets.js';
+import { thumbSrc, handleImageError } from '../../lib/nativeAssets.js';
 
-import { tx, locale, tp } from '../../lib/i18n.js';
+import { t, locale } from '../../lib/i18n.js';
 import { setColor } from '../../lib/setColors.js';
 
 const nf = (n) => Math.round(n).toLocaleString(locale());
@@ -40,7 +41,7 @@ const DUST = Array.from({ length: 10 }, (_, i) => ({ left: 4 + ((i * 53) % 22), 
  * la courbe de valeur 30 j, puis les étagères (derniers ajouts sans badge, une
  * étagère par extension avec « Voir tout »).
  */
-export default function TreasureMobile({ scannedCards, ownedByCard, copies, wishlist, onOpen, onOpenSet, onOpenJournal }) {
+export default function TreasureMobile({ scannedCards, ownedByCard, copies, wishlist, onOpen, onOpenSet, onOpenJournal, onOpenStats, onOpenSealed, onOpenQuests }) {
   const { ask } = useDialog();
   const { prices, history } = usePrices();
   const catalog = useMemo(() => allCards(), []);
@@ -48,11 +49,12 @@ export default function TreasureMobile({ scannedCards, ownedByCard, copies, wish
   const priceFor = (cd, s) => (prices ? unitPrice(prices, cd.id, !!s?.foil, priceRef(), !!s?.promo) : null);
   const master = useMemo(() => masterpiece(scannedCards, priceFor), [scannedCards, prices]); // eslint-disable-line react-hooks/exhaustive-deps
   const masterPrice = master && prices ? unitPrice(prices, master.id, false) ?? unitPrice(prices, master.id, true) : null;
-  const pts = useMemo(() => valueHistory(history).slice(-30), [history]);
-  const value = useMemo(() => (prices ? stacksValue(prices, scannedCards).value : 0), [prices, scannedCards]);
+  const pts = useMemo(() => lastDays(valueHistory(history), 30), [history]);
+  const coverage = useMemo(() => (prices ? stacksValue(prices, scannedCards) : null), [prices, scannedCards]);
+  const value = coverage?.priced ? coverage.value : null;
   const summary = useMemo(() => collectionSummary(scannedCards, {
     catalogSize: catalog.length, value, copies,
-    valueAt: pts.length ? (t) => { const day = localDay(t); let v = null; for (const p of pts) if (p.d <= day) v = p.v; return v; } : null,
+    valueAt: pts.length ? (t) => valueOnDay(pts, t) : null,
   }), [scannedCards, catalog, value, copies, pts]);
   const nSets = progress.filter(s => s.owned > 0).length;
   const byId = useMemo(() => new Map(catalog.map(c => [c.id, c])), [catalog]);
@@ -66,11 +68,11 @@ export default function TreasureMobile({ scannedCards, ownedByCard, copies, wish
   const missingToWish = async () => {
     const toAdd = catalog.filter(c => isBaseCard(c) && !ownedByCard.has(c.id) && !wishlist.byCard.has(c.id));
     if (!toAdd.length) return;
-    if (await ask({ title: tx('Ajouter aux souhaits ?'), message: tx('{n} carte(s) manquante(s) ajoutée(s) à la liste de souhaits.', { n: toAdd.length }), confirmLabel: tx('Ajouter') })) toAdd.forEach(c => wishlist.setWanted(c.id, 1));
+    if (await ask({ title: t('collection.ajouter_aux_souhaits_2'), message: t('collection.carte_s_manquante_s_ajoutee_s', { n: toAdd.length }), confirmLabel: t('collection.ajouter') })) toAdd.forEach(c => wishlist.setWanted(c.id, 1));
   };
 
   const shelfOf = (code) => catalog.filter(c => c.set === code && ownedByCard.has(c.id)).sort(compareCollector);
-  const delta = pts.length > 1 ? pts.at(-1).v - pts[0].v : null;
+  const delta = valueChange(valueHistory(history), 30);
 
   return (
     <div className="flex-1 min-h-0 overflow-y-auto pb-6">
@@ -87,20 +89,20 @@ export default function TreasureMobile({ scannedCards, ownedByCard, copies, wish
             <>
               <div className="rf-holo rf-holo-on">
                 <button type="button" onClick={() => onOpen(master.id, { list: [master.id] })} aria-label={displayName(master)} className="block w-full">
-                  <span className="mcard block w-full"><img src={thumbSrc(master.id)} alt="" draggable={false} /></span>
+                  <span className="mcard block w-full"><img key={master.id} src={thumbSrc(master.id)} alt="" draggable={false} onError={(e) => handleImageError(e, master.id)} /></span>
                 </button>
               </div>
-              <span className="rib">★ {tx('Pièce maîtresse')}{masterPrice != null ? ` · ${euro(masterPrice)}` : ''}</span>
+              <span className="rib">★ {t('collection.piece_maitresse')}{masterPrice != null ? ` · ${euro(masterPrice)}` : ''}</span>
             </>
           )}
         </div>
         <div className="min-w-0">
-          <div className="eb">{tx('Ta collection')}</div>
-          <h3 className="rf-foil">{tp(summary.total, '{n} carte', '{n} cartes', { n: nf(summary.total) })}</h3>
+          <div className="eb">{t('collection.ta_collection')}</div>
+          <h3 className="rf-foil">{t('decks.carte', { count: summary.total, n: nf(summary.total) })}</h3>
           <p>
-            {tp(nSets, '{n} extension', '{n} extensions', { n: nSets })} · +{summary.addedWeek} {tx('cette semaine')}
-            {summary.valueSinceMonday != null && summary.valueSinceMonday !== 0 && (
-              <> · {tx('valeur')} <b className={summary.valueSinceMonday > 0 ? '!text-[var(--ok)]' : '!text-state-bad'}>
+            {t('collection.extension_2', { n: nSets })} · +{summary.addedWeek} {t('collection.cette_semaine')}
+            {!coverage?.unpriced && summary.valueSinceMonday != null && summary.valueSinceMonday !== 0 && (
+              <> · {t('collection.valeur_2')} <b className={summary.valueSinceMonday > 0 ? '!text-[var(--ok)]' : '!text-state-bad'}>
                 {summary.valueSinceMonday > 0 ? '+' : '−'}{euro(Math.abs(summary.valueSinceMonday))}
               </b></>
             )}
@@ -110,25 +112,32 @@ export default function TreasureMobile({ scannedCards, ownedByCard, copies, wish
 
       {/* 4 médaillons */}
       <div className="medals4">
-        <div className="medal4"><div><b>{nf(summary.total)}</b><small>{tx('Cartes')}</small></div></div>
-        <div className="medal4"><div><b>{nf(summary.different)}</b><small>{tx('Différentes')}</small></div></div>
-        <div className="medal4 ok"><div><b>{prices ? euro(summary.value) : '—'}</b><small>{tx('Valeur')}</small></div></div>
-        <div className="medal4"><div><b>{Math.round(summary.pct * 100)}%</b><small>{tx('Complète')}</small></div></div>
+        <div className="medal4"><div><b>{nf(summary.total)}</b><small>{t('nav.cartes')}</small></div></div>
+        <div className="medal4"><div><b>{nf(summary.different)}</b><small>{t('collection.differentes')}</small></div></div>
+        <div className="medal4 ok"><div><b>{estimateText(coverage)}</b><small>{t('nav.valeur')}</small></div></div>
+        <div className="medal4"><div><b>{Math.round(summary.pct * 100)}%</b><small>{t('collection.complete_2')}</small></div></div>
+      </div>
+
+      <div className="px-[14px] pt-3">
+        <button type="button" className="btn-primary w-full !min-h-[48px]" onClick={onOpenQuests}>⬢ {t('collection.q_quetes')} →</button>
+        <MomentsButtons className="mt-3" buttonClassName="flex-[1_1_40%] !min-h-[48px]" />
       </div>
 
       {/* Portails des extensions */}
-      <div className="sect">
-        <h4>{tx('Extensions')}<small>{tx('touche un portail pour l’ouvrir')}</small></h4>
+      <div className="sect links">
+        <h4>{t('collection.extensions')}<small>{t('collection.touche_un_portail_pour_l_ouvrir')}</small></h4>
         <button type="button" className="link inline-flex items-center gap-1" onClick={missingToWish}>
-          <Heart size={12} aria-hidden="true" /> {tx('Manquantes → souhaits')}
+          <Heart size={12} aria-hidden="true" /> {t('collection.manquantes_souhaits')}
         </button>
+        {onOpenSealed && <button type="button" className="link inline-flex items-center gap-1" onClick={onOpenSealed}>{t('collection.scelles')}</button>}
+        {onOpenStats && <button type="button" className="link inline-flex items-center gap-1" onClick={onOpenStats}>{t('nav.statistiques')}</button>}
       </div>
       <div className="hscroll">
         {progress.map(s => (
           <div key={s.code} className="mp">
             <div className="hx">
               <HexPortal pct={s.pct} art={setArt(s.code, catalog)?.id} size={66} complete={s.pct >= 1} onClick={() => onOpenSet(s.code)} color={setColor(s.code)}
-                title={tx('{name} : {owned} / {total}', { name: s.name, owned: s.owned, total: s.total })}>
+                title={t('collection.texte_2', { name: s.name, owned: s.owned, total: s.total })}>
                 <b className="pct text-rift-100">{Math.round(s.pct * 100)}%</b>
               </HexPortal>
             </div>
@@ -139,11 +148,11 @@ export default function TreasureMobile({ scannedCards, ownedByCard, copies, wish
       </div>
 
       {/* Courbe de valeur 30 j */}
-      {pts.length > 1 && delta != null && (
+      {pts.length > 1 && (
         <div className="spark">
           <div>
-            <small>{tx('Valeur')} · 30 {tx('j')}</small>
-            <b>{delta >= 0 ? '+' : '−'}{euro(Math.abs(delta))}</b>
+            <small>{t('nav.valeur')} · 30 {t('collection.j')}</small>
+            <b>{delta == null ? '—' : `${delta >= 0 ? '+' : '−'}${euro(Math.abs(delta))}`}</b>
           </div>
           <Sparkline points={pts} width={240} height={36} />
         </div>
@@ -151,10 +160,10 @@ export default function TreasureMobile({ scannedCards, ownedByCard, copies, wish
 
       {/* Étagères */}
       {recentIds.length > 0 && (
-        <section aria-label={tx('Derniers ajouts')}>
+        <section aria-label={t('collection.derniers_ajouts')}>
           <div className="sect">
-            <h4>{tx('Derniers ajouts')}<small>{tx('{n} cette semaine', { n: summary.addedWeek })}</small></h4>
-            <button type="button" className="vtall" onClick={onOpenJournal}>{tx('Voir tout')} →</button>
+            <h4>{t('collection.derniers_ajouts')}<small>{t('collection.cette_semaine_2', { n: summary.addedWeek })}</small></h4>
+            <button type="button" className="vtall" onClick={onOpenJournal}>{t('collection.voir_tout')} →</button>
           </div>
           <div className="hscroll shelfrow rf-mvit">
             {recentIds.map(id => (
@@ -174,7 +183,7 @@ export default function TreasureMobile({ scannedCards, ownedByCard, copies, wish
               <ProgressRing pct={s.pct} size={44} />
               {pack && <img className="packm" src={pack} alt="" aria-hidden="true" />}
               <h4>{s.name}<small>{s.owned} / {s.total}</small></h4>
-              <button type="button" className="vtall" onClick={() => onOpenSet(s.code)}>{tx('Voir tout')} →</button>
+              <button type="button" className="vtall" onClick={() => onOpenSet(s.code)}>{t('collection.voir_tout')} →</button>
             </div>
             <div className="hscroll shelfrow">
               {list.slice(0, 40).map(c => (

@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Lignes « Tournois du monde » — PLAN-tournois-monde.md § 5.2.
  *
@@ -16,6 +17,7 @@
  */
 import { rfrCodeToEntries, rfrIdToCardId, isoDay } from './worldSources.js';
 import { unitPrice, priceRef, basePrintOf } from './prices.js';
+import { groupKey } from './cardsBrowser.js';
 
 /** Tiers montrés dans la liste, dans cet ordre de priorité. */
 export const LIST_TIERS = { S: 0, A: 1, competitive: 2 };
@@ -99,6 +101,20 @@ export function tournamentRows(events, details, { today = null, zone = 'ALL', da
     || String(a.event.name || '').localeCompare(String(b.event.name || '')));
 }
 
+/** La ligne a-t-elle des decklists à ouvrir (détail lu, ou top 8 avec liste) ? */
+export function hasDecklists(row) {
+  return topDecks(row.event, row.detail, Infinity).some(d => d.slug);
+}
+
+/**
+ * Tournoi ouvert par défaut : le plus récent dont le détail lu publie des decks
+ * (tableau rempli tout de suite), sinon le plus récent avec des listes, sinon
+ * le plus récent. `rows` = tournamentRows (déjà triées par date).
+ */
+export function defaultTournament(rows) {
+  return rows.find(r => r.published > 0 && hasDecklists(r)) || rows.find(hasDecklists) || rows[0] || null;
+}
+
 /**
  * Meilleurs decks publiés (n = 8) : detail.decks triés par placementNum
  * (null en dernier), repli sur event.top8 si pas de détail.
@@ -120,6 +136,19 @@ export function topDecks(event, detail, n = 8) {
       legend: t.legend || null,
       slug: DECK_SLUG.test(t.deckSlug || '') ? t.deckSlug : null,
     }));
+}
+
+/**
+ * « Construisible avec ma collection » : 0 carte manquante d'abord, puis par nombre
+ * de manquantes (non reconnues comprises) et coût ; listes non lues à la fin.
+ * `sumOf` = (deck) => résumé deckCollectionSummary | null.
+ */
+export function sortByBuildable(decks, sumOf) {
+  const key = (d) => { const s = sumOf(d); return s ? [s.missing + s.unknown, s.missingCost] : [Infinity, Infinity]; };
+  const cmp = (a, b) => (a === b ? 0 : a - b);
+  return decks.map(d => [d, key(d)])
+    .sort((a, b) => cmp(a[1][0], b[1][0]) || cmp(a[1][1], b[1][1]))
+    .map(x => x[0]);
 }
 
 /**
@@ -149,12 +178,17 @@ export function deckCollectionSummary(deck, owned, prices, getCard, opts = {}) {
   let unknown = 0;
   let missing = 0;
   let missingCost = 0;
+  const remaining = new Map();
   for (const z of zones) {
     for (const e of entries[z] || []) {
       total += e.qty;
       const cardId = rfrIdToCardId(e.id, has);
       if (!cardId) { unknown += e.qty; continue; }   // entrée du code non reconnue dans le catalogue
-      const own = ownedOf(cardId) || 0;
+      // The RFR format splits the champion from the other main-deck copies.
+      const key = groupKey(getCard(cardId));
+      const consumes = z === 'champion' || z === 'main' || z === 'side';
+      const own = consumes && remaining.has(key) ? remaining.get(key) : Math.max(0, ownedOf(cardId) || 0);
+      if (consumes) remaining.set(key, Math.max(0, own - e.qty));
       // prix de l'impression normale : une promo / illustration alternative de la liste est tarifée comme la carte normale
       const unit = unitPrice(prices, basePrintOf(cardId)?.id || cardId, false, ref);
       const miss = Math.max(0, e.qty - own);

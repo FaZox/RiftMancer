@@ -4,7 +4,8 @@ import { LayoutGrid, Swords, ScanLine, GalleryVerticalEnd, BarChart3, MoreHorizo
 
 import { useNeedsAttention } from '../lib/attention.js';
 
-import { tx } from '../lib/i18n.js';
+import { t } from '../lib/i18n.js';
+import { gameNavigation, gameRouteLabel, gameTabOf, gameTabTarget } from '../lib/gameNavigation.js';
 
 // Design Hextech mobile (maquette mobile-reference.html .tabbar) côté Collection : onglets en
 // hexagones, actif doré, Scanner = gros hexagone doré qui dépasse. Côté Jeux (identité Arène,
@@ -14,40 +15,51 @@ import { tx } from '../lib/i18n.js';
 
 export const TABS = {
   collection: [
-    { id: 'collection', label: tx('Collection'), icon: LayoutGrid },
-    { id: 'cards', label: tx('Cartes'), icon: GalleryVerticalEnd },
-    { id: 'scan', label: tx('Scanner'), icon: ScanLine, center: true },
-    { id: 'value', label: tx('Valeur'), icon: BarChart3 },
-    { id: 'more', label: tx('Plus'), icon: MoreHorizontal },
+    { id: 'collection', label: t('nav.collection'), icon: LayoutGrid },
+    { id: 'cards', label: t('nav.cartes'), icon: GalleryVerticalEnd },
+    { id: 'scan', label: t('nav.scanner'), icon: ScanLine, center: true },
+    { id: 'value', label: t('nav.valeur'), icon: BarChart3 },
+    { id: 'more', label: t('commun.plus'), icon: MoreHorizontal },
   ],
   jeux: [
-    { id: 'qg', label: tx('QG'), icon: Shield },
-    { id: 'decks', label: tx('Decks'), icon: Swords },
-    { id: 'table', label: tx('Table'), icon: Timer, center: true },
-    { id: 'matches', label: tx('Matchs'), icon: Trophy },
-    { id: 'more', label: tx('Plus'), icon: MoreHorizontal },
+    { id: 'qg', label: t('nav.accueil'), icon: Shield },
+    { id: 'decks', label: t('nav.decks'), icon: Swords },
+    { id: 'table', label: t('nav.table'), icon: Timer, center: true },
+    { id: 'jouer', label: t('nav.jouer'), icon: Trophy },
+    { id: 'meta', label: t('nav.meta'), icon: BarChart3 },
+    { id: 'more', label: t('commun.plus'), icon: MoreHorizontal },
   ],
 };
 
-export default function BottomTabBar({ activeTab, onTabChange, scannedCount, universe = 'collection' }) {
+export default function BottomTabBar({ activeTab, onTabChange, scannedCount, universe = 'collection', playStyle = 'amis' }) {
   const attention = useNeedsAttention();
-  const tabs = TABS[universe] || TABS.collection;
+  const { primary } = gameNavigation(playStyle, activeTab, 5, { mobile: true });
+  const tabs = universe === 'jeux' ? [...primary, 'more'].map(id => {
+    const tab = TABS.jeux.find(t => t.id === id);
+    const label = gameRouteLabel(id, playStyle);
+    return label ? { ...tab, label, sub: undefined } : tab;
+  }) : TABS.collection;
   return (
-    <nav aria-label={tx('Navigation principale')} className="tabbar">
-      {tabs.map(({ id, label, icon: Icon, center }) => {
-        const isActive = activeTab === id;
+    <nav aria-label={t('collection.navigation_principale')} className="tabbar">
+      {tabs.map(({ id, label, sub, icon: Icon, center }) => {
+        const isActive = (universe === 'jeux' ? gameTabOf(activeTab) : activeTab) === id;
+        const go = () => {
+          const to = universe === 'jeux' ? gameTabTarget(id, activeTab) : id;
+          onTabChange(to === 'compet' && playStyle !== 'compet' ? 'matches' : to); // onglet du mode Compétition
+        };
         if (center) {
           return (
-            <button key={id} type="button" onClick={() => onTabChange(id)} aria-current={isActive ? 'page' : undefined} aria-label={label}>
+            <button key={id} type="button" onClick={go} aria-current={isActive ? 'page' : undefined} aria-label={label}>
               <span className="scanb"><Icon /></span>
             </button>
           );
         }
         return (
-          <button key={id} type="button" onClick={() => onTabChange(id)} aria-current={isActive ? 'page' : undefined} className={isActive ? 'on' : undefined}>
+          <button key={id} type="button" onClick={go} aria-current={isActive ? 'page' : undefined} className={isActive ? 'on' : undefined}>
             <span className="hx"><Icon /></span>
             <span className="truncate max-w-full">{label}</span>
-            {id === 'more' && attention && <i className="dot" aria-label={tx('À voir dans Réglages')} />}
+            {sub && <small>{sub}</small>}
+            {id === 'more' && attention && <i className="dot" aria-label={t('nav.a_voir_dans_reglages')} />}
             {id === 'collection' && scannedCount > 0 && (
               <i className="cnt">{scannedCount > 999 ? '999+' : scannedCount}</i>
             )}

@@ -5,7 +5,7 @@ import CardChooser from './CardChooser.jsx';
 import { decideCard, saveCollected } from '../../lib/bench/benchScan.js';
 import { cardsSummary } from '../../lib/bench/benchFormat.js';
 import { useBackHandler } from '../../lib/backButton.js';
-import { tx } from '../../lib/i18n.js';
+import { t } from '../../lib/i18n.js';
 
 const LABEL_STYLE = { 'confirmé': 'text-[#7fd6a4]', 'corrigé': 'text-[#f0c27a]', 'ajouté': 'text-sky-300' };
 
@@ -13,7 +13,7 @@ const LABEL_STYLE = { 'confirmé': 'text-[#7fd6a4]', 'corrigé': 'text-[#f0c27a]
 export function FramedPhoto({ url, boxes, active }) {
   return (
     <div className="relative bg-rift-900 border border-rift-600">
-      <img src={url} alt={tx('Photo')} className="block w-full h-auto max-h-[55vh] object-contain" />
+      <img src={url} alt={t('scanner.photo')} className="block w-full h-auto max-h-[55vh] object-contain" />
       <svg viewBox="0 0 1 1" preserveAspectRatio="none" className="absolute inset-0 w-full h-full pointer-events-none">
         {boxes.map((b, i) => b.corners && (
           <polygon key={i} points={b.corners.map(p => p.join(',')).join(' ')} fill="none"
@@ -78,7 +78,7 @@ export default function GridLabeler({ picture, analysis, source, jpeg, thumbSour
     <div className="space-y-3">
       <FramedPhoto url={picture.url} active={open}
         boxes={rows.map(x => ({ corners: x.det.corners, done: !!x.decision, rejected: x.rejected }))} />
-      <p className="text-xs text-rift-400">{tx('Touchez chaque carte pour la confirmer ou la corriger. Une carte présente deux fois compte deux fois.')}</p>
+      <p className="text-xs text-rift-400">{t('scanner.touchez_chaque_carte_pour_la_confirmer')}</p>
 
       <ol className="space-y-1.5">
         {rows.map((x, i) => (
@@ -87,9 +87,9 @@ export default function GridLabeler({ picture, analysis, source, jpeg, thumbSour
               className={`w-full flex items-center gap-2 px-2 min-h-[48px] border text-left ${open === i ? 'border-gold-400 bg-rift-800' : 'border-rift-600/60 bg-rift-800/40'}`}>
               <span className="w-6 text-center text-sm font-bold text-gold-400">{i + 1}</span>
               <span className="flex-1 min-w-0 text-sm text-rift-100 truncate">
-                {x.rejected ? <span className="text-[#ff8a80]">{tx('Pas une carte')}</span>
+                {x.rejected ? <span className="text-[#ff8a80]">{t('scanner.pas_une_carte')}</span>
                   : x.decision ? <>{x.decision.final} <span className={`text-xs ${LABEL_STYLE[x.decision.label]}`}>· {x.decision.label}</span></>
-                    : <span className="text-rift-400">{x.det.scanner ? `${x.det.scanner.key} ?` : tx('Non reconnue')} {tx('— à confirmer')}</span>}
+                    : <span className="text-rift-400">{x.det.scanner ? `${x.det.scanner.key} ?` : t('scanner.non_reconnue')} {t('scanner.a_confirmer_2')}</span>}
               </span>
               {x.rejected ? <Ban className="w-4 h-4 text-[#ff8a80]" /> : x.decision ? <Check className="w-4 h-4 text-[#7fd6a4]" /> : <Pencil className="w-4 h-4 text-rift-400" />}
             </button>
@@ -103,28 +103,28 @@ export default function GridLabeler({ picture, analysis, source, jpeg, thumbSour
         {added.map((c, k) => (
           <li key={`a${k}`} className="flex items-center gap-2 px-2 min-h-[48px] border border-rift-600/60 bg-rift-800/40">
             <span className="w-6 text-center text-sm font-bold text-sky-300">+</span>
-            <span className="flex-1 text-sm text-rift-100">{c.final} <span className={`text-xs ${LABEL_STYLE['ajouté']}`}>{tx('· ajoutée à la main')}</span></span>
-            <button onClick={() => setAdded(a => a.filter((_, j) => j !== k))} aria-label={tx('Retirer cette carte')} className="p-2 text-rift-400 hover:text-[#ff8a80]"><Trash2 className="w-4 h-4" /></button>
+            <span className="flex-1 text-sm text-rift-100">{c.final} <span className={`text-xs ${LABEL_STYLE['ajouté']}`}>{t('scanner.ajoutee_a_la_main')}</span></span>
+            <button onClick={() => setAdded(a => a.filter((_, j) => j !== k))} aria-label={t('scanner.retirer_cette_carte')} className="p-2 text-rift-400 hover:text-[#ff8a80]"><Trash2 className="w-4 h-4" /></button>
           </li>
         ))}
       </ol>
 
-      <button onClick={() => setAdding(true)} className="btn-secondary w-full text-sm min-h-[44px]"><Plus className="w-4 h-4" /> {tx('Ajouter une carte non détectée')}</button>
+      <button onClick={() => setAdding(true)} className="btn-secondary w-full text-sm min-h-[44px]"><Plus className="w-4 h-4" /> {t('scanner.ajouter_une_carte_non_detectee')}</button>
 
       <div className="p-3 border border-rift-600/60 bg-rift-900/50 space-y-2">
-        <p className="text-sm text-rift-100">{cardsSummary(cards)}{rejected ? tx(' · {rejected} cadre{v1} écarté{v2}', { rejected, v1: rejected > 1 ? 's' : '', v2: rejected > 1 ? 's' : '' }) : ''}</p>
-        {left > 0 && <p className="text-xs text-[#f0c27a]">{tx('Encore')} {left} {tx('carte')}{left > 1 ? 's' : ''} {tx('à confirmer ou corriger avant d’enregistrer.')}</p>}
+        <p className="text-sm text-rift-100">{cardsSummary(cards)}{rejected ? t('scanner.cadre_ecarte', { n: rejected }) : ''}</p>
+        {left > 0 && <p className="text-xs text-[#f0c27a]">{t('scanner.encore')} {left} {t('collection.carte')}{left > 1 ? 's' : ''} {t('scanner.a_confirmer_ou_corriger_avant_d')}</p>}
         {error && <p className="text-xs text-[#ff8a80]">{error}</p>}
         <div className="grid grid-cols-2 gap-2">
-          <button onClick={onCancel} disabled={saving} className="btn-ghost text-sm min-h-[44px] border border-rift-600"><X className="w-4 h-4" /> {tx('Abandonner')}</button>
+          <button onClick={onCancel} disabled={saving} className="btn-ghost text-sm min-h-[44px] border border-rift-600"><X className="w-4 h-4" /> {t('scanner.abandonner')}</button>
           <button onClick={save} disabled={saving || left > 0 || !cards.length} className="btn-primary text-sm min-h-[44px] disabled:opacity-40">
-            {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} {tx('Enregistrer')}
+            {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} {t('collection.enregistrer')}
           </button>
         </div>
       </div>
 
       {adding && (
-        <CardChooser title={tx('Carte non détectée : laquelle ?')} onCancel={() => setAdding(false)}
+        <CardChooser title={t('scanner.carte_non_detectee_laquelle')} onCancel={() => setAdding(false)}
           onChoose={(choice) => { setAdding(false); setAdded(a => [...a, decideCard(null, choice)]); }} />
       )}
     </div>

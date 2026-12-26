@@ -10,7 +10,7 @@ import { getLocalizedName, displayLanguage } from '../../lib/cardLocale.js';
 
 import { rarityIcon } from '../../lib/symbols.js';
 
-import { tx } from '../../lib/i18n.js';
+import { t } from '../../lib/i18n.js';
 
 import { printingsOf, rememberPrinting } from '../../lib/printingChoice.js';
 
@@ -41,9 +41,9 @@ const PendingRow = memo(function PendingRow({ card, index, onUpdate, onRemove, o
   const row = (
     <div className={`qi ${unsure ? 'unsure' : ''}`}>
       {!mobile && (
-        <input type="checkbox" checked={!!checked} onChange={() => onToggleCheck?.()} aria-label={tx('Sélectionner cette carte')} style={{ width: 18, height: 18, accentColor: '#c8aa6e' }} />
+        <input type="checkbox" checked={!!checked} onChange={() => onToggleCheck?.()} aria-label={t('scanner.selectionner_cette_carte')} style={{ width: 18, height: 18, accentColor: '#c8aa6e' }} />
       )}
-      <button className="c" onClick={() => onZoom?.(cardData.id)} title={tx('Voir la carte en grand')} aria-label={tx('Voir la carte en grand')} style={{ border: 0, padding: 0, background: 'none', cursor: onZoom ? 'zoom-in' : 'default' }}>
+      <button className="c" onClick={() => onZoom?.(cardData.id)} title={t('scanner.voir_la_carte_en_grand')} aria-label={t('scanner.voir_la_carte_en_grand')} style={{ border: 0, padding: 0, background: 'none', cursor: onZoom ? 'zoom-in' : 'default' }}>
         <CardImage cardData={cardData} />
       </button>
       <div>
@@ -51,8 +51,8 @@ const PendingRow = memo(function PendingRow({ card, index, onUpdate, onRemove, o
         <small>
           {cardData.setName} · {num} {rIcon && <img src={rIcon} alt="" style={{ width: 11, height: 11, display: 'inline-block', verticalAlign: '-1px' }} />}{' '}
           {unsure
-            ? <span className="uq">{tx('pas sûr — ')}<a onClick={() => setSearching(true)}>{tx('laquelle ?')}</a></span>
-            : tx('reconnue')}
+            ? <span className="uq">{t('scanner.pas_sur')}<a onClick={() => setSearching(true)}>{t('scanner.laquelle')}</a></span>
+            : t('scanner.reconnue_2')}
         </small>
         <div className="opts" style={mobile ? undefined : undefined}>
           {LANGUAGES.map(l => (
@@ -63,26 +63,26 @@ const PendingRow = memo(function PendingRow({ card, index, onUpdate, onRemove, o
             onClick={() => !foilOnly && set({ foil: !foil })}
             disabled={foilOnly}
             aria-pressed={foil || foilOnly}
-            title={foilOnly ? tx('Toujours foil') : tx('Foil')}
-          >✦{!mobile && ` ${tx('Foil')}`}</button>
+            title={foilOnly ? t('scanner.toujours_foil') : t('cartes.foil')}
+          >✦{!mobile && ` ${t('cartes.foil')}`}</button>
           <select
             value={condition}
             onChange={(e) => set({ condition: e.target.value })}
-            aria-label={tx('État')}
-            title={tx('État')}
-            style={{ height: mobile ? 30 : 24, padding: '0 4px', border: '1px solid var(--r6)', background: 'none', color: 'var(--r4)', fontSize: 11, fontWeight: 700, cursor: 'pointer' }}
+            aria-label={t('collection.etat')}
+            title={t('collection.etat')}
+            style={{ height: mobile ? 30 : 24, padding: '0 4px', border: '1px solid var(--r6)', background: 'none', color: 'var(--r4)', fontSize: 12, fontWeight: 700, cursor: 'pointer' }}
           >
             {CONDITIONS.map(c => <option key={c.value} value={c.value}>{c.short}</option>)}
           </select>
           {printings.length > 1 && printings.map(p => (
-            <button key={p.id} className={p.id === cardData.id ? 'on' : ''} onClick={() => choose(p)} aria-pressed={p.id === cardData.id} title={tx('Même illustration : changer d’édition')}>
+            <button key={p.id} className={p.id === cardData.id ? 'on' : ''} onClick={() => choose(p)} aria-pressed={p.id === cardData.id} title={t('scanner.meme_illustration_changer_d_edition')}>
               {p.code || p.setName}
             </button>
           ))}
           <span className="stp">
-            <button onClick={() => (quantity > 1 ? set({ quantity: quantity - 1 }) : onRemove(index))} aria-label={tx('Retirer un exemplaire')}>−</button>
+            <button onClick={() => (quantity > 1 ? set({ quantity: quantity - 1 }) : onRemove(index))} aria-label={t('scanner.retirer_un_exemplaire')}>−</button>
             <span>{quantity}</span>
-            <button onClick={() => set({ quantity: quantity + 1 })} aria-label={tx('Ajouter un exemplaire')}>＋</button>
+            <button onClick={() => set({ quantity: quantity + 1 })} aria-label={t('collection.ajouter_un_exemplaire')}>＋</button>
           </span>
         </div>
       </div>
@@ -94,7 +94,7 @@ const PendingRow = memo(function PendingRow({ card, index, onUpdate, onRemove, o
       {row}
       {searching && (
         <CardPicker
-          title={tx('Quelle est la bonne carte ?')}
+          title={t('scanner.quelle_est_la_bonne_carte')}
           initialQuery={cardData.name}
           ownedByCard={EMPTY}
           onPick={(c) => { setSearching(false); set({ cardData: c, similarity: 1 }); }}

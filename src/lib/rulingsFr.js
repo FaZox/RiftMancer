@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * French rendering of the rulings (Riftbound FAQ is English only): the card
  * names in their official French form (the catalog's `nameFr`, from

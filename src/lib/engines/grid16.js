@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Engine « grid16 »: the colour grid fingerprint (fingerprint.js), unchanged —
  * illustration only, 16 × 16 × 3 values, 4 orientations.

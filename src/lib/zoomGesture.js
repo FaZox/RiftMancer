@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * « See this card in big » gesture on a card that does something else when
  * clicked (e.g. add it to a deck):

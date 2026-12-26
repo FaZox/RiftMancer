@@ -11,14 +11,14 @@ import {
   banListProblem, banLayer, editBanList, catalogMatches, normName,
 } from '../../lib/banUpdate.js';
 import { RIFTHUNT_BAN_URLS, rifthuntBanRules } from '../../lib/rifthunt.js';
-import { tx, locale } from '../../lib/i18n.js';
+import { t, locale } from '../../lib/i18n.js';
 
 /**
  * « Mettre à jour les cartes bannies » (lot 4.4) in the B.6.2 flow:
  * Recherche → Résumé → Installation → Terminé. Nothing changes before « Installer ».
  */
-const STEPS = ['Recherche', tx('Résumé'), 'Installation', tx('Terminé')];
-const FORMAT_LABEL = { standard: tx('Standard'), '2v2': '2v2' };
+const STEPS = ['Recherche', t('reglages.resume'), 'Installation', t('echanges.termine')];
+const FORMAT_LABEL = { standard: t('reglages.standard'), '2v2': '2v2' };
 const day = (d) => new Date(`${d}T12:00:00`).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' });
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -27,8 +27,8 @@ function Done({ text, onClose }) {
     <div className="text-center py-4 space-y-3">
       <span className="hex-cut inline-flex w-14 h-14 items-center justify-center bg-gold-400/15 text-gold-400"><CheckCircle2 size={28} /></span>
       <p className="text-[15px] text-rift-100">{text}</p>
-      <p className="text-[13px] text-rift-400">{tx('Le téléphone recevra ces changements à la prochaine synchro.')}</p>
-      <button onClick={onClose} className="btn-primary text-[14px] py-2 px-4">{tx('Fermer')}</button>
+      <p className="text-[13px] text-rift-400">{t('reglages.le_telephone_recevra_ces_changements_a')}</p>
+      <button onClick={onClose} className="btn-primary text-[14px] py-2 px-4">{t('collection.fermer')}</button>
     </div>
   );
 }
@@ -81,7 +81,7 @@ export function BanUpdateSheet({ open, onClose, onManual }) {
       setResult({ ...built, rulesDate: rules.updatedAt, source: rules.source ? { label: 'rifthunt.com', url: rules.source.url } : null, diff: diffBans(current, built.list) });
       setStep(1);
     } catch (err) {
-      setError({ text: err.message || tx('La page a changé et n’a pas pu être lue. Rien n’a été modifié.'), reason: 'unreadable' });
+      setError({ text: err.message || t('meta.la_page_a_change_et_n'), reason: 'unreadable' });
     }
   }, [api]);
 
@@ -90,7 +90,7 @@ export function BanUpdateSheet({ open, onClose, onManual }) {
   const install = async () => {
     setStep(2);
     try {
-      await api.content.install('bannies', banLayer(result.list, result.source || { label: tx('règlement officiel des tournois'), url: RULES_URL }));
+      await api.content.install('bannies', banLayer(result.list, result.source || { label: t('reglages.reglement_officiel_des_tournois'), url: RULES_URL }));
       setStep(3);
     } catch (err) {
       setStep(1);
@@ -110,17 +110,17 @@ export function BanUpdateSheet({ open, onClose, onManual }) {
 
   const annOk = !annUrl || ANNOUNCEMENT_URL.test(annUrl.trim());
   return (
-    <Sheet open={open} onClose={onClose} title={tx('Cartes bannies')}>
+    <Sheet open={open} onClose={onClose} title={t('reglages.cartes_bannies')}>
       <div className="space-y-4">
         <Stepper steps={STEPS} current={step} />
-        {step === 0 && !error && <ProgressRow done={0} total={null} unit={tx('Lecture du règlement officiel…')} />}
+        {step === 0 && !error && <ProgressRow done={0} total={null} unit={t('reglages.lecture_du_reglement_officiel')} />}
         {error && (
           <Banner tone="bad">
             {error.text}
             <span className="flex flex-wrap gap-2 mt-2">
-              {error.reason === 'offline' && <button onClick={() => search(annUrl.trim())} className="btn-secondary text-[13px] py-1.5 px-3"><RefreshCw className="w-4 h-4" /> {tx('Réessayer')}</button>}
-              {(error.reason === 'refused' || error.reason === 'http') && <a href={RULES_URL} target="_blank" rel="noreferrer" className="btn-secondary text-[13px] py-1.5 px-3"><ExternalLink className="w-4 h-4" /> {tx('Ouvrir dans mon navigateur')}</a>}
-              <button onClick={onManual} className="btn-ghost text-[13px] py-1.5 px-3"><Pencil className="w-4 h-4" /> {tx('Modifier à la main')}</button>
+              {error.reason === 'offline' && <button onClick={() => search(annUrl.trim())} className="btn-secondary text-[13px] py-1.5 px-3"><RefreshCw className="w-4 h-4" /> {t('scanner.reessayer')}</button>}
+              {(error.reason === 'refused' || error.reason === 'http') && <a href={RULES_URL} target="_blank" rel="noreferrer" className="btn-secondary text-[13px] py-1.5 px-3"><ExternalLink className="w-4 h-4" /> {t('reglages.ouvrir_dans_mon_navigateur')}</a>}
+              <button onClick={onManual} className="btn-ghost text-[13px] py-1.5 px-3"><Pencil className="w-4 h-4" /> {t('reglages.modifier_a_la_main')}</button>
             </span>
           </Banner>
         )}
@@ -128,34 +128,34 @@ export function BanUpdateSheet({ open, onClose, onManual }) {
           <>
             <p className="text-[15px] text-rift-100">
               {result.diff.changed
-                ? tx('{length} changement{v1} d’après le règlement officiel du {day}{v3}.', { length: items.length, v1: items.length > 1 ? 's' : '', day: day(result.rulesDate), v3: result.date !== result.rulesDate ? tx(' et l’annonce du {day}', { day: day(result.date) }) : '' })
-                : tx('Votre liste est à jour (règlement officiel du {day}).', { day: day(result.rulesDate) })}
+                ? t('reglages.changement_d_apres_le_reglement_officiel', { n: items.length, day: day(result.rulesDate), v3: result.date !== result.rulesDate ? t('reglages.et_l_annonce_du', { day: day(result.date) }) : '' })
+                : t('reglages.votre_liste_est_a_jour_reglement', { day: day(result.rulesDate) })}
             </p>
-            <p className="text-[13px] text-rift-400">{result.source ? tx('Source : rifthunt.com (listes officielles de Riot)') : tx('Source : règlement officiel des tournois (Riot)')}</p>
+            <p className="text-[13px] text-rift-400">{result.source ? t('reglages.source_rifthunt_com_listes_officielles') : t('reglages.source_reglement_officiel_des_tournois')}</p>
             {result.diff.changed && <DiffList items={items} />}
             {result.unknown.length > 0 && (
               <Banner tone="warn">
-                {tx('Absentes du catalogue (extension pas encore installée ?) :')} {result.unknown.join(', ')}{tx('. Elles sont gardées par leur nom ; « Rechercher de nouvelles cartes » les ajoutera.')}
+                {t('reglages.absentes_du_catalogue_extension_pas')} {result.unknown.join(', ')}{t('reglages.elles_sont_gardees_par_leur_nom')}
               </Banner>
             )}
             <p className="text-[13px] text-rift-400">
-              {tx('Le règlement est mis à jour après les annonces : les bannissements annoncés depuis sont gardés. Une annonce plus récente ? Collez son adresse :')}
+              {t('reglages.le_reglement_est_mis_a_jour')}
             </p>
             <div className="flex gap-2">
               <input value={annUrl} onChange={e => setAnnUrl(e.target.value)} placeholder="https://playriftbound.com/fr-fr/news/…"
-                aria-label={tx('Adresse d’une annonce de bannissement')}
+                aria-label={t('reglages.adresse_d_une_annonce_de_bannissement')}
                 className="flex-1 min-w-0 h-9 bg-rift-800 border border-rift-600/40 text-[13px] text-rift-100 px-2" />
-              <button onClick={() => search(annUrl.trim())} disabled={!annUrl || !annOk} className="btn-ghost text-[13px] py-1.5 px-3">{tx('Lire')}</button>
+              <button onClick={() => search(annUrl.trim())} disabled={!annUrl || !annOk} className="btn-ghost text-[13px] py-1.5 px-3">{t('reglages.lire')}</button>
             </div>
-            {!annOk && <p className="text-[12px] text-state-warn">{tx('Seules les annonces de playriftbound.com sont lues.')}</p>}
+            {!annOk && <p className="text-[12px] text-state-warn">{t('reglages.seules_les_annonces_de_playriftbound_com')}</p>}
             <div className="flex justify-end gap-2 pt-2">
-              <button onClick={onClose} className="btn-ghost text-[14px] py-2 px-4">{result.diff.changed ? tx('Annuler') : tx('Fermer')}</button>
-              {result.diff.changed && <button onClick={install} className="btn-primary text-[14px] py-2 px-4">{tx('Installer')}</button>}
+              <button onClick={onClose} className="btn-ghost text-[14px] py-2 px-4">{result.diff.changed ? t('collection.annuler') : t('collection.fermer')}</button>
+              {result.diff.changed && <button onClick={install} className="btn-primary text-[14px] py-2 px-4">{t('reglages.installer')}</button>}
             </div>
           </>
         )}
-        {step === 2 && <ProgressRow done={0} total={null} unit={tx('Installation… Ne fermez pas l’appli.')} />}
-        {step === 3 && <Done text={tx('Liste des cartes bannies mise à jour.')} onClose={onClose} />}
+        {step === 2 && <ProgressRow done={0} total={null} unit={t('reglages.installation_ne_fermez_pas_l_appli')} />}
+        {step === 3 && <Done text={t('reglages.liste_des_cartes_bannies_mise_a')} onClose={onClose} />}
       </div>
     </Sheet>
   );
@@ -198,16 +198,16 @@ export function BanEditSheet({ open, onClose }) {
   const install = async () => {
     setStep('install'); setError(null);
     try {
-      await api.content.install('bannies', banLayer(list, { label: tx('modification à la main') }));
+      await api.content.install('bannies', banLayer(list, { label: t('reglages.modification_a_la_main') }));
       setStep('done');
     } catch (err) { setStep(null); setError(err.message); }
   };
 
   return (
-    <Sheet open={open} onClose={onClose} title={tx('Modifier la liste à la main')}>
-      {step === 'done' ? <Done text={tx('Liste des cartes bannies modifiée.')} onClose={onClose} /> : (
+    <Sheet open={open} onClose={onClose} title={t('reglages.modifier_la_liste_a_la_main')}>
+      {step === 'done' ? <Done text={t('reglages.liste_des_cartes_bannies_modifiee')} onClose={onClose} /> : (
         <div className="space-y-4">
-          <div className="seg" role="tablist" aria-label={tx('Format')}>
+          <div className="seg" role="tablist" aria-label={t('tournois.format')}>
             {Object.keys(list.formats || { standard: 1 }).map(f => (
               <button key={f} role="tab" aria-selected={format === f} onClick={() => setFormat(f)}>{FORMAT_LABEL[f] || f}</button>
             ))}
@@ -217,17 +217,17 @@ export function BanEditSheet({ open, onClose }) {
               const name = typeof e === 'string' ? e : e.name;
               return (
                 <li key={name} className="flex items-center gap-2 py-1.5">
-                  <span className="flex-1 text-[14px] text-rift-100">{name}{e.battlefield ? <span className="text-rift-400"> {tx('· champ de bataille')}</span> : ''}</span>
+                  <span className="flex-1 text-[14px] text-rift-100">{name}{e.battlefield ? <span className="text-rift-400"> {t('reglages.champ_de_bataille')}</span> : ''}</span>
                   <button onClick={() => remove(name)} aria-label={`Retirer ${name}`} className="btn-ghost min-h-[32px] px-1"><X size={16} /></button>
                 </li>
               );
             })}
           </ul>
           <label className="block">
-            <span className="text-[13px] text-rift-300">{tx('Ajouter une carte')}</span>
+            <span className="text-[13px] text-rift-300">{t('collection.ajouter_une_carte')}</span>
             <span className="relative block mt-1">
               <Search size={16} className="absolute left-2 top-2.5 text-rift-400" />
-              <input value={query} onChange={e => setQuery(e.target.value)} placeholder={tx('Nom de la carte')}
+              <input value={query} onChange={e => setQuery(e.target.value)} placeholder={t('reglages.nom_de_la_carte')}
                 className="w-full h-9 bg-rift-800 border border-rift-600/40 text-[14px] text-rift-100 pl-8 pr-2" />
             </span>
           </label>
@@ -241,7 +241,7 @@ export function BanEditSheet({ open, onClose }) {
             </ul>
           )}
           <label className="flex items-center gap-2 text-[13px] text-rift-300">
-            {tx('Date d’effet')}
+            {t('reglages.date_d_effet')}
             <input type="date" value={date} onChange={e => setDate(e.target.value)} className="h-9 bg-rift-800 border border-rift-600/40 text-[14px] text-rift-100 px-2" />
           </label>
           {diff.changed && <DiffList items={Object.entries(diff.formats).flatMap(([f, d]) => [
@@ -250,8 +250,8 @@ export function BanEditSheet({ open, onClose }) {
           ])} />}
           {error && <Banner tone="bad">{error}</Banner>}
           <div className="flex justify-end gap-2">
-            <button onClick={onClose} className="btn-ghost text-[14px] py-2 px-4">{tx('Annuler')}</button>
-            <button onClick={install} disabled={!diff.changed || step === 'install'} className="btn-primary text-[14px] py-2 px-4">{tx('Installer')}</button>
+            <button onClick={onClose} className="btn-ghost text-[14px] py-2 px-4">{t('collection.annuler')}</button>
+            <button onClick={install} disabled={!diff.changed || step === 'install'} className="btn-primary text-[14px] py-2 px-4">{t('reglages.installer')}</button>
           </div>
         </div>
       )}

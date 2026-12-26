@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Test version of the apps (« RiftMancer Test » on PC, « RiftMancer
  * Test » on Android): shows a TEST badge and « (TEST) » in the title so the

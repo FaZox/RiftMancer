@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Content-Security-Policy of the app.
  *   - PC: sent as an HTTP header by the local server (server.cjs) for HTML pages.

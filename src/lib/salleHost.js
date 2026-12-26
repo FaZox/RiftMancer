@@ -1,3 +1,4 @@
+// @ts-check
 import { standings, pairRound, proposeRounds, BO3 } from './swiss.js';
 
 /**
@@ -44,7 +45,7 @@ const cleanName = (n, fallback) => {
 };
 
 /** Nouvelle salle (lobby) : l'hôte est le premier joueur. */
-export function createSalle({ name, hostId, hostName, now = Date.now(), rand } = {}) {
+export function createSalle({ name, hostId, hostName, now = Date.now(), rand } = /** @type {any} */ ({})) {
   if (!isValidId(hostId)) throw new HostError('bad-host', 'host id invalide');
   return {
     code: genCode(rand),
@@ -55,7 +56,8 @@ export function createSalle({ name, hostId, hostName, now = Date.now(), rand } =
     rounds: 0,
     round: -1, // -1 = lobby
     status: 'lobby', // lobby | running | done
-    pairs: [], // ronde en cours : [{ a, b|null, score|null, by|null }]
+    pairs: [], // ronde en cours : [{ a, b|null, score|null, pending|null, by|null }]
+    calls: [], // appels arbitre de la ronde : [{ match, by, at, reason }]
     history: [], // résultats des rondes terminées : [{ i, round, a, b, score }]
     timerEndsAt: null,
     createdAt: now,
@@ -65,7 +67,7 @@ export function createSalle({ name, hostId, hostName, now = Date.now(), rand } =
 }
 
 /** Rejoint la salle (lobby uniquement). Retourne { salle, player }. */
-export function addPlayer(s, { id, name, now = Date.now() } = {}) {
+export function addPlayer(s, { id, name, now = Date.now() } = /** @type {any} */ ({})) {
   if (!s || s.status !== 'lobby') throw new HostError('locked', 'salle verrouillée');
   if (!isValidId(id)) throw new HostError('bad-id', 'id invalide');
   const existing = s.players.find(p => p.id === id);
@@ -88,8 +90,8 @@ export function startRound(s, now = Date.now()) {
   if (!s || s.status !== 'lobby') throw new HostError('locked', 'salle verrouillée');
   if (s.players.length < 2) throw new HostError('too-few', '2 joueurs minimum');
   const rounds = proposeRounds(s.players.length);
-  const pairs = pairRound(s.players, [], new Map(), 0, s.seed).map(p => ({ ...p, score: null, by: null }));
-  return { ...s, status: 'running', round: 0, rounds, pairs, timerEndsAt: now + ROUND_MS, updatedAt: now };
+  const pairs = pairRound(s.players, [], new Map(), 0, s.seed).map(p => ({ ...p, score: null, pending: null, by: null }));
+  return { ...s, status: 'running', round: 0, rounds, pairs, calls: [], timerEndsAt: now + ROUND_MS, updatedAt: now };
 }
 
 /** Tous les résultats (rondes terminées + ronde en cours scorée). */
@@ -103,19 +105,61 @@ const playedOf = (s) => [
 ];
 const allScored = (s) => (s.pairs || []).every(p => !p.b || p.score);
 
-/**
- * Saisit le score Bo3 d'un match de la ronde en cours. `by` doit être l'un des
- * deux joueurs du match ou l'hôte. Le score est du point de vue de `a`.
- */
-export function reportScore(s, { match, score, by }, now = Date.now()) {
+/** La paire n° `match` de la ronde en cours (hors bye), avec son index. */
+function matchOf(s, match) {
   if (!s || s.status !== 'running') throw new HostError('locked', 'pas de ronde en cours');
   const i = Number(match);
   const p = s.pairs[i];
   if (!p || !p.b) throw new HostError('no-match', 'match inconnu');
+  return { i, p };
+}
+const inMatch = (p, id) => id === p.a || id === p.b;
+const setPair = (s, i, patch) => s.pairs.map((q, k) => (k === i ? { ...q, ...patch } : q));
+const callsWithout = (s, i) => (s.calls || []).filter(c => c.match !== i);
+/** Un résultat devenu définitif clôt la contestation de la table. */
+const callsSettled = (s, i) => (s.calls || []).filter(c => c.match !== i || c.reason !== 'dispute');
+
+/**
+ * Saisit le score Bo3 d'un match de la ronde en cours. `by` doit être l'un des
+ * deux joueurs du match ou l'hôte. Le score est du point de vue de `a`.
+ * Saisi par un joueur du match : en attente de confirmation (`pending`) ;
+ * saisi par l'hôte hors du match (ou pour corriger son propre résultat confirmé) : définitif.
+ */
+export function reportScore(s, { match, score, by }, now = Date.now()) {
+  const { i, p } = matchOf(s, match);
   if (!BO3.includes(score)) throw new HostError('bad-score', 'score Bo3 attendu');
-  if (by !== p.a && by !== p.b && by !== s.hostId) throw new HostError('not-in-match', 'pas un joueur de ce match');
-  const pairs = s.pairs.map((q, k) => (k === i ? { ...q, score, by } : q));
-  return { ...s, pairs, updatedAt: now };
+  if (!inMatch(p, by) && by !== s.hostId) throw new HostError('not-in-match', 'pas un joueur de ce match');
+  if (p.score && by !== s.hostId) throw new HostError('done', 'résultat déjà confirmé');
+  if (inMatch(p, by) && !(by === s.hostId && p.score)) {
+    return { ...s, pairs: setPair(s, i, { score: null, pending: score, by }), updatedAt: now };
+  }
+  return { ...s, pairs: setPair(s, i, { score, pending: null, by }), calls: callsSettled(s, i), updatedAt: now };
+}
+
+/** Confirme (ou conteste, `ok: false`) le résultat en attente : l'adversaire ou l'hôte. */
+export function confirmScore(s, { match, by, ok = true }, now = Date.now()) {
+  const { i, p } = matchOf(s, match);
+  if (!p.pending) throw new HostError('nothing', 'aucun résultat à confirmer');
+  if (by !== s.hostId && !(inMatch(p, by) && by !== p.by)) throw new HostError('not-in-match', 'à l’adversaire de confirmer');
+  if (ok !== false) return { ...s, pairs: setPair(s, i, { score: p.pending, pending: null }), calls: callsSettled(s, i), updatedAt: now };
+  const calls = by === s.hostId ? callsSettled(s, i) : [...callsWithout(s, i), { match: i, by, at: now, reason: 'dispute' }];
+  return { ...s, pairs: setPair(s, i, { pending: null, by: null }), calls, updatedAt: now };
+}
+
+/** Un joueur appelle l'arbitre à sa table (un seul appel par table). */
+export function callJudge(s, { by }, now = Date.now()) {
+  if (!s || s.status !== 'running') throw new HostError('locked', 'pas de ronde en cours');
+  const i = s.pairs.findIndex(p => p.b && inMatch(p, by));
+  if (i < 0) throw new HostError('no-match', 'match inconnu');
+  if ((s.calls || []).some(c => c.match === i)) return s;
+  return { ...s, calls: [...(s.calls || []), { match: i, by, at: now, reason: 'call' }], updatedAt: now };
+}
+
+/** Fin d'un appel : l'hôte (« J'y vais ») ou un joueur de la table (annulation). */
+export function endCall(s, { match, by }, now = Date.now()) {
+  const { i, p } = matchOf(s, match);
+  if (!inMatch(p, by) && by !== s.hostId) throw new HostError('not-in-match', 'pas un joueur de ce match');
+  return { ...s, calls: callsWithout(s, i), updatedAt: now };
 }
 
 /** Ronde suivante (tous les matchs de la ronde ont un score). */
@@ -126,8 +170,8 @@ export function nextRound(s, now = Date.now()) {
   const history = [...(s.history || []), ...(s.pairs || []).filter(p => p.b && p.score).map((p, i) => ({ i, round: s.round, a: p.a, b: p.b, score: p.score }))];
   // Classement et matchs joués calculés AVANT la mise à jour de l'historique (comme salle.cjs) : pas de double comptage.
   const pts = new Map(standings(s.players, resultsOf(s).map(r => ({ a: r.a, b: r.b, score: r.score }))).map(r => [r.id, r.pts]));
-  const pairs = pairRound(s.players, playedOf(s), pts, s.round + 1, s.seed).map(p => ({ ...p, score: null, by: null }));
-  return { ...s, round: s.round + 1, pairs, history, timerEndsAt: now + ROUND_MS, updatedAt: now };
+  const pairs = pairRound(s.players, playedOf(s), pts, s.round + 1, s.seed).map(p => ({ ...p, score: null, pending: null, by: null }));
+  return { ...s, round: s.round + 1, pairs, calls: [], history, timerEndsAt: now + ROUND_MS, updatedAt: now };
 }
 
 /** Classement courant. */
@@ -140,7 +184,8 @@ export function snapshot(s, now = Date.now()) {
   return {
     code: s.code, name: s.name, hostId: s.hostId, status: s.status,
     round: s.round, rounds: s.rounds, players: s.players,
-    pairs: s.pairs.map(p => ({ a: p.a, b: p.b, score: p.score })),
+    pairs: s.pairs.map(p => ({ a: p.a, b: p.b, score: p.score, pending: p.pending ?? null, by: p.by ?? null })),
+    calls: (s.calls || []).map(c => ({ match: c.match, by: c.by, at: c.at, reason: c.reason })),
     results: resultsOf(s),
     standings: standingsOf(s),
     timerEndsAt: s.timerEndsAt,
@@ -151,7 +196,9 @@ export function snapshot(s, now = Date.now()) {
 /** Clôture (hôte) : retourne la salle « done » avec ses résultats. */
 export function closeSalle(s, now = Date.now()) {
   if (!s || s.hostId === undefined) throw new HostError('no-salle', 'pas de salle');
-  return { ...s, status: 'done', closedAt: now, updatedAt: now, results: resultsOf(s) };
+  // Les résultats saisis et jamais contestés sont comptés.
+  const closed = { ...s, pairs: (s.pairs || []).map(p => (p.pending ? { ...p, score: p.pending, pending: null } : p)), calls: [] };
+  return { ...closed, status: 'done', closedAt: now, updatedAt: now, results: resultsOf(closed) };
 }
 
 const json = (status, obj) => ({ status, body: obj });
@@ -225,6 +272,18 @@ export function handleSalleRequest(state, req, ctx = {}, now = Date.now()) {
     }
     if (path === '/api/salle/resultat') {
       const next = reportScore(state, { match: body.match, score: body.score, by: body.by }, now);
+      return { state: next, ...json(200, { ok: true, salle: snapshot(next, now) }) };
+    }
+    if (path === '/api/salle/confirmer') {
+      const next = confirmScore(state, { match: body.match, by: body.by, ok: body.ok !== false }, now);
+      return { state: next, ...json(200, { ok: true, salle: snapshot(next, now) }) };
+    }
+    if (path === '/api/salle/appel') {
+      const next = callJudge(state, { by: body.by }, now);
+      return { state: next, ...json(200, { ok: true, salle: snapshot(next, now) }) };
+    }
+    if (path === '/api/salle/appel-fin') {
+      const next = endCall(state, { match: body.match, by: body.by }, now);
       return { state: next, ...json(200, { ok: true, salle: snapshot(next, now) }) };
     }
     if (path === '/api/salle/terminer') {

@@ -19,3 +19,7 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# Scanner natif : le code C++ d'onnxruntime cherche ses classes Java par leur nom.
+# Sans cette règle, R8 les renomme et l'appli plante au démarrage (NoSuchMethodError NodeInfo).
+-keep class ai.onnxruntime.** { *; }

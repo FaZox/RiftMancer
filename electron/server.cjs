@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Local network server of the PC app.
  *
@@ -28,7 +29,7 @@ const sc = require('./syncCrypto.cjs');
 const salleMod = require('./salle.cjs');
 const { etx } = require('./i18n.cjs');
 
-const SYNCED_COLLECTIONS = ['copies', 'wishlist', 'boxes', 'decks', 'people', 'loans', 'trades', 'matches', 'learned', 'boards'];
+const SYNCED_COLLECTIONS = ['copies', 'wishlist', 'boxes', 'decks', 'people', 'loans', 'trades', 'matches', 'learned', 'boards', 'sealed', 'sealed_exits'];
 const MAX_BODY = 16 * 1024 * 1024;
 
 // Origins allowed to call the server from another page (CORS): the Android
@@ -98,7 +99,7 @@ function createServer({ store, distDir, getName, onSynced, getPrices, content = 
   const persistSalle = () => store?.setMeta?.('salleActuelle', salleMod.serialize(currentSalle));
   const lanAddress = () => {
     for (const addrs of Object.values(os.networkInterfaces())) {
-      for (const a of addrs || []) if ((a.family === 'IPv4' || a.family === 4) && !a.internal) return a.address;
+      for (const a of addrs || []) if ((a.family === 'IPv4' || /** @type {any} */ (a.family) === 4) && !a.internal) return a.address;
     }
     return null;
   };
@@ -121,7 +122,7 @@ function createServer({ store, distDir, getName, onSynced, getPrices, content = 
       if (!body || !salleMod.isValidId(body.hostId)) return salleRefused(req, res);
       if (currentSalle && currentSalle.status !== 'done') currentSalle = salleMod.closeSalle(currentSalle); // remplacée
       const host = lanAddress();
-      currentSalle = salleMod.createSalle({ name: body.name, hostId: body.hostId, hostName: getName() });
+      currentSalle = salleMod.createSalle({ name: body.name, hostId: body.hostId, hostName: String(body.hostName || '').trim() || getName() });
       persistSalle();
       return sendJSON(res, 200, {
         ok: true, code: currentSalle.code, host, port,
@@ -163,6 +164,18 @@ function createServer({ store, distDir, getName, onSynced, getPrices, content = 
       if (pathname === '/api/salle/resultat') {
         currentSalle = salleMod.reportScore(currentSalle, { match: body.match, score: body.score, by: body.by });
         persistSalle();
+        return sendJSON(res, 200, { ok: true, salle: salleMod.snapshot(currentSalle) });
+      }
+      if (pathname === '/api/salle/confirmer') {
+        currentSalle = salleMod.confirmScore(currentSalle, { match: body.match, by: body.by, ok: body.ok !== false }); persistSalle();
+        return sendJSON(res, 200, { ok: true, salle: salleMod.snapshot(currentSalle) });
+      }
+      if (pathname === '/api/salle/appel') {
+        currentSalle = salleMod.callJudge(currentSalle, { by: body.by }); persistSalle();
+        return sendJSON(res, 200, { ok: true, salle: salleMod.snapshot(currentSalle) });
+      }
+      if (pathname === '/api/salle/appel-fin') {
+        currentSalle = salleMod.endCall(currentSalle, { match: body.match, by: body.by }); persistSalle();
         return sendJSON(res, 200, { ok: true, salle: salleMod.snapshot(currentSalle) });
       }
       if (pathname === '/api/salle/terminer') {
@@ -279,7 +292,7 @@ function createServer({ store, distDir, getName, onSynced, getPrices, content = 
    * the QR code secret (`pairing: true`).
    * @returns {Promise<{ nonce: string, data: any, keys, deviceId: string|null } | null>} null → an error was already sent.
    */
-  async function authenticate(req, res, pathname, { pairing = false } = {}) {
+  async function authenticate(req, res, pathname, { pairing = false } = /** @type {any} */ ({})) {
     if (blocked(req)) { sendJSON(res, 429, { error: 'too many attempts' }); return null; }
     const deviceId = pairing ? null : String(req.headers['x-rb-device'] || '').slice(0, 64);
     const keys = pairing ? pairingKeys() : deviceKeys(deviceId);
@@ -299,7 +312,7 @@ function createServer({ store, distDir, getName, onSynced, getPrices, content = 
     const v = sc.verifyRequest(keys, { method: req.method, path: pathname, headers: req.headers, body: raw }, nonces);
     if (!v.ok) {
       recordFailure(req);
-      sendJSON(res, 401, v.error === 'clock' ? { error: 'clock', serverTime: Date.now() } : { error: 'unauthorized' });
+      sendJSON(res, 401, /** @type {any} */ (v).error === 'clock' ? { error: 'clock', serverTime: Date.now() } : { error: 'unauthorized' });
       return null;
     }
     let data = null;

@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Recognising cards on a photo: detection (YOLO), crop of each card (with
  * perspective correction), and matching against the catalog. Shared by the
@@ -6,7 +7,9 @@
 import { getMatcher, isAccepted, toCardData } from './cardMatcher.js';
 import { learnFromChoice } from './learning.js';
 import { getDetector } from './yoloDetector.js';
-import { warpQuadToPortrait } from './perspectiveCrop.js';import { tx } from './i18n.js';
+import { warpQuadToPortrait } from './perspectiveCrop.js';
+import { t } from './i18n.js';
+import { ensureScanner } from './recognition.js';
 
 
 export function cropRotated(img, cx, cy, w, h, angle) {
@@ -81,10 +84,10 @@ export function isAcceptedDetection(det) {
   return isAccepted(det?.matchResult);
 }
 
-export function resolveMatchCardData(det) {
+export function resolveMatchCardData(det, getCard = id => getMatcher().getCardData(id)) {
   const cardId = det.activeCardId || det.matchResult?.card?.id;
   if (!cardId) return null;
-  const matchEntry = det.matchResult?.top3?.find(m => m.id === cardId);
+  const matchEntry = det.matchResult?.top3?.find(m => m.id === cardId) || getCard(cardId);
   if (!matchEntry) return null;
   return {
     id: matchEntry.id,
@@ -125,42 +128,6 @@ export function resizeImage(img) {
   return resized;
 }
 
-/** Convert a pending card to CardDetailPanel's detection format */
-export function pendingToDetection(card) {
-  const sim = card.similarity || card.confidence || 1;
-  return {
-    matchResult: {
-      card: { id: card.cardData.id },
-      similarity: sim,
-      accepted: true,
-      recognized: true,
-      level: card.level || 'sure',
-      top3: [{
-        id: card.cardData.id,
-        name: card.cardData.name,
-        collectorNumber: card.cardData.collectorNumber,
-        code: card.cardData.code,
-        set: card.cardData.set,
-        setName: card.cardData.setName,
-        domain: card.cardData.domain,
-        domains: card.cardData.domains,
-        rarity: card.cardData.rarity,
-        type: card.cardData.type,
-        energy: card.cardData.energy,
-        might: card.cardData.might,
-        tags: card.cardData.tags,
-        illustrator: card.cardData.illustrator,
-        text: card.cardData.text,
-        sim: (sim * 100).toFixed(1),
-        similarity: sim,
-      }],
-    },
-    cropCanvas: null,
-    confidence: card.confidence || 1,
-  };
-}
-
-
 /** Loads a File as an Image; resolves { original, image } (image ≤ 2048 px). */
 export function loadImageFile(file) {
   return new Promise((resolve, reject) => {
@@ -170,7 +137,7 @@ export function loadImageFile(file) {
       if (image === original) resolve({ original, image });
       else image.onload = () => resolve({ original, image });
     };
-    original.onerror = () => reject(new Error(tx('Image illisible')));
+    original.onerror = () => reject(new Error(t('scanner.image_illisible')));
     original.src = URL.createObjectURL(file);
   });
 }
@@ -186,8 +153,9 @@ export async function detectCards(image, original = image) {
   canvas.width = image.naturalWidth || image.width;
   canvas.height = image.naturalHeight || image.height;
   canvas.getContext('2d').drawImage(image, 0, 0);
+  await ensureScanner();
   const detector = getDetector();
-  if (detector.state !== 'ready') throw new Error(tx('Détecteur pas prêt'));
+  if (detector.state !== 'ready') throw new Error(t('scanner.detecteur_pas_pret'));
   const raw = await detector.detectPhoto(canvas);
   if (!raw?.length) return [];
   const scale = (original.naturalWidth || original.width) / canvas.width;

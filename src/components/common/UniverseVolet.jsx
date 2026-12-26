@@ -76,7 +76,7 @@ export default function UniverseVolet() {
         const label = document.createElement('i');
         label.textContent = VOLET_LABEL[to] || 'JEUX';
         label.style.cssText = 'position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;' +
-          `font:italic 700 ${phone ? 44 : 64}px "Barlow Condensed",Bahnschrift,"Segoe UI",sans-serif;letter-spacing:.08em;` +
+          `font:italic 700 ${phone ? 44 : 64}px "Barlow Condensed","Segoe UI",sans-serif;letter-spacing:.08em;` +
           'color:#fff;text-transform:uppercase;mix-blend-mode:difference;opacity:0';
         box.appendChild(label);
         await Promise.all(bands.map((b, i) => animate(b,

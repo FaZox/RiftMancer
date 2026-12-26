@@ -1,22 +1,28 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 
+import { LayoutGrid } from 'lucide-react';
 import { getMatcher } from '../../lib/cardMatcher.js';
 import { getLocalizedName, displayLanguage } from '../../lib/cardLocale.js';
+import { groupKey } from '../../lib/cardsBrowser.js';
+import { locale } from '../../lib/i18n.js';
+import DeckBoard from '../board/DeckBoard.jsx';
 import { circleMeta } from '../../lib/metaStats.js';
 import { ownedByCard, ownedByOracle } from '../../lib/friendLists.js';
-import { usePrices, unitPrice, priceRef, euro } from '../../lib/prices.js';
+import { estimateText, priceEstimate, usePrices, unitPrice, priceRef } from '../../lib/prices.js';
 import { getPrefs } from '../../lib/uiPrefs.js';
 import { canonicalLegend, legendName } from '../matches/MatchesView.jsx';
-import { tx } from '../../lib/i18n.js';
+import { t } from '../../lib/i18n.js';
 import { artOf, thumbOf, Chip, Grow, H, Head, Pp, Src, Tabs, shortLegend } from './bits.jsx';
 import { useCercle } from './cercleViews.jsx';
+import MetaTierBands from './MetaTierBands.jsx';
+import { navLabelNow } from '../../lib/navLabels.js';
 
 /**
  * Vues Méta (PLAN-jeux-pages.md § 7, maquette arene-pages.html#meta /
  * arene-mobile.html « Méta ») : tier list S/A/B/C des Légendes du Cercle,
  * fiche (présence, victoires, tendance, matchups, liste type avec les
  * manquantes en grisé), actions COPIER / ♥ MANQUANTES. Le volet « Monde »
- * attend la source étudiée au § 2 du plan (« Source à venir »).
+ * est dans mondeViews.jsx.
  */
 
 export function useMeta(org, scannedCards) {
@@ -49,31 +55,30 @@ function archOf(deck) {
   return [...n.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] || '—';
 }
 
-/** Tiers S/A/B/C (maquette .tier/.lg). */
-export function Tiers({ rows, sel, onSel, maxPerTier = Infinity }) {
+/** Bouton « ▦ Planche » de la liste type (PLAN-planche-deck.md, Q4). */
+function MetaBoard({ row, ownedGroups, layout, className, style }) {
+  const [open, setOpen] = useState(false);
+  const ownedOf = (id) => ownedGroups?.get(groupKey(cardOf(id))) || 0;
+  if (!row?.deck?.cards?.length) return null;
   return (
-    <div className="tiers">
-      {['S', 'A', 'B', 'C'].map(t => (
-        <div className="tier" key={t}>
-          <div className={`tl ${t}`}>{t}</div>
-          <div className="ls">
-            {rows.filter(r => r.tier === t).slice(0, maxPerTier).map(r => (
-              <button type="button" key={r.legendId} className={`lg${sel === r.legendId ? ' on' : ''}`} onClick={() => onSel(r.legendId)}>
-                <Pp id={r.legendId} cls="sm" />
-                <b>{r.share}%</b>
-                <span className={`tr ${r.trend >= 0 ? 'cy' : 'pk'}`}>{r.trend >= 0 ? '▲' : '▼'}{Math.abs(r.trend)}</span>
-                <small>{shortLegend(nameOf(r.legendId))}</small>
-              </button>
-            ))}
-          </div>
-        </div>
-      ))}
-    </div>
+    <>
+      <button type="button" className={className} style={style} onClick={() => setOpen(true)}><LayoutGrid className="w-4 h-4" aria-hidden="true" /> {navLabelNow('planche')}</button>
+      {open && (
+        <DeckBoard open deck={row.deck} boardId={`meta:${row.legendId}`} title={`${shortLegend(nameOf(row.legendId))} · ${t('meta.liste_type')}`}
+          footer={`RiftMancer · ${t('meta.mon_cercle')} · ${new Date().toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' })}`}
+          ownedOf={ownedOf} onClose={() => setOpen(false)} layout={layout} />
+      )}
+    </>
   );
 }
 
+/** Tiers S/A/B/C en bandes biseautées (voir MetaTierBands.jsx). */
+export function Tiers({ rows, sel, onSel, maxPerTier = Infinity, ownedGroups }) {
+  return <MetaTierBands rows={rows} sel={sel} onSel={onSel} ownedGroups={ownedGroups} maxPerTier={maxPerTier} />;
+}
+
 /** Fiche de la Légende sélectionnée, PC (maquette .side). */
-export function SideFiche({ row, owned, prices, onCopy, onMissing, onOpenCard }) {
+export function SideFiche({ row, owned, ownedGroups, prices, onCopy, onMissing, onOpenCard, onPrepare }) {
   const deck = row?.deck;
   const main = useMemo(() => {
     const cards = (deck?.cards || []).filter(c => c.zone === 'main' || !c.zone);
@@ -81,7 +86,7 @@ export function SideFiche({ row, owned, prices, onCopy, onMissing, onOpenCard })
   }, [deck, owned]);
   const tot = (deck?.cards || []).reduce((s, c) => s + c.quantity, 0);
   const own = (deck?.cards || []).reduce((s, c) => s + Math.min(c.quantity, owned.get(c.cardId) || 0), 0);
-  const cost = main.reduce((s, c) => s + Math.max(0, c.quantity - c.owned) * (unitPrice(prices, c.cardId, false, priceRef()) || 0), 0);
+  const cost = priceEstimate(main, c => unitPrice(prices, c.cardId), c => c.quantity - c.owned);
   if (!row) return null;
   return (
     <aside className="jp-side" style={{ '--a': artOf(row.legendId) }}>
@@ -91,25 +96,25 @@ export function SideFiche({ row, owned, prices, onCopy, onMissing, onOpenCard })
           <span className="a-tag"><span className="a-unskew">{archOf(deck).toUpperCase()} · TIER {row.tier}</span></span>
           <h2>{nameOf(row.legendId)}</h2>
           <div className="a-bug">
-            <div><small>{tx('PRÉSENCE')}</small><b>{row.share}%</b></div>
-            <div><small>{tx('VICT.')}</small><b>{row.winrate}%</b></div>
-            <div><small>{tx('TENDANCE')}</small><b className={row.trend >= 0 ? 'cy' : 'pk'} style={{ fontSize: 22 }}>{row.trend >= 0 ? '+' : ''}{row.trend}</b></div>
+            <div><small>{t('meta.presence')}</small><b>{row.share}%</b></div>
+            <div><small>{t('meta.vict')}</small><b>{row.winrate}%</b><small>{row.n} {t('meta.matchs_2')}</small></div>
+            <div><small>{t('meta.tendance')}</small><b className={row.trend >= 0 ? 'cy' : 'pk'} style={{ fontSize: 22 }}>{row.trend >= 0 ? '+' : ''}{row.trend}</b></div>
           </div>
         </div>
       </div>
       <div className="mu">
-        <H>{tx('MATCHUPS')} <span>{tx('victoires contre')}</span></H>
+        <H>{t('meta.matchups')} <span>{t('meta.victoires_contre')}</span></H>
         {row.matchups.map(m => (
           <div className="r" key={m.opp}>
             <Pp id={m.opp} cls="sm" />
-            <span style={{ font: '600 12px "Barlow Condensed", Bahnschrift, sans-serif' }}>{shortLegend(nameOf(m.opp))}</span>
+            <span style={{ font: '600 12px "Barlow Condensed", sans-serif' }}>{shortLegend(nameOf(m.opp))}</span>
             <span className="bar"><i style={{ width: `${m.winrate}%` }} /></span>
-            <b className={`jp-mono ${m.winrate >= 50 ? 'cy' : 'pk'}`}>{m.winrate}%</b>
+            <b className={`jp-mono ${m.winrate >= 50 ? 'cy' : 'pk'}`}>{m.winrate}% <small>· {m.w + m.l + m.d} {t('meta.matchs_2')}</small></b>
           </div>
         ))}
       </div>
       <div className="decklist">
-        <H>{tx('LISTE TYPE')} <span>{tx('grisées = il te manque')}</span></H>
+        <H>{t('meta.liste_type_2')} <span>{t('meta.grisees_il_te_manque')}</span></H>
         <div className="g">
           {main.map(c => (
             <div key={c.cardId} className={c.owned >= c.quantity ? '' : 'miss'}>
@@ -120,12 +125,14 @@ export function SideFiche({ row, owned, prices, onCopy, onMissing, onOpenCard })
         </div>
       </div>
       <div className="ft">
-        <span style={{ font: '600 12px "Barlow Condensed", Bahnschrift, sans-serif', color: '#9aa1ad' }}>
-          {tx('Tu as')} <b className="cy jp-mono">{own}/{tot}</b> {tx('cartes · il manque')} <b className="pk jp-mono">{euro(cost)}</b>
+        <span style={{ font: '600 12px "Barlow Condensed", sans-serif', color: '#9aa1ad' }}>
+          {t('meta.tu_as')} <b className="cy jp-mono">{own}/{tot}</b> {t('meta.cartes_il_manque')} <b className="pk jp-mono">{estimateText(cost)}</b>
         </span>
         <Grow />
-        <button type="button" className="a-btn ghost" style={{ padding: '8px 12px', fontSize: 12 }} onClick={onMissing}>♥ {tx('MANQUANTES')}</button>
-        <button type="button" className="a-btn" style={{ padding: '8px 12px', fontSize: 12 }} onClick={onCopy}>{tx('COPIER')}</button>
+        {onPrepare && <button type="button" className="a-btn ghost" style={{ padding: '8px 12px', fontSize: 12 }} onClick={onPrepare}>{t('nav.preparer_un_tournoi')}</button>}
+        <MetaBoard key={row.legendId} row={row} ownedGroups={ownedGroups} layout="pc" className="a-btn ghost" style={{ padding: '8px 12px', fontSize: 12 }} />
+        <button type="button" className="a-btn ghost" style={{ padding: '8px 12px', fontSize: 12 }} onClick={onMissing}>♥ {t('meta.manquantes_4')}</button>
+        <button type="button" className="a-btn" style={{ padding: '8px 12px', fontSize: 12 }} onClick={onCopy}>{t('meta.copier')}</button>
       </div>
     </aside>
   );
@@ -135,37 +142,37 @@ export function SideFiche({ row, owned, prices, onCopy, onMissing, onOpenCard })
 export function useMetaActions(org, wishlist, notify) {
   const copyDeck = (row) => {
     const deck = row?.deck;
-    if (!deck) { notify?.(tx('Aucune liste type pour cette Légende dans le Cercle.'), 'info'); return; }
+    if (!deck) { notify?.(t('meta.aucune_liste_type_pour_cette_legende'), 'info'); return; }
     const saved = org.decks.save({
-      name: `${shortLegend(nameOf(row.legendId))} — ${tx('liste type')}`,
+      name: `${shortLegend(nameOf(row.legendId))} — ${t('meta.liste_type')}`,
       legendId: row.legendId,
       championId: deck.championId || null,
       cards: deck.cards,
       note: '',
       format: getPrefs().gameFormat || 'standard',
     });
-    notify?.(tx('Deck « {name} » créé dans Decks.', { name: saved.name }), 'success');
+    notify?.(t('meta.deck_cree_dans_decks', { name: saved.name }), 'success');
   };
   const missingToWishes = (row, owned, prices) => {
     const deck = row?.deck;
     if (!deck) return;
     let n = 0;
-    let cost = 0;
+    const additions = [];
     for (const c of deck.cards || []) {
       const miss = c.quantity - (owned.get(c.cardId) || 0);
       if (miss > 0) {
         wishlist.setWanted(c.cardId, miss);
         n += miss;
-        cost += miss * (unitPrice(prices, c.cardId, false, priceRef()) || 0);
+        additions.push({ quantity: miss, price: unitPrice(prices, c.cardId, false, priceRef()) });
       }
     }
-    notify?.(tx('{n} cartes manquantes ajoutées aux Souhaits ({cost}).', { n, cost: euro(cost) }), 'success');
+    notify?.(t('meta.cartes_manquantes_ajoutees_aux_souhaits_2', { n, cost: estimateText(priceEstimate(additions, r => r.price)) }), 'success');
   };
   return { copyDeck, missingToWishes };
 }
 
 /** Fiche compacte téléphone (maquette .sheet). */
-export function SheetFiche({ row, owned, onCopy, onMissing }) {
+export function SheetFiche({ row, owned, ownedGroups, onCopy, onMissing, onPrepare }) {
   const deck = row?.deck;
   const tot = (deck?.cards || []).reduce((s, c) => s + c.quantity, 0) || 40;
   const own = (deck?.cards || []).reduce((s, c) => s + Math.min(c.quantity, owned.get(c.cardId) || 0), 0);
@@ -176,18 +183,20 @@ export function SheetFiche({ row, owned, onCopy, onMissing }) {
         <Pp id={row.legendId} />
         <div style={{ minWidth: 0 }}>
           <Chip c>{`${archOf(deck)} · tier ${row.tier}`}</Chip>
-          <div style={{ font: "italic 700 18px 'Barlow Condensed', Bahnschrift, sans-serif", textTransform: 'uppercase', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{shortLegend(nameOf(row.legendId))}</div>
+          <div style={{ font: "italic 700 18px 'Barlow Condensed', sans-serif", textTransform: 'uppercase', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{shortLegend(nameOf(row.legendId))}</div>
           <div className="a-bug">
-            <div><small>{tx('PRÉS.')}</small><b>{row.share}%</b></div>
-            <div><small>{tx('VICT.')}</small><b>{row.winrate}%</b></div>
-            <div><small>{tx('TU AS')}</small><b>{own}/{tot}</b></div>
+            <div><small>{t('meta.pres')}</small><b>{row.share}%</b></div>
+            <div><small>{t('meta.vict')}</small><b>{row.winrate}%</b><small>{row.n} {t('meta.matchs_2')}</small></div>
+            <div><small>{t('meta.tu_as_2')}</small><b>{own}/{tot}</b></div>
           </div>
         </div>
       </div>
       <div style={{ display: 'flex', gap: 6, marginTop: 8 }}>
-        <button type="button" className="a-btn ghost" style={{ padding: '8px 10px', fontSize: 11, flex: 1 }} onClick={onMissing}>♥ {tx('MANQUANTES')}</button>
-        <button type="button" className="a-btn" style={{ padding: '8px 10px', fontSize: 11, flex: 1 }} onClick={onCopy}>{tx('COPIER DANS DECKS')}</button>
+        <MetaBoard key={row.legendId} row={row} ownedGroups={ownedGroups} layout="mobile" className="a-btn ghost" style={{ padding: '8px 10px', fontSize: 12 }} />
+        <button type="button" className="a-btn ghost" style={{ padding: '8px 10px', fontSize: 12, flex: 1 }} onClick={onMissing}>♥ {t('meta.manquantes_4')}</button>
+        <button type="button" className="a-btn" style={{ padding: '8px 10px', fontSize: 12, flex: 1 }} onClick={onCopy}>{t('meta.copier_dans_decks_2')}</button>
       </div>
+      {onPrepare && <button type="button" className="a-btn ghost" style={{ padding: '8px 10px', fontSize: 12, width: '100%', marginTop: 6 }} onClick={onPrepare}>{t('nav.preparer_un_tournoi')}</button>}
     </div>
   );
 }

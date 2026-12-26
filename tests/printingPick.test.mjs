@@ -1,7 +1,7 @@
 // Printing pick (phase C, adapted from OpenRift — AGPL-3.0).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { printingSignature, discriminativeMargin, resolvePrinting, unanimousPick, printingIdentity } from '../src/lib/printingPick.js';
+import { printingSignature, discriminativeMargin, resolvePrinting, unanimousPick, printingIdentity } from '../scripts/lib/printingPick.js';
 
 /** A 480 × 670 card: textured, with a « code » drawn at the bottom left (bars of `digits`). */
 function card(digits, seed = 1) {

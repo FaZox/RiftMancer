@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Where the phone keeps its automatic backups (autoBackup.js): the app's own
  * folder (`sauvegardes/`, removed with the app, never readable by other apps);
@@ -6,7 +7,7 @@
  */
 import { Capacitor } from '@capacitor/core';
 import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
-import { openDB } from 'idb';import { tx } from './i18n.js';
+import { openDB } from 'idb';import { t } from './i18n.js';
 
 
 const DIR = 'sauvegardes';
@@ -42,7 +43,7 @@ export const backupFiles = {
   async read(name) {
     if (native()) return (await Filesystem.readFile({ path: `${DIR}/${name}`, directory: Directory.Data, encoding: Encoding.UTF8 })).data;
     const text = await (await browserDB()).get('files', name);
-    if (text == null) throw new Error(tx('Sauvegarde introuvable.'));
+    if (text == null) throw new Error(t('reglages.sauvegarde_introuvable'));
     return text;
   },
   async remove(name) {
@@ -72,7 +73,7 @@ export async function saveToDocuments(name, text) {
         console.warn('[backup] cannot write in', directory, err);
       }
     }
-    throw new Error(tx('Impossible d’écrire le fichier sur le téléphone.'));
+    throw new Error(t('reglages.impossible_d_ecrire_le_fichier_sur'));
   }
   const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
   const a = document.createElement('a');

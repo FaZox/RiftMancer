@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Incremental SHA-256 (pure JavaScript): WebCrypto can only hash a whole
  * buffer; this one is used for the AI model's check (aiRecognizer.sha256Hex).

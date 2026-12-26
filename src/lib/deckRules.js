@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Riftbound constructed deck rules (checked in the deck editor).
  *
@@ -22,7 +23,9 @@
  */
 import { getMatcher } from './cardMatcher.js';
 import { getLocalizedName, displayLanguage } from './cardLocale.js';
-import { getBanlist } from './banlist.js';import { tx } from './i18n.js';
+import { getBanlist } from './banlist.js';
+import { t } from './i18n.js';
+import { deckAvailability, indexDeckStock, stockKey } from './deckAvailability.js';
 
 
 export const RULES = {
@@ -48,10 +51,10 @@ export function cardKey(cardData) {
 }
 
 export const ZONES = [
-  { id: 'main', label: tx('Deck principal') },
-  { id: 'rune', label: tx('Runes') },
-  { id: 'battlefield', label: tx('Champs de bataille') },
-  { id: 'side', label: tx('Réserve (sideboard)') },
+  { id: 'main', label: t('decks.deck_principal') },
+  { id: 'rune', label: t('decks.runes') },
+  { id: 'battlefield', label: t('decks.champs_de_bataille') },
+  { id: 'side', label: t('decks.reserve_sideboard') },
 ];
 
 /** Zone a card goes to when added to a deck. */
@@ -89,7 +92,7 @@ export function fitsLegend(cardData, legend) {
  * Check a deck. Returns { counts, errors, warnings, ok }.
  * Messages are in French, ready for display.
  */
-export function validateDeck(deck, { date } = {}) {
+export function validateDeck(deck, { date } = /** @type {any} */ ({})) {
   const m = getMatcher();
   const legend = deck.legendId ? m.getCardData(deck.legendId) : null;
   const champion = deck.championId ? m.getCardData(deck.championId) : null;
@@ -145,38 +148,38 @@ export function validateDeck(deck, { date } = {}) {
     if (st?.banned) { banned.add(getLocalizedName(legend, displayLanguage())); bannedIds.add(legend.id); }
   }
 
-  if (!legend) errors.push(tx('Choisissez une Légende.'));
-  if (legend && !champion) errors.push(tx('Choisissez le champion ({v0}).', { v0: legendChampion(legend) || 'unité champion' }));
+  if (!legend) errors.push(t('decks.choisissez_une_legende'));
+  if (legend && !champion) errors.push(t('decks.choisissez_le_champion', { v0: legendChampion(legend) || 'unité champion' }));
   if (champion && legend && !isChampionFor(champion, legend)) {
-    errors.push(tx('Le champion doit être « {legendChampion} ».', { legendChampion: legendChampion(legend) }));
+    errors.push(t('decks.le_champion_doit_etre', { legendChampion: legendChampion(legend) }));
   }
   if (champion && !(deck.cards || []).some(s => s.cardId === deck.championId && s.zone === 'main')) {
-    warnings.push(tx('Le champion choisi doit aussi être dans le deck principal.'));
+    errors.push(t('decks.le_champion_choisi_doit_aussi_etre'));
   }
-  if (counts.main < RULES.mainMin) errors.push(tx('Deck principal : {main} / {mainMin} cartes minimum.', { main: counts.main, mainMin: RULES.mainMin }));
-  if (counts.main > RULES.mainMin) warnings.push(tx('En tournoi, le deck principal fait exactement {mainMin} cartes (ici {main}).', { mainMin: RULES.mainMin, main: counts.main }));
-  if (counts.side > RULES.sideboard) warnings.push(tx('Réserve : {side} cartes ({sideboard} en tournoi).', { side: counts.side, sideboard: RULES.sideboard }));
+  if (counts.main < RULES.mainMin) errors.push(t('decks.deck_principal_cartes_minimum', { main: counts.main, mainMin: RULES.mainMin }));
+  if (counts.main > RULES.mainMin) warnings.push(t('decks.en_tournoi_le_deck_principal_fait', { mainMin: RULES.mainMin, main: counts.main }));
+  if (counts.side > RULES.sideboard) warnings.push(t('decks.reserve_cartes_en_tournoi', { side: counts.side, sideboard: RULES.sideboard }));
   for (const { n, label } of byName.values()) {
-    if (n > RULES.maxCopies) errors.push(tx('« {label} » : {n} exemplaires (maximum {maxCopies}).', { label, n, maxCopies: RULES.maxCopies }));
+    if (n > RULES.maxCopies) errors.push(t('decks.exemplaires_maximum', { label, n, maxCopies: RULES.maxCopies }));
   }
-  if (counts.rune !== RULES.runes) errors.push(tx('Runes : {rune} / {runes}.', { rune: counts.rune, runes: RULES.runes }));
-  if (counts.battlefield !== RULES.battlefields) errors.push(tx('Champs de bataille : {battlefield} / {battlefields}.', { battlefield: counts.battlefield, battlefields: RULES.battlefields }));
+  if (counts.rune !== RULES.runes) errors.push(t('decks.runes_2', { rune: counts.rune, runes: RULES.runes }));
+  if (counts.battlefield !== RULES.battlefields) errors.push(t('decks.champs_de_bataille_2', { battlefield: counts.battlefield, battlefields: RULES.battlefields }));
   for (const [name, n] of bfNames) {
-    if (n > 1) errors.push(tx('Champ de bataille « {name} » en {n} exemplaires (tous doivent être différents).', { name, n }));
+    if (n > 1) errors.push(t('decks.champ_de_bataille_en_exemplaires_tous', { name, n }));
   }
   if (signatures.n > RULES.signatureMax) {
-    errors.push(tx('Cartes Signature : {n} (maximum {signatureMax} au total).', { n: signatures.n, signatureMax: RULES.signatureMax }));
+    errors.push(t('decks.cartes_signature_maximum_au_total', { n: signatures.n, signatureMax: RULES.signatureMax }));
   }
   if (signatures.wrongTag.size) {
-    errors.push(tx('Cartes Signature d’un autre champion que « {champTag} » : {join}.', { champTag, join: [...signatures.wrongTag].slice(0, 4).join(', ') }));
+    errors.push(t('decks.cartes_signature_d_un_autre_champion', { champTag, join: [...signatures.wrongTag].slice(0, 4).join(', ') }));
   }
-  if (banned.size) errors.push(tx('Carte{v0} bannie{v1} : {join}.', { v0: banned.size > 1 ? 's' : '', v1: banned.size > 1 ? 's' : '', join: [...banned].slice(0, 5).join(', ') }));
-  for (const [name, since] of soon) warnings.push(tx('« {name} » sera bannie à partir du {frenchDate}.', { name, frenchDate: frenchDate(since) }));
+  if (banned.size) errors.push(t('decks.carte_bannie', { n: banned.size, join: [...banned].slice(0, 5).join(', ') }));
+  for (const [name, since] of soon) warnings.push(t('decks.sera_bannie_a_partir_du', { name, frenchDate: frenchDate(since) }));
   for (const { n, max, label } of restricted.values()) {
-    if (n > max) errors.push(tx('« {label} » est limitée à {max} exemplaire{v2} (ici {n}).', { label, max, v2: max > 1 ? 's' : '', n }));
+    if (n > max) errors.push(t('decks.est_limitee_a_exemplaire_ici', { label, n: max, here: n }));
   }
   if (offDomain.length) {
-    errors.push(tx('Hors des domaines de la Légende : {join}{v1}.', { join: [...new Set(offDomain)].slice(0, 5).join(', '), v1: offDomain.length > 5 ? '…' : '' }));
+    errors.push(t('decks.hors_des_domaines_de_la_legende', { join: [...new Set(offDomain)].slice(0, 5).join(', '), v1: offDomain.length > 5 ? '…' : '' }));
   }
   return { counts, errors, warnings, ok: errors.length === 0, legend, champion, signatures: signatures.n, format, bannedIds, banDate: banListInfo(format, ban, day).date };
 }
@@ -235,74 +238,38 @@ export function banStatus(cardData, ban = getBanlist(), format = 'standard', dat
  * @param deck    deck record
  * @param copies  all live copies of the collection
  */
-export function deckOwnership(deck, copies) {
-  const m = getMatcher();
-  const nameOf = (id) => cardKey(m.getCardData(id));
-  const needByName = new Map();
-  const add = (cardId, n) => {
-    const name = nameOf(cardId);
-    if (name) needByName.set(name, (needByName.get(name) || 0) + n);
-  };
-  for (const s of deck.cards || []) add(s.cardId, s.quantity);
-  if (deck.legendId) add(deck.legendId, 1);
-
-  const inDeck = new Map();
-  const free = new Map();
-  for (const c of copies) {
-    const name = nameOf(c.cardId);
-    if (!name || !needByName.has(name)) continue;
-    if (c.deckId === deck.id) inDeck.set(name, (inDeck.get(name) || 0) + 1);
-    else if (!c.deckId && !c.loanId) free.set(name, (free.get(name) || 0) + 1);
-  }
-  const byName = new Map();
-  let missing = 0;
-  for (const [name, need] of needByName) {
-    const have = inDeck.get(name) || 0;
-    const avail = free.get(name) || 0;
-    const miss = Math.max(0, need - have - avail);
-    missing += miss;
-    byName.set(name, { need, inDeck: have, free: avail, missing: miss });
-  }
-  return { byName, missing };
+export function deckOwnership(deck, copies, loans = [], stock) {
+  const matcher = getMatcher();
+  const getCard = id => matcher.getCardData(id);
+  const own = deckAvailability(deck, stock ?? indexDeckStock(copies, { getCard, loans }), getCard);
+  const byName = new Map([...own.byCard].map(([key, row]) => [key, { ...row, inDeck: row.assignedHere }]));
+  return { byName, total: own.total, missing: own.missing, conflicts: own.conflicts };
 }
 
-/**
- * Free copies to move into the deck so it holds what its list needs
- * (prefers the exact print, then other prints of the same name).
- */
-export function copiesToAssign(deck, copies) {
-  const m = getMatcher();
-  const nameOf = (id) => cardKey(m.getCardData(id));
-  const need = new Map(); // name → remaining needed
-  const prefer = new Map(); // name → Set(cardId) of the exact prints in the list
-  const want = (cardId, n) => {
-    const name = nameOf(cardId);
-    if (!name) return;
-    need.set(name, (need.get(name) || 0) + n);
-    if (!prefer.has(name)) prefer.set(name, new Set());
-    prefer.get(name).add(cardId);
-  };
-  for (const s of deck.cards || []) want(s.cardId, s.quantity);
-  if (deck.legendId) want(deck.legendId, 1);
-  for (const c of copies) {
-    if (c.deckId !== deck.id) continue;
-    const name = nameOf(c.cardId);
-    if (need.has(name)) need.set(name, need.get(name) - 1);
-  }
-  const freeCopies = copies
-    .filter(c => !c.deckId && !c.loanId)
-    .sort((a, b) => {
-      const pa = prefer.get(nameOf(a.cardId))?.has(a.cardId) ? 0 : 1;
-      const pb = prefer.get(nameOf(b.cardId))?.has(b.cardId) ? 0 : 1;
-      return pa - pb;
-    });
+/** Known cards still needed to build a deck. */
+export function missingCards(deck, copies, own = deckOwnership(deck, copies)) {
+  const matcher = getMatcher();
+  return [...own.byName.values()]
+    .filter(row => row.missing > 0)
+    .map(row => ({ cardData: matcher.getCardData(row.cardId), quantity: row.missing }))
+    .filter(row => row.cardData);
+}
+
+/** Free copies to move into the deck, preferring the exact print. */
+export function copiesToAssign(deck, copies, loans = []) {
+  const matcher = getMatcher();
+  const getCard = id => matcher.getCardData(id);
+  const stock = indexDeckStock(copies, { getCard, loans });
+  const { byCard } = deckAvailability(deck, stock, getCard);
+  const need = new Map([...byCard].map(([key, row]) => [key, row.need - row.assignedHere]));
+  const exact = new Set([deck.legendId, ...(deck.cards ?? []).map(slot => slot.cardId)]);
+  const sorted = [...stock.freeCopies].sort((a, b) => Number(exact.has(b.cardId)) - Number(exact.has(a.cardId)));
   const ids = [];
-  for (const c of freeCopies) {
-    const name = nameOf(c.cardId);
-    if ((need.get(name) || 0) > 0) {
-      ids.push(c.id);
-      need.set(name, need.get(name) - 1);
-    }
+  for (const copy of sorted) {
+    const key = stockKey(getCard(copy.cardId), copy.cardId);
+    if ((need.get(key) ?? 0) <= 0) continue;
+    ids.push(copy.id);
+    need.set(key, need.get(key) - 1);
   }
   return ids;
 }
@@ -334,7 +301,7 @@ export function banListInfo(format = 'standard', ban = getBanlist(), date = toda
   };
 }
 
-const MONTHS = ['janv.', tx('févr.'), 'mars', 'avr.', 'mai', 'juin', 'juil.', tx('août'), 'sept.', 'oct.', 'nov.', tx('déc.')];
+const MONTHS = ['janv.', t('decks.fevr'), 'mars', 'avr.', 'mai', 'juin', 'juil.', t('decks.aout'), 'sept.', 'oct.', 'nov.', t('decks.dec')];
 /** « 2026-09-18 » → « 18 sept. 2026 » (B.1). */
 export function frenchDate(iso) {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || '');

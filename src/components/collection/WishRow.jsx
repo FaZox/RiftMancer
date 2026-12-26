@@ -1,3 +1,4 @@
+import { WishDeckNames } from './DeckWishFilter.jsx';
 import React from 'react';
 import { domainIcon, rarityIcon } from '../../lib/symbols.js';
 import { setImage } from '../../lib/setImages.js';
@@ -7,7 +8,8 @@ import { displayName, displayLanguage } from '../../lib/cardLocale.js';
 import { DOMAIN_COLORS } from '../../data/sampleCards.js';
 import WishGauge from './WishGauge.jsx';
 import WishPips from './WishPips.jsx';
-import { tx } from '../../lib/i18n.js';
+import { rowAlert } from '../../lib/wishAlerts.js';
+import { t } from '../../lib/i18n.js';
 
 /** 30-day sparkline, 120 × 26: green when the price fell, red when it rose. */
 export function WishSpark({ points, width = 120, height = 26 }) {
@@ -24,8 +26,17 @@ export function WishSpark({ points, width = 120, height = 26 }) {
   );
 }
 
+const pill = (color) => ({ border: `1px solid ${color}`, color, borderRadius: 999, padding: '0 7px', fontSize: 12, fontWeight: 700, lineHeight: '15px', whiteSpace: 'nowrap' });
+
+/** « Prix atteint » / « En baisse » on a wish line. */
+export function WishAlertPill({ row }) {
+  const { hit, drop } = rowAlert(row);
+  if (hit) return <span style={pill('var(--ok)')}>{t('collection.prix_atteint')}</span>;
+  return drop ? <span style={pill('var(--g4)')}>{t('collection.en_baisse')}</span> : null;
+}
+
 const Stars = ({ p }) => (
-  <span className="stars" title={tx('Priorité')}>{'★'.repeat(p)}<s aria-hidden="true">{'★'.repeat(3 - p)}</s></span>
+  <span className="stars" title={t('souhaits.priorite')}>{'★'.repeat(p)}<s aria-hidden="true">{'★'.repeat(3 - p)}</s></span>
 );
 
 /**
@@ -34,8 +45,10 @@ const Stars = ({ p }) => (
  * change, editable alert gauge, and the ＋ / ♥ hexagon buttons.
  * React.memo: re-rendered only when its wish, its ownership or its price change.
  */
-const WishRow = React.memo(function WishRow({ row, index, prices, first, onOpen, onForge, onRemove, onWanted, onMaxPrice }) {
+const WishRow = React.memo(function WishRow({ row, deckNames, index, prices, first, onOpen, onForge, onRemove, onWanted, onMaxPrice, onReceived }) {
   const d = row.cardData;
+  // L'illustration vient de la carte réellement affichée (d.id), pas de la clé du souhait
+  const artId = d.id || row.cardId;
   const name = displayName(d, displayLanguage());
   const domains = (d.domains?.length ? d.domains : (d.domain ? [d.domain] : [])).filter(Boolean);
   const dc = (DOMAIN_COLORS[domains[0] || 'colorless'] || DOMAIN_COLORS.colorless).hex;
@@ -44,8 +57,8 @@ const WishRow = React.memo(function WishRow({ row, index, prices, first, onOpen,
   const rar = rarityIcon(d.rarity);
   return (
     <div className={`lrow${row.done ? ' done' : ''}${row.hit ? ' hit' : ''}`} style={{ '--dc': dc }} data-idx={index} tabIndex={-1}>
-      <button type="button" className="art" onClick={() => onOpen(row.cardId)} aria-label={tx('Voir {nom} en grand', { nom: name })}>
-        <img loading="lazy" src={thumbSrc(row.cardId)} onError={e => handleImageError(e, row.cardId)} alt="" />
+      <button type="button" className="art" onClick={() => onOpen(row.cardId)} aria-label={t('collection.voir_en_grand', { nom: name })}>
+        <img loading="lazy" src={thumbSrc(artId)} onError={e => handleImageError(e, artId)} alt="" />
       </button>
       <div className="mid">
         <h4>
@@ -57,16 +70,19 @@ const WishRow = React.memo(function WishRow({ row, index, prices, first, onOpen,
           <span>{d.setName || d.set} · {String(d.collectorNumber ?? d.code ?? '').split('/')[0]}</span>
           {rar ? <img className="ico" src={rar} alt="" title={d.rarity} /> : null}
           <Stars p={row.priority} />
+          <WishAlertPill row={row} />
         </div>
+        <WishDeckNames names={deckNames} />
+          {row.savings != null && <span className="rm-saving">{t('collection.sous_ton_prix_cible', { prix: euro(row.savings) })}</span>}
       </div>
       <div className="own">
         <div className="stp">
-          <button type="button" onClick={() => onWanted(row.cardId, Math.max(1, row.want - 1))} aria-label={tx('Un de moins')}>−</button>
+          <button type="button" onClick={() => onWanted(row.cardId, Math.max(1, row.want - 1))} aria-label={t('collection.un_de_moins')}>−</button>
           <span>{row.want}</span>
-          <button type="button" onClick={() => onWanted(row.cardId, row.want + 1)} aria-label={tx('Un de plus')}>＋</button>
+          <button type="button" onClick={() => onWanted(row.cardId, row.want + 1)} aria-label={t('collection.un_de_plus')}>＋</button>
         </div>
         <small className={row.done ? 'ok' : ''}>
-          {row.done ? `✓ ${tx('obtenue')}` : <><WishPips owned={row.owned} want={row.want} /> {row.owned}/{row.want}</>}
+          {row.done ? `✓ ${t('collection.obtenue')}` : <><WishPips owned={row.owned} want={row.want} /> {row.owned}/{row.want}</>}
         </small>
       </div>
       <div className="pricec">
@@ -82,8 +98,11 @@ const WishRow = React.memo(function WishRow({ row, index, prices, first, onOpen,
           : <WishGauge unit={row.unit} maxPrice={row.maxPrice} onChange={v => onMaxPrice(row.cardId, v)} name={name} />}
       </div>
       <div className="ac">
-        <button type="button" onClick={() => onForge(row.cardId)} title={tx('J’en ai obtenu une')} aria-label={tx('J’en ai obtenu une : {nom}', { nom: name })}>＋</button>
-        <button type="button" className="w" onClick={() => onRemove(row)} title={tx('Retirer des souhaits')} aria-label={tx('Retirer {nom} des souhaits', { nom: name })}>♥</button>
+        <button type="button" onClick={() => onForge(row.cardId)} title={t('collection.j_en_ai_obtenu_une')} aria-label={t('collection.j_en_ai_obtenu_une_2', { nom: name })}>＋</button>
+        {onReceived && row.missing > 0 && (
+          <button type="button" className="wrecv" onClick={() => onReceived(row)} title={t('collection.recue_ajouter_a_ma_collection_2')} aria-label={t('collection.recue_ajouter_a_ma_collection', { nom: name })}>✓</button>
+        )}
+        <button type="button" className="w" onClick={() => onRemove(row)} title={t('collection.retirer_des_souhaits')} aria-label={t('collection.retirer_des_souhaits_2', { nom: name })}>♥</button>
       </div>
     </div>
   );

@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * « N changements non envoyés au PC depuis X jours » (lot 3.2, B.6.10): shown
  * on the phone's Collection screen when changes have been waiting longer than

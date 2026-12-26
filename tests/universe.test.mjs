@@ -11,6 +11,12 @@ const store = () => {
   return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) };
 };
 
+test('readLastTab : l’ancien onglet « matchs » est lu « matches »', () => {
+  const s = store();
+  s.setItem(LAST_TAB_KEY.jeux, 'matchs');
+  assert.equal(readLastTab('jeux', s), 'matches');
+});
+
 test('rf_universe : premier lancement → collection, valeurs inconnues → collection', () => {
   const s = store();
   assert.equal(readUniverse(s), 'collection', 'rien en stock : collection');
@@ -40,11 +46,11 @@ test('dernier onglet mémorisé par univers (rf_last_tab_*)', () => {
 });
 
 test('tabUniverse : decks / matchs / qg / table côté jeux, le reste côté collection', () => {
-  for (const t of ['qg', 'decks', 'matches', 'table', 'tournois', 'meta', 'actus', 'codex', 'cercle']) assert.equal(tabUniverse(t), 'jeux', t);
+  for (const t of ['qg', 'decks', 'legendes', 'matches', 'table', 'tournois', 'meta', 'actus', 'codex', 'cercle', 'compet']) assert.equal(tabUniverse(t), 'jeux', t);
   for (const t of ['cards', 'collection', 'wishlist', 'value', 'scan', 'boxes', 'loans', 'trades']) assert.equal(tabUniverse(t), 'collection', t);
   for (const t of ['settings', 'more']) assert.equal(tabUniverse(t), null, t); // onglets communs aux deux univers
   assert.equal(tabUniverse('inconnu'), null);
-  assert.deepEqual(TABS_PC.jeux, ['qg', 'decks', 'matches', 'tournois', 'meta', 'actus', 'codex', 'cercle']); // PLAN-jeux-pages.md § 1
+  assert.deepEqual(TABS_PC.jeux, ['qg', 'decks', 'legendes', 'matches', 'tournois', 'meta', 'actus', 'codex', 'cercle', 'compet']);
   assert.deepEqual(TABS_MOBILE.jeux, ['qg', 'decks', 'table', 'matches', 'more']);
   assert.deepEqual(TABS_MOBILE.collection, ['collection', 'cards', 'scan', 'value', 'more']);
 });

@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Minimal ZIP files without compression (method 0, « stored »), for the
  * bench export (MODULE-BANC.md 4.3). The photos are JPEGs: compressing them
@@ -155,7 +156,7 @@ export function readZipStore(bytes) {
     const name = dec.decode(bytes.subarray(p + 46, p + 46 + nameLen));
     p += 46 + nameLen + extraLen + commentLen;
     if (name.endsWith('/')) continue; // folder entry
-    if (method !== 0) throw new Error(`ZIP compressé (${name}) : utilisez le ZIP exporté par l’appli, sans le recompresser.`);
+    if (method !== 0) throw new Error(`ZIP compressé (${name}) : utilise le ZIP exporté par l’appli, sans le recompresser.`);
     if (v.getUint32(local, true) !== 0x04034b50) throw new Error(`ZIP abîmé (${name}).`);
     const start = local + 30 + v.getUint16(local + 26, true) + v.getUint16(local + 28, true);
     const data = bytes.subarray(start, start + size);

@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Planche de deck (PLAN-planche-deck.md § 4) — mise en page PURE, seule source
  * de positions pour le DOM, la mini-carte et l'export PNG : l'export est
@@ -11,7 +12,7 @@
  * BOARD_W = 2000 px de large (largeur du PNG « 2000 »).
  */
 
-import { tx } from './i18n.js';
+import { t } from './i18n.js';
 import { getLocalizedName, displayLanguage } from './cardLocale.js';
 
 export const BOARD_W = 2000;      // largeur logique (px de planche) = largeur du PNG « 2000 »
@@ -30,13 +31,13 @@ const LEGEND_TOP = 170;
 export const DOMAIN_HEX = { calm: '#3ddc97', mind: '#4aa3ff', fury: '#ff5a4e', body: '#e8834a', chaos: '#b48cff', order: '#e8c973', colorless: '#8a93a6' };
 export const DOMAIN_SHORT = { calm: 'C', mind: 'E', fury: 'F', body: 'Co', chaos: 'Ch', order: 'O', colorless: '–' };
 const DOMAIN_LABEL = {
-  fury: () => tx('Fureur'),
-  calm: () => tx('Calme'),
-  mind: () => tx('Esprit'),
-  body: () => tx('Corps'),
-  chaos: () => tx('Chaos'),
-  order: () => tx('Ordre'),
-  colorless: () => tx('Incolore'),
+  fury: () => t('cartes.fureur'),
+  calm: () => t('cartes.calme'),
+  mind: () => t('cartes.esprit'),
+  body: () => t('cartes.corps'),
+  chaos: () => t('cartes.chaos'),
+  order: () => t('cartes.ordre'),
+  colorless: () => t('cartes.incolore'),
 };
 
 /** Libellé FR/EN d'un domaine (les clés existent déjà dans src/i18n/en.js). */
@@ -51,13 +52,13 @@ function hashKey(str) {
 
 /**
  * Mise en page d'un deck sur la planche.
- * @param deck  { legendId, championId, cards: [{ cardId, quantity, zone }] }
+ * @param deck  — { legendId, championId, cards: [{ cardId, quantity, zone }] }
  * @param getCard  (cardId) => cardData | null
- * @param opts  { title, subtitle, footer } — textes affichés (sinon titre vide,
+ * @param opts  — { title, subtitle, footer } — textes affichés (sinon titre vide,
  *              sous-titre = domaines des runes, pied = opts.footer)
- * @returns { W, H, key, title, panel, items, runes, sep, footer, unknown }
+ * @returns — { W, H, key, title, panel, items, runes, sep, footer, unknown }
  */
-export function layoutBoard(deck, getCard, { title = '', subtitle, footer = '' } = {}) {
+export function layoutBoard(deck, getCard, { title = '', subtitle, footer = '' } = /** @type {any} */ ({})) {
   const has = (id) => (id ? getCard(id) : null);
   const cards = Array.isArray(deck?.cards) ? deck.cards : [];
   const legend = has(deck?.legendId);
@@ -76,7 +77,11 @@ export function layoutBoard(deck, getCard, { title = '', subtitle, footer = '' }
   const byCost = (a, b) => ((a.card.energy ?? 99) - (b.card.energy ?? 99)) || nameOf(a.card).localeCompare(nameOf(b.card));
   const gridCards = [
     ...(champion ? [{ cardId: champion.id, quantity: 1, zone: 'champion', card: champion }] : []),
-    ...known(byZone('main')).map(c => ({ ...c, card: has(c.cardId) })).sort(byCost),
+    // Le main contient déjà l'exemplaire du champion (cf. deckRules) : ne pas le compter deux fois.
+    ...known(byZone('main'))
+      .map(c => ({ ...c, quantity: c.quantity - (champion && c.cardId === champion.id ? 1 : 0), card: has(c.cardId) }))
+      .filter(c => c.quantity > 0)
+      .sort(byCost),
   ];
   const sideCards = known(byZone('side')).map(c => ({ ...c, card: has(c.cardId) })).sort(byCost);
 

@@ -1,93 +1,99 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { X } from 'lucide-react';
 
-import QRCode from 'qrcode';
-
-import { readTournoi, writeTournoi, newTournoi, standingsOf, nextRound, addScore, matchRecordOf, roomQrPayload, proposeRounds } from '../../lib/tournoi.js';
+import { readTournoi, writeTournoi, newTournoi, standingsOf, nextRound, scoreTable, tick, togglePause, isLastRound, roundDone, proposeRounds } from '../../lib/tournoi.js';
+import { useDialog } from '../common/Dialog.jsx';
 import { BO3, formatLabel } from '../../lib/swiss.js';
 import { computeStats } from '../../lib/matchStats.js';
 import { readNextEvent } from '../../lib/arena.js';
-import { validateDeck } from '../../lib/deckRules.js';
-import { deckOfTheMoment } from '../../lib/arena.js';
-import { h2h } from '../../lib/elo.js';
 import { ME_ID } from '../../lib/cercle.js';
-import { tx, locale } from '../../lib/i18n.js';
-import { Av, Chip, Grow, H, Head, Qr, Tabs } from './bits.jsx';
+import { saveSoiree, soireeFromTournoi } from '../../lib/soirees.js';
+import { t, locale } from '../../lib/i18n.js';
+import { readPlayStyle } from '../../lib/playStyle.js';
+import { LegendSelect, useLegends } from '../matches/MatchesView.jsx';
+import { Av, Chip, Grow, H, Head, Tabs } from './bits.jsx';
 
 /**
  * Vues Tournois (PLAN-jeux-pages.md § 5, maquette arene-pages.html#tournois /
  * arene-mobile.html « Tournoi en cours ») : organiser (appariements suisses,
- * minuteur, saisie Bo3), classement, hébergement local (QR), mes tournois,
- * préparation. Partagées PC (TournoisPage) et téléphone (TournoiTab).
+ * minuteur, saisie Bo3), classement, mes tournois. Le parcours commun aux deux
+ * façons de jouer (un seul appareil, ou chacun son téléphone) est dans tournoiFlow.jsx.
  */
 
 /** Soirée en cours + minuteur local (1 s) + actions. */
 export function useTournoi(org, notify) {
-  const [t, setT] = useState(() => readTournoi());
-  useEffect(() => { writeTournoi(t); }, [t]);
+  const { ask } = useDialog();
+  const [tt, setT] = useState(() => tick(readTournoi()));
+  useEffect(() => { writeTournoi(tt); }, [tt]);
   useEffect(() => {
-    const iv = setInterval(() => setT(cur => (cur && !cur.paused && cur.left > 0 ? { ...cur, left: cur.left - 1 } : cur)), 1000);
+    const iv = setInterval(() => setT(cur => tick(cur)), 1000);
     return () => clearInterval(iv);
   }, []);
-  const playersById = useMemo(() => new Map((t?.players || []).map(p => [p.id, p])), [t]);
+  const playersById = useMemo(() => new Map((tt?.players || []).map(p => [p.id, p])), [tt]);
 
-  const create = (name, players) => {
-    const nt = newTournoi({ name, players });
+  const create = async (name, players, deck = null) => {
+    if (tt && !(await ask({ title: t('tournois.remplacer_la_soiree', { name: tt.name }), message: t('tournois.la_soiree_en_cours_sera_perdue'), confirmLabel: t('tournois.remplacer'), destructive: true }))) return null;
+    const nt = newTournoi({ name, players, deck });
     setT(nt);
-    notify?.(tx('Soirée « {name} » créée : ronde 1 tirée, {n} joueurs.', { name: nt.name, n: players.length }), 'success');
+    notify?.(t('tournois.soiree_creee_ronde_1_tiree_joueurs', { name: nt.name, n: players.length }), 'success');
     return nt;
   };
   const setScore = (i, score) => {
-    setT(cur => {
-      if (!cur) return cur;
-      const nt = addScore(cur, i, score);
-      const rec = matchRecordOf(nt, i, ME_ID);
-      if (rec && !cur.pairs[i]?.saved) {
-        org.matches.save(rec);
-        notify?.(tx('Résultat {score} enregistré dans Matchs.', { score }), 'success');
-        nt.pairs[i] = { ...nt.pairs[i], saved: true };
-      }
-      return nt;
-    });
+    if (!tt) return;
+    const { tournoi, saved } = scoreTable(tt, i, score, org.matches, ME_ID);
+    setT(cur => (cur ? { ...cur, pairs: tournoi.pairs } : cur));
+    if (saved === 'new') notify?.(t('tournois.resultat_enregistre_dans_matchs', { score }), 'success');
+    if (saved === 'updated') notify?.(t('tournois.resultat_corrige_dans_matchs', { score }), 'success');
   };
-  const next = () => setT(cur => (cur ? nextRound(cur) : cur));
-  const pause = () => setT(cur => (cur ? { ...cur, paused: !cur.paused } : cur));
-  const finish = () => { setT(null); notify?.(tx('Soirée terminée : les résultats sont dans Matchs.'), 'success'); };
-  return { t, playersById, create, setScore, next, pause, finish };
+  const next = () => setT(cur => (cur ? nextRound(tick(cur)) : cur));
+  const pause = () => setT(cur => (cur ? togglePause(cur) : cur));
+  const finish = () => {
+    saveSoiree(soireeFromTournoi(tt)); // les tables de tous, pour la Chronique
+    setT(null);
+    notify?.(t('tournois.soiree_terminee_les_resultats_sont_dans'), 'success');
+  };
+  const abandon = async () => {
+    if (await ask({ title: t('tournois.abandonner_la_soiree', { name: tt.name }), message: t('tournois.les_rondes_seront_perdues'), confirmLabel: t('tournois.abandonner_le_tournoi'), destructive: true })) setT(null);
+  };
+  return { t: tt, playersById, create, setScore, next, pause, finish, abandon };
 }
 
 const mmss = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 
 /** Bloc minuteur + actions (maquette .clockb). */
-export function ClockBar({ t, onNext, onPause, onFinish }) {
-  const last = t.round >= t.rounds - 1;
-  const allDone = t.pairs.every(p => p.score);
+export function ClockBar({ t: tt, onNext, onPause, onFinish }) {
+  const last = isLastRound(tt);
+  const allDone = roundDone(tt);
   return (
     <div className="clockb">
-      <div className="tm">{mmss(t.left)}<small>{tx('RONDE {r} / {of} · TEMPS RESTANT', { r: t.round + 1, of: t.rounds })}</small></div>
+      <div className="tm">{mmss(tt.left)}<small>{t('tournois.ronde_temps_restant', { r: tt.round + 1, of: tt.rounds })}</small></div>
       <Grow />
-      <button type="button" className="a-btn ghost" style={{ padding: '9px 14px', fontSize: 12 }} onClick={onPause}>{t.paused ? '▶ ' : '⏸ '}{tx('PAUSE')}</button>
-      {last && allDone
-        ? <button type="button" className="a-btn" style={{ padding: '9px 14px', fontSize: 12 }} onClick={onFinish}>{tx('TERMINER ▶')}</button>
-        : <button type="button" className="a-btn" style={{ padding: '9px 14px', fontSize: 12 }} onClick={onNext}>{tx('RONDE SUIVANTE ▶')}</button>}
+      <button type="button" className="a-btn ghost" style={{ padding: '9px 14px', fontSize: 12 }} onClick={onPause}>{tt.paused ? '▶ ' : '⏸ '}{t('tournois.pause_2')}</button>
+      {last
+        ? <button type="button" className="a-btn" style={{ padding: '9px 14px', fontSize: 12 }} disabled={!allDone} onClick={onFinish}>{t('tournois.terminer')}</button>
+        : <button type="button" className="a-btn" style={{ padding: '9px 14px', fontSize: 12 }} disabled={!allDone} title={allDone ? undefined : t('tournois.saisis_tous_les_scores')} onClick={onNext}>{t('tournois.ronde_suivante')}</button>}
     </div>
   );
 }
 
 /** Appariements de la ronde en cours, saisie Bo3 (maquette .pairs/.pair). */
-export function Pairs({ t, playersById, onScore, meId = ME_ID }) {
+export function Pairs({ t: tt, playersById, onScore, meId = ME_ID, skip = -1 }) {
+  const [editing, setEditing] = useState(null); // « ronde:table » dont on corrige le score
   return (
     <div className="pairs">
-      {t.pairs.map((p, i) => {
+      {tt.pairs.map((p, i) => {
         const A = playersById.get(p.a);
         const B = p.b ? playersById.get(p.b) : null;
+        if (i === skip) return null; // déjà affichée dans « Ta table »
         return (
           <div className="pair" key={i}>
-            <div className="tb">T{t.round + 1}</div>
-            <div className="pl">{A ? <Av p={A} sm /> : null}<div>{A?.name || p.a}{p.b == null ? <small>{tx('bye')}</small> : null}</div></div>
+            <div className="tb" title={`${t('nav.table')} ${i + 1}`}>{i + 1}</div>
+            <div className="pl">{A ? <Av p={A} sm /> : null}<div>{A?.name || p.a}{p.b == null ? <small>{t('cercle.bye')}</small> : null}</div></div>
             <div className="res">
-              {p.score
-                ? <span className="done">{p.score}</span>
-                : BO3.map(v => <button key={v} type="button" className={p.score === v ? 'on' : undefined} onClick={() => onScore(i, v)}>{v}</button>)}
+              {!p.b ? <span className="done">—</span>
+                : p.score && editing !== `${tt.round}:${i}`
+                  ? <><span className="done">{p.score}</span><button type="button" onClick={() => setEditing(`${tt.round}:${i}`)}>{t('tournois.corriger')}</button></>
+                  : BO3.map(v => <button key={v} type="button" className={p.score === v ? 'on' : undefined} onClick={() => { onScore(i, v); setEditing(null); }}>{v}</button>)}
             </div>
             <div className="pl r">{B ? <Av p={B} sm /> : null}<div>{B?.name || '—'}</div></div>
           </div>
@@ -98,14 +104,14 @@ export function Pairs({ t, playersById, onScore, meId = ME_ID }) {
 }
 
 /** Classement (maquette .stand). */
-export function Stand({ t, meId = ME_ID, compact = false }) {
-  const rows = standingsOf(t);
+export function Stand({ t: tt, meId = ME_ID, compact = false }) {
+  const rows = standingsOf(tt);
   return (
     <div className="stand">
-      <H>{tx('CLASSEMENT')} <span>{tx('points · bilan · OMW%')}</span></H>
-      <div className="r h"><span>#</span><span /><span>{tx('JOUEUR')}</span><span>PTS</span><span className={compact ? 'hide-m' : undefined}>V-D</span><span className={compact ? 'hide-m' : undefined}>OMW</span></div>
+      <H>{t('meta.classement')} <span>{readPlayStyle() === 'compet' ? t('tournois.points_bilan_omw') : t('tournois.points_bilan')}</span></H>
+      <div className="r h"><span>#</span><span /><span>{t('tournois.joueur')}</span><span>PTS</span><span className={compact ? 'hide-m' : undefined}>V-D</span><span className={compact ? 'hide-m' : undefined}>OMW</span></div>
       {rows.map((x, k) => {
-        const p = t.players.find(pl => pl.id === x.id);
+        const p = tt.players.find(pl => pl.id === x.id);
         return (
           <div className={`r${x.id === meId ? ' me' : ''}`} key={x.id}>
             <b>{k + 1}</b>
@@ -121,57 +127,95 @@ export function Stand({ t, meId = ME_ID, compact = false }) {
   );
 }
 
-/** Bloc « hébergé sur cet appareil » + QR (maquette .host). */
-export function HostBox({ t }) {
-  const [qr, setQr] = useState(null);
-  useEffect(() => {
-    let alive = true;
-    const host = typeof location !== 'undefined' ? location.hostname : '';
-    QRCode.toDataURL(roomQrPayload(t, host), { margin: 1, width: 200, errorCorrectionLevel: 'M' })
-      .then((u) => { if (alive) setQr(u); }).catch(() => { if (alive) setQr(null); });
-    return () => { alive = false; };
-  }, [t]);
-  return (
-    <div className="host">
-      <Qr dataUrl={qr} label={tx('QR code de la salle')} />
-      <div>
-        <H>{tx('HÉBERGÉ SUR CET APPAREIL')} <span>· {tx('PC ou téléphone')}</span></H>
-        <div style={{ fontSize: 12.5, color: '#9aa1ad', marginTop: 4 }}>
-          {tx('Wi-Fi local ·')} <b className="cy">{tx('{n} joueurs inscrits', { n: t.players.length })}</b>. {tx('Les amis scannent le QR avec RiftMancer : appariements, minuteur et résultats, sans serveur ni compte.')}
-        </div>
-      </div>
-    </div>
-  );
-}
+const guestId = () => `guest-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 
-/** Formulaire de création d'une soirée (joueurs du Cercle, rondes proposées). */
-export function CreateTournoi({ players, onCreate }) {
-  const ev = readNextEvent();
-  const [name, setName] = useState(ev?.name || tx('Soirée du Cercle'));
+/**
+ * Création d'une soirée. Deux façons de jouer : un seul appareil (je note tous les scores) ou
+ * chacun son téléphone (salle Wi-Fi, les joueurs s'inscrivent eux-mêmes).
+ * `onCreate(nom, joueurs, deck)` ; `onHost(nom, deck)` absent = pas de salle possible ici.
+ */
+export function CreateTournoi({ players, decks = [], onCreate, onHost, busy = false, hostHint }) {
+  const legends = useLegends();
+  const [ev] = useState(() => readNextEvent(undefined, readPlayStyle() || 'amis'));
+  const [name, setName] = useState(ev?.name || t('meta.soiree_du_cercle_2'));
+  const [mode, setMode] = useState('local');
   const [sel, setSel] = useState(() => new Set(players.map(p => p.id)));
-  const chosen = players.filter(p => sel.has(p.id));
+  const [guests, setGuests] = useState([]);
+  const [guest, setGuest] = useState('');
+  const [picks, setPicks] = useState({}); // idJoueur → Légende jouée
+  const [deckId, setDeckId] = useState(ev?.deckId || '');
+  const live = decks.filter(d => !d.deleted);
+  const deck = live.find(d => d.id === deckId) || null;
+  const everyone = [...players, ...guests];
+  const chosen = everyone.filter(p => sel.has(p.id));
   const rounds = proposeRounds(chosen.length);
+  const title = name.trim() || t('matchs.soiree');
+  const toggle = (id) => setSel(s => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const add = () => {
+    const nm = guest.trim();
+    if (!nm) return;
+    const known = everyone.find(p => p.name.toLocaleLowerCase() === nm.toLocaleLowerCase());
+    const p = known || { id: guestId(), name: nm };
+    if (!known) setGuests(g => [...g, p]);
+    setSel(s => new Set(s).add(p.id));
+    setGuest('');
+  };
+  const wifi = mode === 'wifi' && !!onHost;
+  const legendOf = (p) => (p.id === ME_ID ? deck?.legendId : null) || picks[p.id] || null;
   return (
-    <div className="a-card" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <H>{tx('NOUVELLE SOIRÉE')} <span>{formatLabel(rounds)}</span></H>
-      <label style={{ display: 'grid', gap: 4, fontSize: 13, color: '#7f8694' }}>
-        {tx('Nom')}
-        <input className="input-field" value={name} onChange={(e) => setName(e.target.value)} />
-      </label>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-        {players.map(p => (
-          <button key={p.id} type="button" className={`a-btn${sel.has(p.id) ? '' : ' ghost'}`} style={{ padding: '7px 12px', fontSize: 12 }} aria-pressed={sel.has(p.id)}
-            onClick={() => setSel(s => { const n = new Set(s); if (n.has(p.id)) n.delete(p.id); else n.add(p.id); return n; })}>
-            {p.name}
-          </button>
-        ))}
+    <form className="a-card tf-form" onSubmit={(e) => {
+      e.preventDefault();
+      if (busy) return;
+      if (wifi) onHost(title, deck);
+      else if (chosen.length >= 2) onCreate(title, chosen.map(p => ({ ...p, legendId: legendOf(p) })), deck);
+    }}>
+      <H>{t('tournois.nouvelle_soiree')} <span>{wifi ? t('tournois.wi_fi_local') : formatLabel(rounds)}</span></H>
+      {onHost && (
+        <div className="tf-modes" role="radiogroup" aria-label={t('tournois.facon_de_jouer')}>
+          {[['local', t('tournois.un_seul_appareil'), t('tournois.un_seul_appareil_aide')], ['wifi', t('tournois.chacun_son_telephone'), hostHint || t('tournois.chacun_son_telephone_aide')]].map(([id, label, hint]) => (
+            <button key={id} type="button" role="radio" aria-checked={mode === id} className={mode === id ? 'on' : undefined} onClick={() => setMode(id)}><b>{label}</b><small>{hint}</small></button>
+          ))}
+        </div>
+      )}
+      <div className="tf-row">
+        <label className="tf-field"><span>{t('cartes.nom')}</span>
+          <input className="input-field" value={name} maxLength={40} onChange={(e) => setName(e.target.value)} />
+        </label>
+        {live.length > 0 && <label className="tf-field"><span>{t('matchs.mon_deck')}</span>
+          <select className="input-field" value={deckId} onChange={(e) => setDeckId(e.target.value)}>
+            <option value="">{t('matchs.sans_deck')}</option>
+            {live.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
+          </select>
+        </label>}
       </div>
+      {!wifi && <>
+        <ul className="tf-players">
+          {everyone.map(p => {
+            const on = sel.has(p.id);
+            const mine = p.id === ME_ID && deck?.legendId;
+            return (
+              <li key={p.id} className={on ? 'on' : undefined}>
+                <label className="tf-who"><input type="checkbox" checked={on} onChange={() => toggle(p.id)} /> <Av p={p} sm /> <b>{p.name}</b></label>
+                <LegendSelect legends={legends} value={mine || picks[p.id] || null} onChange={(id) => setPicks(x => ({ ...x, [p.id]: id }))}
+                  disabled={!on || !!mine} placeholder={t('tournois.legende_jouee_facultatif')} label={t('tournois.legende_de', { name: p.name })} />
+                {guests.includes(p) && <button type="button" className="tf-x" aria-label={t('tournois.retirer_joueur', { name: p.name })} onClick={() => { setGuests(g => g.filter(x => x !== p)); setSel(s => { const n = new Set(s); n.delete(p.id); return n; }); }}><X size={16} /></button>}
+              </li>
+            );
+          })}
+        </ul>
+        <div className="tf-add">
+          <input className="input-field" value={guest} maxLength={40} placeholder={t('tournois.ajouter_un_joueur')} aria-label={t('tournois.ajouter_un_joueur')}
+            onChange={(e) => setGuest(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add(); } }} />
+          <button type="button" className="a-btn ghost" disabled={!guest.trim()} onClick={add}>{t('collection.ajouter')}</button>
+        </div>
+      </>}
       <div>
-        <button type="button" className="a-btn" disabled={chosen.length < 2} onClick={() => onCreate(name.trim() || tx('Soirée'), chosen)}>
-          {tx('CRÉER · {n} JOUEURS · {r} RONDES · BO3', { n: chosen.length, r: rounds })}
+        <button type="submit" className="a-btn" disabled={busy || (!wifi && chosen.length < 2)}>
+          {wifi ? t('tournois.ouvrir_la_salle') : t('tournois.creer_joueurs_rondes_bo3', { n: rounds, p: chosen.length })}
         </button>
+        {!wifi && chosen.length < 2 && <p className="a-where">{t('tournois.il_faut_deux_joueurs')}</p>}
       </div>
-    </div>
+    </form>
   );
 }
 
@@ -179,18 +223,18 @@ export function CreateTournoi({ players, onCreate }) {
 export function MesTournois({ org }) {
   const stats = useMemo(() => computeStats(org.matches.items), [org.matches.items]);
   if (!stats.events.length) {
-    return <div className="stand"><H>{tx('MES TOURNOIS')} <span>{tx('historique')}</span></H><p className="a-where">{tx('Aucun tournoi enregistré pour l’instant : les résultats des soirées y apparaissent.')}</p></div>;
+    return <div className="stand"><H>{t('tournois.mes_tournois')} <span>{t('tournois.historique')}</span></H><p className="a-where">{t('tournois.aucun_tournoi_enregistre_pour_l_instant')}</p></div>;
   }
   return (
     <div className="stand" style={{ gridColumn: '1 / -1' }}>
-      <H>{tx('MES TOURNOIS')} <span>{tx('historique et notes')}</span></H>
+      <H>{t('tournois.mes_tournois')} <span>{t('tournois.historique_et_notes')}</span></H>
       {stats.events.map(ev => (
         <div className="r" key={ev.key}>
           <b className="jp-mono">{ev.matches.length}</b>
           <span />
-          <span>{ev.name} <small style={{ color: '#7f8694' }}>· {new Date(ev.date).toLocaleDateString(locale(), { day: 'numeric', month: 'short' })} · {ev.w}-{ev.l}{ev.d ? `-${ev.d}` : ''}</small></span>
-          <b>{ev.w}-{ev.l}</b>
-          <span className="jp-mono" style={{ color: '#7f8694' }}>{ev.n} {tx('matchs')}</span>
+          <span>{ev.name} <small style={{ color: '#7f8694' }}>· {new Date(ev.date).toLocaleDateString(locale(), { day: 'numeric', month: 'short' })} · {ev.n > 1 ? t('cercle.matchs', { n: ev.n }) : t('tournois.1_match')}</small></span>
+          <b>{ev.win}-{ev.loss}{ev.draw ? `-${ev.draw}` : ''}</b>
+          <span />
           <span />
         </div>
       ))}
@@ -198,58 +242,14 @@ export function MesTournois({ org }) {
   );
 }
 
-/** « Préparer » : checklist + adversaires probables du Cercle (maquette onglet prep). */
-export function Preparer({ org, cercle }) {
-  const deck = useMemo(() => deckOfTheMoment(org.decks.items, org.matches.items), [org.decks.items, org.matches.items]);
-  const legal = deck ? validateDeck(deck).ok : false;
-  const adv = useMemo(() => {
-    const n = new Map();
-    for (const m of cercle.all) if (m.me === ME_ID && m.opp) n.set(m.opp, (n.get(m.opp) || 0) + 1);
-    return [...n.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([id]) => cercle.byId.get(id)).filter(Boolean);
-  }, [cercle]);
-  const checks = [
-    deck ? tx('Deck « {name} » enregistré et légal', { name: deck.name }) : tx('Créer un deck d’abord'),
-    legal,
-    tx('Feuille de deck PDF imprimée'), false,
-    tx('Sleeves (60 + 10)'), false,
-    tx('Dés et compteurs'), false,
-  ];
-  return (
-    <>
-      <div className="stand">
-        <H>{tx('CHECKLIST')}</H>
-        {checks.map(([label, ok], i) => (
-          <div className="r" key={i}><b className={ok ? 'cy' : ''}>{ok ? '✓' : '○'}</b><span /><span>{label}</span><span /><span /><span /></div>
-        ))}
-      </div>
-      <div className="stand">
-        <H>{tx('TES ADVERSAIRES PROBABLES')}</H>
-        {adv.length === 0 && <p className="a-where">{tx('Joue contre des amis nommés pour voir tes bilans directs ici.')}</p>}
-        {adv.map(p => {
-          const r = h2h(cercle.all, ME_ID, p.id);
-          return (
-            <div className="r" key={p.id}>
-              <Av p={p} sm /><span />
-              <span>{p.name}</span>
-              <b className={r && r[0] >= r[1] ? 'cy' : 'pk'}>{r ? (r[0] >= r[1] ? '+' : '−') : ''}</b>
-              <span className="jp-mono">{r ? r.join('-') : '—'}</span>
-              <span />
-            </div>
-          );
-        })}
-      </div>
-    </>
-  );
-}
-
 /** En-tête commun des pages tournoi (maquette .head : onglets + nom + format). */
-export function TourHead({ tabs, value, onChange, t }) {
+export function TourHead({ tabs, value, onChange, t: tt }) {
   return (
     <Head>
-      <Tabs tabs={tabs} value={value} onChange={onChange} ariaLabel={tx('Tournois')} />
+      <Tabs tabs={tabs} value={value} onChange={onChange} ariaLabel={t('nav.tournois')} />
       <Grow />
-      {t && <Chip c>{t.name}</Chip>}
-      <Chip>{formatLabel(t?.rounds || 3)}</Chip>
+      {tt && <Chip c>{tt.name}</Chip>}
+      {tt?.rounds > 0 && <Chip>{formatLabel(tt.rounds)}</Chip>}
     </Head>
   );
 }

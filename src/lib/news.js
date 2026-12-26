@@ -1,6 +1,8 @@
-import { tx, locale } from './i18n.js';
+// @ts-check
+import { t, locale } from './i18n.js';
 import { groupKey } from './cardsBrowser.js';
 import { getMatcher } from './cardMatcher.js';
+import { navLabelNow } from './navLabels.js';
 /**
  * Actus (PLAN-jeux-pages.md § 6) : fusion des nouvelles lues en ligne en
  * lecture seule (banlist, contenu) et des nouvelles locales (prochaine soirée,
@@ -12,21 +14,13 @@ import { getMatcher } from './cardMatcher.js';
 
 export const NEWS_KINDS = ['tout', 'ban', 'spo', 'res', 'off', 'cer'];
 
-export const KIND_STYLE = {
-  ban: { col: '#ff8a80', tag: () => tx('Banlist') },
-  spo: { col: '#b48cff', tag: () => tx('Spoilers') },
-  res: { col: '#e8834a', tag: () => tx('Tournois') },
-  off: { col: '#e8c973', tag: () => tx('Officiel') },
-  cer: { col: '#7fd6a4', tag: () => tx('Cercle') },
-};
-
 /** « il y a 2 jours » / « aujourd’hui » / « 12 nov. » */
 export function relativeDate(ts, now = Date.now()) {
   if (!Number.isFinite(ts)) return '';
   const d = Math.floor((now - ts) / 864e5);
-  if (d <= 0) return tx('aujourd’hui');
-  if (d === 1) return tx('hier');
-  if (d < 7) return tx('il y a {n} jours', { n: d });
+  if (d <= 0) return t('meta.aujourd_hui');
+  if (d === 1) return t('meta.hier');
+  if (d < 7) return t('meta.il_y_a_jours', { n: d });
   return new Date(ts).toLocaleDateString(locale(), { day: 'numeric', month: 'short' });
 }
 
@@ -50,11 +44,11 @@ export function buildNews({ ban = null, notices = null, event = null, seals = []
     items.push({
       id: `ban-${ban.updatedAt}`,
       kind: 'ban',
-      title: tx('Mise à jour de la liste des cartes interdites'),
-      text: tx('La banlist a été mise à jour le {date} : {n} entrée(s) en Standard.', { date: ban.updatedAt, n: banned.length }),
+      title: t('meta.mise_a_jour_de_la_liste'),
+      text: t('meta.la_banlist_a_ete_mise_a', { date: ban.updatedAt, n: banned.length }),
       date: Number.isFinite(ts) ? ts : now,
       cards: cardIds.slice(0, 8),
-      concerns: touched.length ? [tx('Touche {n} de tes decks', { n: touched.length })] : [],
+      concerns: touched.length ? [t('meta.touche_de_tes_decks', { n: touched.length })] : [],
       url: ban.sources?.[0]?.url || null,
     });
   }
@@ -62,18 +56,18 @@ export function buildNews({ ban = null, notices = null, event = null, seals = []
     items.push({
       id: `cartes-${notices.cartes.count}-${notices.cartes.added}`,
       kind: 'off',
-      title: tx('{n} nouvelles cartes disponibles', { n: notices.cartes.added }),
-      text: tx('Le catalogue a été mis à jour : {n} carte(s) ajoutée(s).', { n: notices.cartes.added }),
+      title: t('meta.nouvelles_cartes_disponibles', { n: notices.cartes.added }),
+      text: t('meta.le_catalogue_a_ete_mis_a', { n: notices.cartes.added }),
       date: now,
       cards: [],
-      concerns: [tx('Catalogue à jour')],
+      concerns: [t('meta.catalogue_a_jour')],
     });
   } else if (notices?.traductions?.count) {
     items.push({
       id: `trad-${notices.traductions.count}`,
       kind: 'off',
-      title: tx('{n} traductions françaises disponibles', { n: notices.traductions.count }),
-      text: tx('Les textes officiels en français ont été complétés.'),
+      title: t('meta.traductions_francaises_disponibles', { n: notices.traductions.count }),
+      text: t('meta.les_textes_officiels_en_francais_ont'),
       date: now,
       cards: [],
       concerns: [],
@@ -84,7 +78,7 @@ export function buildNews({ ban = null, notices = null, event = null, seals = []
     items.push({
       id: `event-${event.dateIso}`,
       kind: 'cer',
-      title: event.name || tx('Prochaine soirée'),
+      title: event.name || t('meta.prochaine_soiree'),
       text: `${new Date(event.dateIso).toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' })} · ${event.place || ''}${event.format ? ` · ${event.format}` : ''}`.trim(),
       date: Number.isFinite(ts) ? ts : now,
       cards: [],
@@ -96,11 +90,11 @@ export function buildNews({ ban = null, notices = null, event = null, seals = []
     items.push({
       id: `sceau-${s.id || s.name}-${s.exportedAt}`,
       kind: 'cer',
-      title: tx('{name} a partagé un sceau', { name: s.name || tx('Un ami') }),
-      text: tx('Ses résultats, decks publics, doubles et souhaits ont été reçus.'),
+      title: t('meta.a_partage_un_sceau', { name: s.name || t('meta.un_ami') }),
+      text: t('meta.ses_resultats_decks_publics_doubles_et'),
       date: s.exportedAt,
       cards: [],
-      concerns: [tx('Elo et rivalités mis à jour')],
+      concerns: [t('meta.elo_et_rivalites_mis_a_jour')],
     });
   }
   return items;
@@ -123,19 +117,19 @@ export function filterNews(items, kind) {
 export const NEWS_THEMES = ['tout', 'rules', 'comp', 'next', 'fr'];
 
 export const THEME_STYLE = {
-  rules: { col: '#ff8a80', tag: () => tx('Règles & banlist') },
-  comp: { col: '#e8834a', tag: () => tx('Compétitif') },
-  next: { col: '#b48cff', tag: () => tx('Prochaines sorties') },
-  fr: { col: '#7fd6a4', tag: () => tx('Articles FR') },
-  tour: { col: '#e8c973', tag: () => tx('Tournoi') },
+  rules: { col: '#ff8a80', tag: () => t('meta.regles_banlist') },
+  comp: { col: '#e8834a', tag: () => t('meta.competitif') },
+  next: { col: '#b48cff', tag: () => t('meta.prochaines_sorties') },
+  fr: { col: '#7fd6a4', tag: () => t('meta.articles_fr') },
+  tour: { col: '#e8c973', tag: () => t('meta.tournoi') },
 };
 
 export const THEME_TABS = [
-  ['tout', () => tx('Tout')],
-  ['rules', () => tx('Règles & banlist')],
-  ['comp', () => tx('Compétitif')],
-  ['next', () => tx('Prochaines sorties')],
-  ['fr', () => tx('Articles FR')],
+  ['tout', () => t('meta.tout')],
+  ['rules', () => t('meta.regles_banlist')],
+  ['comp', () => t('meta.competitif')],
+  ['next', () => t('meta.prochaines_sorties')],
+  ['fr', () => t('meta.articles_fr')],
 ];
 
 /**
@@ -163,7 +157,7 @@ export function decksHitByBan(ban, decks, getCard = (id) => getMatcher().getCard
       const card = getCard(c.cardId);
       if (card && bannedOracles.has(groupKey(card))) hit.push(c.cardId);
     }
-    if (hit.length) out.push({ deckId: d.id, name: d.name || tx('Deck'), cards: hit });
+    if (hit.length) out.push({ deckId: d.id, name: d.name || t('matchs.deck_2'), cards: hit });
   }
   return out;
 }
@@ -206,9 +200,9 @@ export function pourToi({ ban = null, decks = [], newCards = [], wishlist = null
   if (ban?.updatedAt && hit.length) {
     out.push({
       ic: '⚠', cls: '',
-      title: tx('Banlist {set} : {n} de tes decks touchés', { set: ban.set || 'Radiance', n: hit.length }),
+      title: t('meta.banlist_de_tes_decks_touches', { set: ban.set || 'Radiance', n: hit.length }),
       sub: hit.map(h => `« ${h.name} »`).join(' et ') + ` · ${hit.reduce((s, h) => s + h.cards.length, 0)} carte${hit.reduce((s, h) => s + h.cards.length, 0) > 1 ? 's' : ''}`,
-      go: tx('Voir'),
+      go: t('meta.voir'),
       kind: 'ban',
     });
   }
@@ -225,9 +219,9 @@ export function pourToi({ ban = null, decks = [], newCards = [], wishlist = null
     const first = [...wished][0];
     out.push({
       ic: '♥', cls: 'cy',
-      title: tx('{n} nouvelles cartes au catalogue — {k} dans tes Souhaits', { n: newCards.length, k: wished.size }),
-      sub: `${getMatcher().getCardData(first)?.name || first} · ${tx('ajoutée récemment')}`,
-      go: tx('Ouvrir'),
+      title: t('meta.nouvelles_cartes_au_catalogue_dans_tes', { n: newCards.length, k: wished.size }),
+      sub: `${getMatcher().getCardData(first)?.name || first} · ${t('meta.ajoutee_recemment')}`,
+      go: t('meta.ouvrir'),
       kind: 'cards',
       cardId: first,
     });
@@ -237,9 +231,9 @@ export function pourToi({ ban = null, decks = [], newCards = [], wishlist = null
     if (Number.isFinite(ts) && ts - now <= 7 * 864e5 && ts >= now - 864e5) {
       out.push({
         ic: '◆', cls: 'ok',
-        title: tx('Soirée du Cercle {jour}', { jour: new Date(event.dateIso).toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'short' }) }),
+        title: t('meta.soiree_du_cercle', { jour: new Date(event.dateIso).toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'short' }) }),
         sub: [event.place, event.format].filter(Boolean).join(' · '),
-        go: tx('QG'),
+        go: navLabelNow('qg'),
         kind: 'event',
       });
     }

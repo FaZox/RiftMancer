@@ -6,7 +6,7 @@ import { thumbSrc, handleImageError } from '../../lib/nativeAssets.js';
 
 import { euro } from '../../lib/prices.js';
 
-import { tx } from '../../lib/i18n.js';
+import { t } from '../../lib/i18n.js';
 
 const SPECIAL = new Set(['showcase', 'epic']);
 
@@ -35,12 +35,12 @@ export default function ValueTile({ row, name, onOpen, compact = false }) {
           <img src={thumbSrc(c.id)} alt="" loading="lazy" onError={(e) => handleImageError(e, c.id)} draggable={false}
             className="block w-full h-auto bg-rift-800 rounded-[7px]" />
         </button>
-        <span className="hexq" aria-label={tx('{n} exemplaire(s)', { n: row.n })}>×{row.n}</span>
+        <span className="hexq" aria-label={t('valeur.exemplaire_s', { n: row.n })}>×{row.n}</span>
         {arrow && <span className={`arrow ${row.ch > 0 ? 'up' : 'dn'}`}>{row.ch > 0 ? '▲' : '▼'} {pct1(row.ch)}</span>}
-        {row.foil && <span className="foilt">{tx('foil')}</span>}
-        <span className={`ptag ${row.unit == null ? 'none' : ''}`}>{row.unit == null ? tx('sans prix') : `${row.estimated ? '≈ ' : ''}${euro(row.unit)}`}</span>
+        {row.foil && <span className="foilt">{t('collection.foil')}</span>}
+        <span className={`ptag ${row.unit == null ? 'none' : ''}`}>{row.unit == null ? t('collection.sans_prix') : `${row.estimated ? '≈ ' : ''}${euro(row.unit)}`}</span>
       </div>
-      <div className={line}><span>{tx('Total')}</span><b>{row.unit != null ? euro(row.v) : '—'}</b></div>
+      <div className={line}><span>{t('valeur.total')}{row.grade && <small className="ml-1 px-1 border border-gold-500/50 text-gold-300 text-[12px]" title={t('valeur.carte_gradee_prix_manuel')}>{row.grade}</small>}</span><b>{row.unit != null ? euro(row.v) : '—'}</b></div>
       <div className={line}>
         <span className="nm" title={name}>{name}</span>
         {row.gain != null && <span className={`gain ${row.gain >= 0 ? 'up' : 'dn'}`}>{sgnE(row.gain)}</span>}

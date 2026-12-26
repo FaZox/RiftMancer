@@ -1,7 +1,7 @@
 // Collection statistics (PC « Salle du trésor », set pages, Chronique): pure functions.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { setProgress, nextMilestone, masterpiece, recentAdds, activity, collectionSummary, setArt, localDay } from '../src/lib/collectionStats.js';
+import { valueOnDay, valueChange, lastDays, setProgress, nextMilestone, masterpiece, recentAdds, activity, collectionSummary, setArt, localDay } from '../src/lib/collectionStats.js';
 
 const card = (id, set, rarity = 'common', domains = ['fury']) => ({ id, set, setName: set, rarity, domains });
 const catalog = [card('a1', 'OGN'), card('a2', 'OGN', 'rare', ['calm']), card('a3', 'OGN', 'showcase'), card('a4', 'OGN'), card('s1', 'SFD')];
@@ -72,6 +72,23 @@ test('collectionSummary and setArt', () => {
   assert.equal(s.addedWeek, 1); assert.equal(s.valueSinceMonday, 10);
   assert.equal(setArt('OGN', catalog).id, 'a3');
   assert.equal(setArt('XXX', catalog), null);
+});
+
+test('valueOnDay: an old point never stands for the start of the week', () => {
+  const monday = new Date(2026, 11, 21).getTime();
+  const old = { d: '2026-12-05', v: 44 };
+  assert.equal(valueOnDay([old], monday), null);
+  assert.equal(valueOnDay([old, { d: '2026-12-22', v: 81 }], monday), null);
+  assert.equal(valueOnDay([old, { d: '2026-12-19', v: 72 }], monday), 72);
+  assert.equal(valueOnDay([old, { d: '2026-12-21', v: 75 }, { d: '2026-12-22', v: 81 }], monday), 75);
+});
+
+test('valueChange / lastDays: counted in days, not in number of points', () => {
+  const now = new Date(2026, 11, 22, 12).getTime();
+  const pts = [{ d: '2026-10-01', v: 46 }, { d: '2026-11-21', v: 78 }, { d: '2026-12-22', v: 81 }];
+  assert.equal(valueChange(pts, 30, now), 3);
+  assert.equal(valueChange([pts[0], pts[2]], 30, now), null);
+  assert.deepEqual(lastDays(pts, 30, now), [pts[2]]);
 });
 
 test('printsOf: a promo without oracle is linked to the original by name and stats', async () => {

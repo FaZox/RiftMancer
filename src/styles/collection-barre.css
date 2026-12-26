@@ -1,0 +1,42 @@
+/* Refonte créative Collection — lot « barre » (onglets gravés). Spécificité > collection-look.css (chargé après). */
+.ctop .ctop-brand { position: relative; }
+.ctop .ctop-emb { border: 0; padding: 0; cursor: pointer; }
+.ctop .ctop-emb:focus-visible { outline:2px solid var(--c-focus); outline-offset: 3px; }
+.ctop-menu { position: absolute; left: 0; top: 60px; z-index: 60; width: 244px; padding: 8px; border-radius: 12px; background: rgb(var(--p-c-0f1a2f)); border: 1px solid rgb(var(--p-gold-400) / 0.267); box-shadow: 0 12px 30px rgb(var(--p-c-000000) / 0.667); }
+.ctop-menu button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border-radius: var(--radius-md); font: 500 13px "Source Sans 3", sans-serif; color: rgb(var(--p-c-c9d2e6)); text-align: left; }
+.ctop-menu button:hover, .ctop-menu button:focus-visible { background: rgb(var(--p-gold-400) / 0.094); color: rgb(var(--p-gold-300)); outline: none; }
+.ctop-menu svg { width: 16px; height: 16px; color: rgb(var(--p-gold-400)); flex-shrink: 0; }
+
+.ctop .ctop-tabs { gap: 4px; align-items: stretch; }
+.ctop .ctop-tabs button, .ctop .ctop-tabs button.on {
+  flex-direction: column; justify-content: center; gap: 1px; height: 54px; padding: 0 12px; border-radius: 6px; overflow: visible;
+  background: none; box-shadow: none; color: rgb(var(--p-c-b9c3d8)); text-shadow: none; }
+.ctop .ctop-tabs button:hover { background: rgb(var(--p-gold-400) / 0.059); color: rgb(var(--p-gold-300)); }
+.ctop-sub { font: 500 12px "Source Sans 3", sans-serif; letter-spacing: .1em; text-transform: uppercase; color: rgb(var(--p-c-6f7c97)); }
+.ctop .ctop-tabs button.on .ctop-sub { color: rgb(var(--p-c-5a4615)); }
+/* Onglet actif : cadre doré plein, comme avant la refonte. */
+.ctop nav.ctop-tabs button.on { color: rgb(var(--p-night-900)); overflow: hidden;
+  background: radial-gradient(ellipse at 50% 20%, rgb(var(--p-c-fff6d6)), rgb(var(--p-gold-300)) 30%, rgb(var(--p-gold-400)) 60%, rgb(var(--p-gold-600)));
+  box-shadow: inset 0 1px 0 rgb(var(--p-c-ffffff)), inset 0 -3px 6px rgb(var(--p-gold-600) / 0.702), 0 3px 14px rgb(var(--p-c-000000) / 0.667), 0 0 22px rgb(var(--p-gold-400) / 0.451); }
+.ctop-dot { position: absolute; top: 4px; right: 0; min-width: 16px; height: 16px; padding: 0 4px; border-radius: var(--radius-md); background: rgb(var(--p-red-400)); color: rgb(var(--p-c-2a0b08)); font: 700 12px/16px sans-serif; text-align: center; }
+
+.ctop .ctop-srch { width: 220px; min-width: 0; flex-shrink: 1; }
+.ctop .ctop-scan { width: 52px; height: 52px; clip-path: none; background: none; display: grid; place-items: center; padding: 0; filter: none; box-shadow: none; flex-shrink: 0; }
+.ctop-ring { position: absolute; inset: 0; border-radius: 50%; border: 1px dashed rgb(var(--p-gold-400) / 0.533); animation: ctopSpin 12s linear infinite; }
+.ctop-core { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: rgb(var(--p-c-1a1408)); background: linear-gradient(rgb(var(--p-c-f6dc93)), rgb(var(--p-c-c79b45))); box-shadow: 0 0 14px rgb(var(--p-gold-400) / 0.333); }
+.ctop .ctop-scan.on .ctop-core { box-shadow: 0 0 20px rgb(var(--p-gold-400)); }
+.ctop-scl { font: 600 12px Cinzel, Georgia, serif; color: rgb(var(--p-gold-400)); margin-left: -4px; }
+.ctop .ctop-gear, [data-universe="jeux"] .a-gear { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: var(--radius-md); color: rgb(var(--p-gold-400)); }
+.ctop .ctop-gear:hover, .ctop .ctop-gear[aria-current], [data-universe="jeux"] .a-gear:hover { background: rgb(var(--p-gold-400) / 0.12); }
+.ctop-gear svg, .a-gear svg { width: 20px; height: 20px; }
+@keyframes ctopSpin { to { transform: rotate(360deg); } }
+.rf-calm .ctop-ring { animation: none; }
+@media (prefers-reduced-motion: reduce) { .ctop-ring { animation: none; } }
+
+@media (max-width: 1400px) { .ctop .ctop-srch { width: 150px; } .ctop .ctop-srch kbd { display: none; } .ctop-scl { display: none; } }
+@media (max-width: 1200px) {
+  .ctop .ctop-tabs button, .ctop .ctop-tabs button.on { padding: 0 8px; font-size: 12px; }
+  .ctop .ctop-srch { width: 38px; padding: 0; justify-content: center; } .ctop .ctop-srch span { display: none; }
+  .ctop .ctop-brand b, .ctop .ctop-brand small { display: none; }
+  .ctop .ctop-tabs button .ctop-sub { display: none; }
+}

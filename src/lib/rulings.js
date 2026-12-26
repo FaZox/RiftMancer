@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Rulings (card sheet): the questions and answers of Riftbound FAQ
  * (riftboundfaq.com, by Christian « Near » Ivicevic, CC BY-SA 4.0 according to
@@ -8,12 +9,12 @@
  */
 import { PageReadError } from './banUpdate.js';
 import { printingIds } from './rifthunt.js';
-import { tx } from './i18n.js';
+import { t } from './i18n.js';
 
 export const RULINGS_URL = 'https://api.rifthunt.com/bulk/rulings';
 export const FAQ_SITE = 'https://www.riftboundfaq.com/';
 export const RULINGS_SOURCE = { label: 'Riftbound FAQ (riftboundfaq.com)', url: FAQ_SITE };
-const UNREADABLE = tx('Les rulings n’ont pas pu être lus.');
+const UNREADABLE = t('meta.les_rulings_n_ont_pas_pu');
 const LINK = /^https:\/\/(www\.riftboundfaq\.com|rifthunt\.com|playriftbound\.com)\/[\w\-./#%?=&]*$/;
 const KEEP = new Set(['p', 'ul', 'ol', 'li', 'strong', 'b', 'em', 'i', 'br', 'sup', 'a', 'code']);
 const AS_P = new Set(['div', 'h4', 'h5', 'h6', 'blockquote']); // shown as paragraphs

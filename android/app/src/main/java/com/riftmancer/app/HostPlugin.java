@@ -1,7 +1,9 @@
 package com.riftmancer.app;
 
 import android.Manifest;
+import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.Build;
 
@@ -57,6 +59,27 @@ public class HostPlugin extends Plugin {
     private volatile ServerSocket server;
     private volatile boolean running;
 
+    private static final String PREFS = "riftmancer-salle";
+    private static final String PREF_SALLE = "salleActuelle";
+
+    @Override
+    public void load() {
+        salle.restore(prefs().getString(PREF_SALLE, null));
+    }
+
+    private SharedPreferences prefs() {
+        return getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    }
+
+    /** Écrit la salle sur le disque ; synchronisé pour garder l'ordre des écritures. */
+    private synchronized void persist() {
+        String text = salle.serialize();
+        SharedPreferences.Editor e = prefs().edit();
+        if (text == null) e.remove(PREF_SALLE);
+        else e.putString(PREF_SALLE, text);
+        e.commit();
+    }
+
     @PluginMethod
     public void start(PluginCall call) {
         if (running) {
@@ -98,6 +121,7 @@ public class HostPlugin extends Plugin {
         getContext().stopService(new Intent(getContext(), HostService.class));
         hits.clear();
         salle.clear();
+        persist();
         call.resolve();
     }
 
@@ -172,6 +196,7 @@ public class HostPlugin extends Plugin {
             Map<String, Object> body = bodyText.isEmpty() ? null : Json.parseObject(bodyText);
             SalleHost.Response r = salle.handle(method, path, SalleHost.parseQuery(query), body,
                     lanAddress(), server != null ? server.getLocalPort() : DEFAULT_PORT, System.currentTimeMillis());
+            if (method.equals("POST") && r.status == 200) persist(); // avant de répondre
             write(out, r.status, Json.write(r.json));
         } catch (SocketTimeoutException e) {
             // client lent : on ferme sans répondre

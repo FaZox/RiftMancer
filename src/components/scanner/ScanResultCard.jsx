@@ -6,7 +6,7 @@ import { useBackHandler } from '../../lib/backButton.js';
 import { getLocalizedName, displayLanguage } from '../../lib/cardLocale.js';
 import { usePrefs } from '../../lib/uiPrefs.js';
 import { variantOf, VARIANT_LABEL, printingLabel } from '../../lib/variants.js';
-import { tx } from '../../lib/i18n.js';
+import { t } from '../../lib/i18n.js';
 
 const EMPTY = new Map();
 
@@ -58,8 +58,8 @@ export default function ScanResultCard({ feedback, language, listQty, onUndo, on
       <div role="status" className="scan-pop flex items-center gap-3 px-3 py-3 bg-rift-800 border-2 border-[#ff8a80]/70 shadow-xl">
         <span className="hexagon w-9 h-9 flex items-center justify-center bg-[#ff8a80] flex-shrink-0"><X className="w-5 h-5 text-rift-900" strokeWidth={3} /></span>
         <div className="flex-1 min-w-0">
-          <p className="text-[15px] font-bold text-rift-100">{tx('Carte non reconnue')}</p>
-          <p className="text-xs text-rift-400">{tx('Cadrez la carte entière, sans reflet, puis scannez à nouveau.')}</p>
+          <p className="text-[15px] font-bold text-rift-100">{t('scanner.carte_non_reconnue')}</p>
+          <p className="text-xs text-rift-400">{t('scanner.cadrez_la_carte_entiere_sans_reflet')}</p>
         </div>
       </div>
     );
@@ -69,25 +69,25 @@ export default function ScanResultCard({ feedback, language, listQty, onUndo, on
   const card = result.cardData;
   const name = getLocalizedName(card, lang);
   const pct = Math.round((result.similarity || 0) * 100);
-  const levelText = result.level === 'sure' ? tx('sûr') : result.level === 'probable' ? 'probable' : null;
+  const levelText = result.level === 'sure' ? t('scanner.sur') : result.level === 'probable' ? 'probable' : null;
 
   // The card chosen by the user; on a doubtful scan, the picture is kept for the bench if asked.
   const correct = (cardData) => {
     if (phase === 'uncertain' && keepBench && result.frame) {
       import('../../lib/bench/benchScan.js')
         .then(m => m.keepHesitantScan(result, cardData))
-        .then(() => setBenchMsg({ ok: true, text: tx('Image gardée pour le banc d’essai.') }))
-        .catch(err => setBenchMsg({ ok: false, text: tx('Image non gardée pour le banc : {message}', { message: err.message }) }));
+        .then(() => setBenchMsg({ ok: true, text: t('scanner.image_gardee_pour_le_banc_d') }))
+        .catch(err => setBenchMsg({ ok: false, text: t('scanner.image_non_gardee_pour_le_banc', { message: err.message }) }));
     }
     onCorrect(cardData);
   };
   const benchLine = benchMsg && (
-    <p role="status" className={`text-[11px] flex items-center gap-1 ${benchMsg.ok ? 'text-[#7fd6a4]' : 'text-[#ff8a80]'}`}><FlaskConical className="w-3.5 h-3.5" /> {benchMsg.text}</p>
+    <p role="status" className={`text-[12px] flex items-center gap-1 ${benchMsg.ok ? 'text-[#7fd6a4]' : 'text-[#ff8a80]'}`}><FlaskConical className="w-3.5 h-3.5" /> {benchMsg.text}</p>
   );
 
   const picker = searching && (
     <CardPicker
-      title={tx('Quelle est la bonne carte ?')}
+      title={t('scanner.quelle_est_la_bonne_carte')}
       initialQuery={card.name}
       ownedByCard={EMPTY}
       onPick={(c) => { setSearching(false); setChoosing(false); correct(c); }}
@@ -103,24 +103,24 @@ export default function ScanResultCard({ feedback, language, listQty, onUndo, on
           <div className="flex items-start gap-2">
             <AlertTriangle className="w-4 h-4 text-[#f0c27a] mt-0.5 flex-shrink-0" />
             <div className="flex-1 min-w-0">
-              <p className="text-[14px] font-bold text-rift-100">{tx('Carte incertaine — laquelle est-ce ?')}</p>
-              <p className="text-xs text-rift-400">{tx('Rien n’a été ajouté. Touchez la bonne carte, ou cherchez-la.')}</p>
+              <p className="text-[14px] font-bold text-rift-100">{t('scanner.carte_incertaine_laquelle_est_ce')}</p>
+              <p className="text-xs text-rift-400">{t('scanner.rien_n_a_ete_ajoute_touchez')}</p>
             </div>
-            <button onClick={onDismiss} aria-label={tx('Fermer')} className="p-1 text-rift-400 hover:text-rift-100"><X className="w-4 h-4" /></button>
+            <button onClick={onDismiss} aria-label={t('collection.fermer')} className="p-1 text-rift-400 hover:text-rift-100"><X className="w-4 h-4" /></button>
           </div>
           <div className="grid grid-cols-5 gap-1.5">
             {cands.map(a => (
               <button key={a.cardData.id} onClick={() => correct(a.cardData)} title={getLocalizedName(a.cardData, lang)} className="border border-rift-600 hover:border-gold-400 relative">
                 <CardImage cardData={a.cardData} />
-                <span className="absolute bottom-0 inset-x-0 bg-rift-900/80 text-[11px] text-rift-200 text-center leading-tight py-px">{Math.round(a.similarity * 100)} %</span>
+                <span className="absolute bottom-0 inset-x-0 bg-rift-900/80 text-[12px] text-rift-200 text-center leading-tight py-px">{Math.round(a.similarity * 100)} %</span>
               </button>
             ))}
           </div>
-          <button onClick={() => setSearching(true)} className="btn-secondary text-sm min-h-[44px] w-full"><Search className="w-4 h-4" /> {tx('Chercher')}</button>
+          <button onClick={() => setSearching(true)} className="btn-secondary text-sm min-h-[44px] w-full"><Search className="w-4 h-4" /> {t('matchs.chercher')}</button>
           {offerBench && result.frame && (
             <button onClick={() => setKeepBench(k => !k)} aria-pressed={keepBench}
               className={`w-full min-h-[40px] text-xs border flex items-center justify-center gap-1.5 ${keepBench ? 'bg-gold-500/15 border-gold-400 text-gold-400 font-semibold' : 'border-rift-600 text-rift-300'}`}>
-              <FlaskConical className="w-4 h-4" /> {keepBench ? tx('Gardée pour le banc : touchez la bonne carte') : tx('Garder cette image pour le banc d’essai')}
+              <FlaskConical className="w-4 h-4" /> {keepBench ? t('scanner.gardee_pour_le_banc_touchez_la') : t('scanner.garder_cette_image_pour_le_banc')}
             </button>
           )}
           {benchLine}
@@ -136,14 +136,14 @@ export default function ScanResultCard({ feedback, language, listQty, onUndo, on
         <div className="flex items-center gap-3">
           <span className="w-11 flex-shrink-0 border border-rift-600"><CardImage cardData={card} /></span>
           <div className="flex-1 min-w-0">
-            <p className="text-[13px] font-semibold text-[#f0c27a] flex items-center gap-1"><Copy className="w-3.5 h-3.5" /> {tx('Même carte que juste avant')}</p>
+            <p className="text-[13px] font-semibold text-[#f0c27a] flex items-center gap-1"><Copy className="w-3.5 h-3.5" /> {t('scanner.meme_carte_que_juste_avant')}</p>
             <p className="text-[15px] font-bold text-rift-100 truncate">{name}</p>
-            <p className="text-xs text-rift-400">{tx('C’est un autre exemplaire ?')}</p>
+            <p className="text-xs text-rift-400">{t('scanner.c_est_un_autre_exemplaire')}</p>
           </div>
         </div>
         <div className="grid grid-cols-2 gap-2">
-          <button onClick={onDismiss} className="btn-secondary text-sm min-h-[44px]">{tx('Non, ignorer')}</button>
-          <button onClick={onConfirmDuplicate} className="btn-primary text-sm min-h-[44px]"><Plus className="w-4 h-4" /> {tx('Oui, +1')}</button>
+          <button onClick={onDismiss} className="btn-secondary text-sm min-h-[44px]">{t('scanner.non_ignorer')}</button>
+          <button onClick={onConfirmDuplicate} className="btn-primary text-sm min-h-[44px]"><Plus className="w-4 h-4" /> {t('scanner.oui_1')}</button>
         </div>
       </div>
     );
@@ -162,8 +162,8 @@ export default function ScanResultCard({ feedback, language, listQty, onUndo, on
           </span>
           <div className="flex-1 min-w-0">
             <p className="text-[12px] font-semibold text-[#7fd6a4]">
-              {feedback.corrected ? tx('Carte corrigée') : tx('Dernière carte ajoutée')}
-              {listQty > 0 && <span className="text-rift-300 font-normal"> · ×{listQty} {tx('dans la liste')}</span>}
+              {feedback.corrected ? t('scanner.carte_corrigee') : t('scanner.derniere_carte_ajoutee')}
+              {listQty > 0 && <span className="text-rift-300 font-normal"> · ×{listQty} {t('scanner.dans_la_liste')}</span>}
             </p>
             <p className="text-[16px] font-bold leading-tight text-rift-100 line-clamp-2">{name}</p>
             <p className="text-xs text-rift-400">{card.setName} · #{card.collectorNumber}{!feedback.corrected && ` · ${pct} %${levelText ? ` (${levelText})` : ''}`}</p>
@@ -172,13 +172,13 @@ export default function ScanResultCard({ feedback, language, listQty, onUndo, on
         </div>
         {(result.printings?.length || 0) > 1 && (
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[11px] text-rift-400">{tx('Même illustration :')}</span>
+            <span className="text-[12px] text-rift-400">{t('scanner.meme_illustration')}</span>
             {result.printings.map(p => (
               <button
                 key={p.id}
                 onClick={() => { if (p.id !== card.id) onCorrect(p); }}
                 aria-pressed={p.id === card.id}
-                className={`px-2 py-1 text-[11px] font-semibold border ${p.id === card.id ? 'bg-gold-500/20 border-gold-400 text-gold-400' : 'border-rift-600 text-rift-200 hover:border-gold-400'}`}
+                className={`px-2 py-1 text-[12px] font-semibold border ${p.id === card.id ? 'bg-gold-500/20 border-gold-400 text-gold-400' : 'border-rift-600 text-rift-200 hover:border-gold-400'}`}
               >
                 {printingLabel(p)}
               </button>
@@ -187,12 +187,12 @@ export default function ScanResultCard({ feedback, language, listQty, onUndo, on
         )}
         {!choosing ? (
           <div className="grid grid-cols-2 gap-2">
-            <button onClick={onUndo} className="btn-secondary text-sm min-h-[44px]"><Undo2 className="w-4 h-4" /> {tx('Annuler')}</button>
-            <button onClick={() => setChoosing(true)} className="btn-secondary text-sm min-h-[44px] !text-[#f0c27a] !border-[#f0c27a]/50"><AlertTriangle className="w-4 h-4" /> {tx('Pas la bonne carte')}</button>
+            <button onClick={onUndo} className="btn-secondary text-sm min-h-[44px]"><Undo2 className="w-4 h-4" /> {t('collection.annuler')}</button>
+            <button onClick={() => setChoosing(true)} className="btn-secondary text-sm min-h-[44px] !text-[#f0c27a] !border-[#f0c27a]/50"><AlertTriangle className="w-4 h-4" /> {t('scanner.pas_la_bonne_carte')}</button>
           </div>
         ) : (
           <div className="space-y-1.5">
-            <p className="text-xs text-rift-300">{tx('C’est plutôt :')}</p>
+            <p className="text-xs text-rift-300">{t('scanner.c_est_plutot')}</p>
             <div className="grid grid-cols-5 gap-1.5">
               {alts.map(a => (
                 <button key={a.cardData.id} onClick={() => { setChoosing(false); onCorrect(a.cardData); }} title={getLocalizedName(a.cardData, lang)} className="border border-rift-600 hover:border-gold-400">
@@ -201,8 +201,8 @@ export default function ScanResultCard({ feedback, language, listQty, onUndo, on
               ))}
             </div>
             <div className="grid grid-cols-2 gap-2">
-              <button onClick={() => setSearching(true)} className="btn-secondary text-sm min-h-[44px]"><Search className="w-4 h-4" /> {tx('Chercher')}</button>
-              <button onClick={() => setChoosing(false)} className="btn-ghost text-sm min-h-[44px]">{tx('Retour')}</button>
+              <button onClick={() => setSearching(true)} className="btn-secondary text-sm min-h-[44px]"><Search className="w-4 h-4" /> {t('matchs.chercher')}</button>
+              <button onClick={() => setChoosing(false)} className="btn-ghost text-sm min-h-[44px]">{t('collection.retour')}</button>
             </div>
           </div>
         )}

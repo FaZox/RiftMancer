@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Classement du fil d'actus (PLAN-actus.md § 5) : module PUR, testé sous Node
  * (tests/newsRules.test.mjs). Aucun accès réseau, DOM ou i18n ici.
@@ -118,7 +119,7 @@ const srcRank = (it) => SRC_PRIO[`${it.src}-${it.lang || ''}`] ?? SRC_PRIO[it.sr
  * le tri (date décroissante, main avant secondary) ; ≤ NEWS_MAX.
  * today = « YYYY-MM-DD ».
  */
-export function classifyNews(rawItems, { today, days = NEWS_DAYS } = {}) {
+export function classifyNews(rawItems, { today, days = NEWS_DAYS } = /** @type {any} */ ({})) {
   const todayTs = dayTs(today);
   const fromTs = todayTs - days * 864e5;
   const kept = [];

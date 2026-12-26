@@ -1,0 +1,3709 @@
+{
+  "kaisa daughter of the void": {
+    "plan": "Ralentis les premières conquêtes avec des sorts et des unités peu coûteux. Quand tu peux jouer une grosse menace tout en gardant une réponse, passe à l’attaque avec Kai’Sa, Survivor ou Thousand-Tailed Watcher.",
+    "tips": [
+      "Évite d’exposer deux unités à 3 points de dégâts chacune si Falling Star peut les éliminer ensemble.",
+      "Avant une attaque à plusieurs unités, garde de la marge contre la baisse de puissance globale de Watcher.",
+      "Force Kai’Sa à dépenser ses sorts sur des menaces successives. Si elle pose une carte cachée, prévois que Temporal Breach puisse réutiliser un effet d’arrivée."
+    ],
+    "play": [
+      "Évite de garder une main remplie de cartes à 7 énergies ou plus, même si elles finissent bien la partie.",
+      "Avec Temporal Breach, rejoue l’effet d’arrivée d’un de tes finisseurs si sa nouvelle résolution change le tour."
+    ],
+    "updatedAt": "2026-12-06",
+    "style": "sorts",
+    "difficulty": 3,
+    "difficultyReason": "Tes sorts servent à la fois à survivre et à protéger la menace qui termine la partie. Il faut choisir quand garder du pouvoir en réserve.",
+    "openingHand": "Garde un sort de dégâts et une carte qui te donne une présence tôt.",
+    "commonMistake": "Évite de garder une main remplie de cartes à 7 énergies ou plus.",
+    "discoveryEn": {
+      "difficultyReason": "Your spells keep you alive and protect the threat that ends the game. Choose when to hold power for a response.",
+      "openingHand": "Keep a damage spell and a card that gives you an early board presence.",
+      "commonMistake": "Avoid keeping an opening hand full of cards that cost 7 energy or more."
+    },
+    "ability": "Épuise ta Légende en réaction pour produire un pouvoir de n’importe quel domaine, utilisable uniquement pour jouer un sort.",
+    "likes": [
+      "Échanger un sort contre plusieurs petites unités avec Falling Star.",
+      "Jouer une menace en gardant du pouvoir pour une réponse grâce à la Légende."
+    ],
+    "dislikes": [
+      "Une pression sur deux champs avant d’avoir assez de runes pour ses grosses unités.",
+      "Les menaces résistantes aux dégâts des premiers sorts, surtout si les dégâts sont répartis sur trop de cibles."
+    ],
+    "phases": {
+      "debut": {
+        "text": "Au mulligan, cherche un sort de dégâts et une carte qui te donne une présence tôt. Avec Falling Star, répartis les deux frappes de 3 sur deux unités ou concentre-les sur une seule.",
+        "cards": [
+          "ogn-029-298",
+          "ogn-009-298",
+          "rad-003-167"
+        ]
+      },
+      "milieu": {
+        "text": "Active Accelerate sur Kai’Sa, Survivor si elle peut conquérir et piocher tout de suite. Sur un champ disputé, garde de quoi jouer Stupefy ou une autre réponse après l’avoir posée.",
+        "cards": [
+          "ogn-039-298",
+          "ogn-095-298"
+        ]
+      },
+      "fin": {
+        "text": "Pose Thousand-Tailed Watcher avant le combat pour affaiblir les unités adverses. The Empyrean recharge ta main si tu montres une carte, et Time Warp convertit un plateau déjà en place en tour supplémentaire.",
+        "cards": [
+          "ogn-116-298",
+          "rad-060-167",
+          "ogn-122-298"
+        ]
+      }
+    },
+    "signatures": [
+      {
+        "card": "ogn-039-298",
+        "role": "Champion choisi qui peut entrer prêt et piocher en conquérant."
+      },
+      {
+        "card": "ogn-029-298",
+        "role": "Deux frappes de 3 à répartir ou à concentrer."
+      },
+      {
+        "card": "ogn-116-298",
+        "role": "Affaiblit tout le plateau adverse avant une offensive."
+      },
+      {
+        "card": "rad-060-167",
+        "role": "Menace de fin de partie qui peut piocher deux cartes."
+      },
+      {
+        "card": "ogn-122-298",
+        "role": "Donne un tour entier pour convertir un plateau installé en points."
+      }
+    ],
+    "analysis": {
+      "summary": "Les trois listes partagent Falling Star, Watcher et Time Warp. CC Jey mise davantage sur Sky Splitter, gonkra densifie ses premiers tours, et James Keith Torres diversifie les sorts qui peuvent retourner un combat.",
+      "decks": [
+        {
+          "player": "CC Jey",
+          "event": "Showdown de Budapest",
+          "date": "2026-11-28",
+          "placement": "8e",
+          "url": "https://riftbound.zone/en/tournament-results/topdeck/budapest-showdown-main-event/#mazzo-ea82828b",
+          "name": "Contrôle avec Sky Splitter",
+          "plan": "Stabilise avec les petits sorts, puis fais précéder l’attaque de Kai’Sa par Watcher ou Sky Splitter.",
+          "strength": "Trois Sky Splitter donnent plusieurs occasions de reprendre un champ chargé.",
+          "weakness": "Les mains avec plusieurs finisseurs demandent de trouver vite une première réponse.",
+          "champion": "ogn-039-298",
+          "championName": "Kai'Sa, Survivor",
+          "keyCards": [
+            "ogn-029-298",
+            "ogn-014-298",
+            "ogn-116-298",
+            "ogn-122-298"
+          ],
+          "cards": {
+            "rad-003-167": 2,
+            "sfd-021-221": 1,
+            "ogn-087-298": 2,
+            "ogn-012-298": 3,
+            "sfd-069-221": 3,
+            "rad-060-167": 3,
+            "ogn-116-298": 3,
+            "sfd-080-221": 2,
+            "ogn-029-298": 3,
+            "ogn-009-298": 3,
+            "ogn-105-298": 1,
+            "ogn-014-298": 3,
+            "ogn-093-298": 2,
+            "ogn-095-298": 3,
+            "ven-066-166": 2,
+            "ogn-122-298": 2,
+            "ogn-024-298": 1
+          }
+        },
+        {
+          "player": "gonkra",
+          "event": "Showdown de Budapest",
+          "date": "2026-11-28",
+          "placement": "top 16",
+          "url": "https://riftbound.zone/en/tournament-results/topdeck/budapest-showdown-main-event/#mazzo-c4ae42a6",
+          "name": "Plus d’unités de départ",
+          "plan": "Ouvre avec Bilgewater Tracker ou Lecturing Yordle, puis attaque avec Kai’Sa quand tes sorts ont dégagé le champ.",
+          "strength": "Plus de petites unités que CC Jey pour occuper un champ pendant que tu échanges tes sorts.",
+          "weakness": "Un seul Sky Splitter réduit la fréquence des grosses reprises de plateau avec ce sort.",
+          "champion": "ogn-039-298",
+          "championName": "Kai'Sa, Survivor",
+          "keyCards": [
+            "rad-003-167",
+            "ogn-087-298",
+            "ogn-014-298",
+            "rad-060-167"
+          ],
+          "cards": {
+            "rad-003-167": 3,
+            "sfd-021-221": 2,
+            "ogn-087-298": 3,
+            "ogn-012-298": 3,
+            "sfd-069-221": 3,
+            "rad-060-167": 2,
+            "ogn-116-298": 3,
+            "sfd-080-221": 2,
+            "ven-003-166": 1,
+            "ogn-029-298": 3,
+            "ogn-008-298": 1,
+            "ogn-009-298": 3,
+            "ogn-105-298": 1,
+            "ogn-014-298": 1,
+            "ogn-093-298": 2,
+            "ogn-095-298": 3,
+            "ven-066-166": 1,
+            "ogn-122-298": 2
+          }
+        },
+        {
+          "player": "James Keith Torres",
+          "event": "Showdown de Manille",
+          "date": "2026-11-28",
+          "placement": "top 32",
+          "url": "https://riftbound.zone/en/tournament-results/topdeck/riftbound-showdown-manila-2026/#mazzo-862e8074",
+          "name": "Réponses diversifiées",
+          "plan": "Empêche l’adversaire de s’installer avec des dégâts ciblés, puis choisis entre Icathian Rain, Lost to the Sands ou Perfect Execution selon le plateau.",
+          "strength": "Les sorts en un exemplaire couvrent des situations différentes sans toucher au noyau Watcher et Empyrean.",
+          "weakness": "Chaque réponse spécialisée est moins facile à trouver qu’une carte jouée en trois exemplaires.",
+          "champion": "ogn-039-298",
+          "championName": "Kai'Sa, Survivor",
+          "keyCards": [
+            "ogn-029-298",
+            "ogn-116-298",
+            "rad-060-167",
+            "ogn-122-298"
+          ],
+          "cards": {
+            "rad-003-167": 2,
+            "sfd-021-221": 1,
+            "ogn-087-298": 2,
+            "ogn-012-298": 3,
+            "sfd-069-221": 3,
+            "rad-060-167": 3,
+            "ogn-116-298": 3,
+            "sfd-080-221": 2,
+            "ogn-029-298": 3,
+            "ogn-009-298": 3,
+            "ogn-248-298": 1,
+            "rad-013-167": 1,
+            "ven-012-166": 1,
+            "ogn-014-298": 2,
+            "ogn-093-298": 2,
+            "ogn-095-298": 3,
+            "ven-066-166": 2,
+            "ogn-122-298": 2
+          }
+        }
+      ]
+    }
+  },
+  "riven the exile": {
+    "plan": "Prends un champ avec une première unité, puis joue des renforts prêts sur ce champ. Riven, Deserter et Blade of the Exile rentabilisent tes épuisements, ce qui te permet de défendre une position et de menacer l’autre.",
+    "tips": [
+      "Reprends son premier champ avant qu’elle puisse y jouer une deuxième vague d’unités prêtes.",
+      "Compte le redressement de Deserter avant d’attaquer un champ qui paraît défendu par des unités épuisées.",
+      "Si Astral Heron est déjà installé, surveille la première carte jouée avant de calculer ce qu’elle peut encore jouer ce tour."
+    ],
+    "play": [
+      "Tiens compte du champ d’arrivée. La Légende redresse les unités seulement si elles sont jouées sur un champ que tu contrôles.",
+      "Quand tu veux à la fois équiper et attaquer, choisis à l’avance l’unité qui s’épuise et celle que Deserter pourra redresser."
+    ],
+    "updatedAt": "2026-12-06",
+    "style": "milieu",
+    "difficulty": 3,
+    "ability": "Les unités que tu joues sur les champs de bataille que tu contrôles y arrivent prêtes.",
+    "likes": [
+      "Jouer un renfort prêt sur un champ déjà conquis et l’utiliser immédiatement.",
+      "Épuiser Reckless Innovator pour alimenter les échanges en or ou en cartes."
+    ],
+    "dislikes": [
+      "Perdre le seul champ où les renforts peuvent arriver prêts.",
+      "Devoir engager tes unités avant tes sorts de protection, surtout si l’adversaire peut déplacer ton porteur d’équipement."
+    ],
+    "phases": {
+      "debut": {
+        "text": "Garde une première unité jouable et de quoi soutenir ta prise de champ. Choisis le champ que tu as le plus de chances de garder pour profiter de la Légende au tour suivant.",
+        "cards": [
+          "rad-105-167",
+          "ogn-058-298"
+        ]
+      },
+      "milieu": {
+        "text": "Équipe Blade of the Exile en épuisant une unité quand tu peux rentabiliser cet épuisement. Avec Riven, Deserter, un autre épuisement peut redresser une unité une fois par tour.",
+        "cards": [
+          "rad-114-167",
+          "rad-150-167",
+          "unl-150-219"
+        ]
+      },
+      "fin": {
+        "text": "Installe Astral Heron sur le champ que tu défends et utilise la réduction pour jouer une deuxième carte. The Good Stuff recharge ta main et revient en main si tu tiens son champ.",
+        "cards": [
+          "ven-044-166",
+          "rad-106-167"
+        ]
+      }
+    },
+    "signatures": [
+      {
+        "card": "rad-114-167",
+        "role": "Gagne de la puissance avec les épuisements et redresse une unité une fois par tour."
+      },
+      {
+        "card": "rad-150-167",
+        "role": "Permet d’équiper en épuisant une unité, ce qui déclenche les effets de Deserter et d’Innovator."
+      },
+      {
+        "card": "rad-105-167",
+        "role": "Transforme son épuisement en or ou en pioche."
+      },
+      {
+        "card": "ven-044-166",
+        "role": "Réduit le coût de la deuxième carte du tour quand il occupe un champ."
+      },
+      {
+        "card": "unl-150-219",
+        "role": "Freine les renforts adverses tant qu’elle reste sur un champ."
+      }
+    ],
+    "analysis": {
+      "summary": "Les trois listes ont Deserter, Blade of the Exile et Reckless Innovator. Perez apporte des réponses en réaction, Mašić ajoute les bombes de Ziggs, et Coralde se donne un second plan autour d’Illaoi.",
+      "decks": [
+        {
+          "player": "Rey Andrian Perez",
+          "event": "Showdown de Manille",
+          "date": "2026-11-28",
+          "placement": "top 4",
+          "url": "https://riftbound.zone/en/tournament-results/topdeck/riftbound-showdown-manila-2026/#mazzo-c57849a2",
+          "name": "Pression avec contres",
+          "plan": "Sécurise un champ avec Reckless Innovator ou une unité de départ, puis joue Vex, Apathetic prête et garde du pouvoir pour ton prochain contre.",
+          "strength": "Gust et les contres protègent la position pendant que Vex limite les renforts.",
+          "weakness": "Face à un retrait du premier champ, tu dois reconstruire avant de pouvoir rejouer tes unités prêtes.",
+          "champion": "rad-114-167",
+          "championName": "Riven, Deserter",
+          "keyCards": [
+            "rad-105-167",
+            "rad-150-167",
+            "unl-150-219",
+            "ogn-045-298"
+          ],
+          "cards": {
+            "ven-044-166": 3,
+            "unl-147-219": 1,
+            "rad-107-167": 3,
+            "ogn-067-298": 2,
+            "sfd-057-221": 1,
+            "rad-105-167": 3,
+            "ogn-199-298": 2,
+            "ogn-185-298": 2,
+            "unl-150-219": 3,
+            "rad-101-167": 1,
+            "ogn-045-298": 2,
+            "ogn-058-298": 3,
+            "ogn-169-298": 2,
+            "sfd-045-221": 1,
+            "ogn-172-298": 1,
+            "sfd-145-221": 2,
+            "ven-031-166": 1,
+            "rad-150-167": 3,
+            "rad-106-167": 3
+          }
+        },
+        {
+          "player": "Kristijan Mašić",
+          "event": "Showdown de Budapest",
+          "date": "2026-11-28",
+          "placement": "top 16",
+          "url": "https://riftbound.zone/en/tournament-results/topdeck/budapest-showdown-main-event/#mazzo-4bd3e10e",
+          "name": "Ziggs et les bombes",
+          "plan": "Installe Ziggs sur le champ que l’adversaire doit contester. Ses bombes et Blade of the Exile offrent deux façons d’exploiter tes ressources et tes épuisements.",
+          "strength": "Trois Ziggs donnent une autre façon de gagner une défense si l’adversaire n’attaque pas dans les contres.",
+          "weakness": "La position doit tenir assez longtemps pour préparer les bombes. Cette liste se passe de Gust dans le deck principal.",
+          "champion": "rad-114-167",
+          "championName": "Riven, Deserter",
+          "keyCards": [
+            "rad-112-167",
+            "rad-150-167",
+            "rad-105-167",
+            "rad-106-167"
+          ],
+          "cards": {
+            "ven-044-166": 3,
+            "rad-107-167": 3,
+            "rad-105-167": 3,
+            "ogn-199-298": 3,
+            "ogn-185-298": 3,
+            "unl-150-219": 3,
+            "rad-112-167": 3,
+            "unl-042-219": 2,
+            "rad-032-167": 2,
+            "ogn-045-298": 2,
+            "ogn-058-298": 3,
+            "ogn-172-298": 2,
+            "sfd-145-221": 1,
+            "rad-150-167": 3,
+            "rad-106-167": 3
+          }
+        },
+        {
+          "player": "Shaun Christian Coralde",
+          "event": "Showdown de Manille",
+          "date": "2026-11-28",
+          "placement": "top 64",
+          "url": "https://riftbound.zone/en/tournament-results/topdeck/riftbound-showdown-manila-2026/#mazzo-3d46e81a",
+          "name": "Illaoi et Up from the Deep",
+          "plan": "Occupe un champ avec Poro ou Scuttle Crab, puis développe le plan Illaoi et réserve Baron Nashor pour une partie plus longue.",
+          "strength": "Deux Baron et trois Illaoi offrent plus de menaces de fond si le premier plan est ralenti.",
+          "weakness": "Les cartes de milieu de partie rivalisent pour les ressources et la liste se passe de Tideturner.",
+          "champion": "rad-114-167",
+          "championName": "Riven, Deserter",
+          "keyCards": [
+            "ven-109-166",
+            "ven-100-166",
+            "unl-147-219",
+            "rad-150-167"
+          ],
+          "cards": {
+            "ven-044-166": 2,
+            "unl-147-219": 2,
+            "rad-107-167": 2,
+            "ven-109-166": 3,
+            "sfd-036-221": 3,
+            "rad-105-167": 3,
+            "unl-053-219": 2,
+            "ogn-197-298": 1,
+            "unl-150-219": 2,
+            "unl-042-219": 1,
+            "ogn-045-298": 3,
+            "ogn-058-298": 3,
+            "rad-034-167": 2,
+            "sfd-045-221": 1,
+            "unl-128-219": 1,
+            "sfd-145-221": 1,
+            "ven-031-166": 1,
+            "ven-100-166": 3,
+            "rad-150-167": 3
+          }
+        }
+      ]
+    }
+  },
+  "master yi wuju bladesman": {
+    "plan": "Répartis tes unités sur les champs et force l’adversaire à engager plus de puissance contre chacune. Protège le défenseur qui te rapporte le prochain point, puis retourne l’attaque avec First Mate ou Rengar, Trophy Hunter.",
+    "tips": [
+      "Ajoute 2 au seul défenseur avant d’estimer le résultat d’un combat.",
+      "Privilégie un effet de déplacement ou de renvoi contre un champ tenu par une seule unité si tu peux ouvrir ce champ sans calcul de dégâts.",
+      "Quand Yi a gardé des ressources et une unité en jeu, prévois Discipline ou Punch First avant de miser sur une attaque serrée."
+    ],
+    "play": [
+      "Pit Rookie peut renforcer un autre défenseur depuis la base. Garde tes unités espacées si cela te permet de bénéficier des +2 sur chaque champ.",
+      "En attaque comme en défense, cible un combat que l’adversaire doit disputer. Punch First donne +5, mais son timing est Action."
+    ],
+    "updatedAt": "2026-12-06",
+    "style": "milieu",
+    "difficulty": 2,
+    "ability": "Une unité alliée qui défend seule gagne 2 de puissance tant qu’elle défend seule.",
+    "likes": [
+      "Défendre deux champs avec une unité sur chacun pour exploiter le bonus sur les deux combats.",
+      "Transformer une défense réussie en nouvelle attaque grâce au redressement de First Mate."
+    ],
+    "dislikes": [
+      "Le renvoi ou le déplacement du seul défenseur d’un champ.",
+      "Les combats où tu dois ajouter un second défenseur et perdre le bonus de la Légende."
+    ],
+    "phases": {
+      "debut": {
+        "text": "Cherche Lonely Poro, Scuttle Crab ou Pit Rookie au mulligan. Installe un premier défenseur et garde Discipline si un échange serré peut te faire perdre le champ.",
+        "cards": [
+          "sfd-036-221",
+          "unl-053-219",
+          "ogn-136-298"
+        ]
+      },
+      "milieu": {
+        "text": "Laisse ton défenseur seul tant que le bonus suffit. Si nécessaire, compte séparément le gain réel de Rengar, Trophy Hunter après la perte des +2 de la Légende.",
+        "cards": [
+          "unl-120-219",
+          "ogn-058-298",
+          "sfd-097-221"
+        ]
+      },
+      "fin": {
+        "text": "Redresse un attaquant avec First Mate ou utilise Alpha Strike pour convertir la puissance d’une unité en dégâts répartis sur les champs.",
+        "cards": [
+          "ogn-132-298",
+          "unl-192-219"
+        ]
+      }
+    },
+    "signatures": [
+      {
+        "card": "sfd-036-221",
+        "role": "Premier défenseur qui pioche s’il meurt seul."
+      },
+      {
+        "card": "ogn-132-298",
+        "role": "Redresse une autre unité, souvent pour attaquer après avoir engagé sa première action."
+      },
+      {
+        "card": "unl-120-219",
+        "role": "Ajoute en réaction une menace à 6 de puissance sur un champ occupé."
+      },
+      {
+        "card": "sfd-097-221",
+        "role": "Donne +5 pour faire basculer un affrontement."
+      },
+      {
+        "card": "unl-192-219",
+        "role": "Répartit sur les unités adverses les dégâts d’une de tes menaces."
+      }
+    ],
+    "analysis": {
+      "summary": "Les trois Yi protègent un défenseur seul, puis redressent une menace avec First Mate. Viktor choisit des embuscades de puissance, LeTequila l’équipement de survie, et Bruno davantage de réponses aux cartes adverses.",
+      "decks": [
+        {
+          "player": "Viktor",
+          "event": "Showdown de Budapest",
+          "date": "2026-11-28",
+          "placement": "3e",
+          "url": "https://riftbound.zone/en/tournament-results/topdeck/budapest-showdown-main-event/#mazzo-18a99193",
+          "name": "Embuscades de puissance",
+          "plan": "Garde Elnuk Herd face cachée, puis joue-la quand le bonus protège le défenseur qui te donne ton prochain point.",
+          "strength": "Trois Elnuk Herd et Sterak’s Gage rendent plusieurs combats difficiles à calculer pour l’adversaire.",
+          "weakness": "Une carte cachée doit se préparer en avance et peut être perdue si le champ tombe avant le bon échange.",
+          "champion": "unl-113-219",
+          "championName": "Master Yi, Tempered",
+          "keyCards": [
+            "rad-081-167",
+            "sfd-056-221",
+            "ogn-132-298",
+            "sfd-097-221"
+          ],
+          "cards": {
+            "rad-081-167": 3,
+            "ogn-132-298": 3,
+            "sfd-036-221": 3,
+            "ogn-136-298": 3,
+            "unl-120-219": 3,
+            "sfd-105-221": 2,
+            "unl-053-219": 3,
+            "unl-192-219": 1,
+            "ogn-043-298": 3,
+            "ogn-045-298": 3,
+            "ogn-058-298": 3,
+            "ogn-046-298": 2,
+            "sfd-045-221": 1,
+            "ven-081-166": 1,
+            "sfd-097-221": 3,
+            "ven-083-166": 1,
+            "sfd-056-221": 1
+          }
+        },
+        {
+          "player": "TAC LeTequila",
+          "event": "Showdown de Manille",
+          "date": "2026-11-28",
+          "placement": "top 16",
+          "url": "https://riftbound.zone/en/tournament-results/topdeck/riftbound-showdown-manila-2026/#mazzo-a8660009",
+          "name": "Défense équipée",
+          "plan": "Cherche un premier défenseur, équipe Guardian Angel sur celui que tu veux conserver et utilise Irelia ou Rengar pour rouvrir l’attaque.",
+          "strength": "Guardian Angel donne une chance de récupérer une menace qui devrait mourir.",
+          "weakness": "Quand la protection rappelle ton seul défenseur à la base, il te faut un autre corps pour garder le champ.",
+          "champion": "unl-113-219",
+          "championName": "Master Yi, Tempered",
+          "keyCards": [
+            "sfd-051-221",
+            "sfd-057-221",
+            "unl-120-219",
+            "sfd-036-221"
+          ],
+          "cards": {
+            "ogn-132-298": 3,
+            "sfd-057-221": 2,
+            "sfd-036-221": 3,
+            "ogn-136-298": 2,
+            "unl-120-219": 3,
+            "sfd-105-221": 2,
+            "unl-053-219": 3,
+            "ven-037-166": 1,
+            "unl-192-219": 1,
+            "ogn-043-298": 3,
+            "ogn-045-298": 3,
+            "ogn-058-298": 3,
+            "ogn-046-298": 2,
+            "sfd-045-221": 1,
+            "sfd-097-221": 3,
+            "ven-083-166": 1,
+            "ogn-156-298": 1,
+            "sfd-051-221": 2
+          }
+        },
+        {
+          "player": "Bruno Leonel Pereira Castro",
+          "event": "Showdown de Budapest",
+          "date": "2026-11-28",
+          "placement": "top 64",
+          "url": "https://riftbound.zone/en/tournament-results/topdeck/budapest-showdown-main-event/#mazzo-92b9318e",
+          "name": "Pression et défausse",
+          "plan": "Installe un premier défenseur puis utilise Sabotage avant le combat où une réponse non-unité adverse ferait le plus mal.",
+          "strength": "Deux Sabotage, deux Rampage et Twilight Shroud couvrent plusieurs formes d’interaction.",
+          "weakness": "La liste ne joue ni Guardian Angel ni Sterak’s Gage dans le principal. Sa protection vient surtout des sorts.",
+          "champion": "unl-113-219",
+          "championName": "Master Yi, Tempered",
+          "keyCards": [
+            "ogn-156-298",
+            "ven-083-166",
+            "ven-031-166",
+            "ogn-045-298"
+          ],
+          "cards": {
+            "ogn-132-298": 2,
+            "sfd-057-221": 1,
+            "sfd-036-221": 3,
+            "ogn-136-298": 3,
+            "unl-120-219": 3,
+            "sfd-105-221": 2,
+            "unl-053-219": 3,
+            "ven-037-166": 1,
+            "unl-192-219": 1,
+            "ogn-043-298": 3,
+            "ogn-045-298": 3,
+            "ogn-058-298": 3,
+            "ogn-046-298": 2,
+            "ven-081-166": 1,
+            "sfd-097-221": 3,
+            "ven-083-166": 2,
+            "ogn-156-298": 2,
+            "ven-031-166": 1
+          }
+        }
+      ]
+    }
+  },
+  "kennen heart of the tempest": {
+    "plan": "Prépare ta défausse avec Lightning Rush et Kennen, puis rejoue une carte pour activer la Légende. Le cœur commun sélectionne les bonnes pièces avec Trifarian Captain et utilise Assaut 2 pour transformer une sortie de défausse en conquête.",
+    "tips": [
+      "Vérifie la défausse avant de défendre contre Kennen. Un Lightning Rush déjà utilisé peut encore être joué pour son coût de Flow.",
+      "Conteste le champ où Kennen peut conquérir et donner Flow. À puissance égale, anticipe aussi le bonus d’Assaut 2 de la Légende.",
+      "Identifie la version. Contre Matriarch, une carte cachée à ses côtés peut lancer la réanimation en réaction."
+    ],
+    "play": [
+      "Redonne Flow au sort qui fait avancer ton prochain combat. Le coût en pouvoir reste à payer.",
+      "Dépense le renforcement de la Légende avant le calcul des dégâts si Assaut 2 fait basculer l’attaque."
+    ],
+    "updatedAt": "2026-12-06",
+    "style": "milieu",
+    "difficulty": 3,
+    "ability": "Quand tu joues une carte depuis une zone autre que ta main, renforce Kennen. En action, tu peux l’épuiser et dépenser ce renforcement pour donner Assaut 2 à une unité ce tour.",
+    "likes": [
+      "Mettre tôt dans la défausse un sort à rejouer ou une petite unité à réanimer.",
+      "Enchaîner une carte jouée depuis la défausse et une attaque renforcée dans le même tour."
+    ],
+    "dislikes": [
+      "Piocher les cartes qui exploitent la défausse avant celles qui l’alimentent.",
+      "Perdre son premier champ et ne plus pouvoir faire conquérir le champion pour donner Flow à un sort."
+    ],
+    "phases": {
+      "debut": {
+        "text": "Cherche Trifarian Captain ou Lightning Rush. Avec Lightning Rush, prends la carte qui rend ton tour jouable et prépare ce que tu pourras rejouer de la défausse.",
+        "cards": [
+          "rad-129-167",
+          "ven-156-166"
+        ]
+      },
+      "milieu": {
+        "text": "Fais conquérir Kennen, Storm of Shuriken pour donner Flow à un sort. Si tu joues la version de Budapest, Tornado Warrior peut renforcer Tail-Cloaked Matriarch sur le même champ et réanimer une petite unité.",
+        "cards": [
+          "ven-113-166",
+          "ven-099-166",
+          "ven-104-166"
+        ]
+      },
+      "fin": {
+        "text": "Après avoir joué une carte hors de ta main, donne Assaut 2 à l’unité dont l’attaque prend un point. Avec Rift Herald dans la version de Manille, prépare une unité coûteuse dont tu pourras ignorer le coût en énergie à sa mort.",
+        "cards": [
+          "unl-179-219",
+          "rad-137-167"
+        ]
+      }
+    },
+    "signatures": [
+      {
+        "card": "ven-156-166",
+        "role": "Sélectionne une carte et alimente la défausse, puis se rejoue avec Flow."
+      },
+      {
+        "card": "ven-113-166",
+        "role": "À la conquête, donne Flow à un sort dans la défausse."
+      },
+      {
+        "card": "rad-129-167",
+        "role": "Cherche une petite unité ou un matériel parmi les quatre premières cartes."
+      },
+      {
+        "card": "unl-179-219",
+        "role": "À sa mort, permet de jouer une unité de la main sans payer son énergie. Variante Manille."
+      },
+      {
+        "card": "ven-104-166",
+        "role": "Réanime une petite unité lorsqu’elle est renforcée. Variante Budapest."
+      }
+    ],
+    "analysis": {
+      "summary": "Lightning Rush et Kennen, Storm of Shuriken lient les trois listes. Dyogi construit autour de Rift Herald et de la mort de ses unités. Nathan B et Eric Töpel partagent Matriarch et Tornado, avec des fins de partie différentes.",
+      "decks": [
+        {
+          "player": "Lorenzo Dyogi",
+          "event": "Showdown de Manille",
+          "date": "2026-11-28",
+          "placement": "3e",
+          "url": "https://riftbound.zone/en/tournament-results/topdeck/riftbound-showdown-manila-2026/#mazzo-71b4c3b4",
+          "name": "Rift Herald et sacrifices",
+          "plan": "Prépare ta défausse avec Lightning Rush. Fais mourir Rift Herald quand tu peux jouer une grande unité depuis la main dans le même enchaînement.",
+          "strength": "Treasure Trove et Soaring Scout développent les runes pendant que Rift Herald prépare une grosse menace.",
+          "weakness": "Les sacrifices coûtent du plateau si tu n’as pas déjà une cible rentable à jouer ou un combat à gagner.",
+          "champion": "ven-113-166",
+          "championName": "Kennen, Storm of Shuriken",
+          "keyCards": [
+            "unl-179-219",
+            "ogn-186-298",
+            "ogn-216-298",
+            "ogn-198-298"
+          ],
+          "cards": {
+            "unl-147-219": 2,
+            "sfd-140-221": 2,
+            "rad-137-167": 2,
+            "unl-179-219": 3,
+            "ogn-216-298": 2,
+            "ogn-199-298": 3,
+            "rad-129-167": 3,
+            "ogn-218-298": 2,
+            "sfd-163-221": 2,
+            "ogn-169-298": 2,
+            "ven-156-166": 3,
+            "ogn-173-298": 2,
+            "unl-173-219": 2,
+            "unl-128-219": 1,
+            "sfd-145-221": 1,
+            "ogn-198-298": 1,
+            "ogn-181-298": 3,
+            "ogn-186-298": 3
+          }
+        },
+        {
+          "player": "Nathan B",
+          "event": "Showdown de Budapest",
+          "date": "2026-11-28",
+          "placement": "top 16",
+          "url": "https://riftbound.zone/en/tournament-results/topdeck/budapest-showdown-main-event/#mazzo-e2c51066",
+          "name": "Réanimation et pression",
+          "plan": "Cache Tornado Warrior sur le champ de Tail-Cloaked Matriarch, puis utilise le renforcement pour rejouer une petite unité de la défausse.",
+          "strength": "Trois Tornado et trois Matriarch rendent cette ligne plus présente parmi les trois listes.",
+          "weakness": "Sans bonne cible dans la défausse, le renforcement apporte moins et demande toujours deux cartes au bon endroit.",
+          "champion": "ven-113-166",
+          "championName": "Kennen, Storm of Shuriken",
+          "keyCards": [
+            "ven-099-166",
+            "ven-104-166",
+            "ogn-204-298",
+            "rad-106-167"
+          ],
+          "cards": {
+            "rad-107-167": 2,
+            "sfd-140-221": 2,
+            "rad-105-167": 2,
+            "ven-104-166": 3,
+            "ogn-199-298": 1,
+            "ven-099-166": 3,
+            "ogn-185-298": 3,
+            "rad-129-167": 3,
+            "ogn-169-298": 2,
+            "sfd-136-221": 1,
+            "ven-156-166": 3,
+            "ogn-173-298": 2,
+            "ogn-224-298": 1,
+            "unl-128-219": 2,
+            "sfd-145-221": 2,
+            "sfd-139-221": 1,
+            "sfd-150-221": 2,
+            "ogn-204-298": 3,
+            "rad-106-167": 1
+          }
+        },
+        {
+          "player": "Eric Töpel",
+          "event": "Showdown de Budapest",
+          "date": "2026-11-28",
+          "placement": "top 16",
+          "url": "https://riftbound.zone/en/tournament-results/topdeck/budapest-showdown-main-event/#mazzo-513ba6a7",
+          "name": "Réanimation et gros finisseurs",
+          "plan": "Utilise la même réanimation pour installer le plateau, puis garde Baron Nashor ou The Harrowing pour le tour qui doit renverser la partie.",
+          "strength": "Baron et Harrowing donnent des fins de partie absentes de la liste de Nathan B.",
+          "weakness": "Deux Tornado au lieu de trois et davantage de cartes lourdes peuvent ralentir l’installation.",
+          "champion": "ven-113-166",
+          "championName": "Kennen, Storm of Shuriken",
+          "keyCards": [
+            "ven-104-166",
+            "ven-099-166",
+            "unl-147-219",
+            "ogn-198-298"
+          ],
+          "cards": {
+            "unl-147-219": 2,
+            "rad-107-167": 2,
+            "sfd-149-221": 1,
+            "sfd-140-221": 1,
+            "rad-105-167": 2,
+            "ven-104-166": 3,
+            "ogn-199-298": 1,
+            "ven-099-166": 2,
+            "ogn-185-298": 3,
+            "rad-129-167": 3,
+            "rad-101-167": 1,
+            "ogn-169-298": 2,
+            "sfd-136-221": 1,
+            "ogn-213-298": 1,
+            "ven-156-166": 3,
+            "ogn-172-298": 1,
+            "unl-128-219": 2,
+            "sfd-145-221": 2,
+            "ogn-198-298": 1,
+            "sfd-139-221": 2,
+            "ogn-204-298": 3
+          }
+        }
+      ]
+    }
+  },
+  "vex gloomist": {
+    "plan": "Prends un champ tôt, défends-le avec des réactions peu coûteuses et pioche grâce à ta Légende quand tu le tiens. Une fois ce champ sécurisé, envoie une deuxième menace sur l’autre.",
+    "tips": [
+      "Conteste son premier champ avant qu’elle puisse le tenir et piocher. Si tu peux menacer les deux champs au même tour, oblige-la à choisir où dépenser ses réactions.",
+      "Face à Steel Paws et à une carte cachée, garde Gust pour renvoyer Steel Paws en main en réponse à l’effet de Tornado Warrior. Prévois le pouvoir supplémentaire demandé par Deflect.",
+      "Compte les unités des deux camps : Bedeviling Stranger peut être la quatrième en arrivant et renvoyer aussitôt l’une de tes unités en main."
+    ],
+    "play": [
+      "Au mulligan, cherche une unité jouable tôt et de quoi la protéger. Évite une main qui ne peut agir qu’à partir de Vex, Apathetic ou d’Astral Heron.",
+      "Garde Defy pour le sort qui ferait perdre ton champ ou ta menace principale. Defy peut contrer un sort qui coûte au plus 4 énergies et 1 pouvoir."
+    ],
+    "updatedAt": "2026-12-06",
+    "style": "milieu",
+    "difficulty": 2,
+    "ability": "Quand toi ou un allié tenez un champ de bataille, tu peux épuiser Vex pour piocher une carte.",
+    "likes": [
+      "Tenir le même champ plusieurs tours : la pioche compense les cartes dépensées pour le défendre.",
+      "Attendre que l’adversaire engage ses unités, puis modifier le combat avec Switcheroo ou une unité cachée."
+    ],
+    "dislikes": [
+      "Perdre son premier champ avant de le tenir : elle doit reconstruire sans la pioche de sa Légende.",
+      "Devoir défendre deux champs à la fois contre des unités déjà en jeu. Vex, Apathetic ne neutralise que les unités jouées pendant qu’elle est sur un champ."
+    ],
+    "phases": {
+      "debut": {
+        "text": "Sneaky Deckhand peut être joué directement sur un champ libre. Si tu joues Steel Paws, ne l’expose que si tu peux le défendre. Garde de quoi jouer Discipline ou Defy si une attaque menace ta première tenue.",
+        "cards": [
+          "ogn-176-298",
+          "ven-043-166",
+          "ogn-058-298",
+          "ogn-045-298"
+        ]
+      },
+      "milieu": {
+        "text": "Installe Vex, Apathetic sur un champ pour freiner les renforts adverses. Si tu joues Steel Paws, cache Tornado Warrior sur son champ. Dès le tour suivant, tu peux le révéler en réaction pour faire passer Steel Paws de 0 à 7 de puissance jusqu’à la fin du tour.",
+        "cards": [
+          "unl-150-219",
+          "ven-099-166",
+          "ven-043-166",
+          "sfd-145-221"
+        ]
+      },
+      "fin": {
+        "text": "Place Astral Heron sur un champ que tu peux garder. Une carte cachée jouée en premier peut déclencher sa réduction, puis tu peux jouer une menace moins chère ou garder une réaction pour défendre le point décisif.",
+        "cards": [
+          "ven-044-166",
+          "rad-107-167"
+        ]
+      }
+    },
+    "signatures": [
+      {
+        "card": "unl-150-219",
+        "role": "Sur un champ, étourdit les unités que l’adversaire joue et les empêche de se déplacer ce tour, même ailleurs."
+      },
+      {
+        "card": "ogn-045-298",
+        "role": "Protège une unité ou un champ en contrant les sorts bon marché."
+      },
+      {
+        "card": "rad-107-167",
+        "role": "Punit les combats chargés : à quatre unités ou plus, il peut renvoyer une unité ennemie en main."
+      },
+      {
+        "card": "sfd-145-221",
+        "role": "Échange la puissance de deux unités du même champ pour retourner un combat."
+      },
+      {
+        "card": "ven-044-166",
+        "role": "Sur un champ, réduit le coût de ta deuxième carte de chaque tour de 2 énergies et 2 pouvoirs."
+      },
+      {
+        "card": "ven-099-166",
+        "role": "Joué depuis sa cachette, renforce Steel Paws ou Kharox sur le même champ jusqu’à la fin du tour."
+      },
+      {
+        "card": "ven-043-166",
+        "role": "Unité à 1 énergie qui passe de 0 à 7 de puissance quand elle est renforcée."
+      }
+    ],
+    "analysis": {
+      "summary": "Les deux top 8 de Manille jouent trois Steel Paws et trois Tornado Warrior. Mendenilla protège le champ, Chu ajoute Kharox, et Sorin troque le duo contre deux Vex, Apathetic supplémentaires dans le deck principal.",
+      "decks": [
+        {
+          "player": "Arcturus Gabriel Mendenilla",
+          "event": "Showdown de Manille",
+          "date": "2026-11-28",
+          "placement": "5e",
+          "url": "https://riftbound.zone/en/tournament-results/topdeck/riftbound-showdown-manila-2026/#mazzo-c30f8862",
+          "name": "Steel Paws protégé",
+          "plan": "Prends un champ, cache Tornado Warrior à côté de Steel Paws, puis révèle-le quand le bonus de puissance fait gagner la défense.",
+          "strength": "Trois Discipline et deux Guardian Angel aident à conserver une menace déjà installée.",
+          "weakness": "Un renvoi sur Steel Paws avant la résolution de l’effet de Tornado peut faire tomber l’essentiel du bonus.",
+          "champion": "unl-150-219",
+          "championName": "Vex, Apathetic",
+          "keyCards": [
+            "ven-043-166",
+            "ven-099-166",
+            "ogn-058-298",
+            "sfd-051-221"
+          ],
+          "cards": {
+            "ven-044-166": 3,
+            "rad-107-167": 3,
+            "unl-141-219": 1,
+            "sfd-057-221": 1,
+            "unl-145-219": 1,
+            "ogn-176-298": 3,
+            "ven-043-166": 3,
+            "ogn-199-298": 1,
+            "ven-099-166": 3,
+            "unl-131-219": 1,
+            "unl-042-219": 2,
+            "ogn-043-298": 1,
+            "ogn-045-298": 3,
+            "ogn-058-298": 3,
+            "ogn-169-298": 1,
+            "ogn-172-298": 1,
+            "sfd-145-221": 2,
+            "sfd-133-221": 2,
+            "sfd-051-221": 2,
+            "rad-106-167": 2
+          }
+        },
+        {
+          "player": "Jude Kevin Chu",
+          "event": "Showdown de Manille",
+          "date": "2026-11-28",
+          "placement": "7e",
+          "url": "https://riftbound.zone/en/tournament-results/topdeck/riftbound-showdown-manila-2026/#mazzo-61f89919",
+          "name": "Steel Paws et Kharox",
+          "plan": "Utilise Tornado pour le combat avec Steel Paws ou renforce Kharox sur le même champ si la défausse adverse offre une unité utile.",
+          "strength": "Kharox ajoute une façon d’obtenir une grosse unité adverse sans payer son coût.",
+          "weakness": "Kharox exige une mise en place et sa meilleure cible dépend de la défausse adverse.",
+          "champion": "unl-150-219",
+          "championName": "Vex, Apathetic",
+          "keyCards": [
+            "ven-043-166",
+            "ven-099-166",
+            "ven-114-166",
+            "sfd-145-221"
+          ],
+          "cards": {
+            "ven-044-166": 3,
+            "unl-147-219": 1,
+            "rad-107-167": 3,
+            "ogn-067-298": 1,
+            "sfd-053-221": 1,
+            "ven-114-166": 1,
+            "unl-145-219": 2,
+            "unl-053-219": 2,
+            "ogn-176-298": 3,
+            "ven-043-166": 3,
+            "ven-099-166": 3,
+            "unl-131-219": 1,
+            "unl-042-219": 1,
+            "ogn-045-298": 3,
+            "ogn-058-298": 1,
+            "ogn-169-298": 1,
+            "ogn-172-298": 1,
+            "unl-128-219": 1,
+            "sfd-145-221": 3,
+            "sfd-133-221": 2,
+            "rad-106-167": 2
+          }
+        },
+        {
+          "player": "Lodoaba Sorin",
+          "event": "Showdown de Budapest",
+          "date": "2026-11-28",
+          "placement": "24e",
+          "url": "https://riftbound.zone/en/tournament-results/topdeck/budapest-showdown-main-event/#mazzo-83603dd3",
+          "name": "Contrôle autour d’Apathetic",
+          "plan": "Prends un champ tôt avec Sneaky Deckhand, pose Vex, Apathetic sur un champ, puis utilise les réactions pour la garder en place.",
+          "strength": "Trois Apathetic en comptant le champion améliorent les chances de freiner les renforts adverses.",
+          "weakness": "Les unités déjà en jeu menacent toujours le champ et cette liste ne dispose pas du pic de puissance de Steel Paws.",
+          "champion": "unl-150-219",
+          "championName": "Vex, Apathetic",
+          "keyCards": [
+            "unl-150-219",
+            "ogn-176-298",
+            "rad-107-167",
+            "ven-044-166"
+          ],
+          "cards": {
+            "unl-150-219": 2,
+            "ven-044-166": 3,
+            "unl-147-219": 1,
+            "rad-107-167": 3,
+            "ogn-167-298": 2,
+            "unl-141-219": 2,
+            "sfd-140-221": 1,
+            "unl-143-219": 2,
+            "unl-145-219": 1,
+            "ogn-176-298": 3,
+            "ogn-199-298": 2,
+            "unl-131-219": 1,
+            "unl-042-219": 2,
+            "ogn-045-298": 3,
+            "ogn-058-298": 2,
+            "ogn-169-298": 2,
+            "ogn-172-298": 1,
+            "ogn-173-298": 1,
+            "unl-128-219": 1,
+            "sfd-145-221": 2,
+            "sfd-133-221": 1,
+            "sfd-139-221": 1
+          }
+        }
+      ]
+    }
+  },
+  "irelia blade dancer": {
+    "plan": "Prends un premier champ avec peu d’unités, puis utilise des sorts qui ciblent tes propres menaces pour les redresser. Irelia, Fervent profite du ciblage et du redressement pour gagner de la puissance, ce qui ouvre le deuxième champ.",
+    "tips": [
+      "Une unité épuisée peut se relever si elle est choisie et qu’Irelia a encore un pouvoir.",
+      "Défends avec une marge de puissance. Defiant Dance peut changer les deux côtés du même combat.",
+      "Force Irelia à dépenser ses réponses avant le combat qui compte, ou conteste le champ laissé par son unité équipée."
+    ],
+    "play": [
+      "Déclare la ligne de jeu en comptant deux ressources distinctes. Un pouvoir redresse l’unité et, après conquête, une énergie redresse la Légende.",
+      "Prépare le déplacement suivant avant de dépenser ton redressement. Les Boots permettent au porteur de circuler entre champs."
+    ],
+    "updatedAt": "2026-12-06",
+    "style": "milieu",
+    "difficulty": 3,
+    "ability": "Quand tu choisis une unité alliée, tu peux épuiser la Légende et payer un pouvoir pour redresser cette unité. Quand tu conquiers, tu peux payer une énergie pour redresser la Légende.",
+    "likes": [
+      "Choisir Irelia, Fervent avec un sort qui améliore déjà le combat.",
+      "Conquérir avec de l’énergie et du pouvoir disponibles pour redresser la Légende et réutiliser sa capacité."
+    ],
+    "dislikes": [
+      "Subir un renvoi ou un étourdissement au moment d’enchaîner les déplacements.",
+      "Piocher trop de protections et d’équipements sans unité à soutenir."
+    ],
+    "phases": {
+      "debut": {
+        "text": "Au mulligan, vise Scuttle Crab et un sort jouable tôt. Garde de quoi protéger ta première unité, puis développe ton économie avec Find Your Center quand son coût devient abordable.",
+        "cards": [
+          "unl-053-219",
+          "ogn-058-298",
+          "ogn-047-298"
+        ]
+      },
+      "milieu": {
+        "text": "Sur Irelia, Fervent, Defiant Dance peut améliorer ton côté du combat et affaiblir l’autre. Garde un pouvoir pour redresser Irelia si tu peux en tirer un second déplacement.",
+        "cards": [
+          "sfd-057-221",
+          "sfd-196-221",
+          "sfd-133-221"
+        ]
+      },
+      "fin": {
+        "text": "Avec une menace équipée, choisis le soutien qui débloque la dernière conquête. Ride the Wind peut déplacer et redresser une unité pendant un affrontement.",
+        "cards": [
+          "ogn-173-298",
+          "sfd-051-221",
+          "unl-150-219"
+        ]
+      }
+    },
+    "signatures": [
+      {
+        "card": "sfd-057-221",
+        "role": "Gagne de la puissance quand elle est choisie ou redressée."
+      },
+      {
+        "card": "sfd-196-221",
+        "role": "Modifie deux unités et peut déclencher le redressement de ta Légende."
+      },
+      {
+        "card": "sfd-133-221",
+        "role": "Facilite le passage d’un champ à l’autre dans les listes de Budapest."
+      },
+      {
+        "card": "sfd-051-221",
+        "role": "Équipement de protection joué en trois exemplaires dans les deux listes."
+      },
+      {
+        "card": "ogn-173-298",
+        "role": "Déplace et redresse une unité pendant l’affrontement."
+      }
+    ],
+    "analysis": {
+      "summary": "Les trois listes ont trois Boots, trois Guardian Angel et trois Defiant Dance. Tats trouve plus de runes, Gillian Thomas défend via Orianna équipée, et Heimerdinger IRL augmente la densité de Reckless Innovator et de Tideturner.",
+      "decks": [
+        {
+          "player": "HXN Tats",
+          "event": "Showdown de Budapest",
+          "date": "2026-11-28",
+          "placement": "2e",
+          "url": "https://riftbound.zone/en/tournament-results/topdeck/budapest-showdown-main-event/#mazzo-64581739",
+          "name": "Runes et redressements",
+          "plan": "Utilise Find Your Center quand son rabais s’active, puis garde l’énergie de la conquête et le pouvoir du redressement pour la même séquence.",
+          "strength": "Trois Find Your Center et un deuxième exemplaire de Vex, Apathetic soutiennent les tours plus longs.",
+          "weakness": "Une main avec trop de sorts de soutien et peu de corps tarde à rentabiliser le matériel.",
+          "champion": "sfd-057-221",
+          "championName": "Irelia, Fervent",
+          "keyCards": [
+            "ogn-047-298",
+            "unl-150-219",
+            "sfd-196-221",
+            "sfd-133-221"
+          ],
+          "cards": {
+            "unl-141-219": 1,
+            "rad-042-167": 1,
+            "unl-053-219": 3,
+            "ogn-199-298": 2,
+            "unl-150-219": 2,
+            "rad-032-167": 1,
+            "ogn-043-298": 2,
+            "sfd-196-221": 3,
+            "ogn-045-298": 3,
+            "ogn-058-298": 3,
+            "ogn-047-298": 3,
+            "ogs-011-024": 1,
+            "rad-034-167": 2,
+            "ogn-173-298": 1,
+            "ven-031-166": 1,
+            "sfd-133-221": 3,
+            "sfd-139-221": 2,
+            "sfd-051-221": 3,
+            "rad-106-167": 2
+          }
+        },
+        {
+          "player": "Gillian Thomas",
+          "event": "Showdown de Budapest",
+          "date": "2026-11-28",
+          "placement": "top 4",
+          "url": "https://riftbound.zone/en/tournament-results/topdeck/budapest-showdown-main-event/#mazzo-2ce9f856",
+          "name": "Orianna et matériel",
+          "plan": "Place Orianna sur un champ où ton matériel lui permet de faire des dégâts, puis tiens la position pendant qu’Irelia prépare l’autre champ.",
+          "strength": "Trois Orianna et deux Gust donnent un axe défensif en plus d’Irelia.",
+          "weakness": "Sans matériel allié sur son champ, Orianna ne fait pas de dégâts de combat.",
+          "champion": "sfd-057-221",
+          "championName": "Irelia, Fervent",
+          "keyCards": [
+            "rad-042-167",
+            "ogn-169-298",
+            "sfd-051-221",
+            "sfd-196-221"
+          ],
+          "cards": {
+            "rad-042-167": 3,
+            "rad-105-167": 2,
+            "unl-053-219": 3,
+            "ogn-199-298": 3,
+            "unl-150-219": 1,
+            "rad-032-167": 1,
+            "ogn-043-298": 1,
+            "sfd-196-221": 3,
+            "ogn-045-298": 3,
+            "ogn-058-298": 3,
+            "ogn-046-298": 1,
+            "ogn-169-298": 2,
+            "sfd-045-221": 1,
+            "ogn-173-298": 1,
+            "ven-031-166": 1,
+            "sfd-133-221": 3,
+            "sfd-139-221": 2,
+            "sfd-051-221": 3,
+            "rad-106-167": 2
+          }
+        },
+        {
+          "player": "Heimerdinger IRL",
+          "event": "Lunar Revel de Budapest",
+          "date": "2026-11-29",
+          "placement": "2e",
+          "url": "https://riftbound.zone/en/tournament-results/topdeck/budapest-showdown-lunar-revel-challenge-standard/#mazzo-5cc7de6d",
+          "name": "Innovator et échanges",
+          "plan": "Rentabilise les épuisements de Reckless Innovator puis garde Tideturner ou Ride the Wind pour modifier la position d’une menace.",
+          "strength": "Trois Innovator et trois Tideturner font plus souvent apparaître cette ligne que chez Tats.",
+          "weakness": "Moins de Vex, Apathetic que chez Tats, et pas de Find Your Center dans le principal pour compléter l’économie.",
+          "champion": "sfd-057-221",
+          "championName": "Irelia, Fervent",
+          "keyCards": [
+            "rad-105-167",
+            "ogn-199-298",
+            "ogn-173-298",
+            "sfd-133-221"
+          ],
+          "cards": {
+            "rad-042-167": 2,
+            "rad-105-167": 3,
+            "unl-053-219": 3,
+            "ogn-199-298": 3,
+            "unl-150-219": 1,
+            "rad-032-167": 2,
+            "ogn-043-298": 1,
+            "sfd-196-221": 3,
+            "ogn-045-298": 3,
+            "ogn-058-298": 3,
+            "ogn-046-298": 1,
+            "ogn-169-298": 1,
+            "ogn-173-298": 2,
+            "unl-128-219": 1,
+            "ven-031-166": 1,
+            "sfd-133-221": 3,
+            "sfd-139-221": 1,
+            "sfd-051-221": 3,
+            "rad-106-167": 2
+          }
+        }
+      ]
+    }
+  },
+  "lillia bashful bloom": {
+    "plan": "Crée des Sprites pour conquérir ou préparer Smoke and Mirrors. Utilise ensuite un meilleur défenseur pour tenir le champ au début du tour suivant. Les sorts et Ravenbloom Student donnent du poids aux combats sans multiplier les grosses unités.",
+    "tips": [
+      "Regarde quelles unités seront encore sur le champ au début du tour de Lillia. Un Sprite seul n’y restera normalement pas pour la tenue.",
+      "Une carte cachée peut être Smoke and Mirrors. Compte l’unité la plus forte que Lillia peut échanger depuis un autre emplacement.",
+      "Conteste en priorité le champ défendu par les unités durables. Les Sprites peuvent coûter peu, mais leur présence expire vite."
+    ],
+    "play": [
+      "Les Sprites sont prêts dès leur arrivée, mais Temporaire les tue avant la tenue du prochain tour. Profites-en pour conquérir immédiatement.",
+      "Dans la version Frigid Jewel, compte ta deuxième pioche du tour avant le combat. Life from Stone peut y contribuer en réaction si tu peux épuiser une unité."
+    ],
+    "updatedAt": "2026-12-06",
+    "style": "sorts",
+    "difficulty": 3,
+    "ability": "Épuise Lillia pour créer un Sprite prêt de puissance 3 avec Temporaire. Les quatre énergies de la capacité diminuent d’une par unité Temporaire alliée.",
+    "likes": [
+      "Créer un Sprite quand tu as déjà des unités Temporaires et bénéficier du coût réduit.",
+      "Échanger la position d’un Sprite avec une unité durable pendant un combat."
+    ],
+    "dislikes": [
+      "Laisser un Sprite seul pour une tenue alors qu’il expire avant le décompte.",
+      "Perdre les générateurs de jetons ou le seul défenseur durable qui pouvait reprendre le relais."
+    ],
+    "phases": {
+      "debut": {
+        "text": "Cherche Ravenbloom Student ou Sprite Fountain avec une réponse peu coûteuse. Si tu comptes tenir un champ, prévois déjà l’unité durable qui remplacera le Sprite.",
+        "cards": [
+          "ogn-103-298",
+          "unl-078-219",
+          "ogn-058-298"
+        ]
+      },
+      "milieu": {
+        "text": "Déplace Lillia, Fae Fawn pour laisser un Sprite derrière elle. Avec Smoke and Mirrors, échange ce Sprite avec une unité située ailleurs et pioche une carte.",
+        "cards": [
+          "unl-082-219",
+          "unl-083-219"
+        ]
+      },
+      "fin": {
+        "text": "Concentre les Sprites sur les conquêtes du tour. Selon ta liste, Frigid Jewel et les sorts qui piochent renforcent une unité, ou Sprite Burst te donne deux Sprites prêts.",
+        "cards": [
+          "unl-074-219",
+          "rad-029-167",
+          "unl-069-219"
+        ]
+      }
+    },
+    "signatures": [
+      {
+        "card": "unl-082-219",
+        "role": "Chaque déplacement laisse un Sprite à son emplacement de départ."
+      },
+      {
+        "card": "unl-078-219",
+        "role": "Crée un Sprite prêt à l’arrivée puis un autre quand le matériel meurt."
+      },
+      {
+        "card": "unl-083-219",
+        "role": "Échange deux unités alliées si l’une est Temporaire, puis fait piocher."
+      },
+      {
+        "card": "ogn-103-298",
+        "role": "Gagne de la puissance à chaque sort joué."
+      },
+      {
+        "card": "unl-074-219",
+        "role": "Récompense la deuxième carte piochée du tour. Variante Budapest."
+      },
+      {
+        "card": "unl-069-219",
+        "role": "Crée deux Sprites prêts. Variante Manille."
+      }
+    ],
+    "analysis": {
+      "summary": "Redik multiplie les bonus de deuxième pioche autour de Frigid Jewel. Les deux listes de Manille jouent des Sprites prêts et Mask of Foresight. Patacsil garde plus de types d’unités, CaraCute mise sur trois Charm et trois Sprite Burst.",
+      "decks": [
+        {
+          "player": "Redik",
+          "event": "Showdown de Budapest",
+          "date": "2026-11-28",
+          "placement": "5e",
+          "url": "https://riftbound.zone/en/tournament-results/topdeck/budapest-showdown-main-event/#mazzo-a8ed6f50",
+          "name": "Frigid Jewel et deuxième pioche",
+          "plan": "Déclenche Frigid Jewel avec la deuxième carte piochée du tour, puis convertis le bonus en conquête ou protection d’Irelia.",
+          "strength": "Life from Stone prépare à la fois la montée en runes et le bonus de combat.",
+          "weakness": "Si la deuxième pioche arrive hors du combat qui compte, le bonus est plus difficile à monnayer.",
+          "champion": "unl-082-219",
+          "championName": "Lillia, Fae Fawn",
+          "keyCards": [
+            "unl-074-219",
+            "rad-029-167",
+            "sfd-057-221",
+            "unl-083-219"
+          ],
+          "cards": {
+            "sfd-057-221": 3,
+            "ogn-103-298": 3,
+            "unl-053-219": 2,
+            "rad-032-167": 2,
+            "ogn-043-298": 2,
+            "ogn-083-298": 2,
+            "ogn-045-298": 3,
+            "ogn-058-298": 3,
+            "rad-034-167": 3,
+            "rad-029-167": 3,
+            "unl-083-219": 3,
+            "ogn-095-298": 3,
+            "ven-031-166": 1,
+            "unl-074-219": 3,
+            "rad-035-167": 1,
+            "unl-078-219": 2
+          }
+        },
+        {
+          "player": "Mel Chris Ian Patacsil",
+          "event": "Showdown de Manille",
+          "date": "2026-11-28",
+          "placement": "top 16",
+          "url": "https://riftbound.zone/en/tournament-results/topdeck/riftbound-showdown-manila-2026/#mazzo-5735e1a2",
+          "name": "Sprites et défenseurs variés",
+          "plan": "Prépare Sprite Fountain puis échange un Sprite avec Smoke and Mirrors pour garder un défenseur plus durable sur le champ.",
+          "strength": "Mask et les unités supplémentaires procurent plusieurs façons de soutenir un combattant seul.",
+          "weakness": "Les deux Sprite Burst arrivent moins souvent que chez CaraCute si tu cherches une double conquête.",
+          "champion": "unl-082-219",
+          "championName": "Lillia, Fae Fawn",
+          "keyCards": [
+            "unl-078-219",
+            "unl-083-219",
+            "ogn-060-298",
+            "unl-069-219"
+          ],
+          "cards": {
+            "ogn-097-298": 1,
+            "sfd-036-221": 2,
+            "ogn-103-298": 3,
+            "ven-037-166": 1,
+            "unl-042-219": 1,
+            "rad-032-167": 2,
+            "ogn-045-298": 3,
+            "ogn-058-298": 3,
+            "ogn-046-298": 2,
+            "ven-034-166": 1,
+            "unl-083-219": 3,
+            "ogn-093-298": 1,
+            "unl-069-219": 2,
+            "ogn-095-298": 3,
+            "ven-031-166": 2,
+            "ogn-123-298": 1,
+            "sfd-042-221": 2,
+            "ogn-060-298": 3,
+            "unl-078-219": 3
+          }
+        },
+        {
+          "player": "TAC CaraCute",
+          "event": "Showdown de Manille",
+          "date": "2026-11-28",
+          "placement": "top 16",
+          "url": "https://riftbound.zone/en/tournament-results/topdeck/riftbound-showdown-manila-2026/#mazzo-3595894d",
+          "name": "Sprites et contrôle par Charm",
+          "plan": "Protège Ravenbloom Student avec tes réactions, puis utilise Charm pour déplacer un adversaire et ouvrir une attaque de Sprites.",
+          "strength": "Trois Sprite Burst offrent davantage de sorties à deux jetons prêts.",
+          "weakness": "Il y a peu d’unités durables dans le principal. Un jeton isolé ne tient pas son champ au début du tour suivant.",
+          "champion": "unl-082-219",
+          "championName": "Lillia, Fae Fawn",
+          "keyCards": [
+            "unl-069-219",
+            "ogn-043-298",
+            "ogn-103-298",
+            "ogn-060-298"
+          ],
+          "cards": {
+            "sfd-053-221": 1,
+            "sfd-036-221": 1,
+            "ogn-103-298": 3,
+            "rad-032-167": 2,
+            "ogn-043-298": 3,
+            "ogn-045-298": 3,
+            "ogn-058-298": 3,
+            "ogn-046-298": 3,
+            "unl-083-219": 3,
+            "ogn-093-298": 1,
+            "unl-069-219": 3,
+            "ogn-095-298": 3,
+            "ven-031-166": 1,
+            "ogn-123-298": 1,
+            "sfd-042-221": 2,
+            "ogn-060-298": 3,
+            "unl-078-219": 3
+          }
+        }
+      ]
+    }
+  },
+  "reksai void burrower": {
+    "plan": "Multiplie les petites unités pour ouvrir un champ, puis garde assez de ressources pour jouer une carte révélée après la conquête. Les listes de Manille utilisent Undertitan pour transformer un plateau large en offensive décisive.",
+    "tips": [
+      "Empêche la première conquête si tu peux la bloquer sans sacrifier tout ton plateau. Cela retarde la révélation de la Légende.",
+      "Retire les petits attaquants avant que le bonus d’Undertitan ne les transforme tous en menaces.",
+      "Si Rek’Sai garde des ressources après le combat, prépare-toi à un renfort ou à une deuxième attaque."
+    ],
+    "play": [
+      "Préfère une conquête qui laisse de quoi payer une révélation à une attaque qui te force à tout dépenser pour le même point.",
+      "Avec Rek’Sai, Breacher déjà en jeu, tes unités jouées hors de la main ont Accelerate. Compte son coût supplémentaire avant de bâtir une deuxième attaque autour d’elles."
+    ],
+    "updatedAt": "2026-12-06",
+    "style": "rapide",
+    "difficulty": 2,
+    "ability": "Quand tu conquiers, tu peux épuiser ta Légende pour révéler les deux cartes du dessus de ton deck et en jouer une si tu peux la payer. Recycle les cartes restantes.",
+    "likes": [
+      "Conquérir avec des ressources encore disponibles pour exploiter la révélation.",
+      "Garder plusieurs petites unités sur table pour que le bonus d’Undertitan compte plusieurs fois."
+    ],
+    "dislikes": [
+      "Une défense qui bloque la première conquête et retarde le moteur de la Légende.",
+      "Les dégâts répartis sur plusieurs petites unités, surtout quand tu as déjà dépensé tes ressources."
+    ],
+    "phases": {
+      "debut": {
+        "text": "Au mulligan, cherche des unités bon marché et une façon de disputer le premier champ. Faithful Manufactor ajoute deux corps, et Inferna peut renforcer un champ à l’improviste si tu y as une unité.",
+        "cards": [
+          "ogn-211-298",
+          "unl-002-219",
+          "ogn-012-298"
+        ]
+      },
+      "milieu": {
+        "text": "Laisse de l’énergie et du pouvoir avant de conquérir. Un Undertitan révélé ajoute deux énergies, ce qui peut financer la carte que tu choisis de jouer.",
+        "cards": [
+          "sfd-029-221",
+          "sfd-175-221",
+          "rad-116-167"
+        ]
+      },
+      "fin": {
+        "text": "Garde Undertitan pour le tour où son +2 à tes autres unités fait basculer une ou deux attaques. Falling Star peut ouvrir un champ en retirant de petits défenseurs.",
+        "cards": [
+          "sfd-175-221",
+          "ogn-029-298"
+        ]
+      }
+    },
+    "signatures": [
+      {
+        "card": "sfd-029-221",
+        "role": "Donne Accelerate aux unités jouées depuis une autre zone que la main."
+      },
+      {
+        "card": "sfd-175-221",
+        "role": "Fournit de l’énergie à la révélation et donne +2 aux autres unités s’il est joué."
+      },
+      {
+        "card": "ogn-211-298",
+        "role": "Développe deux unités à partir d’une seule carte."
+      },
+      {
+        "card": "unl-002-219",
+        "role": "Renfort en embuscade dont la puissance augmente en attaque."
+      },
+      {
+        "card": "rad-116-167",
+        "role": "Peut créer un jeton Recrue à l’arrivée puis quand tu conquiers son champ."
+      }
+    ],
+    "analysis": {
+      "summary": "Les trois listes ouvrent des champs avec de petites unités. Cattin combine les embuscades et trois Undertitan, YouJulzz charge les petits dégâts, et Valdinosi joue davantage de tours explosifs autour de Blood Rush et Imperial Decree.",
+      "decks": [
+        {
+          "player": "D. Cattin",
+          "event": "Demacia League Bologne",
+          "date": "2026-11-21",
+          "placement": "top 4",
+          "url": "https://riftwatch.gg/decks/demacia-league-bologna-2026-11-21-4/",
+          "name": "Renforts de Bologne",
+          "plan": "Crée un plateau avec Faithful Manufactor et Carrion Dredger. Dans un combat disputé, garde Rengar, Pouncing ou Inferna pour la réaction.",
+          "strength": "Plusieurs arrivées en cours de combat aident à prendre le premier champ qui déclenche la Légende.",
+          "weakness": "Ajouter un renfort au premier combat peut consommer les ressources nécessaires à la carte révélée après la conquête.",
+          "champion": "sfd-029-221",
+          "championName": "Rek’Sai, Breacher",
+          "keyCards": [
+            "ogn-211-298",
+            "unl-153-219",
+            "sfd-025-221",
+            "sfd-175-221"
+          ],
+          "cards": {
+            "unl-153-219": 3,
+            "unl-002-219": 3,
+            "rad-129-167": 3,
+            "rad-003-167": 3,
+            "ogn-211-298": 3,
+            "rad-119-167": 1,
+            "sfd-025-221": 2,
+            "rad-014-167": 3,
+            "ogn-012-298": 3,
+            "sfd-021-221": 1,
+            "sfd-175-221": 3,
+            "ogn-209-298": 3,
+            "ogn-029-298": 3,
+            "ogn-221-298": 1,
+            "rad-116-167": 3,
+            "sfd-022-221": 1
+          }
+        },
+        {
+          "player": "TD YouJulzz",
+          "event": "Showdown de Manille",
+          "date": "2026-11-28",
+          "placement": "top 32",
+          "url": "https://riftbound.zone/en/tournament-results/topdeck/riftbound-showdown-manila-2026/#mazzo-fa4c9bc1",
+          "name": "Dégâts et petites unités",
+          "plan": "Prends le premier champ avec des unités peu coûteuses, puis utilise Cleave ou Falling Star pour libérer la prochaine attaque.",
+          "strength": "Trois Cleave et trois Falling Star donnent davantage de réponses ouvertes quand les petits défenseurs se multiplient.",
+          "weakness": "Sans Trifarian Captain, une main riche en sorts peut avoir moins de corps à développer qu’avec les deux autres listes.",
+          "champion": "sfd-029-221",
+          "championName": "Rek'Sai, Breacher",
+          "keyCards": [
+            "ogn-004-298",
+            "ogn-029-298",
+            "rad-116-167",
+            "sfd-175-221"
+          ],
+          "cards": {
+            "rad-003-167": 3,
+            "unl-153-219": 3,
+            "ogn-210-298": 3,
+            "ogn-211-298": 3,
+            "unl-002-219": 3,
+            "ogn-012-298": 3,
+            "rad-014-167": 2,
+            "sfd-175-221": 3,
+            "ogn-004-298": 3,
+            "ogn-209-298": 3,
+            "ogn-029-298": 3,
+            "ogn-221-298": 2,
+            "ven-127-166": 1,
+            "rad-116-167": 3,
+            "sfd-168-221": 1
+          }
+        },
+        {
+          "player": "M. Valdinosi",
+          "event": "Demacia League Bologne",
+          "date": "2026-11-21",
+          "placement": "top 8",
+          "url": "https://riftwatch.gg/decks/demacia-league-bologna-2026-11-21-6/",
+          "name": "Blood Rush et Imperial Decree",
+          "plan": "Utilise Blood Rush pour atteindre le seuil d’une conquête. Avec Imperial Decree, garde une source de dégâts pour transformer une petite frappe en retrait.",
+          "strength": "Trois Imperial Decree et deux Blood Rush modifient les combats que la liste peut forcer.",
+          "weakness": "Deux Undertitan donnent moins d’occasions de renforcer tout ton plateau, et Imperial Decree rend aussi tes propres unités vulnérables.",
+          "champion": "sfd-029-221",
+          "championName": "Rek’Sai, Breacher",
+          "keyCards": [
+            "sfd-003-221",
+            "ogn-221-298",
+            "ogn-004-298",
+            "sfd-175-221"
+          ],
+          "cards": {
+            "unl-153-219": 3,
+            "unl-002-219": 3,
+            "rad-129-167": 3,
+            "rad-003-167": 3,
+            "ogn-211-298": 3,
+            "rad-119-167": 1,
+            "sfd-025-221": 2,
+            "rad-014-167": 3,
+            "ogn-012-298": 3,
+            "sfd-175-221": 2,
+            "sfd-003-221": 2,
+            "ogn-004-298": 2,
+            "ogn-209-298": 3,
+            "ogn-029-298": 3,
+            "ogn-221-298": 3
+          }
+        }
+      ]
+    }
+  },
+  "diana scorn of the moon": {
+    "plan": "Place une menace sur un champ, puis exploite l’énergie de ta Légende pendant l’affrontement. Les listes Lunari utilisent les déplacements pour décider quelles unités combattent et les sorts de réduction pour gagner à peu de cartes.",
+    "tips": [
+      "Fais agir Diana hors affrontement si tu peux. Sa Légende ne l’aide alors pas à payer l’énergie.",
+      "Sur un champ atteint par Moonfall, recalcule la puissance de toutes tes unités concernées. L’une de tes unités peut aussi être déplacée dans l’affrontement.",
+      "Si Hwei se déplace avec une main fournie, prévois qu’il puisse gagner 3 de puissance ou libérer des runes pour un autre sort."
+    ],
+    "play": [
+      "Garde l’énergie de ta Légende pour le moment où elle paie un sort ou l’activation de Diana, Lunari. Pendant son affrontement, cette dernière peut filtrer le dessus du deck puis piocher un sort.",
+      "Avec Hwei, défausse un sort pour piocher, un matériel pour redresser jusqu’à deux runes ou une unité pour gagner 3 de puissance. Décide du besoin avant de le déplacer."
+    ],
+    "updatedAt": "2026-12-06",
+    "style": "sorts",
+    "difficulty": 3,
+    "ability": "En réaction, épuise Diana pour produire une énergie. Tu peux dépenser cette énergie seulement pendant un affrontement.",
+    "likes": [
+      "Déclencher un affrontement là où Diana, Lunari peut filtrer et piocher un sort.",
+      "Déplacer Hwei pendant l’affrontement pour obtenir le bonus correspondant à ta défausse."
+    ],
+    "dislikes": [
+      "Devoir répondre hors affrontement, où l’énergie de la Légende ne peut pas être dépensée.",
+      "Perdre le dernier corps capable d’ouvrir un affrontement ou de recevoir un échange de position."
+    ],
+    "phases": {
+      "debut": {
+        "text": "Garde une petite unité ou Diana, Lunari avec un sort bon marché. Installe-toi sur un champ qu’il sera raisonnable de disputer plutôt que de courir après les deux.",
+        "cards": [
+          "ogn-103-298",
+          "unl-079-219",
+          "ogn-095-298"
+        ]
+      },
+      "milieu": {
+        "text": "Utilise Moonfall pour attirer une unité ennemie sur ton champ et réduire la puissance ennemie sur place. Avec Hwei, Ride the Wind déclenche sa sélection en plus de le redresser.",
+        "cards": [
+          "unl-198-219",
+          "unl-080-219",
+          "ogn-173-298"
+        ]
+      },
+      "fin": {
+        "text": "Décide quel champ vaut tes derniers sorts. Eclipse enlève 4 à une unité. Si tu joues The Empyrean, il peut reconstituer ta main en fin de partie.",
+        "cards": [
+          "unl-063-219",
+          "rad-060-167"
+        ]
+      }
+    },
+    "signatures": [
+      {
+        "card": "unl-079-219",
+        "role": "Champion qui peut filtrer le dessus du deck et piocher un sort pendant son affrontement."
+      },
+      {
+        "card": "unl-080-219",
+        "role": "Chaque déplacement filtre la main et produit un effet selon la carte défaussée."
+      },
+      {
+        "card": "unl-198-219",
+        "role": "Attire une unité ennemie sur un champ occupé et réduit la puissance adverse sur place."
+      },
+      {
+        "card": "ogn-173-298",
+        "role": "Déplace et redresse Hwei ou une autre menace au moment utile."
+      },
+      {
+        "card": "unl-063-219",
+        "role": "Retire 4 de puissance à une unité en réaction."
+      }
+    ],
+    "analysis": {
+      "summary": "Les trois listes jouent Hwei, Ride the Wind et Vex, Apathetic en trois exemplaires dans le principal. Lim joue les murs de Lecturing Yordle, Scian ajoute The Empyrean, et Amadeus reprend le plan Sprite Fountain avec davantage de Gust.",
+      "decks": [
+        {
+          "player": "Redmond James Lim",
+          "event": "Showdown de Manille",
+          "date": "2026-11-28",
+          "placement": "top 16",
+          "url": "https://riftbound.zone/en/tournament-results/topdeck/riftbound-showdown-manila-2026/#mazzo-80e41d7c",
+          "name": "Lunari et premiers défenseurs",
+          "plan": "Installe Diana ou Ravenbloom Student avec Lecturing Yordle, puis déplace Hwei à l’affrontement que tu peux gagner.",
+          "strength": "Lecturing Yordle protège un autre combattant et remplace sa carte à l’arrivée.",
+          "weakness": "Aucun The Empyrean dans le principal pour refaire la main d’un seul coup si la partie s’allonge.",
+          "champion": "unl-079-219",
+          "championName": "Diana, Lunari",
+          "keyCards": [
+            "ogn-087-298",
+            "unl-080-219",
+            "unl-198-219",
+            "ogn-173-298"
+          ],
+          "cards": {
+            "rad-107-167": 1,
+            "sfd-140-221": 1,
+            "unl-080-219": 3,
+            "ogn-087-298": 3,
+            "ogn-103-298": 3,
+            "ogn-199-298": 3,
+            "unl-150-219": 3,
+            "rad-101-167": 1,
+            "unl-063-219": 2,
+            "ogs-011-024": 1,
+            "ogn-169-298": 2,
+            "sfd-136-221": 2,
+            "unl-198-219": 3,
+            "ogn-172-298": 1,
+            "ogn-173-298": 3,
+            "ogn-093-298": 1,
+            "unl-128-219": 2,
+            "ogn-095-298": 3,
+            "sfd-145-221": 1
+          }
+        },
+        {
+          "player": "Matteo Scian",
+          "event": "Showdown de Budapest",
+          "date": "2026-11-28",
+          "placement": "top 16",
+          "url": "https://riftbound.zone/en/tournament-results/topdeck/budapest-showdown-main-event/#mazzo-b01e175f",
+          "name": "Relance avec The Empyrean",
+          "plan": "Gagne du temps avec Sprite Fountain et Vex, puis pose The Empyrean quand ses cartes supplémentaires te permettent de reprendre le contrôle.",
+          "strength": "Deux Empyrean dans le principal donnent une relance contre les parties longues.",
+          "weakness": "Les Dragons coûtent cher et n’aident pas une main sans premier défenseur.",
+          "champion": "unl-079-219",
+          "championName": "Diana, Lunari",
+          "keyCards": [
+            "rad-060-167",
+            "unl-078-219",
+            "unl-150-219",
+            "unl-198-219"
+          ],
+          "cards": {
+            "sfd-140-221": 1,
+            "unl-080-219": 3,
+            "ogn-103-298": 3,
+            "rad-060-167": 2,
+            "ogn-199-298": 3,
+            "ogn-185-298": 2,
+            "unl-150-219": 3,
+            "unl-131-219": 1,
+            "rad-101-167": 1,
+            "unl-063-219": 2,
+            "ogs-011-024": 1,
+            "ogn-169-298": 2,
+            "sfd-136-221": 1,
+            "unl-198-219": 3,
+            "ogn-173-298": 3,
+            "ogn-093-298": 1,
+            "unl-128-219": 1,
+            "ogn-095-298": 3,
+            "unl-078-219": 3
+          }
+        },
+        {
+          "player": "Amadeus",
+          "event": "Lunar Revel de Budapest",
+          "date": "2026-11-29",
+          "placement": "top 8",
+          "url": "https://riftbound.zone/en/tournament-results/topdeck/budapest-showdown-lunar-revel-challenge-standard/#mazzo-4e5cce75",
+          "name": "Renvois et Sprites",
+          "plan": "Utilise Gust pour écarter un petit défenseur et réserve Moonfall aux champs où tu peux réduire la puissance de plusieurs ennemis.",
+          "strength": "Trois Gust et trois Sprite Fountain facilitent les changements de tempo sur des champs peu chargés.",
+          "weakness": "Gust ne touche que les petites unités et les Sprites expirent avant la tenue habituelle.",
+          "champion": "unl-079-219",
+          "championName": "Diana, Lunari",
+          "keyCards": [
+            "ogn-169-298",
+            "unl-078-219",
+            "unl-198-219",
+            "unl-063-219"
+          ],
+          "cards": {
+            "sfd-140-221": 1,
+            "unl-080-219": 3,
+            "ogn-103-298": 3,
+            "ogn-199-298": 3,
+            "ogn-185-298": 2,
+            "unl-150-219": 3,
+            "rad-101-167": 1,
+            "unl-063-219": 2,
+            "ogs-011-024": 1,
+            "ogn-169-298": 3,
+            "sfd-136-221": 2,
+            "unl-198-219": 3,
+            "ogn-173-298": 3,
+            "ogn-093-298": 1,
+            "unl-128-219": 2,
+            "ogn-095-298": 3,
+            "unl-078-219": 3
+          }
+        }
+      ]
+    }
+  },
+  "leblanc deceiver": {
+    "plan": "Pose une unité dont la Dernière volonté rapporte une carte, une rune ou des dégâts, puis copie-la sur un champ que tu peux conquérir ou tenir. Karthus, Eternal double les déclenchements et transforme ces échanges en ressources.",
+    "tips": [
+      "Éloigne ou neutralise Karthus avant de provoquer la mort d’une unité avec Dernière volonté, si tu peux le faire à temps.",
+      "Un renvoi ou un bannissement peut éviter les déclenchements que LeBlanc cherche à multiplier.",
+      "Évite de laisser ton meilleur effet de Dernière volonté sur un champ que LeBlanc va conquérir et où elle pourrait le copier."
+    ],
+    "play": [
+      "Avant de défausser une carte pour un Reflet, décide si sa puissance immédiate ou sa Dernière volonté vaut la carte dépensée.",
+      "Le Reflet Temporaire expire avant le décompte du tour suivant. Profite de son corps maintenant, ou choisis une copie dont la mort te rapporte quelque chose."
+    ],
+    "updatedAt": "2026-12-06",
+    "style": "milieu",
+    "difficulty": 3,
+    "ability": "Quand tu conquiers ou tiens un champ, tu peux défausser une carte et épuiser LeBlanc pour créer sur ce champ un Reflet prêt qui copie une autre unité sur place et gagne Temporaire.",
+    "likes": [
+      "Associer Karthus à plusieurs unités avec Dernière volonté avant de les sacrifier.",
+      "Faire mourir un Reflet après en avoir tiré une attaque ou une défense, pour encaisser son effet."
+    ],
+    "dislikes": [
+      "Un renvoi ou un bannissement qui retire une unité sans la faire mourir.",
+      "Perdre Karthus avant le sacrifice ou ne plus avoir une cible sur le champ gagné pour créer le Reflet voulu."
+    ],
+    "phases": {
+      "debut": {
+        "text": "Garde Soaring Scout ou Watchful Sentry. Défends un premier champ avec une unité que tu peux te permettre de perdre tout en récupérant une rune ou une carte.",
+        "cards": [
+          "ogn-216-298",
+          "ogn-096-298",
+          "unl-172-219"
+        ]
+      },
+      "milieu": {
+        "text": "Installe Karthus avant de sacrifier ou de copier tes unités. Avec Deathgrip, la mort d’une unité peut à la fois alimenter tes effets de Dernière volonté et transférer sa puissance à une autre.",
+        "cards": [
+          "ogn-236-298",
+          "sfd-163-221",
+          "sfd-165-221"
+        ]
+      },
+      "fin": {
+        "text": "Copie Ruined Rex pour menacer de nouveaux dégâts à sa mort, ou prépare Thousand-Tailed Watcher pour une attaque sur plusieurs unités adverses.",
+        "cards": [
+          "unl-067-219",
+          "ogn-116-298",
+          "unl-200-219"
+        ]
+      }
+    },
+    "signatures": [
+      {
+        "card": "unl-172-219",
+        "role": "Champion choisi qui pioche à sa mort, davantage pendant la phase de début."
+      },
+      {
+        "card": "ogn-236-298",
+        "role": "Fait se déclencher une fois de plus chaque Dernière volonté alliée."
+      },
+      {
+        "card": "sfd-165-221",
+        "role": "Réanime une petite unité à sa mort."
+      },
+      {
+        "card": "unl-067-219",
+        "role": "Transforme sa mort ou celle de sa copie en 4 dégâts sur une unité adverse."
+      },
+      {
+        "card": "sfd-163-221",
+        "role": "Sacrifie une unité, transmet sa puissance pour le tour et fait piocher."
+      },
+      {
+        "card": "ogn-216-298",
+        "role": "Fournit une rune épuisée à sa mort."
+      }
+    ],
+    "analysis": {
+      "summary": "Karthus, Glasc et Ruined Rex reviennent dans les trois listes. Angelo multiplie les retraits avec Cull the Weak. Camilo s’appuie davantage sur les sacrifices et Rift Herald, et Eugene monte à trois Watcher avec deux Mordekaiser.",
+      "decks": [
+        {
+          "player": "MtyAlley Angelo",
+          "event": "Showdown de Manille",
+          "date": "2026-11-28",
+          "placement": "top 16",
+          "url": "https://riftbound.zone/en/tournament-results/topdeck/riftbound-showdown-manila-2026/#mazzo-8cdbd6bf",
+          "name": "Sacrifices avec Cull the Weak",
+          "plan": "Pose d’abord une petite unité dont la Dernière volonté rapporte. Joue Cull the Weak quand le retrait d’une unité adverse t’avantage malgré le sacrifice des deux côtés.",
+          "strength": "Trois Cull et trois Deathgrip permettent de provoquer ou d’exploiter de nombreuses morts.",
+          "weakness": "Cull the Weak laisse à l’adversaire le choix de son unité. Un jeton qu’il peut perdre limite la portée du sort.",
+          "champion": "unl-172-219",
+          "championName": "LeBlanc, Fragmented",
+          "keyCards": [
+            "ogn-209-298",
+            "sfd-163-221",
+            "ogn-236-298",
+            "unl-067-219"
+          ],
+          "cards": {
+            "unl-152-219": 1,
+            "unl-071-219": 1,
+            "sfd-165-221": 3,
+            "sfd-155-221": 2,
+            "ogn-236-298": 3,
+            "ven-135-166": 1,
+            "unl-067-219": 3,
+            "ogn-216-298": 3,
+            "ogn-116-298": 2,
+            "unl-176-219": 2,
+            "ogn-096-298": 3,
+            "ogn-209-298": 3,
+            "sfd-163-221": 3,
+            "ogn-213-298": 2,
+            "ven-126-166": 1,
+            "unl-200-219": 2,
+            "unl-173-219": 2,
+            "sfd-161-221": 1,
+            "unl-078-219": 1
+          }
+        },
+        {
+          "player": "Camilo Gonzalez",
+          "event": "Showdown de Budapest",
+          "date": "2026-11-28",
+          "placement": "top 32",
+          "url": "https://riftbound.zone/en/tournament-results/topdeck/budapest-showdown-main-event/#mazzo-a47625a9",
+          "name": "Développement avec Rift Herald",
+          "plan": "Utilise Soaring Scout et Rift Herald pour préparer les runes et le gros tour. Préserve Karthus avant le sacrifice qui doit faire basculer le plateau.",
+          "strength": "Rift Herald et Harnessed Dragon apportent des lignes de développement supplémentaires.",
+          "weakness": "Les grosses unités ainsi préparées n’arrivent pas toutes seules si la première chaîne de Dernière volonté est interrompue.",
+          "champion": "unl-172-219",
+          "championName": "LeBlanc, Fragmented",
+          "keyCards": [
+            "unl-179-219",
+            "ogn-216-298",
+            "unl-173-219",
+            "sfd-165-221"
+          ],
+          "cards": {
+            "unl-152-219": 2,
+            "rad-067-167": 1,
+            "sfd-165-221": 3,
+            "ogn-234-298": 2,
+            "sfd-155-221": 3,
+            "ogn-236-298": 3,
+            "ven-135-166": 1,
+            "unl-179-219": 2,
+            "unl-067-219": 3,
+            "ogn-216-298": 3,
+            "ogn-116-298": 2,
+            "unl-176-219": 2,
+            "ogn-096-298": 2,
+            "sfd-163-221": 2,
+            "ogn-213-298": 3,
+            "unl-200-219": 2,
+            "unl-173-219": 3
+          }
+        },
+        {
+          "player": "Eugene Ling",
+          "event": "Showdown de Manille",
+          "date": "2026-11-28",
+          "placement": "top 32",
+          "url": "https://riftbound.zone/en/tournament-results/topdeck/riftbound-showdown-manila-2026/#mazzo-50bcafe0",
+          "name": "Watchers et Mordekaiser",
+          "plan": "Garde quelques corps à sacrifier et place Watcher avant l’attaque sur un plateau groupé. Réserve Mordekaiser pour prolonger les échanges.",
+          "strength": "Trois Watcher donnent une façon répétable de réduire la puissance de plusieurs défenseurs.",
+          "weakness": "Ce principal se passe de Cull the Weak et comporte davantage de menaces coûteuses à financer.",
+          "champion": "unl-172-219",
+          "championName": "LeBlanc, Fragmented",
+          "keyCards": [
+            "ogn-116-298",
+            "rad-137-167",
+            "unl-179-219",
+            "ogn-236-298"
+          ],
+          "cards": {
+            "unl-152-219": 3,
+            "sfd-165-221": 3,
+            "sfd-155-221": 3,
+            "ogn-236-298": 3,
+            "rad-137-167": 2,
+            "unl-179-219": 2,
+            "unl-067-219": 3,
+            "ogn-216-298": 3,
+            "ogn-116-298": 3,
+            "unl-176-219": 2,
+            "ogn-096-298": 3,
+            "sfd-163-221": 2,
+            "ogn-213-298": 2,
+            "unl-200-219": 2,
+            "unl-173-219": 3
+          }
+        }
+      ]
+    }
+  },
+  "evelynn agonys embrace": {
+    "plan": "Prends un champ et cache une carte pour menacer une réponse au tour suivant. Sur ton tour, Evelynn, Entrancing peut attirer une unité dans un mauvais combat. Pendant le tour adverse, tes unités cachées et tes renforts en réaction protègent la position.",
+    "tips": [
+      "Une carte cachée peut être Evelynn, Entrancing. Sur le tour d’Evelynn, garde une réponse si elle peut attirer ton unité isolée sur son champ.",
+      "Fais la différence entre les renforts joués depuis la main et les cartes cachées. Rengar peut rejoindre un champ où tu as des unités.",
+      "Conteste un champ tôt pour forcer Evelynn à utiliser sa carte cachée avant l’échange qu’elle visait."
+    ],
+    "play": [
+      "Sur ton tour, le premier retournement te fait gagner une carte. Sur le tour adverse, révèle si l’effet fait gagner un combat ou si le filtrage de ta main vaut le coût d’opportunité.",
+      "Après avoir joué une unité ou un matériel sur un champ, Hold ’Em devient moins cher. Compte cette réduction quand tu séquences un combat."
+    ],
+    "updatedAt": "2026-12-06",
+    "style": "milieu",
+    "difficulty": 3,
+    "ability": "La première fois chaque tour que tu joues une carte depuis la position face cachée, pioche une carte. Si c’est le tour adverse, défausse ensuite une carte.",
+    "likes": [
+      "Déclencher sa pioche sur son propre tour, puis filtrer sa main en révélant une carte pendant le tour adverse.",
+      "Répartir ses menaces entre une carte cachée, une réaction en main et Rengar, Trophy Hunter."
+    ],
+    "dislikes": [
+      "Perdre le premier champ avant d’avoir pu jouer la carte cachée.",
+      "Ne plus pouvoir attirer une cible isolée parce que l’adversaire a choisi ses positions et gardé une réponse en réaction."
+    ],
+    "phases": {
+      "debut": {
+        "text": "Cherche un premier corps, par exemple Ember Monk si tu le joues, et une carte à cacher. À Bandle Scouts’ Academy, cacher une carte prépare aussi un jeton Or.",
+        "cards": [
+          "ogn-167-298",
+          "rad-103-167",
+          "rad-157-167"
+        ]
+      },
+      "milieu": {
+        "text": "Si le combat t’avantage, révèle Evelynn, Entrancing sur ton tour pour attirer une unité. Pyke, Returned peut produire de l’or quand une unité ennemie meurt pendant qu’il occupe un champ.",
+        "cards": [
+          "unl-141-219",
+          "unl-145-219",
+          "rad-070-167"
+        ]
+      },
+      "fin": {
+        "text": "Garde des ressources pour Rengar, Trophy Hunter ou pour protéger Vex, Apathetic sur un champ. Si tu développes deux positions, cache ta prochaine carte là où elle défendra le point qui compte.",
+        "cards": [
+          "unl-120-219",
+          "unl-150-219",
+          "sfd-139-221"
+        ]
+      }
+    },
+    "signatures": [
+      {
+        "card": "unl-141-219",
+        "role": "Révélée sur ton tour, peut attirer un ennemi situé ailleurs."
+      },
+      {
+        "card": "unl-145-219",
+        "role": "Produit de l’or lors d’une mort adverse, une fois par tour, s’il est sur un champ."
+      },
+      {
+        "card": "unl-120-219",
+        "role": "Renfort à 6 de puissance qui peut arriver en réaction."
+      },
+      {
+        "card": "unl-150-219",
+        "role": "Freine les unités adverses jouées tant qu’elle reste sur un champ."
+      },
+      {
+        "card": "rad-070-167",
+        "role": "+3 de puissance, avec une réduction après avoir joué une unité ou du matériel sur un champ."
+      },
+      {
+        "card": "rad-157-167",
+        "role": "Terrain qui produit un jeton Or chaque fois que tu y caches une carte."
+      }
+    ],
+    "analysis": {
+      "summary": "Les finalistes de Manille ont trois Pyke, trois Rengar et trois Hold ’Em. Andre sécurise davantage son plateau avec Apathetic, Elijah développe une petite économie alternative, et Bazilard ajoute une troisième Edge of Night pour bluffer et défendre.",
+      "decks": [
+        {
+          "player": "Andre Ryan See",
+          "event": "Showdown de Manille",
+          "date": "2026-11-28",
+          "placement": "1er",
+          "url": "https://riftbound.zone/en/tournament-results/topdeck/riftbound-showdown-manila-2026/#mazzo-c7ec4862",
+          "name": "Pression avec Apathetic",
+          "plan": "Prends un champ avec Ember Monk, cache une carte, puis pose Vex, Apathetic lorsque tu peux la garder sur place.",
+          "strength": "Trois Apathetic et trois Rengar font peser une menace aussi bien avant que pendant le combat.",
+          "weakness": "Perdre le champ où ta prochaine carte est cachée te prive d’un déclenchement et d’une pièce de défense.",
+          "champion": "unl-141-219",
+          "championName": "Evelynn, Entrancing",
+          "keyCards": [
+            "unl-150-219",
+            "unl-120-219",
+            "unl-145-219",
+            "rad-070-167"
+          ],
+          "cards": {
+            "rad-107-167": 2,
+            "ogn-167-298": 2,
+            "sfd-149-221": 1,
+            "rad-103-167": 3,
+            "rad-086-167": 2,
+            "rad-095-167": 1,
+            "unl-145-219": 3,
+            "unl-120-219": 3,
+            "unl-150-219": 3,
+            "ogn-169-298": 2,
+            "rad-070-167": 3,
+            "sfd-097-221": 2,
+            "ven-083-166": 2,
+            "unl-128-219": 2,
+            "sfd-145-221": 2,
+            "sfd-133-221": 2,
+            "sfd-139-221": 2,
+            "rad-106-167": 2
+          }
+        },
+        {
+          "player": "Elijah San Juan",
+          "event": "Showdown de Manille",
+          "date": "2026-11-28",
+          "placement": "2e",
+          "url": "https://riftbound.zone/en/tournament-results/topdeck/riftbound-showdown-manila-2026/#mazzo-1c76e6a4",
+          "name": "Reckless Innovator et réserves",
+          "plan": "Utilise Innovator pour préparer de l’or ou piocher, et conserve Vex jusqu’au tour où bloquer les renforts peut sauver un champ.",
+          "strength": "Deux Innovator et deux Momentary Companion complètent la mise en place. La troisième Apathetic est disponible en réserve.",
+          "weakness": "En première manche, la liste a deux Apathetic dans le principal contre trois chez Andre et Bazilard.",
+          "champion": "unl-141-219",
+          "championName": "Evelynn, Entrancing",
+          "keyCards": [
+            "rad-105-167",
+            "unl-150-219",
+            "rad-070-167",
+            "sfd-139-221"
+          ],
+          "cards": {
+            "rad-107-167": 2,
+            "sfd-149-221": 1,
+            "sfd-140-221": 1,
+            "rad-103-167": 3,
+            "rad-086-167": 2,
+            "rad-095-167": 2,
+            "unl-145-219": 3,
+            "rad-105-167": 2,
+            "unl-120-219": 3,
+            "unl-150-219": 2,
+            "ogn-169-298": 1,
+            "rad-070-167": 3,
+            "sfd-097-221": 2,
+            "ven-083-166": 3,
+            "unl-128-219": 1,
+            "sfd-145-221": 2,
+            "sfd-133-221": 2,
+            "sfd-139-221": 2,
+            "rad-106-167": 2
+          }
+        },
+        {
+          "player": "Bazilard",
+          "event": "Showdown de Budapest",
+          "date": "2026-11-28",
+          "placement": "top 32",
+          "url": "https://riftbound.zone/en/tournament-results/topdeck/budapest-showdown-main-event/#mazzo-de1b10df",
+          "name": "Trois Edge of Night",
+          "plan": "Cache Edge of Night sur le champ que tu dois défendre pour pouvoir l’attacher en cours d’échange. Garde aussi une option de renfort en main.",
+          "strength": "Trois Edge of Night renforcent le jeu de cartes cachées et tiennent l’adversaire dans le doute.",
+          "weakness": "Deux Pyke et deux Hold ’Em rendent ces deux lignes moins fréquentes que chez les finalistes de Manille.",
+          "champion": "unl-141-219",
+          "championName": "Evelynn, Entrancing",
+          "keyCards": [
+            "sfd-139-221",
+            "unl-145-219",
+            "rad-070-167",
+            "unl-150-219"
+          ],
+          "cards": {
+            "rad-107-167": 2,
+            "rad-103-167": 3,
+            "rad-086-167": 2,
+            "rad-095-167": 2,
+            "unl-145-219": 2,
+            "rad-105-167": 2,
+            "unl-120-219": 3,
+            "rad-083-167": 1,
+            "unl-150-219": 3,
+            "ogn-169-298": 2,
+            "rad-070-167": 2,
+            "sfd-097-221": 2,
+            "ven-083-166": 2,
+            "ogn-172-298": 1,
+            "unl-128-219": 1,
+            "sfd-145-221": 2,
+            "sfd-133-221": 2,
+            "sfd-139-221": 3,
+            "rad-106-167": 2
+          }
+        }
+      ]
+    }
+  },
+  "rengar pridestalker": {
+    "plan": "Développe plusieurs unités bon marché et ajoute au bon moment les bonus de la Légende. Tes renforts en embuscade et First Mate imposent des combats successifs avant que les decks plus lents aient de quoi stabiliser.",
+    "tips": [
+      "Ajoute le déclenchement de la Légende à la puissance du renfort qu’il peut jouer en réaction.",
+      "Évite de miser tout un combat sur la puissance affichée lorsque Rengar conserve des ressources pour une embuscade ou Punch First.",
+      "Un retrait avant son attaque peut l’obliger à dépenser ses renforts pour reconstruire au lieu de prendre deux champs."
+    ],
+    "play": [
+      "Évite de cumuler tous les +1 sur la même unité avant de savoir où l’adversaire répondra. Répartis-les si les deux champs comptent.",
+      "Si tu rejoues une unité avec Thrill of the Hunt, compte son nouvel effet d’arrivée et le déclenchement de ta Légende."
+    ],
+    "updatedAt": "2026-12-06",
+    "style": "rapide",
+    "difficulty": 2,
+    "ability": "Chaque fois que tu joues une unité, donne 1 de puissance à une unité pour ce tour.",
+    "likes": [
+      "Faire pression sur un champ et laisser une menace prête pour le second.",
+      "Jouer une unité en réaction pour renforcer une autre unité déjà engagée dans le combat."
+    ],
+    "dislikes": [
+      "Une réponse qui élimine ou déplace le seul porteur de plusieurs bonus temporaires.",
+      "Les dégâts de zone ou les retraits successifs qui vident un plateau de petites unités."
+    ],
+    "phases": {
+      "debut": {
+        "text": "Cherche Pit Rookie et une autre unité d’entrée de jeu. Développe un corps de plus avant de jouer Noxus Hopeful quand tu peux profiter de Legion.",
+        "cards": [
+          "ogn-136-298",
+          "ogn-012-298",
+          "unl-002-219"
+        ]
+      },
+      "milieu": {
+        "text": "Sur un champ disputé, garde la possibilité de jouer Rengar, Trophy Hunter ou Grim Apothecary à la vitesse de réaction. First Mate redresse une unité déjà utilisée.",
+        "cards": [
+          "unl-120-219",
+          "unl-021-219",
+          "ogn-132-298"
+        ]
+      },
+      "fin": {
+        "text": "Utilise Sabotage si tu dois retirer une réponse non-unité avant l’attaque. Thrill of the Hunt redéploie une unité, et Punch First donne +5 quand le combat vaut la dépense.",
+        "cards": [
+          "ogn-156-298",
+          "unl-184-219",
+          "sfd-097-221"
+        ]
+      }
+    },
+    "signatures": [
+      {
+        "card": "unl-120-219",
+        "role": "Renfort à 6 de puissance jouable en réaction, même sur un champ occupé seulement par l’adversaire."
+      },
+      {
+        "card": "ogn-132-298",
+        "role": "Redresse une menace après sa première action."
+      },
+      {
+        "card": "unl-021-219",
+        "role": "Embuscade qui peut reprendre une unité alliée pour rejouer son effet d’arrivée."
+      },
+      {
+        "card": "rad-081-167",
+        "role": "Caché, donne +3 à une autre unité puis se recycle."
+      },
+      {
+        "card": "sfd-097-221",
+        "role": "Donne +5 à l’unité qui doit gagner l’affrontement."
+      },
+      {
+        "card": "unl-184-219",
+        "role": "Rejoue gratuitement une unité alliée sur un champ, ce qui déclenche la Légende."
+      }
+    ],
+    "analysis": {
+      "summary": "First Mate, Inferna et Punch First animent les trois listes. Fase joue le moteur de redressement et de pioche en plus d’exemplaires. Justin ajoute Darius, et John renforce Thrill of the Hunt et les réponses de déplacement.",
+      "decks": [
+        {
+          "player": "JSTR Fase",
+          "event": "Lunar Revel de Budapest",
+          "date": "2026-11-29",
+          "placement": "1er",
+          "url": "https://riftbound.zone/en/tournament-results/topdeck/budapest-showdown-lunar-revel-challenge-standard/#mazzo-7bde3114",
+          "name": "Pression par vagues",
+          "plan": "Ouvre avec plusieurs petites unités, puis joue First Mate après un premier mouvement. Déclenche Kinkou Initiate quand tes autres unités ont assez de puissance.",
+          "strength": "Trois First Mate et trois Kinkou Initiate aident à prolonger le tour ou à remplir la main.",
+          "weakness": "La pioche de Kinkou dépend d’un plateau déjà visible. Après un nettoyage, il devient surtout un corps.",
+          "champion": "unl-120-219",
+          "championName": "Rengar, Trophy Hunter",
+          "keyCards": [
+            "ogn-132-298",
+            "unl-097-219",
+            "unl-002-219",
+            "rad-081-167"
+          ],
+          "cards": {
+            "rad-081-167": 3,
+            "sfd-021-221": 2,
+            "ogn-132-298": 3,
+            "unl-021-219": 3,
+            "unl-002-219": 3,
+            "unl-112-219": 3,
+            "ogn-039-298": 3,
+            "unl-097-219": 3,
+            "unl-114-219": 1,
+            "ogn-012-298": 3,
+            "ogn-136-298": 3,
+            "sfd-097-221": 3,
+            "ven-083-166": 2,
+            "ogn-156-298": 2,
+            "unl-184-219": 2
+          }
+        },
+        {
+          "player": "Justin Cu",
+          "event": "Showdown de Manille",
+          "date": "2026-11-28",
+          "placement": "top 16",
+          "url": "https://riftbound.zone/en/tournament-results/topdeck/riftbound-showdown-manila-2026/#mazzo-a169310b",
+          "name": "Darius en deuxième vague",
+          "plan": "Occupe d’abord les champs avec de petites unités. Conserve Darius comme menace de suivi si l’adversaire a déjà dépensé ses premières réponses.",
+          "strength": "Darius ajoute un profil de menace différent à un noyau presque identique à celui de Fase.",
+          "weakness": "Deux First Mate au lieu de trois réduisent la fréquence d’un second déplacement immédiat.",
+          "champion": "unl-120-219",
+          "championName": "Rengar, Trophy Hunter",
+          "keyCards": [
+            "ogn-027-298",
+            "ogn-132-298",
+            "sfd-097-221",
+            "unl-120-219"
+          ],
+          "cards": {
+            "ogn-027-298": 1,
+            "rad-081-167": 3,
+            "sfd-021-221": 1,
+            "ogn-132-298": 2,
+            "sfd-007-221": 1,
+            "unl-021-219": 3,
+            "unl-002-219": 2,
+            "unl-112-219": 3,
+            "ogn-039-298": 3,
+            "unl-097-219": 3,
+            "unl-114-219": 2,
+            "ogn-012-298": 3,
+            "ogn-136-298": 3,
+            "sfd-097-221": 3,
+            "ven-083-166": 2,
+            "ogn-156-298": 2,
+            "unl-184-219": 2
+          }
+        },
+        {
+          "player": "John Barrion",
+          "event": "Showdown de Manille",
+          "date": "2026-11-28",
+          "placement": "top 32",
+          "url": "https://riftbound.zone/en/tournament-results/topdeck/riftbound-showdown-manila-2026/#mazzo-b41e40b8",
+          "name": "Redéploiement et Repulse",
+          "plan": "Utilise Thrill of the Hunt pour rejouer une unité au bon endroit, puis garde Repulse si le déplacement d’un adversaire libère ton attaque.",
+          "strength": "Trois Thrill et Repulse donnent des options de déplacement différentes dans un affrontement disputé.",
+          "weakness": "Deux Elnuk Herd et un Sabotage réduisent les chances de trouver ces réponses par rapport à Fase.",
+          "champion": "unl-120-219",
+          "championName": "Rengar, Trophy Hunter",
+          "keyCards": [
+            "unl-184-219",
+            "unl-106-219",
+            "unl-112-219",
+            "ogn-156-298"
+          ],
+          "cards": {
+            "ogn-027-298": 1,
+            "rad-081-167": 2,
+            "sfd-021-221": 1,
+            "ogn-132-298": 2,
+            "unl-021-219": 3,
+            "unl-002-219": 3,
+            "unl-112-219": 3,
+            "ogn-039-298": 3,
+            "unl-097-219": 2,
+            "unl-114-219": 2,
+            "ogn-012-298": 3,
+            "ogn-136-298": 3,
+            "unl-028-219": 1,
+            "sfd-097-221": 3,
+            "ven-083-166": 2,
+            "unl-106-219": 1,
+            "ogn-156-298": 1,
+            "unl-184-219": 3
+          }
+        }
+      ]
+    }
+  },
+  "jayce defender of tomorrow": {
+    "plan": "La version Dragons accélère avec Platewyrm Egg et Catalyst of Aeons. Herald of Scales réduit l’énergie des Dragons, puis Gentle Gemdragon redresse des runes pour prolonger le tour.",
+    "tips": [
+      "Conteste les champs tôt, pendant que Jayce investit ses tours dans le matériel et les runes.",
+      "Si sa main dépend d’un Dragon coûteux, retire Herald of Scales ou son matériel de ressources avant le tour où il pourra en profiter.",
+      "Évite d’évaluer son prochain tour à partir des seules runes visibles. L’œuf peut produire de l’énergie plusieurs fois s’il est redressé."
+    ],
+    "play": [
+      "Calcule séparément l’énergie et le pouvoir. Réduire l’énergie d’un Dragon avec Herald ne paie pas son coût en pouvoir.",
+      "Épuise d’abord le matériel dont tu veux réutiliser l’effet. Renforce la Légende quand un deuxième matériel à redresser rend l’investissement utile."
+    ],
+    "updatedAt": "2026-12-06",
+    "style": "milieu",
+    "difficulty": 3,
+    "ability": "Paie une énergie et épuise Jayce pour redresser un matériel. Une fois la Légende renforcée, la même activation peut redresser deux matériels.",
+    "likes": [
+      "Avoir un matériel déjà épuisé à redresser, surtout un Platewyrm Egg renforcé.",
+      "Enchaîner des Dragons quand le premier libère des runes ou refait la main."
+    ],
+    "dislikes": [
+      "Une course aux points qui se décide avant que le premier Dragon arrive.",
+      "Le retrait du matériel ou de Herald of Scales quand ta main dépend d’une réduction pour être jouable."
+    ],
+    "phases": {
+      "debut": {
+        "text": "Au mulligan, cherche Platewyrm Egg, Catalyst of Aeons ou de la pioche abordable. Prépare l’œuf tôt car il arrive épuisé.",
+        "cards": [
+          "ven-075-166",
+          "ogn-138-298",
+          "ven-049-166"
+        ]
+      },
+      "milieu": {
+        "text": "Protège Herald of Scales pour faire baisser le coût en énergie de tes Dragons. Jayce, Brilliant Inventor peut redresser un autre objet déjà épuisé à son arrivée, puis avec ton premier matériel non-jeton de chaque tour.",
+        "cards": [
+          "ogn-140-298",
+          "ven-068-166",
+          "ven-048-166"
+        ]
+      },
+      "fin": {
+        "text": "Joue Gentle Gemdragon avant le Dragon suivant si cela libère les runes qui te manquent. The Empyrean recharge la main, et Elder Dragon convertit ses dégâts à l’arrivée en retraits.",
+        "cards": [
+          "unl-104-219",
+          "rad-060-167",
+          "unl-118-219"
+        ]
+      }
+    },
+    "signatures": [
+      {
+        "card": "ven-075-166",
+        "role": "Matériel de ressources qui produit 2 énergies s’il est renforcé."
+      },
+      {
+        "card": "ogn-140-298",
+        "role": "Réduit de 2 le coût en énergie de tes Dragons, avec un minimum de 1."
+      },
+      {
+        "card": "ven-068-166",
+        "role": "Redresse un autre objet à l’arrivée et après le premier matériel non-jeton du tour."
+      },
+      {
+        "card": "unl-104-219",
+        "role": "Redresse jusqu’à deux runes à son arrivée et à celle de tes autres Dragons."
+      },
+      {
+        "card": "rad-060-167",
+        "role": "Menace qui peut piocher deux cartes pour prolonger le tour."
+      },
+      {
+        "card": "unl-118-219",
+        "role": "Rend létaux tes dégâts aux unités ennemies et peut en toucher plusieurs à l’arrivée."
+      }
+    ],
+    "analysis": {
+      "summary": "Kanister et Gutierrez ont les meilleurs classements des trois avec Herald, Egg et les Dragons. Garvin, 71e au Lunar Revel, sert de comparaison pour une version avec davantage de gros Dragons et moins d’accélération de runes.",
+      "decks": [
+        {
+          "player": "JSTR kanister",
+          "event": "Showdown de Budapest",
+          "date": "2026-11-28",
+          "placement": "26e",
+          "url": "https://riftbound.zone/en/tournament-results/topdeck/budapest-showdown-main-event/#mazzo-e81ba5a5",
+          "name": "Dragons avec double accélération",
+          "plan": "Développe avec Catalyst of Aeons et Energy Conduit, puis pose Herald avant le tour où tu veux enchaîner des Dragons.",
+          "strength": "Trois Catalyst et deux Conduit accélèrent l’accès aux gros tours de façon plus régulière parmi ces listes.",
+          "weakness": "Plus de places consacrées à l’économie réduit les options immédiates pour reprendre un champ perdu.",
+          "champion": "ven-068-166",
+          "championName": "Jayce, Brilliant Inventor",
+          "keyCards": [
+            "ogn-138-298",
+            "ogn-098-298",
+            "ogn-140-298",
+            "unl-104-219"
+          ],
+          "cards": {
+            "ven-048-166": 3,
+            "ogn-131-298": 3,
+            "unl-118-219": 1,
+            "unl-104-219": 3,
+            "ogn-140-298": 3,
+            "rad-060-167": 3,
+            "ven-150-166": 2,
+            "ogn-138-298": 3,
+            "ven-056-166": 1,
+            "ven-049-166": 3,
+            "sfd-087-221": 1,
+            "ogn-104-298": 2,
+            "ogn-156-298": 1,
+            "sfd-106-221": 1,
+            "ven-066-166": 3,
+            "ogn-098-298": 2,
+            "ogn-099-298": 1,
+            "ven-075-166": 3
+          }
+        },
+        {
+          "player": "Ian Mark Gutierrez",
+          "event": "Showdown de Manille",
+          "date": "2026-11-28",
+          "placement": "48e",
+          "url": "https://riftbound.zone/en/tournament-results/topdeck/riftbound-showdown-manila-2026/#mazzo-94e77ddb",
+          "name": "Dragons avec Time Warp",
+          "plan": "Joue les premiers Dragons pour stabiliser et attends qu’un tour de plus te rapporte des points avant d’utiliser Time Warp.",
+          "strength": "Time Warp offre une fin différente une fois le plateau installé, et Portal Rescue ajoute une réponse.",
+          "weakness": "Le principal se passe d’Energy Conduit et a un Catalyst de moins. Certains départs avancent plus lentement.",
+          "champion": "ven-068-166",
+          "championName": "Jayce, Brilliant Inventor",
+          "keyCards": [
+            "ogn-122-298",
+            "ogn-102-298",
+            "ven-075-166",
+            "rad-060-167"
+          ],
+          "cards": {
+            "ven-048-166": 3,
+            "ogn-131-298": 3,
+            "unl-118-219": 1,
+            "unl-104-219": 3,
+            "ogn-140-298": 3,
+            "rad-092-167": 1,
+            "rad-060-167": 3,
+            "ven-150-166": 2,
+            "ogn-138-298": 2,
+            "ven-049-166": 3,
+            "ogn-102-298": 2,
+            "ogn-114-298": 1,
+            "ogn-104-298": 2,
+            "ogn-156-298": 1,
+            "sfd-106-221": 1,
+            "ven-066-166": 3,
+            "ogn-122-298": 1,
+            "ogn-099-298": 1,
+            "ven-075-166": 3
+          }
+        },
+        {
+          "player": "Garvin",
+          "event": "Lunar Revel de Budapest",
+          "date": "2026-11-29",
+          "placement": "71e",
+          "url": "https://riftbound.org/meta/jayce-defender-of-tomorrow/12903-garvin",
+          "name": "Davantage de Dragons lourds",
+          "plan": "Réduis les coûts avec Herald, puis développe une succession de Direwing, Seraphic Wyvern et Elder Dragon quand les runes le permettent.",
+          "strength": "Trois Elder Dragon rendent son effet de retrait plus accessible quand le moteur est déjà en place.",
+          "weakness": "Un seul Catalyst et de nombreuses cartes lourdes amplifient la fragilité des mains de départ.",
+          "champion": "ven-068-166",
+          "championName": "Jayce, Brilliant Inventor",
+          "keyCards": [
+            "sfd-094-221",
+            "rad-092-167",
+            "unl-118-219",
+            "ogn-138-298"
+          ],
+          "cards": {
+            "ogn-140-298": 3,
+            "ven-048-166": 3,
+            "sfd-094-221": 3,
+            "rad-092-167": 3,
+            "unl-104-219": 3,
+            "rad-060-167": 3,
+            "unl-118-219": 3,
+            "ven-075-166": 3,
+            "sfd-080-221": 1,
+            "ogn-133-298": 2,
+            "ven-049-166": 3,
+            "ogn-134-298": 2,
+            "sfd-106-221": 3,
+            "ven-066-166": 2,
+            "ogn-138-298": 1,
+            "rad-079-167": 1
+          }
+        }
+      ]
+    }
+  },
+  "nasus curator of the sands": {
+    "plan": "Achète du temps avec de petites unités et des réactions. Accélère vers des menaces à 7 énergies ou plus, puis utilise les runes que Nasus redresse pour garder un sort de protection après les avoir jouées.",
+    "tips": [
+      "Divise ta pression tôt pour forcer Nasus à réagir avant son premier gros tour.",
+      "Quand il investit ses runes dans un Watcher ou un Dragon, ne suppose pas qu’il a épuisé toutes ses réponses. Sa Légende peut redresser deux runes.",
+      "Conteste le champ où Nasus, Ascended renforcé peut conquérir et marquer son point supplémentaire."
+    ],
+    "play": [
+      "Garde le bon domaine de rune avant le premier gros tour. Le redressement donne une nouvelle ressource, mais les sorts ont leurs propres coûts en pouvoir.",
+      "Time Warp est un sort. Prévois de le payer sans compter un déclenchement de ta Légende à sa résolution."
+    ],
+    "updatedAt": "2026-12-06",
+    "style": "milieu",
+    "difficulty": 3,
+    "ability": "Quand tu joues une unité, un matériel ou une capacité activée qui coûte au moins 7 énergies, tu peux épuiser la Légende pour redresser jusqu’à deux runes.",
+    "likes": [
+      "Poser une grosse unité et garder aussitôt assez de runes pour une réaction.",
+      "Faire durer la partie jusqu’au tour où Watcher peut affaiblir plusieurs défenseurs à la fois."
+    ],
+    "dislikes": [
+      "Des points concédés trop vite avant d’avoir assez de runes pour le premier finisseur.",
+      "Un renvoi sur une grosse unité ou une main où les finisseurs remplacent les premières réponses."
+    ],
+    "phases": {
+      "debut": {
+        "text": "Garde Scuttle Crab, Lonely Poro ou une réponse bon marché. Avec Find Your Center, profite du coût réduit lorsque l’adversaire approche du score de victoire.",
+        "cards": [
+          "unl-053-219",
+          "sfd-036-221",
+          "ogn-047-298"
+        ]
+      },
+      "milieu": {
+        "text": "Pose Thousand-Tailed Watcher ou The Empyrean dès que la menace te permet de stabiliser. Choisis les runes à redresser selon le sort que tu veux garder ouvert.",
+        "cards": [
+          "ogn-116-298",
+          "rad-060-167",
+          "ogn-045-298"
+        ]
+      },
+      "fin": {
+        "text": "Prépare la conquête de Nasus, Ascended renforcé pour marquer un point supplémentaire. Si tu joues Time Warp, compte d’abord les champs que le tour de plus te permettra de tenir.",
+        "cards": [
+          "ven-046-166",
+          "ogn-122-298",
+          "ven-066-166"
+        ]
+      }
+    },
+    "signatures": [
+      {
+        "card": "ogn-047-298",
+        "role": "Fait piocher et canalise une rune. Son énergie baisse si l’adversaire est proche de la victoire."
+      },
+      {
+        "card": "ogn-116-298",
+        "role": "Réduit la puissance ennemie à l’arrivée pour préparer une reprise des champs."
+      },
+      {
+        "card": "rad-060-167",
+        "role": "Grosse menace qui peut piocher deux cartes et déclencher la Légende."
+      },
+      {
+        "card": "ven-046-166",
+        "role": "Champion choisi qui marque un point supplémentaire à la conquête s’il est renforcé."
+      },
+      {
+        "card": "ven-066-166",
+        "role": "Peut rejouer un effet d’arrivée sur le même champ."
+      }
+    ],
+    "analysis": {
+      "summary": "Les trois listes jouent le même champion et trois Watcher. Garnace et Ronaldo ouvrent avec Ravenbloom Student. wojtek choisit Steel Paws et trois Retreat pour acheter du temps, avant de chercher les mêmes gros tours.",
+      "decks": [
+        {
+          "player": "Simon Juleovenz Garnace",
+          "event": "Showdown de Manille",
+          "date": "2026-11-28",
+          "placement": "top 8",
+          "url": "https://riftbound.zone/en/tournament-results/topdeck/riftbound-showdown-manila-2026/#mazzo-46a10be6",
+          "name": "Petites unités et Astral Heron",
+          "plan": "Ouvre avec Student ou Scuttle Crab, puis utilise Astral Heron sur le champ que tu peux défendre pour enchaîner des cartes moins chères.",
+          "strength": "Le premier champ peut devenir une source d’avantage avant Watcher ou Empyrean.",
+          "weakness": "Astral Heron est en un exemplaire et doit rester sur un champ pour rendre ces tours possibles.",
+          "champion": "ven-046-166",
+          "championName": "Nasus, Ascended",
+          "keyCards": [
+            "ogn-103-298",
+            "ven-044-166",
+            "ogn-116-298",
+            "rad-060-167"
+          ],
+          "cards": {
+            "ven-044-166": 1,
+            "sfd-036-221": 2,
+            "ogn-103-298": 3,
+            "unl-053-219": 3,
+            "rad-060-167": 3,
+            "ogn-116-298": 3,
+            "ven-037-166": 1,
+            "unl-042-219": 2,
+            "sfd-080-221": 2,
+            "ogn-043-298": 1,
+            "ogn-045-298": 3,
+            "ogn-058-298": 3,
+            "ogn-046-298": 1,
+            "ogn-047-298": 3,
+            "rad-041-167": 1,
+            "rad-029-167": 1,
+            "ogn-095-298": 3,
+            "ven-066-166": 2,
+            "ogn-122-298": 1
+          }
+        },
+        {
+          "player": "wojtek",
+          "event": "Showdown de Budapest",
+          "date": "2026-11-28",
+          "placement": "6e",
+          "url": "https://riftbound.zone/en/tournament-results/topdeck/budapest-showdown-main-event/#mazzo-32ae37d3",
+          "name": "Steel Paws et Retreat",
+          "plan": "Occupe un champ à peu de frais avec Steel Paws, puis garde Retreat et les autres réactions pour retarder la perte du champ jusqu’au Watcher.",
+          "strength": "Trois Retreat et trois Temporal Breach multiplient les façons de rejouer un effet d’arrivée ou de préserver un tour.",
+          "weakness": "Steel Paws commence à 0 de puissance. L’occuper tôt peut demander une réponse supplémentaire face à la première attaque.",
+          "champion": "ven-046-166",
+          "championName": "Nasus, Ascended",
+          "keyCards": [
+            "ven-043-166",
+            "ogn-104-298",
+            "ven-066-166",
+            "ogn-116-298"
+          ],
+          "cards": {
+            "sfd-036-221": 3,
+            "unl-053-219": 3,
+            "ven-043-166": 3,
+            "rad-060-167": 3,
+            "ogn-116-298": 3,
+            "unl-042-219": 1,
+            "sfd-080-221": 3,
+            "ogn-043-298": 1,
+            "ogn-045-298": 3,
+            "ogn-058-298": 3,
+            "ogn-047-298": 3,
+            "rad-029-167": 3,
+            "ogn-104-298": 3,
+            "ven-066-166": 3,
+            "ogn-122-298": 1
+          }
+        },
+        {
+          "player": "Ronaldo",
+          "event": "Lunar Revel de Budapest",
+          "date": "2026-11-29",
+          "placement": "3e",
+          "url": "https://riftbound.zone/en/tournament-results/topdeck/budapest-showdown-lunar-revel-challenge-standard/#mazzo-8f85a5ba",
+          "name": "Contrôle et conquêtes de Sprites",
+          "plan": "Utilise Student et Find Your Center pour passer les premiers tours, puis garde Sprite Burst pour disputer deux champs au même tour.",
+          "strength": "Sprite Burst fournit deux attaquants prêts en plus du plan Nasus et Watcher.",
+          "weakness": "Le principal n’a pas Time Warp. Les Sprites expirent avant le décompte et doivent donc produire de la valeur immédiatement.",
+          "champion": "ven-046-166",
+          "championName": "Nasus, Ascended",
+          "keyCards": [
+            "ogn-103-298",
+            "ogn-047-298",
+            "unl-069-219",
+            "ogn-116-298"
+          ],
+          "cards": {
+            "ven-032-166": 2,
+            "sfd-036-221": 3,
+            "ogn-103-298": 3,
+            "ogn-075-298": 2,
+            "rad-060-167": 2,
+            "ogn-116-298": 3,
+            "ven-037-166": 2,
+            "sfd-080-221": 2,
+            "ogn-043-298": 2,
+            "ogn-045-298": 3,
+            "ogn-058-298": 3,
+            "ogn-047-298": 3,
+            "rad-041-167": 1,
+            "unl-069-219": 1,
+            "ogn-095-298": 3,
+            "ven-066-166": 3,
+            "sfd-070-221": 1
+          }
+        }
+      ]
+    }
+  },
+  "sett the boss": {
+    "plan": "Distribue des buffs aux unités qui comptent et attaque avec des ressources pour sauver la meilleure. Chaque conquête redresse ta Légende et ouvre une nouvelle occasion de protéger une unité.",
+    "tips": [
+      "Un renvoi ou un bannissement peut retirer la menace sans que la Légende la sauve.",
+      "Force Sett à dépenser son pouvoir ou à consommer un buff avant le combat décisif.",
+      "Si sa seule unité quitte le champ pour survivre, profite de l’ouverture avant qu’un Showstopper ou un renfort la referme."
+    ],
+    "play": [
+      "Le pouvoir de Sett sauve l’unité en la rappelant à la base. Prévois une autre unité si tu dois encore contrôler le champ après son départ.",
+      "Si tu peux prendre deux champs, choisis l’ordre des combats pour que le redressement de Sett intervienne avant la perte suivante."
+    ],
+    "updatedAt": "2026-12-06",
+    "style": "milieu",
+    "difficulty": 2,
+    "ability": "Quand une unité alliée avec un buff devrait mourir, tu peux payer un pouvoir et épuiser Sett pour consommer son buff et la rappeler à la base, épuisée. Quand tu conquiers, redresse Sett.",
+    "likes": [
+      "Conquérir avec un pouvoir disponible pour protéger une deuxième unité après le redressement.",
+      "Faire atteindre 5 de puissance à Fiora, Victorious pour activer ses mots-clés."
+    ],
+    "dislikes": [
+      "Le renvoi ou le bannissement, qui contourne le remplacement de la mort.",
+      "Dépenser le buff d’une unité pour Call to Glory alors que cette même unité doit encore profiter de la protection de Sett."
+    ],
+    "phases": {
+      "debut": {
+        "text": "Cherche Pit Rookie et une autre unité pour recevoir son buff. Pillaged Armory aide à installer plusieurs buffs si tu peux prendre puis défendre son champ.",
+        "cards": [
+          "ogn-136-298",
+          "rad-073-167"
+        ]
+      },
+      "milieu": {
+        "text": "Fais monter Fiora à 5 de puissance ou plus pour obtenir ses mots-clés. Showstopper peut renforcer une unité à la base et la déplacer sur un champ.",
+        "cards": [
+          "ogn-232-298",
+          "ogn-270-298",
+          "ogn-240-298"
+        ]
+      },
+      "fin": {
+        "text": "Garde un pouvoir pour ta Légende lorsque tu dois disputer le dernier point. Avec Call to Glory, dépense de préférence le buff d’une unité secondaire si la menace principale a besoin de rester protégée.",
+        "cards": [
+          "ogn-207-298",
+          "unl-176-219",
+          "sfd-097-221"
+        ]
+      }
+    },
+    "signatures": [
+      {
+        "card": "ogn-270-298",
+        "role": "Donne un buff et déplace depuis la base l’unité que tu veux engager."
+      },
+      {
+        "card": "rad-073-167",
+        "role": "Fournit un buff en arrivant puis à la conquête de son champ."
+      },
+      {
+        "card": "ogn-207-298",
+        "role": "Donne +3 en réaction et peut se payer en dépensant un buff."
+      },
+      {
+        "card": "ogn-232-298",
+        "role": "À partir de 5 de puissance, gagne Deflect, Ganking et Shield."
+      },
+      {
+        "card": "ogn-240-298",
+        "role": "Défenseur Tank qui profite des unités buffées sur son champ."
+      }
+    ],
+    "analysis": {
+      "summary": "Showstopper et Pillaged Armory sont joués en trois exemplaires dans les trois listes. Batz protège son noyau Fiora et Vi, SerY ajoute les renforts de Rengar, et ColaKaKAO remplace Fiora par des unités qui diversifient le plan de combat.",
+      "decks": [
+        {
+          "player": "JSTR Batz",
+          "event": "Showdown de Budapest",
+          "date": "2026-11-28",
+          "placement": "top 32",
+          "url": "https://riftbound.zone/en/tournament-results/topdeck/budapest-showdown-main-event/#mazzo-ac79f605",
+          "name": "Fiora et Vi sans Rengar",
+          "plan": "Buffe Fiora pour atteindre 5 de puissance puis soutiens la conquête avec Vi, Peacekeeper ou Showstopper.",
+          "strength": "Trois Fiora et trois Vi gardent un plan clair autour des unités buffées et des attaques.",
+          "weakness": "Sans Rengar, Trophy Hunter dans le principal, cette liste a moins d’occasions de faire arriver une grosse unité depuis la main en réaction.",
+          "champion": "ogn-240-298",
+          "championName": "Sett, Kingpin",
+          "keyCards": [
+            "ogn-232-298",
+            "unl-176-219",
+            "ogn-270-298",
+            "ogn-207-298"
+          ],
+          "cards": {
+            "rad-081-167": 1,
+            "ogn-232-298": 3,
+            "ogn-132-298": 3,
+            "unl-112-219": 3,
+            "ven-135-166": 1,
+            "unl-097-219": 3,
+            "ogn-136-298": 3,
+            "rad-129-167": 3,
+            "unl-176-219": 3,
+            "ogn-207-298": 3,
+            "ogn-213-298": 1,
+            "sfd-097-221": 3,
+            "ven-083-166": 2,
+            "ogn-270-298": 3,
+            "rad-073-167": 3,
+            "rad-087-167": 1
+          }
+        },
+        {
+          "player": "SerY",
+          "event": "Lunar Revel de Budapest",
+          "date": "2026-11-29",
+          "placement": "top 4",
+          "url": "https://riftbound.zone/en/tournament-results/topdeck/budapest-showdown-lunar-revel-challenge-standard/#mazzo-6df30015",
+          "name": "Fiora avec renforts Rengar",
+          "plan": "Prends un champ avec tes unités buffées, puis garde l’option d’un Rengar en embuscade ou d’un Graves pour l’échange suivant.",
+          "strength": "Deux Rengar et deux Graves étoffent les réponses au plateau alors que les trois Fiora restent en place.",
+          "weakness": "Garde assez d’énergie pour que la promesse d’un renfort reste crédible après tes premiers buffs.",
+          "champion": "ogn-240-298",
+          "championName": "Sett, Kingpin",
+          "keyCards": [
+            "ogn-232-298",
+            "unl-120-219",
+            "rad-085-167",
+            "rad-073-167"
+          ],
+          "cards": {
+            "ogn-232-298": 3,
+            "ogn-132-298": 3,
+            "rad-085-167": 2,
+            "unl-112-219": 3,
+            "unl-097-219": 3,
+            "ogn-136-298": 3,
+            "unl-120-219": 2,
+            "rad-129-167": 3,
+            "unl-176-219": 2,
+            "ogn-207-298": 3,
+            "sfd-097-221": 3,
+            "ven-083-166": 3,
+            "ogn-270-298": 3,
+            "rad-073-167": 3
+          }
+        },
+        {
+          "player": "MICE ColaKaKAO",
+          "event": "Showdown de Budapest",
+          "date": "2026-11-28",
+          "placement": "top 64",
+          "url": "https://riftbound.zone/en/tournament-results/topdeck/budapest-showdown-main-event/#mazzo-4372abfd",
+          "name": "Kayle et menaces variées",
+          "plan": "Développe tôt avec Nidalee ou Lucian. Si la partie ralentit, investis plusieurs renforcements dans Kayle pour en faire une menace durable.",
+          "strength": "Kayle apporte un autre plan à long terme et les petites unités donnent plusieurs départs possibles.",
+          "weakness": "Sans Fiora et avec seulement deux Call to Glory, cette version produit moins souvent le même pic de puissance immédiat.",
+          "champion": "ogn-240-298",
+          "championName": "Sett, Kingpin",
+          "keyCards": [
+            "ven-134-166",
+            "sfd-113-221",
+            "unl-114-219",
+            "ogn-207-298"
+          ],
+          "cards": {
+            "ogn-132-298": 3,
+            "unl-112-219": 3,
+            "ven-134-166": 2,
+            "unl-097-219": 1,
+            "sfd-113-221": 2,
+            "unl-114-219": 3,
+            "ogn-136-298": 3,
+            "unl-120-219": 2,
+            "rad-129-167": 3,
+            "unl-176-219": 2,
+            "ogn-207-298": 2,
+            "sfd-097-221": 3,
+            "ven-083-166": 3,
+            "ogn-270-298": 3,
+            "rad-073-167": 3,
+            "rad-087-167": 1
+          }
+        }
+      ]
+    }
+  },
+  "khazix voidreaver": {
+    "plan": "Crée des combats où une unité ennemie défend seule. Déplace les renforts ou attire une cible avec Irresistible Faefolk, puis exploite le bonus et l’XP de Kha’Zix, Mutating Horror.",
+    "tips": [
+      "Évite de laisser une unité coûteuse seule à portée des déplacements de Kha’Zix.",
+      "Compte Irresistible Faefolk et Void Assault avant de séparer tes défenseurs.",
+      "Si tu peux choisir l’ordre des combats, réduis les occasions de lui donner de l’XP avant le champ décisif."
+    ],
+    "play": [
+      "Quand tu comptes la puissance et l’XP du champion, vérifie que l’unité ennemie sera seule au déclenchement de son effet d’attaque ou de défense.",
+      "Avec Void Assault, prépare où iront tes deux cibles et ce que cette nouvelle configuration te permet de conquérir."
+    ],
+    "updatedAt": "2026-12-06",
+    "style": "milieu",
+    "difficulty": 3,
+    "ability": "Gagne 1 XP quand tu remportes un combat. En épuisant la Légende, dépense 1 XP pour donner un buff ou 2 XP pour ramener à sa base une unité alliée épuisée qui se trouve sur un champ.",
+    "likes": [
+      "Déplacer une unité ennemie pour créer un duel qui récompense le champion.",
+      "Remporter de petits combats avec assez de ressources pour menacer le champ suivant."
+    ],
+    "dislikes": [
+      "Les défenseurs qui restent groupés et empêchent le bonus du champion.",
+      "Des déplacements consommés pour réparer un mauvais échange, quand il en faudra un autre pour ouvrir le champ suivant."
+    ],
+    "phases": {
+      "debut": {
+        "text": "Cherche une unité qui prend le premier champ et un effet de déplacement. Garde Irresistible Faefolk pour le tour où déplacer une unité adverse crée vraiment un duel utile.",
+        "cards": [
+          "unl-112-219",
+          "rad-105-167"
+        ]
+      },
+      "milieu": {
+        "text": "Ajoute Kha’Zix, Mutating Horror en embuscade quand il peut rejoindre l’affrontement et profiter d’un ennemi seul. Void Assault change les positions pour ouvrir le combat que tu veux.",
+        "cards": [
+          "unl-143-219",
+          "unl-202-219",
+          "sfd-097-221"
+        ]
+      },
+      "fin": {
+        "text": "Après un combat, garde l’XP pour remettre une unité épuisée en sécurité si elle doit resservir. Rengar, Trophy Hunter peut punir un champ exposé ou soutenir une deuxième attaque.",
+        "cards": [
+          "unl-120-219",
+          "unl-150-219"
+        ]
+      }
+    },
+    "signatures": [
+      {
+        "card": "unl-143-219",
+        "role": "Gagne +2 de puissance et 2 XP en attaque ou en défense face à un ennemi seul."
+      },
+      {
+        "card": "unl-202-219",
+        "role": "Déplace une unité alliée puis une ennemie pour recomposer les combats."
+      },
+      {
+        "card": "unl-112-219",
+        "role": "En arrivant par déplacement sur un champ, peut y attirer une unité ennemie."
+      },
+      {
+        "card": "sfd-097-221",
+        "role": "Donne +5 pour sécuriser un combat étroit."
+      },
+      {
+        "card": "unl-120-219",
+        "role": "Renfort en réaction qui élargit la menace aux autres champs."
+      }
+    ],
+    "analysis": {
+      "summary": "Les trois Kha’Zix jouent trois Void Assault pour isoler un adversaire. Birnstiel ajoute Lucian et Ruin Runner, dwdr privilégie Shadow Order Disciple et Zed, et Kuroji investit dans un plan tentacules et finisseurs.",
+      "decks": [
+        {
+          "player": "Katharina Birnstiel",
+          "event": "Lunar Revel de Budapest",
+          "date": "2026-11-29",
+          "placement": "top 16",
+          "url": "https://riftbound.zone/en/tournament-results/topdeck/budapest-showdown-lunar-revel-challenge-standard/#mazzo-a98f7ad3",
+          "name": "Pression avec Lucian et Ruin Runner",
+          "plan": "Étale tes unités avant de réserver Void Assault au champ qui permettra un duel. Utilise Lucian ou Ruin Runner pour maintenir la pression.",
+          "strength": "Les petites unités et trois Reckless Innovator permettent de développer avant de dépenser les sorts de mouvement.",
+          "weakness": "Le deck reste dépendant d’un corps prêt pour convertir le déplacement adversaire en vraie conquête.",
+          "champion": "unl-143-219",
+          "championName": "Kha'Zix, Mutating Horror",
+          "keyCards": [
+            "sfd-113-221",
+            "sfd-105-221",
+            "rad-105-167",
+            "unl-202-219"
+          ],
+          "cards": {
+            "ogn-132-298": 2,
+            "sfd-140-221": 1,
+            "unl-112-219": 3,
+            "sfd-113-221": 2,
+            "unl-114-219": 1,
+            "rad-105-167": 3,
+            "unl-120-219": 1,
+            "sfd-105-221": 2,
+            "ven-104-166": 1,
+            "ogn-199-298": 2,
+            "ogn-185-298": 3,
+            "unl-150-219": 2,
+            "ogn-169-298": 2,
+            "sfd-097-221": 3,
+            "ven-083-166": 2,
+            "ogn-172-298": 1,
+            "unl-128-219": 2,
+            "sfd-145-221": 1,
+            "unl-202-219": 3,
+            "rad-106-167": 2
+          }
+        },
+        {
+          "player": "YBE dwdr",
+          "event": "Showdown de Budapest",
+          "date": "2026-11-28",
+          "placement": "top 64",
+          "url": "https://riftbound.zone/en/tournament-results/topdeck/budapest-showdown-main-event/#mazzo-89b72918",
+          "name": "Outils Shadow Order et Zed",
+          "plan": "Garde Shadow Order Disciple et Zed comme suite de ton premier combat. Utilise l’XP pour préserver ou renforcer l’unité qui pourra reprendre un champ.",
+          "strength": "Zed et Vex, Apathetic donnent deux menaces différentes pour prendre ou garder un champ au milieu de partie.",
+          "weakness": "Moins d’Innovator et aucun Ruin Runner dans le principal changent la façon de financer ou de protéger les premières attaques.",
+          "champion": "unl-143-219",
+          "championName": "Kha'Zix, Mutating Horror",
+          "keyCards": [
+            "ven-095-166",
+            "ven-112-166",
+            "unl-202-219",
+            "unl-150-219"
+          ],
+          "cards": {
+            "unl-141-219": 1,
+            "sfd-140-221": 2,
+            "unl-112-219": 3,
+            "unl-145-219": 1,
+            "rad-105-167": 2,
+            "unl-120-219": 2,
+            "ven-095-166": 3,
+            "ogn-185-298": 2,
+            "unl-150-219": 2,
+            "ven-112-166": 2,
+            "ogn-169-298": 2,
+            "ven-081-166": 1,
+            "sfd-097-221": 3,
+            "ven-083-166": 2,
+            "ogn-173-298": 1,
+            "ogn-156-298": 1,
+            "unl-128-219": 2,
+            "sfd-145-221": 1,
+            "ven-100-166": 2,
+            "unl-202-219": 3,
+            "rad-106-167": 1
+          }
+        },
+        {
+          "player": "MTYAlley Kuroji",
+          "event": "Showdown de Manille",
+          "date": "2026-11-28",
+          "placement": "top 64",
+          "url": "https://riftbound.zone/en/tournament-results/topdeck/riftbound-showdown-manila-2026/#mazzo-847eade6",
+          "name": "Tentacules, Mister Root et Baron",
+          "plan": "Développe les Tentacules pour occuper les champs, fais avancer Mister Root pour gagner de l’XP, puis garde Baron comme menace de fin.",
+          "strength": "Trois Mister Root et trois Rengar donnent un autre accès à l’XP et au renfort en combat.",
+          "weakness": "Deux Baron et le plan Illaoi rendent les sorties plus lourdes quand une position doit être reprise immédiatement.",
+          "champion": "unl-143-219",
+          "championName": "Kha'Zix, Mutating Horror",
+          "keyCards": [
+            "unl-127-219",
+            "ven-109-166",
+            "ven-100-166",
+            "unl-147-219"
+          ],
+          "cards": {
+            "unl-147-219": 2,
+            "rad-107-167": 2,
+            "sfd-149-221": 2,
+            "sfd-140-221": 2,
+            "ven-109-166": 3,
+            "unl-112-219": 3,
+            "unl-127-219": 3,
+            "unl-120-219": 3,
+            "ven-112-166": 2,
+            "ogn-169-298": 2,
+            "sfd-111-221": 1,
+            "sfd-097-221": 2,
+            "ven-083-166": 3,
+            "unl-128-219": 2,
+            "sfd-145-221": 1,
+            "ven-100-166": 3,
+            "unl-202-219": 3
+          }
+        }
+      ]
+    }
+  },
+  "ornn fire below the mountain": {
+    "plan": "Développe un plateau de petits matériels et des unités qui les rentabilisent. Pit Crew se redresse à chaque matériel joué, Ornn, Blacksmith recharge la main, et les équipements en réaction compliquent les calculs adverses.",
+    "tips": [
+      "Ne traite pas un Pit Crew épuisé comme inactif si Ornn peut jouer n’importe quel matériel.",
+      "Attends-toi à un équipement qui arrive en réaction. Garde une marge de puissance ou un renvoi pour le porteur.",
+      "Force Ornn à défendre avant d’avoir des corps solides auxquels attacher ses équipements."
+    ],
+    "play": [
+      "Joue tes premiers matériels avant Patched Porobot si cela te permet d’atteindre son seuil de trois autres matériels et de piocher.",
+      "Le pouvoir fourni par la Légende paie le matériel et ses capacités. Garde une autre source de pouvoir pour Defy."
+    ],
+    "updatedAt": "2026-12-06",
+    "style": "milieu",
+    "difficulty": 2,
+    "ability": "Épuise Ornn en réaction pour produire un pouvoir de n’importe quel domaine. Utilise-le pour jouer du matériel ou activer une capacité de matériel.",
+    "likes": [
+      "Garder un matériel bon marché en main pour redresser Pit Crew après son déplacement.",
+      "Rejouer les effets d’arrivée et utiliser le pouvoir de la Légende pour équiper sans épuiser la réserve de pouvoir des sorts."
+    ],
+    "dislikes": [
+      "Une main remplie de matériel qui tarde à trouver un porteur ou une unité pour prendre un champ.",
+      "Le retrait ciblé de l’unité porteuse et les cartes qui détruisent le matériel indispensable à ses enchaînements."
+    ],
+    "phases": {
+      "debut": {
+        "text": "Cherche une unité de départ et du matériel peu coûteux. Seal of Focus fournit du pouvoir Calme et Poro Snax remplace sa propre carte à l’arrivée.",
+        "cards": [
+          "ogn-081-298",
+          "sfd-046-221",
+          "ven-058-166"
+        ]
+      },
+      "milieu": {
+        "text": "Déplace Pit Crew avant de jouer le matériel qui le redressera. Sprite Fountain crée des corps, et Aspiring Engineer te permet de récupérer un matériel utile dans la défausse.",
+        "cards": [
+          "ogn-091-298",
+          "unl-078-219",
+          "sfd-061-221"
+        ]
+      },
+      "fin": {
+        "text": "Avec Ornn, Blacksmith sur un champ que tu peux tenir, cherche du matériel supplémentaire. Garde Sterak’s Gage en réaction si ses +3 suffisent à préserver le point.",
+        "cards": [
+          "sfd-058-221",
+          "sfd-056-221",
+          "ogn-045-298"
+        ]
+      }
+    },
+    "signatures": [
+      {
+        "card": "sfd-058-221",
+        "role": "Cherche un matériel parmi les quatre premières cartes à son arrivée et à chaque tenue."
+      },
+      {
+        "card": "ogn-091-298",
+        "role": "Se redresse quand tu joues du matériel."
+      },
+      {
+        "card": "ogn-081-298",
+        "role": "Fournit du pouvoir Calme et alimente la densité de matériel pour zéro énergie."
+      },
+      {
+        "card": "unl-078-219",
+        "role": "Crée un Sprite prêt à l’arrivée et un autre en mourant."
+      },
+      {
+        "card": "sfd-056-221",
+        "role": "Équipement de +3 qui peut arriver attaché en réaction."
+      },
+      {
+        "card": "sfd-061-221",
+        "role": "Récupère un matériel depuis la défausse pour le rejouer."
+      }
+    ],
+    "analysis": {
+      "summary": "Les trois Ornn ont trois Pit Crew, trois Seal of Focus et trois Sprite Fountain. Kapi capitalise sur les redressements et les protections, la liste de Manille ajoute Lonely Poro et Forgefire Cape, et Huschenbeth modifie quelques places de soutien.",
+      "decks": [
+        {
+          "player": "PoW Kapi",
+          "event": "Showdown de Budapest",
+          "date": "2026-11-28",
+          "placement": "1er",
+          "url": "https://riftbound.zone/en/tournament-results/topdeck/budapest-showdown-main-event/#mazzo-05f8b521",
+          "name": "Moteur matériel et protections",
+          "plan": "Ouvre avec la base de matériel bon marché, puis déplace Pit Crew avant de poser le matériel qui le redresse. Garde Guardian Angel ou Sterak pour la menace que tu veux conserver.",
+          "strength": "Trois Defy et deux Guardian Angel protègent le plateau le temps qu’Ornn retrouve du matériel.",
+          "weakness": "Sans premier porteur, même une main bien fournie en matériel cède facilement un champ.",
+          "champion": "sfd-058-221",
+          "championName": "Ornn, Blacksmith",
+          "keyCards": [
+            "ogn-091-298",
+            "ogn-081-298",
+            "sfd-051-221",
+            "sfd-056-221"
+          ],
+          "cards": {
+            "sfd-061-221": 2,
+            "ogn-044-298": 3,
+            "ven-058-166": 3,
+            "ogn-091-298": 3,
+            "unl-053-219": 3,
+            "ogn-043-298": 2,
+            "ogn-045-298": 3,
+            "ven-031-166": 1,
+            "sfd-042-221": 3,
+            "sfd-064-221": 1,
+            "sfd-051-221": 2,
+            "ogn-060-298": 1,
+            "sfd-046-221": 3,
+            "ogn-081-298": 3,
+            "unl-078-219": 3,
+            "sfd-056-221": 3
+          }
+        },
+        {
+          "player": "MVG KhủngLongXinhXắn",
+          "event": "Showdown de Manille",
+          "date": "2026-11-28",
+          "placement": "top 32",
+          "url": "https://riftbound.zone/en/tournament-results/topdeck/riftbound-showdown-manila-2026/#mazzo-f1f25d06",
+          "name": "Lonely Poro et équipement signature",
+          "plan": "Défends tôt avec Lonely Poro, puis développe Pit Crew et Forgefire Cape selon le champ que tu peux garder.",
+          "strength": "Trois Lonely Poro donnent des corps de plus au début, et Forgefire Cape ajoute une option d’équipement.",
+          "weakness": "Un Guardian Angel et deux Defy laissent moins de protection de ces types que chez Kapi.",
+          "champion": "sfd-058-221",
+          "championName": "Ornn, Blacksmith",
+          "keyCards": [
+            "sfd-036-221",
+            "sfd-190-221",
+            "ogn-091-298",
+            "unl-078-219"
+          ],
+          "cards": {
+            "sfd-061-221": 1,
+            "ogn-044-298": 2,
+            "sfd-036-221": 3,
+            "ven-058-166": 3,
+            "ogn-091-298": 3,
+            "unl-053-219": 2,
+            "ogn-043-298": 2,
+            "rad-033-167": 1,
+            "ogn-045-298": 2,
+            "rad-041-167": 1,
+            "ven-031-166": 1,
+            "sfd-042-221": 3,
+            "sfd-064-221": 1,
+            "sfd-190-221": 1,
+            "sfd-051-221": 1,
+            "sfd-046-221": 3,
+            "ogn-081-298": 3,
+            "unl-078-219": 3,
+            "sfd-056-221": 3
+          }
+        },
+        {
+          "player": "Arne Huschenbeth",
+          "event": "Showdown de Budapest",
+          "date": "2026-11-28",
+          "placement": "top 64",
+          "url": "https://riftbound.zone/en/tournament-results/topdeck/budapest-showdown-main-event/#mazzo-bb9492f5",
+          "name": "Soutiens réactifs",
+          "plan": "Développe le même moteur de matériel, puis utilise Hush sur une capacité gênante ou Lecturing Yordle pour absorber les dégâts.",
+          "strength": "Hush dans le principal ajoute une réponse aux effets d’unités, et Invigorating Bloom diversifie ses soutiens.",
+          "weakness": "Une seule copie de ces réponses spécialisées les rend moins faciles à trouver quand tu en as précisément besoin.",
+          "champion": "sfd-058-221",
+          "championName": "Ornn, Blacksmith",
+          "keyCards": [
+            "rad-041-167",
+            "ogn-087-298",
+            "rad-035-167",
+            "ogn-081-298"
+          ],
+          "cards": {
+            "sfd-061-221": 1,
+            "ogn-044-298": 3,
+            "ogn-087-298": 1,
+            "ven-058-166": 3,
+            "ogn-091-298": 3,
+            "unl-053-219": 3,
+            "ogn-043-298": 2,
+            "ogn-045-298": 2,
+            "rad-041-167": 1,
+            "sfd-042-221": 3,
+            "sfd-064-221": 1,
+            "sfd-051-221": 2,
+            "rad-035-167": 1,
+            "ogn-060-298": 1,
+            "sfd-046-221": 3,
+            "ogn-081-298": 3,
+            "unl-078-219": 3,
+            "sfd-056-221": 3
+          }
+        }
+      ]
+    }
+  },
+  "azir emperor of the sands": {
+    "plan": "Déploie des équipements bon marché puis transfère-les sur des Soldats de sable. Arise! transforme chaque équipement déjà en place en Soldat, et Azir, Sovereign peut regrouper tes jetons sur son champ quand il attaque.",
+    "tips": [
+      "Conteste les champs avant qu’Azir accumule ses équipements et menace une vague de Soldats.",
+      "Si tu détruis un équipement avant Arise!, tu diminues aussi le nombre de Soldats créés par le sort.",
+      "Une base chargée de jetons peut rejoindre l’attaque d’Azir, Sovereign. Évalue le combat avec ces corps supplémentaires."
+    ],
+    "play": [
+      "Garde assez de ressources pour le coût d’équipement restant après Weaponmaster. Décide quel porteur doit garder son équipement pour la prochaine défense.",
+      "Tu peux redresser deux Soldats créés par Arise! si tu en crées assez. Prépare à l’avance lesquels devront agir ce tour."
+    ],
+    "updatedAt": "2026-12-06",
+    "style": "milieu",
+    "difficulty": 3,
+    "ability": "Tes Soldats de sable ont Weaponmaster et peuvent s’équiper à l’arrivée avec une réduction de pouvoir. Après avoir joué un équipement ce tour, tu peux payer une énergie et épuiser Azir pour créer un Soldat de sable à la base.",
+    "likes": [
+      "Jouer un équipement et créer un Soldat qui peut immédiatement s’en servir.",
+      "Avoir plusieurs équipements sur table avant Arise! et conserver une protection pour la conquête suivante."
+    ],
+    "dislikes": [
+      "Un retrait de matériel qui réduit le nombre de Soldats qu’Arise! peut produire.",
+      "Une ouverture sans équipement ou sans moyen de produire un porteur, qui laisse l’adversaire prendre les premiers points."
+    ],
+    "phases": {
+      "debut": {
+        "text": "Cherche Doran’s Shield, Eye of the Herald ou Soul Sword et de quoi protéger ton premier Soldat. Joue l’équipement avant d’activer la Légende.",
+        "cards": [
+          "sfd-033-221",
+          "sfd-153-221",
+          "unl-039-219"
+        ]
+      },
+      "milieu": {
+        "text": "Cache Guards! si tu contrôles déjà un champ utile. Le Soldat qui arrive peut reprendre un équipement grâce à Weaponmaster. Garde un pouvoir Ordre si tu dois le redresser.",
+        "cards": [
+          "sfd-154-221",
+          "ogn-045-298",
+          "ogn-058-298"
+        ]
+      },
+      "fin": {
+        "text": "Compte tes équipements avant Arise! pour décider si le nombre de Soldats justifie l’investissement. Avec Azir, Sovereign prêt, son attaque peut déplacer vers lui les jetons dont tu as besoin.",
+        "cards": [
+          "sfd-198-221",
+          "sfd-177-221"
+        ]
+      }
+    },
+    "signatures": [
+      {
+        "card": "sfd-177-221",
+        "role": "En attaquant, rassemble autant de tes unités-jetons que voulu sur son champ."
+      },
+      {
+        "card": "sfd-198-221",
+        "role": "Crée un Soldat par équipement contrôlé et redresse jusqu’à deux des nouveaux Soldats."
+      },
+      {
+        "card": "sfd-154-221",
+        "role": "Produit un Soldat depuis une carte cachée, avec une option de redressement."
+      },
+      {
+        "card": "sfd-033-221",
+        "role": "Équipement de départ peu coûteux qui permet d’activer la Légende et compte pour le nombre de Soldats."
+      },
+      {
+        "card": "sfd-153-221",
+        "role": "Équipement à une énergie qui amorce la création de Soldats."
+      },
+      {
+        "card": "ogn-045-298",
+        "role": "Contre un sort bon marché qui menace le porteur ou ta conquête."
+      }
+    ],
+    "analysis": {
+      "summary": "Les trois listes jouent Arise! et Guards! en trois exemplaires. Sensi et UC NaGa consacrent la majorité du principal aux équipements et aux sorts. Felix Ho échange des places de soutien contre davantage de porteurs autonomes.",
+      "decks": [
+        {
+          "player": "G. Sensi",
+          "event": "Demacia League Bologne",
+          "date": "2026-11-21",
+          "placement": "1er",
+          "url": "https://riftwatch.gg/decks/demacia-league-bologna-2026-11-21-1/",
+          "name": "Soldats avec Kennen et Salvage",
+          "plan": "Installe le matériel avant Arise! et utilise Kennen pour gêner un combat serré. Garde Salvage lorsqu’un matériel adverse ralentit la prise du champ.",
+          "strength": "Kennen et Salvage offrent deux réponses distinctes dans le principal du vainqueur de Bologne.",
+          "weakness": "La liste a peu de cartes d’unité. Une main d’équipements sans Soldat met du temps à occuper un champ.",
+          "champion": "sfd-177-221",
+          "championName": "Azir, Sovereign",
+          "keyCards": [
+            "sfd-198-221",
+            "ven-135-166",
+            "ogn-224-298",
+            "sfd-154-221"
+          ],
+          "cards": {
+            "ven-135-166": 1,
+            "unl-176-219": 1,
+            "ogn-045-298": 3,
+            "rad-032-167": 2,
+            "sfd-163-221": 2,
+            "ogn-058-298": 3,
+            "ogn-213-298": 2,
+            "ogn-224-298": 1,
+            "unl-042-219": 2,
+            "sfd-154-221": 3,
+            "sfd-198-221": 3,
+            "sfd-033-221": 3,
+            "sfd-153-221": 3,
+            "unl-039-219": 3,
+            "sfd-042-221": 3,
+            "ven-027-166": 1,
+            "sfd-161-221": 3
+          }
+        },
+        {
+          "player": "UC NaGa",
+          "event": "Lunar Revel de Budapest",
+          "date": "2026-11-29",
+          "placement": "top 8",
+          "url": "https://riftbound.zone/en/tournament-results/topdeck/budapest-showdown-lunar-revel-challenge-standard/#mazzo-08c09c1e",
+          "name": "Densité d’équipement",
+          "plan": "Utilise les matériels à une énergie pour alimenter Arise!, puis transfère-les sur les Soldats quand ils arrivent.",
+          "strength": "Le deuxième Hand Hammer accroît le nombre de matériels disponibles et trois Hidden Blade soutiennent l’interaction.",
+          "weakness": "La seule autre carte d’unité du principal est Vi, Peacekeeper. Les générateurs de Soldats sont indispensables au début.",
+          "champion": "sfd-177-221",
+          "championName": "Azir, Sovereign",
+          "keyCards": [
+            "ven-027-166",
+            "ogn-213-298",
+            "sfd-198-221",
+            "unl-176-219"
+          ],
+          "cards": {
+            "unl-176-219": 1,
+            "sfd-198-221": 3,
+            "unl-042-219": 2,
+            "rad-032-167": 2,
+            "sfd-163-221": 2,
+            "ogn-045-298": 3,
+            "ogn-058-298": 3,
+            "sfd-154-221": 3,
+            "ogn-213-298": 3,
+            "sfd-161-221": 3,
+            "sfd-042-221": 3,
+            "sfd-033-221": 3,
+            "sfd-153-221": 3,
+            "ven-027-166": 2,
+            "unl-039-219": 3
+          }
+        },
+        {
+          "player": "Felix Ho",
+          "event": "Showdown de Budapest",
+          "date": "2026-11-28",
+          "placement": "top 64",
+          "url": "https://riftbound.zone/en/tournament-results/topdeck/budapest-showdown-main-event/#mazzo-7a27a974",
+          "name": "Plus de porteurs d’équipement",
+          "plan": "Si la génération de Soldats tarde, place Orianna ou Vi sur un champ pour continuer à exploiter le matériel.",
+          "strength": "Deux Orianna et deux Vi apportent des corps qui peuvent défendre avant Arise!.",
+          "weakness": "Orianna demande du matériel sur son champ pour infliger des dégâts, et la liste a un équipement de moins que celle de NaGa.",
+          "champion": "sfd-177-221",
+          "championName": "Azir, Sovereign",
+          "keyCards": [
+            "rad-042-167",
+            "unl-176-219",
+            "unl-173-219",
+            "sfd-198-221"
+          ],
+          "cards": {
+            "ven-135-166": 1,
+            "rad-042-167": 2,
+            "unl-176-219": 2,
+            "sfd-198-221": 3,
+            "unl-042-219": 2,
+            "rad-032-167": 1,
+            "sfd-163-221": 2,
+            "ogn-045-298": 3,
+            "ogn-058-298": 3,
+            "sfd-154-221": 3,
+            "unl-173-219": 1,
+            "sfd-161-221": 3,
+            "sfd-042-221": 3,
+            "sfd-033-221": 3,
+            "sfd-153-221": 3,
+            "ven-027-166": 1,
+            "unl-039-219": 3
+          }
+        }
+      ]
+    }
+  },
+  "akali rogue assassin": {
+    "plan": "Prends un champ avec des unités peu coûteuses, puis exploite les déplacements d’Akali, Deadly Weapon pour infliger des dégâts. La Légende te permet de sortir une menace du combat sur ton tour et, si elle est renforcée, de la redéployer prête.",
+    "tips": [
+      "Sur ton tour, tu peux forcer un combat sans craindre un repli de la Légende. Tiens quand même compte des sorts et équipements en réaction.",
+      "Évite de laisser une petite unité à portée du cumul Shuriken Flip et déclenchement d’Akali.",
+      "Si le champ semble libre après un repli, garde en tête que la Légende renforcée peut renvoyer l’unité prête à la base pour une nouvelle action."
+    ],
+    "play": [
+      "Le repli de la Légende fonctionne dans un affrontement pendant ton tour. Renforce-la quand redresser l’unité repliée te donnera une vraie seconde action.",
+      "Avant de jouer Shuriken Flip, vérifie d’où Akali part et où elle arrive. Son déclenchement peut viser une unité sur l’un de ces deux champs."
+    ],
+    "updatedAt": "2026-12-06",
+    "style": "milieu",
+    "difficulty": 3,
+    "ability": "Pendant un affrontement à ton tour, épuise la Légende en action pour ramener une unité alliée de cet affrontement à la base. Si la Légende est renforcée, redresse aussi cette unité.",
+    "likes": [
+      "Combiner les dégâts de Shuriken Flip avec le déclenchement d’Akali sur le même tour.",
+      "Forcer l’adversaire à engager des ressources avant de replier son attaquant ou de choisir un autre champ."
+    ],
+    "dislikes": [
+      "Être obligé de défendre sur le tour adverse, quand le repli de la Légende est indisponible.",
+      "Les combats où il faut garder chaque unité sur place pour conserver le champ, ce qui réduit les options de déplacement."
+    ],
+    "phases": {
+      "debut": {
+        "text": "Garde Lonely Poro ou Scuttle Crab avec un sort bon marché. Utilise Falling Star si deux cibles fragiles justifient le sort.",
+        "cards": [
+          "sfd-036-221",
+          "unl-053-219",
+          "ogn-029-298"
+        ]
+      },
+      "milieu": {
+        "text": "Avec Akali en jeu, séquence Shuriken Flip pour infliger 2 à une unité adverse puis déplacer Akali. Son propre déclenchement peut ajouter des dégâts sur un champ qu’elle a quitté ou rejoint.",
+        "cards": [
+          "ven-021-166",
+          "ven-140-166",
+          "sfd-022-221"
+        ]
+      },
+      "fin": {
+        "text": "Garde de quoi protéger ton attaque puis replie une unité si tu peux la redéployer. Selon ta liste, menace un Vilemaw en embuscade ou profite des redressements d’Irelia, Fervent.",
+        "cards": [
+          "unl-060-219",
+          "sfd-057-221",
+          "ogn-039-298"
+        ]
+      }
+    },
+    "signatures": [
+      {
+        "card": "ven-021-166",
+        "role": "Inflige des dégâts quand elle se déplace, avec un meilleur rendement si elle est renforcée."
+      },
+      {
+        "card": "ven-140-166",
+        "role": "Inflige des dégâts puis déplace une unité alliée. Peut se rejouer depuis la défausse avec Flow."
+      },
+      {
+        "card": "sfd-022-221",
+        "role": "Équipement qui s’attache au moment où il entre, à la vitesse d’une réaction."
+      },
+      {
+        "card": "ogn-039-298",
+        "role": "Menace capable d’entrer prête et de piocher à la conquête."
+      },
+      {
+        "card": "unl-022-219",
+        "role": "Ses déplacements produisent de l’énergie et du pouvoir. Variante Manille."
+      },
+      {
+        "card": "sfd-057-221",
+        "role": "Gagne en puissance lorsqu’elle est choisie ou redressée. Variante Budapest."
+      }
+    ],
+    "analysis": {
+      "summary": "Les trois listes ont trois Shuriken Flip, trois Long Sword et trois Kai’Sa, Survivor. lovestorm joue la fin de partie Vilemaw, Bazika protège Irelia, et Chciwy garde Jhin tout en ajoutant des unités qui permettent de dépenser moins en début de tour.",
+      "decks": [
+        {
+          "player": "lovestorm",
+          "event": "Showdown de Manille",
+          "date": "2026-11-28",
+          "placement": "top 8",
+          "url": "https://riftbound.zone/en/tournament-results/topdeck/riftbound-showdown-manila-2026/#mazzo-a75286b5",
+          "name": "Jhin et Vilemaw",
+          "plan": "Utilise les déplacements de Jhin pour produire des ressources, puis réserve Vilemaw aux champs où son arrivée détermine le combat.",
+          "strength": "Deux Vilemaw punissent les petites unités adverses qui misaient sur leurs dégâts de combat.",
+          "weakness": "Vilemaw coûte cher et demande une position utile pour que son embuscade retourne l’échange.",
+          "champion": "ven-021-166",
+          "championName": "Akali, Deadly Weapon",
+          "keyCards": [
+            "unl-022-219",
+            "unl-060-219",
+            "ven-140-166",
+            "sfd-022-221"
+          ],
+          "cards": {
+            "ogn-067-298": 2,
+            "sfd-021-221": 3,
+            "unl-022-219": 3,
+            "ogn-039-298": 3,
+            "sfd-036-221": 3,
+            "unl-053-219": 3,
+            "unl-060-219": 2,
+            "ogn-045-298": 3,
+            "ogn-058-298": 3,
+            "ogn-046-298": 1,
+            "ogn-029-298": 3,
+            "sfd-045-221": 1,
+            "ven-140-166": 3,
+            "sfd-051-221": 2,
+            "sfd-022-221": 3,
+            "sfd-056-221": 1
+          }
+        },
+        {
+          "player": "Adam Bazika",
+          "event": "Showdown de Budapest",
+          "date": "2026-11-28",
+          "placement": "top 16",
+          "url": "https://riftbound.zone/en/tournament-results/topdeck/budapest-showdown-main-event/#mazzo-ad8af3e5",
+          "name": "Irelia avec Guardian Angel",
+          "plan": "Cible et redresse Irelia, Fervent quand les effets d’Akali peuvent la remettre en position d’agir. Garde Guardian Angel sur le porteur à conserver.",
+          "strength": "Trois Irelia et deux Guardian Angel soutiennent un plan centré sur une menace que tu protèges.",
+          "weakness": "Sans Jhin dans le principal, cette construction produit moins de ressources à travers ses déplacements.",
+          "champion": "ven-021-166",
+          "championName": "Akali, Deadly Weapon",
+          "keyCards": [
+            "sfd-057-221",
+            "sfd-051-221",
+            "ven-140-166",
+            "ogn-039-298"
+          ],
+          "cards": {
+            "ogn-067-298": 2,
+            "ogn-027-298": 1,
+            "sfd-021-221": 1,
+            "sfd-057-221": 3,
+            "ogn-039-298": 3,
+            "sfd-036-221": 3,
+            "unl-053-219": 3,
+            "unl-042-219": 1,
+            "sfd-003-221": 1,
+            "ogn-043-298": 2,
+            "ogn-045-298": 3,
+            "ogn-058-298": 3,
+            "ogn-046-298": 1,
+            "ogn-029-298": 2,
+            "rad-034-167": 1,
+            "ven-140-166": 3,
+            "ven-031-166": 1,
+            "sfd-051-221": 2,
+            "sfd-022-221": 3
+          }
+        },
+        {
+          "player": "YBE Chciwy",
+          "event": "Showdown de Budapest",
+          "date": "2026-11-28",
+          "placement": "top 16",
+          "url": "https://riftbound.zone/en/tournament-results/topdeck/budapest-showdown-main-event/#mazzo-be10383e",
+          "name": "Jhin et pression de début",
+          "plan": "Joue une carte avant Noxus Hopeful quand tu peux profiter de Legion, puis fais avancer Jhin ou Irelia avec les déplacements d’Akali.",
+          "strength": "Trois Noxus Hopeful et trois Jhin apportent plus de développement en début et milieu de partie.",
+          "weakness": "Aucun Guardian Angel ni Vilemaw dans le principal. Une menace qui meurt est plus difficile à remplacer dans le combat en cours.",
+          "champion": "ven-021-166",
+          "championName": "Akali, Deadly Weapon",
+          "keyCards": [
+            "ogn-012-298",
+            "unl-022-219",
+            "sfd-057-221",
+            "ven-140-166"
+          ],
+          "cards": {
+            "sfd-021-221": 2,
+            "unl-002-219": 1,
+            "sfd-057-221": 2,
+            "unl-022-219": 3,
+            "ogn-039-298": 3,
+            "sfd-036-221": 3,
+            "ven-028-166": 1,
+            "ogn-012-298": 3,
+            "unl-053-219": 2,
+            "unl-042-219": 1,
+            "ogn-045-298": 3,
+            "ogn-058-298": 3,
+            "ogn-029-298": 2,
+            "ven-140-166": 3,
+            "ven-031-166": 1,
+            "sfd-022-221": 3,
+            "ogn-060-298": 1,
+            "ven-011-166": 1,
+            "sfd-056-221": 1
+          }
+        }
+      ]
+    }
+  }
+}

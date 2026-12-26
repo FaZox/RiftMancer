@@ -193,7 +193,7 @@ const scenes = JSON.parse(fs.readFileSync(path.join(sceneDir, 'scenes.json'), 'u
 
 const ids = new Set(catalog.cards.map(c => c.id));
 // Folders named by printed code; the reprints missing from the catalog that
-// share their artwork with a catalog card (see docs/RAPPORT-MODELES-IA.md;
+// share their artwork with a catalog card (voir docs/dev/modeles-ia-scanner.md;
 // UNL-R02 / UNL-R05 are now manual additions, model/manual-cards/).
 const ALIASES = { 'PAD-098': 'rad-098-167' };
 function cardIdOf(folder) {

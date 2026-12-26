@@ -11,7 +11,8 @@ import { downloadCSV, validateForExport } from '../../lib/exporters/index.js';
 import { warpQuadToPortrait } from '../../lib/perspectiveCrop.js';
 import { identifyCard, resolveMatchCardData, resizeImage, cropRotated, isListedDetection, isAcceptedDetection, learnFromDetections } from '../../lib/photoScan.js';
 import { gridSlots } from '../../lib/gridScan.js';
-import { tx } from '../../lib/i18n.js';
+import { t } from '../../lib/i18n.js';
+import { ensureScanner } from '../../lib/recognition.js';
 
 export default function usePhotoScan({ showNotification, onAddCardToExport, onAddCardsToExport, batchDefaults }) {
   // Upload mode state
@@ -95,15 +96,16 @@ export default function usePhotoScan({ showNotification, onAddCardToExport, onAd
       canvas.height = imageElement.naturalHeight;
       canvas.getContext('2d').drawImage(imageElement, 0, 0);
 
+      await ensureScanner(); // first scan: the detector may still be preparing
       const detector = getDetector();
       if (detector.state !== 'ready') {
-        showNotification(tx('Détecteur pas prêt'), 'error');
+        showNotification(t('scanner.detecteur_pas_pret'), 'error');
         setIsProcessing(false);
         return;
       }
       const rawDetections = await detector.detectPhoto(canvas);
       if (!rawDetections || rawDetections.length === 0) {
-        showNotification(tx('Aucune carte détectée dans l’image'), 'info');
+        showNotification(t('scanner.aucune_carte_detectee_dans_l_image'), 'info');
         setIsProcessing(false);
         return;
       }
@@ -147,11 +149,11 @@ export default function usePhotoScan({ showNotification, onAddCardToExport, onAd
         const { slots, cols } = gridSlots(results);
         // Grille fixée : la pochette est numérotée avec les colonnes attendues (slot = ligne × colonnes + colonne + 1)
         const slotOf = (i) => {
-          if (!expCols || expCols === cols) return slots[i];
+          if (!expCols || cols >= expCols) return slots[i]; // plus de colonnes que prévu : la photo a raison
           const k = slots[i] - 1;
           return Math.floor(k / cols) * expCols + (k % cols) + 1;
         };
-        listed = results.map((d, i) => ({ ...d, slot: slotOf(i), cols: expCols || cols })).sort((a, b) => a.slot - b.slot);
+        listed = results.map((d, i) => ({ ...d, slot: slotOf(i), cols: Math.max(expCols, cols) })).sort((a, b) => a.slot - b.slot);
       }
       const matched = matcher.ready
         ? listed.filter(isListedDetection)
@@ -162,12 +164,12 @@ export default function usePhotoScan({ showNotification, onAddCardToExport, onAd
       setDetections(matched);
       // Grid: the page stays in view (no card opened) and the bar at the bottom gives the count
       if (matched.length > 0 && !gridRef.current) {
-        showNotification(tx('{length} carte{v1} détectée{v2}', { length: matched.length, v1: matched.length !== 1 ? 's' : '', v2: matched.length !== 1 ? 's' : '' }), 'success');
+        showNotification(t('scanner.carte_detectee', { n: matched.length }), 'success');
         setSelectedDetection(0);
       }
     } catch (error) {
       console.error('[ScanTab] Detection error:', error);
-      showNotification(tx('Erreur pendant la détection'), 'error');
+      showNotification(t('scanner.erreur_pendant_la_detection'), 'error');
     }
     setIsProcessing(false);
   };
@@ -240,11 +242,11 @@ export default function usePhotoScan({ showNotification, onAddCardToExport, onAd
         });
       }
     }
-    if (exportCards.length === 0) { showNotification(tx('Sélectionnez au moins une carte'), 'error'); return; }
+    if (exportCards.length === 0) { showNotification(t('scanner.selectionnez_au_moins_une_carte'), 'error'); return; }
     const { valid, errors } = validateForExport(exportCards);
-    if (!valid) { showNotification(tx('Erreur : {v0}', { v0: errors[0] }), 'error'); return; }
+    if (!valid) { showNotification(t('scanner.erreur', { v0: errors[0] }), 'error'); return; }
     downloadCSV(exportCards);
-    showNotification(tx('CSV exporté — {length} carte{v1}', { length: exportCards.length, v1: exportCards.length !== 1 ? 's' : '' }), 'success');
+    showNotification(t('scanner.csv_exporte_carte', { n: exportCards.length }), 'success');
   }, [checkedIndices, detections, batchDefaults, showNotification]);
 
   const handleMatchChange = useCallback((detectionIndex, cardId) => {

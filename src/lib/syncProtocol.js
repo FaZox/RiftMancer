@@ -1,4 +1,5 @@
-import { tx } from './i18n.js';
+// @ts-check
+import { t } from './i18n.js';
 /**
  * Sync protocol v3 — phone side (WebCrypto). PC side: electron/syncCrypto.cjs,
  * which documents the format. Secrets are never sent in clear: requests are
@@ -64,14 +65,12 @@ async function encrypt(keys, bytes, aad) {
 
 async function decrypt(keys, bytes, aad) {
   const data = new Uint8Array(bytes);
-  if (data.length < 28) throw new Error(tx('réponse trop courte'));
+  if (data.length < 28) throw new Error(t('reglages.reponse_trop_courte'));
   return subtle().decrypt({ name: 'AES-GCM', iv: data.subarray(0, 12), additionalData: enc.encode(aad) }, keys.encKey, data.subarray(12));
 }
 
 /** Clock difference with the PC (ms), learnt when the PC refuses our time. */
 let clockOffset = 0;
-export function getClockOffset() { return clockOffset; }
-
 export class SyncHttpError extends Error {
   constructor(status, code, message) {
     super(message);
@@ -83,9 +82,9 @@ export class SyncHttpError extends Error {
 /**
  * Signed (and, with a body, encrypted) request to the PC; returns the
  * decrypted JSON answer.
- * @param {(url: string, opts: object) => Promise<Response>} fetchFn  fetch, or one with a timeout
+ * @param {(url: string, opts: Record<string, any>) => Promise<Response>} fetchFn  fetch, or one with a timeout
  */
-export async function secureRequest(fetchFn, base, path, keys, { method = 'GET', body, deviceId } = {}, retry = true) {
+export async function secureRequest(fetchFn, base, path, keys, { method = 'GET', body, deviceId } = /** @type {any} */ ({}), retry = true) {
   const time = Date.now() + clockOffset;
   const nonce = randomHex(16);
   const payload = body === undefined ? new Uint8Array(0)
@@ -104,11 +103,11 @@ export async function secureRequest(fetchFn, base, path, keys, { method = 'GET',
       clockOffset = j.serverTime - Date.now();
       return secureRequest(fetchFn, base, path, keys, { method, body, deviceId }, false);
     }
-    if (r.status === 401 && j?.error === 'device') throw new SyncHttpError(401, 'device', tx('Le PC a dissocié ce téléphone. Scannez à nouveau son QR code pour synchroniser.'));
-    if (r.status === 401) throw new SyncHttpError(401, j?.error || 'unauthorized', tx('Clé d’appairage refusée par le PC : scannez à nouveau le QR code.'));
-    if (r.status === 403) throw new SyncHttpError(403, j?.error || 'forbidden', tx('Appairage fermé : sur le PC, ouvrez Réglages → Synchronisation pour afficher le QR code, puis scannez-le à nouveau.'));
-    if (r.status === 429) throw new SyncHttpError(429, 'rate', tx('Trop de tentatives refusées : réessayez dans une minute.'));
-    throw new SyncHttpError(r.status, 'http', tx('PC : erreur {status}', { status: r.status }));
+    if (r.status === 401 && j?.error === 'device') throw new SyncHttpError(401, 'device', t('reglages.le_pc_a_dissocie_ce_telephone'));
+    if (r.status === 401) throw new SyncHttpError(401, j?.error || 'unauthorized', t('reglages.cle_d_appairage_refusee_par_le'));
+    if (r.status === 403) throw new SyncHttpError(403, j?.error || 'forbidden', t('reglages.appairage_ferme_sur_le_pc_ouvrez'));
+    if (r.status === 429) throw new SyncHttpError(429, 'rate', t('reglages.trop_de_tentatives_refusees_reessayez'));
+    throw new SyncHttpError(r.status, 'http', t('reglages.pc_erreur', { status: r.status }));
   }
   const plain = await decrypt(keys, await r.arrayBuffer(), `res|${nonce}`);
   return JSON.parse(dec.decode(plain));

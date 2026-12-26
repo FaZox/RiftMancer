@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Community deck codes (lot 7.1): the format of Piltover Archive's
  * « @piltoverarchive/riftbound-deck-codes » (v1.5.0, Apache License 2.0,
@@ -257,7 +258,7 @@ export function communityCodeToDeck(code, byCode) {
   const deck = { legendId: null, championId: null, cards: [] };
   const unknown = [];
   const find = (c) => byCode.get(c) || byCode.get(c.replace(/s$/, '*'));
-  for (const [list, side] of [[d.mainDeck, false], [d.sideboard, true]]) {
+  for (const [list, side] of /** @type {Array<[any[], boolean]>} */ ([[d.mainDeck, false], [d.sideboard, true]])) {
     for (const { cardCode, count } of list) {
       const card = find(cardCode);
       if (!card) { unknown.push(cardCode); continue; }
@@ -268,7 +269,15 @@ export function communityCodeToDeck(code, byCode) {
   }
   if (d.chosenChampion) {
     const card = find(d.chosenChampion);
-    if (card) deck.championId = card.id; else unknown.push(d.chosenChampion);
+    if (card) {
+      deck.championId = card.id;
+      const main = deck.cards.filter(s => s.zone === 'main');
+      // Some producers encode the designated copy only in the champion field.
+      if (!unknown.length && !main.some(s => s.cardId === card.id)
+          && main.reduce((sum, s) => sum + s.quantity, 0) === 39) {
+        deck.cards.push({ cardId: card.id, zone: 'main', quantity: 1 });
+      }
+    } else unknown.push(d.chosenChampion);
   }
   return { deck, unknown };
 }

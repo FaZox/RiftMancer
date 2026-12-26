@@ -1,4 +1,5 @@
-import { tx, getLang } from './i18n.js';
+// @ts-check
+import { t, getLang } from './i18n.js';
 import { fold } from './globalSearch.js';
 
 /**
@@ -292,8 +293,6 @@ export function toggleFlag(text, flag, lang = getLang()) {
   if (parsed.tokens.some(has)) return join(parsed.tokens.filter(t => !has(t)));
   return [text.trim(), `is:${valueWord('is', flag, lang)}`].filter(Boolean).join(' ');
 }
-export const flagOn = (parsed, flag) => parsed.tokens.some(t => t.type === 'term' && t.key === 'is' && !t.neg && t.values.some(v => canonValue('is', v) === flag));
-
 /** The first positive numeric term of a key (« e<=3 » → { op: '<=', values: ['3'] }), or null. */
 export function numTerm(parsed, key) {
   const t = positive(parsed, key)[0];
@@ -318,38 +317,38 @@ export function removeToken(text, index) {
 
 // ─── Chips of the active filters ───────────────────────────────────────────
 const KEY_LABEL = {
-  t: tx('Type'), d: tx('Domaine'), e: tx('Énergie'), p: tx('Puissance'), r: tx('Rareté'), s: tx('Set'),
-  o: tx('Texte'), n: tx('Numéro'), is: tx('Autres'), own: tx('Possédées'),
+  t: t('cartes.type'), d: t('cartes.domaine'), e: t('cartes.energie'), p: t('cartes.puissance'), r: t('cartes.rarete'), s: t('cartes.set'),
+  o: t('cartes.texte'), n: t('cartes.numero'), is: t('cartes.autres'), own: t('cartes.possedees'),
 };
 const OP_LABEL = { ':': ' : ', '!=': ' ≠ ', '<': ' < ', '<=': ' ≤ ', '>': ' > ', '>=': ' ≥ ' };
 export const VALUE_LABEL = {
-  d: { fury: tx('Fureur'), calm: tx('Calme'), mind: tx('Esprit'), body: tx('Corps'), chaos: tx('Chaos'), order: tx('Ordre'), colorless: tx('Incolore') },
-  t: { unit: tx('Unité'), champion: tx('Champion'), legend: tx('Légende'), spell: tx('Sort'), gear: tx('Équipement'), rune: tx('Rune'), battlefield: tx('Champ de bataille') },
-  r: { common: tx('Commune'), uncommon: tx('Peu commune'), rare: tx('Rare'), epic: tx('Épique'), showcase: tx('Showcase') },
-  is: { foil: tx('Foil'), promo: tx('Promo'), signature: tx('Signature'), banned: tx('Bannie'), champion: tx('Champion'), deck: tx('Dans un deck') },
+  d: { fury: t('cartes.fureur'), calm: t('cartes.calme'), mind: t('cartes.esprit'), body: t('cartes.corps'), chaos: t('cartes.chaos'), order: t('cartes.ordre'), colorless: t('cartes.incolore') },
+  t: { unit: t('cartes.unite'), champion: t('cartes.champion'), legend: t('cartes.legende'), spell: t('cartes.sort'), gear: t('cartes.equipement'), rune: t('cartes.rune'), battlefield: t('cartes.champ_de_bataille') },
+  r: { common: t('cartes.commune'), uncommon: t('cartes.peu_commune'), rare: t('cartes.rare'), epic: t('cartes.epique'), showcase: t('cartes.showcase') },
+  is: { foil: t('cartes.foil'), promo: t('cartes.promo'), signature: t('cartes.signature'), banned: t('cartes.bannie'), champion: t('cartes.champion'), deck: t('cartes.dans_un_deck') },
 };
 
 /** Label of a token for its chip: « Type : Unité », « Énergie ≤ 3 », « “jinx” ». */
-export function tokenLabel(t) {
-  if (t.type === 'text') return `${t.neg ? tx('sans') + ' ' : ''}« ${t.value} »`;
-  const shown = t.values.map(v => {
-    const id = VALUES[t.key] ? canonValue(t.key, v) : null;
-    return (id && VALUE_LABEL[t.key]?.[id]) || (t.key === 's' ? v.toUpperCase() : v);
+export function tokenLabel(tok) {
+  if (tok.type === 'text') return `${tok.neg ? t('cartes.sans') + ' ' : ''}« ${tok.value} »`;
+  const shown = tok.values.map(v => {
+    const id = VALUES[tok.key] ? canonValue(tok.key, v) : null;
+    return (id && VALUE_LABEL[tok.key]?.[id]) || (tok.key === 's' ? v.toUpperCase() : v);
   }).join(', ');
-  if (t.key === 'is') return `${t.neg ? tx('Pas') + ' ' : ''}${shown}`;
-  return `${t.neg ? tx('Pas') + ' ' : ''}${KEY_LABEL[t.key]}${OP_LABEL[t.op] || ' : '}${shown}`;
+  if (tok.key === 'is') return `${tok.neg ? t('cartes.pas') + ' ' : ''}${shown}`;
+  return `${tok.neg ? t('cartes.pas') + ' ' : ''}${KEY_LABEL[tok.key]}${OP_LABEL[tok.op] || ' : '}${shown}`;
 }
 
 /** The syntax help (« ? » of the search bar). */
 export const SYNTAX_HELP = [
-  ['t:', tx('type'), 't:unité, t:légende, -t:sort'],
-  ['d:', tx('domaine'), 'd:esprit, d:fury,calm'],
-  ['e:', tx('énergie'), 'e<=3, e:0, e>=7'],
-  ['p:', tx('puissance'), 'p>=4, p:4,5'],
-  ['r:', tx('rareté (ordonnée)'), 'r>=rare, r:commune'],
-  ['s:', tx('set'), 's:ogn, s:sfd'],
-  ['o:', tx('mot du texte de la carte'), 'o:pioche, o:"au début"'],
-  ['n:', tx('numéro'), 'n:118, n>=300'],
-  ['is:', tx('foil, promo, signature, bannie, champion, deck'), 'is:promo, -is:bannie'],
-  ['own:', tx('exemplaires possédés'), 'own:0, own>=3'],
+  ['t:', t('cartes.type_2'), 't:unité, t:légende, -t:sort'],
+  ['d:', t('cartes.domaine_2'), 'd:esprit, d:fury,calm'],
+  ['e:', t('cartes.energie_2'), 'e<=3, e:0, e>=7'],
+  ['p:', t('cartes.puissance_2'), 'p>=4, p:4,5'],
+  ['r:', t('cartes.rarete_ordonnee'), 'r>=rare, r:commune'],
+  ['s:', t('cartes.set_2'), 's:ogn, s:sfd'],
+  ['o:', t('cartes.mot_du_texte_de_la_carte'), 'o:pioche, o:"au début"'],
+  ['n:', t('cartes.numero_2'), 'n:118, n>=300'],
+  ['is:', t('cartes.foil_promo_signature_bannie_champion'), 'is:promo, -is:bannie'],
+  ['own:', t('cartes.exemplaires_possedes'), 'own:0, own>=3'],
 ];

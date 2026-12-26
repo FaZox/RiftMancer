@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * The scanner's detector and the rules that depend on the scan (scanner of
  * the test apps validated by the user on 2026-11-17, lot 1.4 — one chain):

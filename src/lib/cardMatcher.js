@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Card Matcher — identifies a detected card.
  * Used by the camera (useCardDetection) and by photos (photoScan.js).
@@ -20,7 +21,7 @@ import { MatchIndex, decodeFeatures, encodeFeatures, DECISION, DECISION_PRUDENT 
 import { aiKey, buildAIIndex, loadAIEngine, readCatalogEmbeddings, topOfScores } from './aiRecognizer.js';
 import { encodeEmbedding } from './engines/index.js';
 import { scanSizeKey, sameDetector } from './scanRules.js';
-import { tx } from './i18n.js';
+import { t } from './i18n.js';
 
 const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 
@@ -50,7 +51,7 @@ export function isAccepted(result) {
 }
 
 /** « Sûr » / « Probable » / « Incertain » for the UI. */
-export const LEVEL_LABEL = { sure: tx('Sûr'), probable: tx('Probable'), uncertain: tx('Incertain') };
+export const LEVEL_LABEL = { sure: t('cartes.sur'), probable: t('cartes.probable'), uncertain: t('cartes.incertain') };
 
 /**
  * Get the local image URL for a card by its ID.
@@ -127,7 +128,7 @@ class CardMatcher {
   async initialize() {
     const load = async (url) => {
       const resp = await fetch(url);
-      if (!resp.ok) throw new Error(tx('Failed to load card DB: {status}', { status: resp.status }));
+      if (!resp.ok) throw new Error(t('cartes.failed_to_load_card_db', { status: resp.status }));
       return resp.json();
     };
     let data;
@@ -170,6 +171,8 @@ class CardMatcher {
     this.rulings = data.rulings || null;
     // World sources of the Jeux pages (content layer « monde », src/lib/worldSources.js)
     this.monde = data.monde || null;
+    // Core rules of the Codex (content layer « regles », src/lib/regles.js)
+    this.regles = data.regles || null;
     this._aiVecs = null;
     this._aiCatalogError = null;
     try {
@@ -247,7 +250,7 @@ class CardMatcher {
   /**
    * Starts the AI engine (Réglages → « IA »): checks the catalog's signatures,
    * loads the model, checks its SHA-256. Scans made meanwhile wait for it.
-   * @param {() => Promise<{ ort: object, loadModel: (file: string) => Promise<Uint8Array>, executionProviders?: string[] }>} io
+   * @param {() => Promise<{ ort: Record<string, any>, loadModel: (file: string) => Promise<Uint8Array>, executionProviders?: string[] }>} io
    */
   startAI(io) {
     if (this.ai.state === 'ready') return Promise.resolve();
@@ -314,7 +317,7 @@ class CardMatcher {
    */
   fusedDecision(header) {
     // benchSameThresholds (benches only): other detectors measured with the shipped thresholds
-    const ok = this.benchSameThresholds || sameDetector(header.detectorSha256);
+    const ok = /** @type {any} */ (this).benchSameThresholds || sameDetector(header.detectorSha256);
     const d = ok ? header.decision?.[scanSizeKey()] : null;
     if (d) return { ...DECISION_PRUDENT, ...d };
     if (!this._decisionWarned) {
@@ -332,7 +335,7 @@ class CardMatcher {
    * each candidate's layout.
    *
    * @param {HTMLCanvasElement} cropCanvas
-   * @returns {null | {
+   * @returns {Promise<null | Record<string, any>>} résultat :
    *   card: object,             best candidate (catalog entry)
    *   similarity: number,       calibrated probability 0–1 (displayed « % »)
    *   score: number,            centred score of the best card
@@ -342,7 +345,7 @@ class CardMatcher {
    *   recognized: boolean,      false → looks like no card of the catalog
    *   top: { card, similarity, score }[],   best candidates (one per artwork first)
    *   sameArt: object[],        all printings of the best artwork (reprints)
-   * }}
+   *
    */
   async identify(cropCanvas, opts) {
     if (!this.ready || this.cards.length === 0 || !cropCanvas?.width || !cropCanvas?.height) return null;
@@ -368,7 +371,7 @@ class CardMatcher {
    * Same as identify(), from raw RGBA pixels.
    * opts.forceAI: run the AI even when the colours are sure (speed test).
    */
-  async identifyPixels(rgba, w, h, { forceAI = false } = {}) {
+  async identifyPixels(rgba, w, h, { forceAI = false } = /** @type {any} */ ({})) {
     const t0 = now();
     const views = queryViews(rgba, w, h, this.uniqueArtBottoms, this.gridSize);
     const ai = await this._aiForScan();

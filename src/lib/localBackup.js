@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Backups of the phone (and of the browser version):
  *   - « Enregistrer une sauvegarde » : the whole collection (cards, wish list,

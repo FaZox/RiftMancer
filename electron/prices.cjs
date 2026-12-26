@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Cardmarket prices (PC app). Downloads Cardmarket's public price files for
  * Riftbound once a day and links each product to our cards.
@@ -25,9 +26,11 @@
  * Cardmarket's trend price (fillFromRifthunt). The app's own readings win.
  */
 const fs = require('node:fs');
+const fsp = require('node:fs/promises');
 const path = require('node:path');
 
 const CM_PRODUCTS = 'https://downloads.s3.cardmarket.com/productCatalog/productList/products_singles_22.json';
+const CM_SEALED = 'https://downloads.s3.cardmarket.com/productCatalog/productList/products_nonsingles_22.json';
 const CM_PRICES = 'https://downloads.s3.cardmarket.com/productCatalog/priceGuide/price_guide_22.json';
 const RIFTCODEX = 'https://api.riftcodex.com/cards';
 const RIFTHUNT_CARDS = 'https://api.rifthunt.com/bulk/cards'; // first source of the Cardmarket products (src/lib/rifthunt.js)
@@ -35,8 +38,35 @@ const HEADERS = { 'User-Agent': 'RiftMancer (local collection app; https://githu
 const REFRESH_EVERY = 20 * 60 * 60 * 1000; // ~ daily
 // Price table format: raised when the links or the card ↔ product matching change,
 // so a table built the former way is rebuilt at once instead of waiting a day.
-const PRICE_FORMAT = 2; // same as src/lib/priceBuilder.js
+const PRICE_FORMAT = 3; // same as src/lib/priceBuilder.js
 const NAMES_EVERY = 7 * 24 * 60 * 60 * 1000;
+
+const ECB_URL = 'https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml'; // ECB daily reference rates (lot L6)
+const FX_CODES = ['USD', 'GBP', 'CAD'];
+const FX_EVERY = 20 * 60 * 60 * 1000;
+
+/** ECB XML → { date, rates: { USD, GBP, CAD } } or null (same as parseEcbXml of src/lib/currency.js). */
+function parseEcb(xml) {
+  const text = String(xml || '');
+  const date = /<Cube\s+time=['"](\d{4}-\d{2}-\d{2})['"]/.exec(text)?.[1] || null;
+  const rates = {};
+  for (const m of text.matchAll(/<Cube\s+currency=['"]([A-Z]{3})['"]\s+rate=['"]([\d.]+)['"]/g)) {
+    if (FX_CODES.includes(m[1]) && Number(m[2]) > 0) rates[m[1]] = Number(m[2]);
+  }
+  return date && Object.keys(rates).length ? { date, rates } : null;
+}
+
+/** Once a day: the ECB rates ({ date, rates, at }); on failure, the previous ones (never throws). */
+async function fetchFx(prev) {
+  if (prev?.at && Date.now() - prev.at < FX_EVERY) return prev;
+  try {
+    const r = await fetch(ECB_URL, { headers: HEADERS, signal: AbortSignal.timeout(20000) });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const fx = parseEcb(await r.text());
+    if (fx) return { ...fx, at: Date.now() };
+  } catch (err) { console.warn('[prices] ECB rates failed:', err.message); }
+  return prev || null;
+}
 
 async function getJSON(url) {
   const r = await fetch(url, { headers: HEADERS, signal: AbortSignal.timeout(60000) });
@@ -172,7 +202,7 @@ const dayNumber = (d) => Math.floor(Date.parse(`${d}T00:00:00Z`) / 86400000);
  * then the latest day of each week before. Same as thinHistory in
  * src/lib/priceBuilder.js.
  */
-function thinHistory(h) {
+function thinHistory(h, series = SERIES) {
   const days = h?.days || [];
   const last = days.length ? dayNumber(days[days.length - 1]) : 0;
   const daily = [];
@@ -184,7 +214,7 @@ function thinHistory(h) {
   });
   const idx = [...lastOfWeek.values(), ...daily].sort((a, b) => a - b);
   const out = { days: idx.map(i => days[i]) };
-  for (const key of SERIES) {
+  for (const key of series) {
     const rows = {};
     for (const [id, row] of Object.entries(h?.[key] || {})) {
       const kept = idx.map(i => row[i] ?? null);
@@ -201,11 +231,11 @@ function thinHistory(h) {
  * taken from `b` (a Set of card ids; all when null). Then thinned. Same as
  * mergeHistory in src/lib/priceBuilder.js.
  */
-function mergeHistory(a, b, only = null) {
+function mergeHistory(a, b, only = null, series = SERIES) {
   const days = [...new Set([...(a?.days || []), ...(b?.days || [])])].sort();
   const pos = new Map(days.map((d, i) => [d, i]));
   const out = { days };
-  for (const key of SERIES) {
+  for (const key of series) {
     const rows = {};
     for (const [h, own] of [[b, false], [a, true]]) { // a written last: it wins
       for (const [id, row] of Object.entries(h?.[key] || {})) {
@@ -216,7 +246,7 @@ function mergeHistory(a, b, only = null) {
     }
     out[key] = rows;
   }
-  return thinHistory(out);
+  return thinHistory(out, series);
 }
 
 const PICK = {
@@ -254,6 +284,40 @@ const rifthuntHistoryUrl = (rid, range) => `https://api.rifthunt.com/prices/${en
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
 /** One card's rifthunt history; on « 429 Too Many Requests », waits (Retry-After, else 10 s) and tries again, 5 times at most. Null when it has none. */
+const SEALED_SERIES = ['sealed'];
+
+/**
+ * Sealed products' prices: { <idProduct>: [trend, low, avg7, avg30] } for the
+ * products of Cardmarket's non-singles list, except the « RB Set » lots
+ * (« Common Set »…). trend falls back on avg; a product without any price is left out.
+ * Same as buildSealedPrices in electron/prices.cjs.
+ */
+function buildSealedPrices(nonsingles, guideById) {
+  const out = {};
+  for (const p of nonsingles?.products || []) {
+    if (p.categoryName === 'RB Set') continue;
+    const g = guideById.get(p.idProduct);
+    if (!g) continue;
+    const trend = g.trend || g.avg || null;
+    if (trend == null) continue;
+    out[p.idProduct] = [r2(trend), r2(g.low), r2(g.avg7), r2(g.avg30)];
+  }
+  return out;
+}
+
+/**
+ * Sealed history: same columns as hist.cards (thinHistory), one series
+ * « sealed » = the trend. Same as updateSealedHistory in electron/prices.cjs.
+ */
+function updateSealedHistory(prev, day, sealed) {
+  const today = { days: [day], sealed: {} };
+  for (const [id, p] of Object.entries(sealed || {})) {
+    const v = r2(p[0]);
+    if (v != null) today.sealed[id] = [v];
+  }
+  return mergeHistory(today, prev, null, SEALED_SERIES);
+}
+
 async function getRifthuntHistory(url, wait = sleep) {
   for (let tries = 0; tries < 6; tries++) {
     let r;
@@ -529,11 +593,18 @@ function createPrices({ userData, distDir, onUpdated, catalogFile = null }) {
   let current = null;
   let running = null;
 
-  try { current = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { /* none yet */ }
+  try { current = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { /* none yet */ } // startup: stays synchronous
+
+  /** Atomic, non-blocking write: .tmp then rename. */
+  async function writeJson(target, data) {
+    const tmp = `${target}.tmp`;
+    await fsp.writeFile(tmp, JSON.stringify(data));
+    await fsp.rename(tmp, target);
+  }
 
   async function loadNames() {
     let cached = null;
-    try { cached = JSON.parse(fs.readFileSync(indexFile, 'utf8')); } catch { /* none yet */ }
+    try { cached = JSON.parse(await fsp.readFile(indexFile, 'utf8')); } catch { /* none yet */ }
     // rifthunt's (with the Cardmarket addresses) only: a Riftcodex cache may lack the new sets, rifthunt is tried again
     if (cached && cached.index?.source === 'rifthunt' && cached.index.paths && Date.now() - cached.fetchedAt < NAMES_EVERY) return cached.index;
     // rifthunt first (each printing's product), Riftcodex's names when it does not answer (very slow: ~50 s a page)
@@ -543,17 +614,20 @@ function createPrices({ userData, distDir, onUpdated, catalogFile = null }) {
       try { index = { source: 'riftcodex', names: await fetchRiftcodexNames(), cardmarket: {} }; } catch (err) { console.warn('[prices] Riftcodex unavailable too:', err.message); }
     }
     if (index) {
-      fs.writeFileSync(indexFile, JSON.stringify({ fetchedAt: Date.now(), index }));
+      await writeJson(indexFile, { fetchedAt: Date.now(), index });
       return index;
     }
     if (cached) return cached.index;
-    try { return JSON.parse(fs.readFileSync(namesFile, 'utf8')).names; } catch { return {}; }
+    try { return JSON.parse(await fsp.readFile(namesFile, 'utf8')).names; } catch { return {}; }
   }
 
   async function doRefresh() {
     // The catalog in use: with the new cards of Réglages → Contenu (lot 4.2) when there are some
-    const catalog = JSON.parse(fs.readFileSync(catalogFile?.() || path.join(distDir, 'card-hashes.json'), 'utf8')).cards;
-    const [products, guide, rcNames] = await Promise.all([getJSON(CM_PRODUCTS), getJSON(CM_PRICES), loadNames()]);
+    const catalog = JSON.parse(await fsp.readFile(catalogFile?.() || path.join(distDir, 'card-hashes.json'), 'utf8')).cards;
+    const [products, guide, rcNames, nonsingles] = await Promise.all([
+      getJSON(CM_PRODUCTS), getJSON(CM_PRICES), loadNames(),
+      getJSON(CM_SEALED).catch(err => { console.warn('[prices] sealed catalog failed:', err.message); return null; }), // never breaks the cards' prices
+    ]);
     // Manual additions (model/manual-cards/): no price
     const mapping = buildMapping(catalog.filter(c => !c.manual), products.products || [], rcNames);
     const guideById = new Map((guide.priceGuides || []).map(g => [g.idProduct, g]));
@@ -568,6 +642,9 @@ function createPrices({ userData, distDir, onUpdated, catalogFile = null }) {
     }
     const day = String(guide.createdAt || new Date().toISOString()).slice(0, 10);
     const prev = current;
+    // Sealed products: a failed download keeps the former table
+    const sealed = nonsingles ? buildSealedPrices(nonsingles, guideById) : (prev?.sealed || {});
+    const sealedKnown = [...new Set([...(prev?.sealedKnown || []), ...Object.keys(sealed)])].sort();
     current = {
       format: PRICE_FORMAT,
       oldImported: prev?.oldImported,
@@ -581,9 +658,13 @@ function createPrices({ userData, distDir, onUpdated, catalogFile = null }) {
       promo: buildPromoPrices(withoutPromos(catalog, mapping), products.products || [], guideById),
       links: buildLinks(catalog, mapping, products.products || [], rcNames?.paths),
       hist: updateHistory(prev?.hist, day, cards),
+      sealed,
+      sealedHist: nonsingles ? updateSealedHistory(prev?.sealedHist, day, sealed) : (prev?.sealedHist || null),
+      sealedKnown,
+      fx: await fetchFx(prev?.fx), // display currency: sent to the phone with the prices
     };
-    importOldFiles();
-    fs.writeFileSync(file, JSON.stringify(current));
+    await importOldFiles();
+    await writeJson(file, current);
     console.log(`[prices] ${current.matched}/${current.total} cards priced`);
     onUpdated?.(current);
     fillFromRifthunt().catch(err => console.warn('[prices] rifthunt history failed:', err.message));
@@ -591,7 +672,7 @@ function createPrices({ userData, distDir, onUpdated, catalogFile = null }) {
   }
 
   /** Once: the history of the prices.json left by the app's former versions on this PC (their cards still in ours). */
-  function importOldFiles() {
+  async function importOldFiles() {
     if (!current?.cards || current.oldImported) return;
     const only = new Set(Object.keys(current.cards));
     let hist = current.hist;
@@ -599,7 +680,7 @@ function createPrices({ userData, distDir, onUpdated, catalogFile = null }) {
       const other = path.join(path.dirname(userData), name, 'prices.json');
       if (path.resolve(other) === path.resolve(file)) continue;
       try {
-        const h = JSON.parse(fs.readFileSync(other, 'utf8')).hist;
+        const h = JSON.parse(await fsp.readFile(other, 'utf8')).hist;
         if (Array.isArray(h?.days)) hist = mergeHistory(hist, h, only);
       } catch { /* not on this PC */ }
     }
@@ -631,7 +712,7 @@ function createPrices({ userData, distDir, onUpdated, catalogFile = null }) {
         await sleep(RIFTHUNT_WAIT);
       }
       current = { ...current, hist: add ? mergeHistory(current.hist, add) : current.hist, rifthuntAt: Date.now() };
-      fs.writeFileSync(file, JSON.stringify(current));
+      await writeJson(file, current);
       console.log(`[prices] rifthunt history: ${n} cards`);
       onUpdated?.(current);
       return true;
@@ -644,9 +725,13 @@ function createPrices({ userData, distDir, onUpdated, catalogFile = null }) {
     if (running) return running;
     if (!force && current?.hist && current.format === PRICE_FORMAT && Date.now() - current.updatedAt < REFRESH_EVERY) {
       // the history of older versions and of rifthunt, when the prices of the day are already there
-      if (!current.oldImported) { importOldFiles(); fs.writeFileSync(file, JSON.stringify(current)); onUpdated?.(current); }
-      fillFromRifthunt().catch(err => console.warn('[prices] rifthunt history failed:', err.message));
-      return Promise.resolve(current);
+      const done = !current.oldImported
+        ? importOldFiles().then(() => writeJson(file, current)).then(() => { onUpdated?.(current); }).catch(err => console.warn('[prices] old import failed:', err.message))
+        : Promise.resolve();
+      return done.then(() => {
+        fillFromRifthunt().catch(err => console.warn('[prices] rifthunt history failed:', err.message));
+        return current;
+      });
     }
     running = doRefresh()
       .catch(err => { console.warn('[prices] refresh failed:', err.message); return current; })
@@ -680,4 +765,4 @@ function copiesValue(copies, prices, ref = 'trend') {
   return Math.round(v * 100) / 100;
 }
 
-module.exports = { createPrices, copiesValue, buildMapping, updateHistory, thinHistory, mergeHistory, fromRifthunt, rifthuntId, missingDays, buildPromoPrices, buildLinks, withoutPromos, cardmarketSlug };
+module.exports = { createPrices, buildSealedPrices, updateSealedHistory, CM_SEALED, parseEcb, copiesValue, buildMapping, updateHistory, thinHistory, mergeHistory, fromRifthunt, rifthuntId, missingDays, buildPromoPrices, buildLinks, withoutPromos, cardmarketSlug };

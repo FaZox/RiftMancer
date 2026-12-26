@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Content updated from the PC app (lot 4.1 of AMELIORATIONS-APPLI.md): a
  * catalog in layers.
@@ -27,8 +28,8 @@ const crypto = require('node:crypto');
 const { etx } = require('./i18n.cjs');
 const { canonDetector } = require('./pack.cjs');
 
-const KINDS = ['cartes', 'traductions', 'bannies', 'rulings', 'monde'];
-const LABEL = { cartes: 'Cartes', traductions: 'Traductions françaises', bannies: 'Cartes bannies', rulings: 'Rulings', monde: 'Méta et actus du monde' }; // French keys of electron/i18n.cjs
+const KINDS = ['cartes', 'traductions', 'bannies', 'rulings', 'monde', 'regles'];
+const LABEL = { cartes: 'Cartes', traductions: 'Traductions françaises', bannies: 'Cartes bannies', rulings: 'Rulings', monde: 'Méta et actus du monde', regles: 'Règles du jeu' }; // French keys of electron/i18n.cjs
 const FILE_PATH = /^cards\/(thumbs\/)?[a-z0-9][a-z0-9-]{1,60}\.webp$/;
 const CARD_ID = /^[a-z0-9][a-z0-9-]{1,60}$/;
 const MAX_TEXT = 4000;
@@ -90,6 +91,11 @@ function layerProblem(layer, kind, dir) {
       if (!e || typeof e.name !== 'string' || !Array.isArray(e.ids) || e.ids.some(id => !CARD_ID.test(id || '')) || !Array.isArray(e.rulings) || e.rulings.length > 100) return 'ruling invalide';
       if (e.rulings.some(r => !r || typeof r.question !== 'string' || r.question.length > 500 || typeof r.html !== 'string' || r.html.length > 20000)) return `ruling invalide (${e.name.slice(0, 40)})`;
     }
+  } else if (kind === 'regles') {
+    // The core rules read from Riot's French PDF (src/lib/regles.js), served to the phone at sync like the rulings
+    if (typeof d.url !== 'string' || !/^https:\/\/cmsassets\.rgpub\.io\//.test(d.url)) return 'adresse des règles invalide';
+    if (!Array.isArray(d.rules) || !d.rules.length || d.rules.length > 8000) return 'liste des règles invalide';
+    if (d.rules.some(r => !r || typeof r.n !== 'string' || !/^\d{3}(\.[0-9a-z]+)*$/.test(r.n) || typeof r.t !== 'string' || r.t.length > 8000 || ![0, 1, 2].includes(r.l))) return 'règle invalide';
   } else if (kind === 'monde') {
     // World sources of the Jeux pages (ETUDE-sources-jeux.md, révision v2 SPEC-sources-monde.md):
     // cached reads of public pages (riftatlas.com, playriftbound.com, riftbound.org,
@@ -261,6 +267,7 @@ function mergeCatalog(base, layers) {
   // World sources of the Jeux pages (ETUDE-sources-jeux.md): in the served catalog, so the
   // phone gets them at the sync; the Jeux tabs read them through getMatcher().monde
   if (layers.monde?.data) out.monde = layers.monde.data;
+  if (layers.regles?.data) out.regles = layers.regles.data;
   out.content = Object.fromEntries(Object.entries(layers).map(([k, l]) => [k, { createdAt: l.createdAt, source: l.source || null, count: l.count ?? null }]));
   return out;
 }
@@ -335,7 +342,7 @@ function createContent({ dir, distDir }) {
   const errataFile = path.join(dir, 'errata.json');
   function getErrata() { try { return readJSON(errataFile); } catch { return {}; } }
   /** The catalog as served now (base and active layers). */
-  const merges = () => !!(active.cartes || active.traductions || active.rulings || active.monde);
+  const merges = () => !!(active.cartes || active.traductions || active.rulings || active.monde || active.regles);
   const mergedNow = () => (merges() ? mergeCatalog(base(), active) : base());
   /** After an install: the texts it changed are kept (5 changes per card at most). */
   function recordErrata(before) {
@@ -351,7 +358,7 @@ function createContent({ dir, distDir }) {
   /** Is the layer older than what this app version ships? (Its content is then in the base.) */
   function outdated(kind, layer, b, banlist) {
     if (kind === 'bannies') return !!banlist?.updatedAt && layer.data.updatedAt <= banlist.updatedAt;
-    if (kind === 'rulings' || kind === 'monde') return false; // never shipped with the app
+    if (kind === 'rulings' || kind === 'monde' || kind === 'regles') return false; // never shipped with the app
     return isDate(b.generatedAt) && layer.createdAt <= b.generatedAt;
   }
 
@@ -482,8 +489,8 @@ function createContent({ dir, distDir }) {
     if (!Array.isArray(catalog?.cards) || !catalog.cards.length) throw new Error(etx('card-hashes.json ne contient aucune carte.'));
     const mine = base().embeddings || {};
     const theirs = catalog.embeddings || {};
-    if (mine.modelSha256 && theirs.modelSha256 !== mine.modelSha256) throw new Error(etx('Ces cartes ont été préparées pour un autre modèle d’IA : utilisez un dossier fait par cette version de l’appli, ou téléchargez les cartes depuis la galerie.'));
-    if (mine.detectorSha256 && canonDetector(theirs.detectorSha256) !== canonDetector(mine.detectorSha256)) throw new Error(etx('Ces cartes ont été préparées pour un autre détecteur : utilisez un dossier fait par cette version de l’appli, ou téléchargez les cartes depuis la galerie.'));
+    if (mine.modelSha256 && theirs.modelSha256 !== mine.modelSha256) throw new Error(etx('Ces cartes ont été préparées pour un autre modèle d’IA : utilise un dossier fait par cette version de l’appli, ou télécharge les cartes depuis la galerie.'));
+    if (mine.detectorSha256 && canonDetector(theirs.detectorSha256) !== canonDetector(mine.detectorSha256)) throw new Error(etx('Ces cartes ont été préparées pour un autre détecteur : utilise un dossier fait par cette version de l’appli, ou télécharge les cartes depuis la galerie.'));
     const cards = catalog.cards.filter(c => CARD_ID.test(c?.id || ''));
     const files = {};
     for (const c of cards) {

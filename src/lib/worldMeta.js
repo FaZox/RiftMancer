@@ -1,3 +1,4 @@
+// @ts-check
 import { countryToZone } from './worldRegions.js';
 
 /**
@@ -39,7 +40,7 @@ export const normTournamentName = (s) => String(s || '')
  * décroissante. Clé = slug normalisé ; à défaut, jointure sur nom normalisé + date.
  * Champs : { id, src[], slug, name, date, country, zone, tier, set, players, decks, top8[], legends[], url, winner }.
  */
-export function mergeEvents({ rfr = [], ort = [], atl = [] } = {}) {
+export function mergeEvents({ rfr = [], ort = [], atl = [] } = /** @type {any} */ ({})) {
   const byKey = new Map();   // slug normalisé → event
   const byNameDate = new Map(); // `${legendKey-ish nom}|${date}` → event
   const nameKey = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
@@ -98,6 +99,30 @@ export function mergeEvents({ rfr = [], ort = [], atl = [] } = {}) {
 }
 
 /**
+ * Source en panne : ses tournois déjà connus sont gardés (ajoutés, ou recollés
+ * sur le même tournoi lu ailleurs) au lieu de disparaître de la liste.
+ * @param failed sources en échec parmi 'rfr' | 'ort' | 'atl'
+ */
+export function keepPreviousEvents(events, previous, failed) {
+  if (!failed?.length) return events;
+  const out = events.map(e => ({ ...e, src: [...e.src] }));
+  const bySlug = new Map(out.map(e => [e.slug, e]));
+  for (const p of previous || []) {
+    const lost = (p.src || []).filter(s => failed.includes(s));
+    if (!lost.length) continue;
+    const cur = bySlug.get(p.slug) || out.find(e => e.date === p.date && normTournamentName(e.name) === normTournamentName(p.name));
+    if (!cur) { out.push(p); continue; }
+    cur.src.push(...lost.filter(s => !cur.src.includes(s)));
+    if (lost.includes('rfr') && p.tier) cur.tier = p.tier;   // le classement S/A vient de rfr
+    for (const [k, v] of Object.entries(p)) {
+      const empty = cur[k] == null || cur[k] === '' || (Array.isArray(cur[k]) && !cur[k].length);
+      if (empty && v != null) cur[k] = v;
+    }
+  }
+  return out.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+}
+
+/**
  * Représentation par Légende et par zone — SPEC § 5.2, fenêtre PLAN-tournois-monde § 5.1.
  *
  * @param events   événements fusionnés (mergeEvents), pour la zone (country) et le nom du tournoi
@@ -109,10 +134,10 @@ export function mergeEvents({ rfr = [], ort = [], atl = [] } = {}) {
  *                 Sans fenêtre : comportement historique (tranche orpheline → OTHER).
  *                 Un même tournoi présent dans les tranches (champ complet) ET dans les détails
  *                 (decks publiés) n'est compté qu'une fois, en priorité au champ complet.
- * @returns { ALL: { n, legends: [{ name, count, share, sample }] }, EU: …, US: …, … }
+ * @returns — { ALL: { n, legends: [{ name, count, share, sample }] }, EU: …, US: …, … }
  *   `n` = taille de l'échantillon de la zone (somme des counts), `share` en fraction (0..1).
  */
-export function aggregateByZone({ events = [], tranches = [], details = {}, from = null, to = null } = {}) {
+export function aggregateByZone({ events = [], tranches = [], details = {}, from = null, to = null } = /** @type {any} */ ({})) {
   const windowed = !!(from || to);
   const inWin = (d) => !windowed || (!!d && (!from || d >= from) && (!to || d <= to));
   const evByName = new Map(events.map(e => [normTournamentName(e.name), e]));
@@ -203,7 +228,7 @@ const isoWeek = (day) => {
   const year = thursday.getUTCFullYear();
   const jan4 = new Date(Date.UTC(year, 0, 4));
   jan4.setUTCDate(4 - ((jan4.getUTCDay() + 6) % 7) + 3);                 // le jeudi de la semaine 1
-  const week = 1 + Math.round((thursday - jan4) / (7 * 864e5));
+  const week = 1 + Math.round((+thursday - +jan4) / (7 * 864e5));
   return `${year}-W${String(week).padStart(2, '0')}`;
 };
 
@@ -272,9 +297,22 @@ export function winRatesByZone(details = {}) {
 /** Clé de jointure « prénom » : riftatlas n'a que « Evelynn », rfr/ort « Evelynn, Agony's Embrace ». */
 const shortKey = (s) => legendKey(String(s || '').split(',')[0].trim());
 
+/** Win rates de toutes les zones réunies (les sources ne donnent que des zones séparées). */
+function allZones(winRates = {}) {
+  const byKey = new Map();
+  for (const z of Object.values(winRates || {})) {
+    for (const r of z?.legends || []) {
+      const cur = byKey.get(legendKey(r.name)) || { name: r.name, n: 0, w: 0, l: 0, d: 0 };
+      cur.n += r.n || 0; cur.w += r.w || 0; cur.l += r.l || 0; cur.d += r.d || 0;
+      byKey.set(legendKey(r.name), cur);
+    }
+  }
+  return [...byKey.values()].map(r => ({ ...r, winrate: winRateOf(r) }));
+}
+
 export function mondeRows(byZone, winRates, zone = 'ALL', atlMetagame = [], byZonePrev = null) {
   const bz = byZone?.[zone] || { n: 0, legends: [] };
-  const wr = winRates?.[zone]?.legends || [];
+  const wr = zone === 'ALL' && !winRates?.ALL ? allZones(winRates) : winRates?.[zone]?.legends || [];
   const wrByKey = new Map(wr.map(r => [shortKey(r.name), r]));
   const atlByKey = new Map((atlMetagame || []).map(m => [shortKey(m.legend), m]));
   const varByKey = byZonePrev ? zoneVariation(byZone?.[zone], byZonePrev?.[zone]) : new Map();
@@ -291,6 +329,8 @@ export function mondeRows(byZone, winRates, zone = 'ALL', atlMetagame = [], byZo
       sample: l.sample,
       delta: deltaOf(l.name),
       winrate: w?.winrate ?? null,
+      winGames: w ? (w.w || 0) + (w.l || 0) + (w.d || 0) : null,
+      winPlayers: w?.n ?? null,
       winSrc: w?.winrate != null ? 'ort' : (a?.winrate != null ? 'atl' : null),
       atlWinrate: a?.winrate != null ? a.winrate / 100 : null,
     };
@@ -303,4 +343,23 @@ export function mondeRows(byZone, winRates, zone = 'ALL', atlMetagame = [], byZo
     }
   }
   return rows.sort((a, b) => (b.share - a.share) || ((b.winrate ?? -1) - (a.winrate ?? -1)));
+}
+
+export const SOURCE_LABELS = { rfr: 'Riftbound France', rfrMeta: 'Riftbound France (méta)', ort: 'OpenRift', atl: 'RiftAtlas' };
+export const META_STALE_DAYS = 7;
+
+/**
+ * Fraîcheur de la méta (lecture de `meta.sourceState`, PLAN-10-SUR-10 L11) :
+ * { fetchedAt, ageDays, ok, total, errors: [{ key, name, error, okAt }], stale, warn }.
+ * `warn` : plus de 7 jours, ou au moins une source en erreur. Sans lecture : `fetchedAt` = null.
+ */
+export function metaFreshness(monde, now = Date.now()) {
+  const state = monde?.meta?.sourceState || {};
+  const keys = Object.keys(state);
+  const errors = keys.filter(k => state[k]?.error).map(k => ({ key: k, name: SOURCE_LABELS[k] || k, error: state[k].error, okAt: state[k].okAt || null }));
+  const t = monde?.fetchedAt ? Date.parse(monde.fetchedAt) : NaN;
+  const fetchedAt = Number.isNaN(t) ? null : t;
+  const ageDays = fetchedAt == null ? null : Math.max(0, (now - fetchedAt) / 864e5);
+  const stale = ageDays == null || ageDays > META_STALE_DAYS;
+  return { fetchedAt, ageDays, ok: keys.length - errors.length, total: keys.length, errors, stale, warn: stale || errors.length > 0 };
 }

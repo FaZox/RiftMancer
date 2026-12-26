@@ -1,0 +1,196 @@
+/* Suite de src/styles/arena-pages.css (partie 3/5), importée dans l'ordre par src/main.jsx. */
+[data-universe="jeux"] .dt-mtabs button.on { background: rgb(var(--ar-acc-rgb, 22 224 255)); color: rgb(var(--p-c-000000)); }
+[data-universe="jeux"] .dt-legend { font-size: 12px; color: rgb(var(--p-carbon-500)); }
+[data-universe="jeux"] .dt-sec { font: 700 12px "Barlow Condensed", sans-serif; letter-spacing: .2em; text-transform: uppercase; color: rgb(var(--p-carbon-500)); display: flex; gap: 8px; align-items: baseline; margin: 14px 0 8px; }
+[data-universe="jeux"] .dt-sec b { color: rgb(var(--p-carbon-100)); }
+[data-universe="jeux"] .dt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 12px; }
+/* Carte (visuel) */
+[data-universe="jeux"] .dt-cd { position: relative; display: block; width: 100%; aspect-ratio: 63 / 88; padding: 0; border: 0; border-radius:var(--radius-sm); background: rgb(var(--p-c-000000)) center / cover no-repeat; box-shadow: 0 2px 10px rgb(var(--p-c-000000) / 0.533); cursor: pointer; transition: transform .15s, box-shadow .15s; flex: none; }
+[data-universe="jeux"] .dt-cd.static { cursor: default; }
+[data-universe="jeux"] button.dt-cd:hover, [data-universe="jeux"] .dt-cd.hl { transform: translateY(-4px) scale(1.03); box-shadow: 0 0 0 2px rgb(var(--ar-acc-rgb, 22 224 255)), 0 10px 24px rgb(var(--p-c-000000) / 0.8); z-index: 2; }
+[data-universe="jeux"] .dt-cd .q { position: absolute; left: -4px; top: 8px; background: rgb(var(--p-c-000000)); color: rgb(var(--p-carbon-100)); font: 700 12px "JetBrains Mono", monospace; padding: 2px 6px; border-left: 3px solid rgb(var(--ar-acc-rgb, 22 224 255)); }
+[data-universe="jeux"] .dt-cd .px { position: absolute; right: 4px; bottom: 4px; background: rgb(var(--p-c-000000) / 0.8); font: 700 12px "JetBrains Mono", monospace; padding: 1px 5px; color: rgb(var(--p-gold-400)); }
+[data-universe="jeux"] .dt-cd.miss { filter: saturate(.35) brightness(.7); }
+[data-universe="jeux"] .dt-cd.part:before { content: ""; position: absolute; inset: 0; border: 2px solid rgb(var(--p-pink-500)); border-radius:var(--radius-sm); pointer-events: none; }
+/* Decklist */
+[data-universe="jeux"] .dt-list { border-left: 1px solid rgb(var(--p-carbon-600)); background: rgb(var(--p-c-0a0b0f) / 0.902); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; min-height: 0; }
+[data-universe="jeux"] .dt-list h4 { margin: 0; padding: 12px 16px 8px; font: 700 13px "Barlow Condensed", sans-serif; letter-spacing: .2em; text-transform: uppercase; display: flex; gap: 8px; align-items: baseline; }
+[data-universe="jeux"] .dt-list h4 span { color: rgb(var(--p-carbon-500)); font-weight: 500; }
+[data-universe="jeux"] .dt-list h4 .jp-mono { font-size: 12px; letter-spacing: 0; text-transform: none; }
+[data-universe="jeux"] .dt-lsec { padding: 10px 16px 2px; font: 700 12px "Barlow Condensed", sans-serif; letter-spacing: .2em; text-transform: uppercase; color: rgb(var(--p-carbon-500)); display: flex; }
+[data-universe="jeux"] .dt-lsec span { margin-left: auto; font-family: "JetBrains Mono", monospace; letter-spacing: 0; }
+[data-universe="jeux"] .dt-ln { display: grid; grid-template-columns: 22px 22px minmax(0, 1fr) 40px 64px; gap: 8px; align-items: center; width: 100%; padding: 4px 16px; background: none; border: 0; border-left: 3px solid transparent; color: inherit; font: 13px "Source Sans 3", sans-serif; text-align: left; cursor: pointer; }
+[data-universe="jeux"] .dt-ln:hover, [data-universe="jeux"] .dt-ln.hl { background: rgb(var(--ar-acc-rgb, 22 224 255) / 0.07); border-left-color: rgb(var(--ar-acc-rgb, 22 224 255)); }
+[data-universe="jeux"] .dt-ln .q { font: 700 12.5px "JetBrains Mono", monospace; }
+[data-universe="jeux"] .dt-ln .n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+[data-universe="jeux"] .dt-ln .o { font: 600 12px "JetBrains Mono", monospace; text-align: right; color: rgb(var(--p-carbon-500)); }
+[data-universe="jeux"] .dt-ln .p { font: 600 12px "JetBrains Mono", monospace; text-align: right; color: rgb(var(--p-c-c9ced6)); }
+[data-universe="jeux"] .dt-ln.miss .n, [data-universe="jeux"] .dt-ln.miss .o { color: rgb(var(--p-pink-500)); }
+[data-universe="jeux"] .dt-en { display: inline-grid; place-items: center; width: 20px; height: 20px; font: 700 12px "JetBrains Mono", monospace; background: rgb(var(--p-carbon-700)); border: 1px solid rgb(var(--p-carbon-600)); transform: skewX(-10deg); }
+[data-universe="jeux"] .dt-foot { border-top: 1px solid rgb(var(--p-carbon-600)); padding: 12px 16px; display: grid; gap: 6px; background: rgb(var(--p-c-000000)); }
+[data-universe="jeux"] .dt-foot > div { display: flex; justify-content: space-between; align-items: baseline; font-size: 13px; }
+[data-universe="jeux"] .dt-foot b { font: 700 15px "JetBrains Mono", monospace; }
+[data-universe="jeux"] .dt-foot .gd { color: rgb(var(--p-gold-400)); } [data-universe="jeux"] .dt-foot .pk { color: rgb(var(--p-pink-500)); }
+[data-universe="jeux"] .dt-foot .mu { color: rgb(var(--p-carbon-500)); font-size: 12px; }
+/* Téléphone */
+[data-universe="jeux"] .dt-m { display: flex; flex-direction: column; min-height: 0; flex: 1; position: relative; }
+[data-universe="jeux"] .dt-m .wt-back { margin: 8px 12px 0; }
+[data-universe="jeux"] .dt-mhead { display: flex; gap: 10px; align-items: center; padding: 8px 12px; background: linear-gradient(90deg, rgb(var(--ar-acc-rgb, 22 224 255) / 0.08), transparent); }
+[data-universe="jeux"] .dt-mhead .dt-cd { width: 50px; }
+[data-universe="jeux"] .dt-mhead b { display: block; font: italic 700 18px "Barlow Condensed", sans-serif; text-transform: uppercase; }
+[data-universe="jeux"] .dt-mhead span { font-size: 12px; color: rgb(var(--p-carbon-500)); }
+[data-universe="jeux"] .dt-mtabs { display: flex; gap: 3px; padding: 6px 12px; }
+[data-universe="jeux"] .dt-mtabs button { flex: 1; }
+[data-universe="jeux"] .dt-mbody { flex: 1; min-height: 0; overflow: auto; padding: 0 10px 10px; }
+[data-universe="jeux"] .dt-m .dt-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+[data-universe="jeux"] .dt-m .dt-cd .q { font-size: 12px; padding: 1px 4px; top: 4px; }
+[data-universe="jeux"] .dt-m .dt-sec { margin: 10px 0 6px; }
+[data-universe="jeux"] .dt-m .dt-ln { padding: 6px 2px; grid-template-columns: 20px 22px minmax(0, 1fr) 36px 58px; border-bottom: 1px solid rgb(var(--p-c-15171c)); font-size: 12.5px; }
+[data-universe="jeux"] .dt-m .dt-lsec { padding: 10px 2px 2px; }
+[data-universe="jeux"] .dt-mbar { display: flex; gap: 8px; align-items: center; padding: 10px 12px; background: rgb(var(--p-c-000000)); border-top: 2px solid rgb(var(--p-pink-500)); }
+[data-universe="jeux"] .dt-mbar b { font: 700 15px "JetBrains Mono", monospace; } [data-universe="jeux"] .dt-mbar .pk { color: rgb(var(--p-pink-500)); }
+[data-universe="jeux"] .dt-mbar small { color: rgb(var(--p-carbon-500)); font-size: 12px; }
+[data-universe="jeux"] .dt-peek { position: absolute; inset: 0; background: rgb(var(--p-c-000000) / 0.733); display: grid; place-items: start center; padding-top: 60px; z-index: 5; }
+[data-universe="jeux"] .dt-peek > div { width: calc(100% - 32px); background: rgb(var(--p-carbon-800)); border: 1px solid rgb(var(--ar-acc-rgb, 22 224 255)); padding: 12px; display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 12px; }
+[data-universe="jeux"] .dt-peek > div > div { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+[data-universe="jeux"] .dt-peek b { font: 700 17px / 1.1 "Barlow Condensed", sans-serif; text-transform: uppercase; }
+[data-universe="jeux"] .dt-peek .jp-mono { font-size: 12px; } [data-universe="jeux"] .dt-peek .pk { color: rgb(var(--p-pink-500)); } [data-universe="jeux"] .dt-peek .gd { color: rgb(var(--p-gold-400)); }
+/* Téléphone : la page « Plus » défile d'un bloc → barre collée en bas, détail fixe à l'écran */
+[data-universe="jeux"] .dt-m .wt-back { align-self: flex-start; }
+[data-universe="jeux"] .dt-m .dt-mbody { overflow: visible; }
+[data-universe="jeux"] .dt-mbar { position: sticky; bottom: 0; z-index: 3; }
+[data-universe="jeux"] .dt-m .dt-peek { position: fixed; z-index: 60; }
+[data-universe="jeux"] .jp.cols:has(.dt-m) { overflow: visible; }   /* sinon la barre « sticky » s'accroche à ce bloc qui grandit */
+/* Tuile : « il manque n » au-dessus, nom en dessous (2026-12-01) ; grisé seulement avec « Voir possédés » */
+[data-universe="jeux"] .dt-tile { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+[data-universe="jeux"] .dt-need { min-height: 17px; align-self: flex-start; font: 700 12px "Barlow Condensed", sans-serif; letter-spacing: .12em; text-transform: uppercase; color: rgb(var(--p-c-000000)); background: rgb(var(--p-pink-500)); padding: 1px 7px; transform: skewX(var(--shape-cut)); white-space: nowrap; }
+[data-universe="jeux"] .dt-need:empty { background: none; }
+[data-universe="jeux"] .dt-need.ok { background: none; color: rgb(var(--p-green-500)); padding-left: 0; }
+[data-universe="jeux"] .dt-name { font: 600 12px / 1.2 "Source Sans 3", sans-serif; color: rgb(var(--p-c-c9ced6)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
+[data-universe="jeux"] .dt-tile:hover .dt-name, [data-universe="jeux"] .dt-tile:has(.hl) .dt-name { color: rgb(var(--ar-acc-rgb, 22 224 255)); }
+[data-universe="jeux"] .dt-cd.miss { filter: grayscale(1) brightness(.45); }
+[data-universe="jeux"] .dt-toggle { border: 0; background: rgb(var(--p-carbon-700)); color: rgb(var(--p-carbon-500)); font: 700 12px "Barlow Condensed", sans-serif; letter-spacing: .14em; text-transform: uppercase; padding: 6px 14px; transform: skewX(var(--shape-cut)); cursor: pointer; white-space: nowrap; }
+[data-universe="jeux"] .dt-toggle > span { display: inline-block; transform: skewX(calc(var(--shape-cut) * -1)); }
+[data-universe="jeux"] .dt-toggle.on { background: rgb(var(--ar-acc-rgb, 22 224 255)); color: rgb(var(--p-c-000000)); }
+[data-universe="jeux"] .dt-m .dt-need { font-size: 12px; letter-spacing: .06em; padding: 0 4px; min-height: 14px; }
+[data-universe="jeux"] .dt-m .dt-name { font-size: 12px; }
+[data-universe="jeux"] .dt-m .dt-tile { gap: 2px; }
+[data-universe="jeux"] .dt-mtabs .dt-toggle { flex: none; }
+
+/* ── Planche de deck (PLAN-planche-deck.md § 7.6 — repris de la maquette archive/maquettes/jeux/deck-planche.html) ── */
+[data-universe="jeux"] .pl-viewer { position: fixed; inset: 0; z-index: 95; background: rgb(var(--p-c-05060a)); display: grid; grid-template-rows: auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); overflow: hidden; }
+[data-universe="jeux"] .pl-bar { display: flex; align-items: center; gap: 6px; padding: 8px 12px; background: rgb(var(--p-c-000000)); border-bottom: 2px solid rgb(var(--ar-acc-rgb, 22 224 255)); flex-wrap: wrap; }
+[data-universe="jeux"] .pl-ttl { font: italic 700 20px "Barlow Condensed", sans-serif; text-transform: uppercase; margin-right: 10px; white-space: nowrap; max-width: min(420px, 100%); min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+[data-universe="jeux"] .pl-grp { display: flex; gap: 2px; padding: 0 6px; border-left: 1px solid rgb(var(--p-carbon-600)); align-items: center; }
+[data-universe="jeux"] .pl-grow { flex: 1; }
+[data-universe="jeux"] .pl-tb { border: 0; background: rgb(var(--p-carbon-700)); color: rgb(var(--p-c-c9ced6)); font: 700 12px "Barlow Condensed", sans-serif; letter-spacing: .12em; text-transform: uppercase; height: 32px; min-width: 34px; padding: 0 10px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+[data-universe="jeux"] .pl-tb:hover { background: rgb(var(--p-c-232833)); }
+[data-universe="jeux"] .pl-tb.on { background: rgb(var(--ar-acc-rgb, 22 224 255)); color: rgb(var(--p-c-000000)); }
+[data-universe="jeux"] .pl-tb.pk { background: rgb(var(--p-pink-500)); color: rgb(var(--p-c-000000)); }
+[data-universe="jeux"] .pl-tb:disabled { opacity: .4; cursor: default; }
+[data-universe="jeux"] .pl-ico { font: 700 15px "Source Sans 3", sans-serif; }
+[data-universe="jeux"] .pl-sw { width: 22px; height: 22px; border: 2px solid rgb(var(--p-c-000000)); outline: 2px solid transparent; cursor: pointer; transform: skewX(-10deg); padding: 0; }
+[data-universe="jeux"] .pl-sw.on { outline-color: rgb(var(--p-c-ffffff)); }
+[data-universe="jeux"] .pl-zoomv { font: 700 12px "JetBrains Mono", Consolas, monospace; min-width: 50px; text-align: center; color: rgb(var(--p-carbon-100)); }
+[data-universe="jeux"] .pl-export { position: relative; }
+[data-universe="jeux"] .pl-menu { position: absolute; right: 0; top: 36px; background: rgb(var(--p-carbon-800)); border: 1px solid rgb(var(--p-carbon-600)); display: flex; flex-direction: column; min-width: 190px; z-index: 6; }
+[data-universe="jeux"] .pl-menu button { border: 0; background: none; color: rgb(var(--p-carbon-100)); font: 700 12px "Barlow Condensed", sans-serif; letter-spacing: .12em; text-transform: uppercase; text-align: left; padding: 9px 12px; cursor: pointer; white-space: nowrap; }
+[data-universe="jeux"] .pl-menu button:hover { background: rgb(var(--ar-acc-rgb, 22 224 255)); color: rgb(var(--p-c-000000)); }
+[data-universe="jeux"] .pl-stage { position: relative; overflow: hidden; cursor: grab; touch-action: none; }
+[data-universe="jeux"] .pl-stage.pan { cursor: grabbing; }
+[data-universe="jeux"] .pl-stage.draw { cursor: crosshair; }
+[data-universe="jeux"] .pl-stage.txt { cursor: text; }
+[data-universe="jeux"] .pl-stage.erase { cursor: not-allowed; }
+[data-universe="jeux"] .pl-board { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+/* calque GPU seulement pendant un geste (DeckBoard markMoving) : au repos, les cartes sont redessinées nettes à l’échelle du zoom */
+[data-universe="jeux"] .pl-board.moving { will-change: transform; }
+[data-universe="jeux"] .pl-hint { position: absolute; left: 12px; bottom: 12px; background: rgb(var(--p-c-000000) / 0.8); border: 1px solid rgb(var(--p-carbon-600)); padding: 6px 10px; font-size: 12px; color: rgb(var(--p-carbon-500)); pointer-events: none; max-width: 60%; }
+[data-universe="jeux"] .pl-mini { position: absolute; right: 12px; bottom: 12px; width: 200px; border: 1px solid rgb(var(--p-carbon-600)); background: rgb(var(--p-c-000000) / 0.8); cursor: crosshair; }
+[data-universe="jeux"] .pl-mini canvas { display: block; width: 100%; }
+[data-universe="jeux"] .pl-mini i { position: absolute; border: 1.5px solid rgb(var(--ar-acc-rgb, 22 224 255)); background: rgb(var(--ar-acc-rgb, 22 224 255) / 0.08); pointer-events: none; }
+[data-universe="jeux"] .pl-toast { position: absolute; left: 50%; top: 60px; transform: translateX(-50%); background: rgb(var(--p-green-500)); color: rgb(var(--p-c-000000)); font: 700 12px "Barlow Condensed", sans-serif; letter-spacing: .14em; text-transform: uppercase; padding: 8px 14px; opacity: 0; transition: opacity .2s; pointer-events: none; white-space: nowrap; }
+[data-universe="jeux"] .pl-toast.on { opacity: 1; }
+[data-universe="jeux"] .pl-banner { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); background: rgb(var(--p-c-1b1f2a)); border: 1px solid rgb(var(--p-gold-400)); color: rgb(var(--p-gold-400)); padding: 8px 12px; display: flex; gap: 10px; align-items: center; font: 600 13px "Source Sans 3", sans-serif; z-index: 4; }
+[data-universe="jeux"] .pl-banner button { border: 0; background: rgb(var(--p-gold-400)); color: rgb(var(--p-c-000000)); font: 700 12px "Barlow Condensed", sans-serif; letter-spacing: .1em; text-transform: uppercase; padding: 5px 10px; cursor: pointer; }
+[data-universe="jeux"] .pl-banner button:last-child { background: rgb(var(--p-carbon-600)); color: rgb(var(--p-carbon-100)); }
+/* Carte posée sur la planche */
+[data-universe="jeux"] .pl-card { position: absolute; border-radius: 9px; background: rgb(var(--p-c-000000)) center/cover no-repeat; box-shadow: 0 4px 16px rgb(var(--p-c-000000) / 0.667); overflow: hidden; }
+[data-universe="jeux"] .pl-card.rot { background: none; }
+[data-universe="jeux"] .pl-card.rot i { position: absolute; left: 50%; top: 50%; background: center/cover no-repeat; border-radius: 9px; transform: translate(-50%, -50%) rotate(-90deg); }
+[data-universe="jeux"] .pl-card .pl-qx { position: absolute; right: 8px; bottom: 8px; font: italic 700 30px/1 "Barlow Condensed", sans-serif; color: rgb(var(--p-c-ffffff)); text-shadow: 0 0 6px rgb(var(--p-c-000000)), 0 0 2px rgb(var(--p-c-000000)); }
+[data-universe="jeux"] .pl-card.miss { filter: grayscale(1) brightness(.5); }
+[data-universe="jeux"] .pl-card .pl-need { position: absolute; left: 0; right: 0; top: 44%; text-align: center; font: italic 700 26px "Barlow Condensed", sans-serif; background: rgb(var(--p-pink-500) / 0.878); color: rgb(var(--p-c-ffffff)); transform: skewY(-6deg); }
+[data-universe="jeux"] .pl-panel { position: absolute; background: rgb(var(--p-c-0b0d12)); border: 1px solid rgb(var(--p-c-1e222b)); border-radius: 10px; }
+[data-universe="jeux"] .pl-rune { position: absolute; display: flex; align-items: center; gap: 10px; font: 700 26px "Barlow Condensed", sans-serif; color: rgb(var(--p-carbon-100)); }
+[data-universe="jeux"] .pl-rune .pl-dm { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font: 700 16px "Barlow Condensed", sans-serif; color: rgb(var(--p-c-000000)); }
+[data-universe="jeux"] .pl-hd { position: absolute; font: 700 56px "Barlow Condensed", sans-serif; letter-spacing: .01em; color: rgb(var(--p-carbon-100)); white-space: nowrap; }
+[data-universe="jeux"] .pl-hd small { font: 500 34px "Barlow Condensed", sans-serif; color: rgb(var(--p-carbon-500)); margin-left: 14px; }
+[data-universe="jeux"] .pl-sep { position: absolute; height: 2px; background: linear-gradient(90deg, transparent, rgb(var(--p-gold-400)) 8%, rgb(var(--p-gold-400)) 92%, transparent); }
+[data-universe="jeux"] .pl-sepl { position: absolute; transform: translateX(-50%); background: rgb(var(--p-c-1b1f2a)); color: rgb(var(--p-gold-400)); font: 700 24px "Barlow Condensed", sans-serif; letter-spacing: .16em; padding: 0 14px; }
+[data-universe="jeux"] .pl-wm { position: absolute; font: 600 22px "Source Sans 3", sans-serif; color: rgb(var(--p-c-ffffff) / 0.333); white-space: nowrap; }
+[data-universe="jeux"] svg.pl-ann { position: absolute; left: 0; top: 0; overflow: visible; }
+[data-universe="jeux"] svg.pl-ann .pl-del { cursor: pointer; }
+[data-universe="jeux"] svg.pl-ann .pl-del:hover { opacity: .5; }
+[data-universe="jeux"] .pl-textbox { position: absolute; background: rgb(var(--p-c-000000) / 0.8); border: 1px solid rgb(var(--ar-acc-rgb, 22 224 255)); border-radius:var(--radius-sm); font-family: "Barlow Condensed", sans-serif; font-weight: 700; padding: 2px 8px; min-width: 120px; }
+/* Planche : cliquer / glisser / double-cliquer ne sélectionne plus le texte ni ne « tire » les images ;
+   seule la zone de saisie d'une annotation texte reste sélectionnable */
+[data-universe="jeux"] .pl-viewer { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+[data-universe="jeux"] .pl-viewer img, [data-universe="jeux"] .pl-viewer svg { -webkit-user-drag: none; }
+[data-universe="jeux"] .pl-viewer .pl-textbox { user-select: text; -webkit-user-select: text; }
+
+/* Fenêtre étroite : « Decks publiés » garde toute sa largeur, sans défilement horizontal */
+@media (max-width: 1250px) {
+  [data-universe="jeux"] .wt-pc { grid-template-columns: 300px minmax(0, 1fr); }
+  [data-universe="jeux"] .wt-pc .wt-body { grid-template-columns: 210px minmax(0, 1fr); gap: 10px; padding: 12px; }
+  [data-universe="jeux"] .wt-pc .wt-card { padding: 12px; min-width: 0; }
+  [data-universe="jeux"] .wt-pc .wt-dk { grid-template-columns: 28px 26px minmax(0, 1fr) 64px 96px 76px; gap: 6px; }
+  [data-universe="jeux"] .wt-pc .wt-px small { letter-spacing: 0; white-space: nowrap; }
+  [data-universe="jeux"] .wt-pc .wt-lgr { grid-template-columns: 26px minmax(0, 1fr) 34px; gap: 8px; }
+  [data-universe="jeux"] .wt-pc .wt-lgr .nm .jp-mono { display: none; }
+  [data-universe="jeux"] .wt-pc .wt-dk .wt-miss { white-space: normal; }
+}
+
+/* ── Conseils par Légende (PLAN-conseils-legende.md, maquette jeux/conseils-legende.html#B) ── */
+[data-universe="jeux"] .lt-layer { position: fixed; inset: 0; z-index: 95; color: rgb(var(--p-carbon-100)); font-family: "Source Sans 3", sans-serif; }
+[data-universe="jeux"] .lt-veil { position: absolute; inset: 0; background: rgb(var(--p-c-000000) / 0.733); display: flex; align-items: center; justify-content: center; padding: 28px; }
+[data-universe="jeux"] .lt-box { width: min(1000px, 100%); max-height: 100%; display: flex; flex-direction: column; min-height: 0; background: rgb(var(--p-carbon-800)); border: 1px solid rgb(var(--p-carbon-600)); border-top: 3px solid rgb(var(--ar-acc-rgb, 22 224 255)); }
+[data-universe="jeux"] .lt-art { position: relative; flex: none; min-height: 150px; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 3px; padding: 16px 20px 12px; border-bottom: 1px solid rgb(var(--p-carbon-600)); background: linear-gradient(90deg, rgb(var(--p-carbon-900) / 0.949) 30%, rgb(var(--p-carbon-900) / 0.188)), var(--a) 100% 18% / 55% auto no-repeat, rgb(var(--p-carbon-900)); }
+[data-universe="jeux"] .lt-art h2 { margin: 0; font: italic 700 38px / .95 "Barlow Condensed", sans-serif; text-transform: uppercase; }
+[data-universe="jeux"] .lt-art p { margin: 0; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: rgb(var(--p-slate-400)); }
+[data-universe="jeux"] .lt-tag { background: rgb(var(--ar-acc-rgb, 22 224 255)); color: rgb(var(--p-c-000000)); font: 700 12px "Barlow Condensed", sans-serif; letter-spacing: .2em; text-transform: uppercase; padding: 2px 10px; transform: skewX(var(--shape-cut)); }
+[data-universe="jeux"] .lt-x { position: absolute; right: 8px; top: 8px; width: 40px; height: 40px; background: rgb(var(--p-c-000000) / 0.667); border: 0; color: rgb(var(--p-carbon-100)); font-size: 16px; cursor: pointer; }
+[data-universe="jeux"] .lt-h { display: flex; gap: 8px; margin: 18px 0 9px; font: 700 13px "Barlow Condensed", sans-serif; letter-spacing: .2em; text-transform: uppercase; }
+[data-universe="jeux"] .lt-h span { font-weight: 500; letter-spacing: .1em; color: rgb(var(--p-carbon-500)); }
+[data-universe="jeux"] .lt-plan { margin: 0; border-left: 3px solid rgb(var(--ar-acc-rgb, 22 224 255)); padding-left: 12px; font-size: 14px; line-height: 1.45; }
+[data-universe="jeux"] .lt-plan.big { font-size: 17px; }
+[data-universe="jeux"] .lt-tips { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+[data-universe="jeux"] .lt-tips li { position: relative; background: rgb(var(--p-carbon-700)); padding: 8px 12px 8px 26px; font-size: 13.5px; line-height: 1.4; }
+[data-universe="jeux"] .lt-tips li:before { content: "▸"; position: absolute; left: 10px; color: rgb(var(--ar-acc-rgb, 22 224 255)); }
+[data-universe="jeux"] .lt-mu, [data-universe="jeux"] .lt-rec span { color: rgb(var(--p-carbon-500)); }
+[data-universe="jeux"] .lt-mu { margin: 6px 0 0; font-size: 12.5px; }
+[data-universe="jeux"] .lt-rec { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; margin: 0; }
+[data-universe="jeux"] .lt-rec b { font: 700 20px "JetBrains Mono", monospace; }
+[data-universe="jeux"] .lt-layer b.ok { color: rgb(var(--p-green-500)); }
+[data-universe="jeux"] .lt-layer b.pk { color: rgb(var(--p-pink-500)); }
+[data-universe="jeux"] .lt-note { margin: 6px 0 8px; font-style: italic; color: rgb(var(--p-slate-300)); white-space: pre-wrap; }
+[data-universe="jeux"] .lt-io { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+[data-universe="jeux"] .lt-io > div { background: rgb(var(--p-c-000000)); padding: 8px 10px; font-size: 12.5px; border-bottom: 2px solid rgb(var(--p-pink-500)); }
+[data-universe="jeux"] .lt-io > div + div { border-color: rgb(var(--p-green-500)); }
+[data-universe="jeux"] .lt-io small { display: block; font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: rgb(var(--p-carbon-500)); }
+[data-universe="jeux"] .lt-link { display: inline-block; background: none; border: 0; padding: 0; margin-top: 10px; min-height: 28px; color: rgb(var(--ar-acc-rgb, 22 224 255)); font: inherit; font-size: 13px; cursor: pointer; }
+[data-universe="jeux"] .lt-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+[data-universe="jeux"] .lt-stats > div { background: rgb(var(--p-c-000000)); text-align: center; padding: 8px 4px; border-bottom: 2px solid rgb(var(--ar-acc-rgb, 22 224 255)); }
+[data-universe="jeux"] .lt-stats b { display: block; font: 700 17px "JetBrains Mono", monospace; }
+[data-universe="jeux"] .lt-stats small { display: block; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: rgb(var(--p-carbon-500)); }
+[data-universe="jeux"] .lt-veil.mobile { padding: calc(env(safe-area-inset-top, 0px) + 10px) 0 0; align-items: stretch; }
+[data-universe="jeux"] .lt-veil.mobile .lt-box { width: 100%; border-left: 0; border-right: 0; }
+[data-universe="jeux"] .lt-veil.mobile .lt-art { min-height: 120px; padding: 14px 14px 10px; }
+[data-universe="jeux"] .lt-veil.mobile .lt-plan { margin-top: 14px; }
+
+/* Jeux casual + galerie des Légendes (maquette legends-casu.html, 2B / 3A / 3B). */
+.psc-veil { position:fixed; inset:0; z-index:200; display:grid; place-items:center; padding:24px; overflow:auto; background:radial-gradient(ellipse at 50% 34%,rgb(var(--p-c-18202b)) 0,rgb(var(--p-c-080a0e) / 0.949) 52%,rgb(var(--p-c-050609) / 0.961) 100%); color:rgb(var(--p-carbon-100)); font-family:"Source Sans 3",sans-serif; }
+.psc-box { display:flex; flex-direction:column; gap:12px; width:min(680px,100%); max-height:calc(100dvh - 48px); overflow:auto; padding:26px 28px 20px; background:rgb(var(--p-carbon-800)); border:1px solid rgb(var(--p-c-343946)); border-top:3px solid rgb(var(--p-gold-400)); box-shadow:0 24px 90px rgb(var(--p-c-000000) / 0.733); }
+.psc-box h2 { margin:0; font:italic 700 30px/.98 "Barlow Condensed",sans-serif; letter-spacing:.04em; text-transform:uppercase; color:rgb(var(--p-carbon-100)); }
+.psc-box > p { margin:0; color:rgb(var(--p-slate-400)); font-size:14px; }
+.psc-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:4px 0; }
+.psc-options > button { display:flex; flex-direction:column; align-items:flex-start; gap:8px; min-width:0; min-height:164px; padding:16px; border:1px solid rgb(var(--p-c-303541)); border-top:2px solid rgb(var(--p-c-505662)); background:rgb(var(--p-c-090b0f)); color:rgb(var(--p-slate-400)); text-align:left; font:400 14px/1.4 "Source Sans 3",sans-serif; cursor:pointer; }

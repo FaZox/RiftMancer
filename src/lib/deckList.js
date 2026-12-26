@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Deck lists as text, to share a deck or copy one from a deck-building site.
  *

@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import { Bell, ExternalLink } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 import WishGauge from './WishGauge.jsx';
 import WishPips from './WishPips.jsx';
 import { alertFromDiscount, priorityOf } from '../../lib/wishlistView.js';
 import { euro } from '../../lib/prices.js';
 import { cardmarketUrl, openExternal } from '../../lib/cardmarket.js';
 import { usePcInterface } from '../../lib/pcInterface.js';
-import { tx } from '../../lib/i18n.js';
+import AlertSigil from './AlertSigil.jsx';
+import { t } from '../../lib/i18n.js';
 
 const fmt = (v) => (v != null && v > 0 ? v.toFixed(2).replace('.', ',') : '');
 
@@ -25,11 +26,11 @@ function AlertField({ unit, maxPrice, onCommit, big, name }) {
   };
   const inner = (
     <>
-      {big && <Bell className="w-4 h-4 flex-shrink-0" aria-hidden="true" />}
-      {tx('Prévenir sous')}
+      {big && <AlertSigil size={17} />}
+      {t('collection.prevenir_sous')}
       <input
         type="text" inputMode="decimal" value={text} placeholder="—"
-        aria-label={tx('Prix d’alerte pour {nom}', { nom: name })}
+        aria-label={t('collection.prix_d_alerte_pour', { nom: name })}
         onFocus={(e) => { setEditing(true); e.target.scrollIntoView({ block: 'nearest' }); }}
         onChange={e => setText(e.target.value)}
         onBlur={commit}
@@ -45,7 +46,7 @@ function AlertField({ unit, maxPrice, onCommit, big, name }) {
   return <span className={`ainput${hit ? ' hit' : ''}`}>{inner}</span>;
 }
 
-const PRIOS = [[1, '★', tx('Un jour')], [2, '★★', tx('Bientôt')], [3, '★★★', tx('Urgent')]];
+const PRIOS = [[1, '★', t('collection.un_jour')], [2, '★★', t('collection.bientot')], [3, '★★★', t('collection.urgent')]];
 
 /**
  * « ♥ Souhait » tab of the Reliquary (PC and phone): wanted quantity, price
@@ -69,7 +70,7 @@ export default function WishPane({ cardData, wish, owned, unit, onWanted, onMaxP
 
   const quick = [-0.1, -0.2, -0.3].map(p => (
     <button key={p} type="button" onClick={() => onMaxPrice(cardId, alertFromDiscount(unit, p) ?? maxPrice)}>
-      {tx('{n} %', { n: Math.round(p * 100) })}
+      {t('collection.texte_3', { n: Math.round(p * 100) })}
     </button>
   ));
   const prioBtns = PRIOS.map(([p, stars, label]) => (
@@ -80,11 +81,11 @@ export default function WishPane({ cardData, wish, owned, unit, onWanted, onMaxP
 
   const qtyHint = (
     <span className="hint">
-      {tx('J’en possède {n}', { n: owned })} <WishPips owned={owned} want={want} />
+      {t('collection.j_en_possede', { n: owned })} <WishPips owned={owned} want={want} />
       <br />
       {done
-        ? <span className="okv">✓ {tx('souhait exaucé')}</span>
-        : <>{tx('il en manque {n}', { n: missing })}{unit != null && missing > 0 ? ` · ${euro(missing * unit)}` : ''}</>}
+        ? <span className="okv">✓ {t('collection.souhait_exauce')}</span>
+        : <>{t('collection.il_en_manque', { n: missing })}{unit != null && missing > 0 ? ` · ${euro(missing * unit)}` : ''}</>}
     </span>
   );
 
@@ -92,33 +93,33 @@ export default function WishPane({ cardData, wish, owned, unit, onWanted, onMaxP
     return (
       <div className="wishpane">
         <div className="wfr">
-          <label>{tx('Je veux')}</label>
+          <label>{t('collection.je_veux')}</label>
           <div className="qtym">
-            <button type="button" className="qb" onClick={() => onWanted(cardId, Math.max(1, want - 1))} aria-label={tx('Un de moins')}>−</button>
+            <button type="button" className="qb" onClick={() => onWanted(cardId, Math.max(1, want - 1))} aria-label={t('collection.un_de_moins')}>−</button>
             <span className="qn">{want}</span>
-            <button type="button" className="qb" onClick={() => onWanted(cardId, want + 1)} aria-label={tx('Un de plus')}>＋</button>
+            <button type="button" className="qb" onClick={() => onWanted(cardId, want + 1)} aria-label={t('collection.un_de_plus')}>＋</button>
             {qtyHint}
           </div>
         </div>
         <div className="wfr">
-          <label>{tx('Alerte prix · cote {cote}', { cote: euro(unit) })}</label>
+          <label>{t('collection.alerte_prix_cote', { cote: euro(unit) })}</label>
           <div className="alin">
             <AlertField unit={unit} maxPrice={maxPrice} name={name} big
               onCommit={v => onMaxPrice(cardId, v)} />
           </div>
           <div className="qk">
             {quick}
-            <button type="button" onClick={() => onMaxPrice(cardId, null)}>{tx('Aucune')}</button>
+            <button type="button" onClick={() => onMaxPrice(cardId, null)}>{t('collection.aucune')}</button>
           </div>
           <WishGauge unit={unit} maxPrice={maxPrice} onChange={v => onMaxPrice(cardId, v)} compact showInput={false} name={name} />
         </div>
         <div className="wfr">
-          <label>{tx('Priorité')}</label>
+          <label>{t('souhaits.priorite')}</label>
           <div className="priob">{prioBtns}</div>
         </div>
         <div className="wfoot">
-          <button type="button" className="rm" onClick={onRemove}>♥ {tx('Retirer')}</button>
-          <button type="button" className="got" onClick={onForge}>＋ {tx('J’en ai obtenu une')}</button>
+          <button type="button" className="rm" onClick={onRemove}>♥ {t('collection.retirer')}</button>
+          <button type="button" className="got" onClick={onForge}>＋ {t('collection.j_en_ai_obtenu_une')}</button>
         </div>
       </div>
     );
@@ -126,39 +127,39 @@ export default function WishPane({ cardData, wish, owned, unit, onWanted, onMaxP
 
   return (
     <div className="wishpane">
-      <h3>♥ {tx('Dans tes souhaits')} <small>{tx('ajoutée il y a {n} j', { n: days })}</small></h3>
+      <h3>♥ {t('collection.dans_tes_souhaits')} <small>{t('collection.ajoutee_il_y_a_j', { n: days })}</small></h3>
       <div className="frow">
-        <label>{tx('Je veux')}</label>
+        <label>{t('collection.je_veux')}</label>
         <div className="qty">
-          <button type="button" className="qb" onClick={() => onWanted(cardId, Math.max(1, want - 1))} aria-label={tx('Un de moins')}>−</button>
+          <button type="button" className="qb" onClick={() => onWanted(cardId, Math.max(1, want - 1))} aria-label={t('collection.un_de_moins')}>−</button>
           <span className="qn">{want}</span>
-          <button type="button" className="qb" onClick={() => onWanted(cardId, want + 1)} aria-label={tx('Un de plus')}>＋</button>
+          <button type="button" className="qb" onClick={() => onWanted(cardId, want + 1)} aria-label={t('collection.un_de_plus')}>＋</button>
           {qtyHint}
         </div>
       </div>
       <div className="frow">
-        <label>{tx('Alerte prix')}</label>
+        <label>{t('collection.alerte_prix')}</label>
         <div>
           <div className="alrow">
             <AlertField unit={unit} maxPrice={maxPrice} name={name} onCommit={v => onMaxPrice(cardId, v)} />
             <div className="quick">
               {quick}
-              <button type="button" onClick={() => onMaxPrice(cardId, null)}>{tx('Aucune')}</button>
+              <button type="button" onClick={() => onMaxPrice(cardId, null)}>{t('collection.aucune')}</button>
             </div>
           </div>
           <WishGauge unit={unit} maxPrice={maxPrice} onChange={v => onMaxPrice(cardId, v)} showInput={false} name={name} />
         </div>
       </div>
       <div className="frow">
-        <label>{tx('Priorité')}</label>
+        <label>{t('souhaits.priorite')}</label>
         <div className="prio">{prioBtns}</div>
       </div>
       <footer>
-        <button type="button" className="rm" onClick={onRemove}>{tx('Retirer des souhaits')}</button>
+        <button type="button" className="rm" onClick={onRemove}>{t('collection.retirer_des_souhaits')}</button>
         <span className="grow" />
-        <button type="button" className="btn" onClick={onForge}>＋ {tx('J’en ai obtenu une')}</button>
+        <button type="button" className="btn" onClick={onForge}>＋ {t('collection.j_en_ai_obtenu_une')}</button>
         <button type="button" className="btn p" onClick={() => openExternal(cardmarketUrl(cardData))}>
-          {tx('Voir sur Cardmarket')} <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+          {t('collection.voir_sur_cardmarket')} <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
         </button>
       </footer>
     </div>

@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Scan sounds (lot 8.2, B.6.8): three short, discreet sounds — recognised,
  * to confirm, already scanned — off by default, on top of the vibrations.
@@ -5,7 +6,7 @@
  * sets the volume; the speaker of the scanner's options band mutes them.
  * The notes are pure data: tests/scanSounds.test.mjs.
  */
-import { getPrefs } from './uiPrefs.js';import { tx } from './i18n.js';
+import { getPrefs } from './uiPrefs.js';import { t } from './i18n.js';
 
 
 /** [frequency Hz, start s, length s] per note. */
@@ -14,8 +15,8 @@ export const SOUNDS = {
   uncertain: { wave: 'triangle', notes: [[659.3, 0, 0.16]] },                    // one held note
   duplicate: { wave: 'sine', notes: [[523.3, 0, 0.06], [523.3, 0.1, 0.06]] },    // the same low note twice
 };
-export const SOUND_LABELS = { success: tx('Reconnue'), uncertain: tx('À confirmer'), duplicate: tx('Déjà scannée') };
-export const VOLUMES = [[0.25, tx('Faible')], [0.5, tx('Moyen')], [0.9, tx('Fort')]];
+export const SOUND_LABELS = { success: t('scanner.reconnue'), uncertain: t('scanner.a_confirmer'), duplicate: t('scanner.deja_scannee') };
+export const VOLUMES = [[0.25, t('scanner.faible')], [0.5, t('scanner.moyen')], [0.9, t('scanner.fort')]];
 
 /** The sound of a scan result, or null (« non reconnue » and an empty table stay silent). */
 export function soundFor(phase, prefs) {

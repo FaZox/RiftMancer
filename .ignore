@@ -1,0 +1,15 @@
+# Ignoré par ripgrep (recherches de Claude) — ne change rien pour Git
+dist/
+dist-mobile/
+tests/fixtures/
+package-lock.json
+CHANGELOG.md
+public/card-hashes.json
+model/
+android/app/src/main/assets/
+android/app/build/
+public/cards/
+public/ort/
+public/models/
+release/
+ruling_assistant_export/

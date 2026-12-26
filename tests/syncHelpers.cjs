@@ -25,8 +25,47 @@ async function pairPhone(pc, name = 'Pixel') {
   pc.openPairing();
   const res = await secureRequest(fetch, pc.base, '/api/pair', await deriveKeys(pc.token), { method: 'POST', body: { deviceName: name } });
   const keys = await deriveKeys(res.deviceKey);
-  const request = (p, opts = {}) => secureRequest(fetch, pc.base, p, keys, { ...opts, deviceId: res.deviceId });
+  // `fetchFn`: to simulate a network failure.
+  const request = (p, { fetchFn = fetch, ...opts } = {}) => secureRequest(fetchFn, pc.base, p, keys, { ...opts, deviceId: res.deviceId });
   return { ...res, keys, request };
+}
+
+/**
+ * Phone simulated in memory (no IndexedDB in Node), with the real protocol and
+ * server. `edit` = putRecords; `sync` = doSync (syncClient.js) with the rules
+ * of markClean / applyRemote (collectionDB.js).
+ */
+async function simPhone(pc, name) {
+  const phone = await pairPhone(pc, name);
+  const data = {};
+  const col = (c) => (data[c] ||= new Map());
+  let since = 0;
+  const edit = (c, ...recs) => { for (const r of recs) col(c).set(r.id, { ...r, dirty: 1 }); };
+  async function sync({ fetchFn } = {}) {
+    const push = {};
+    for (const [c, m] of Object.entries(data)) push[c] = [...m.values()].filter(r => r.dirty).map(({ dirty, ...r }) => r);
+    const res = await phone.request('/api/sync', { method: 'POST', body: { since, push, mode: 'both', clientNow: Date.now() }, fetchFn });
+    for (const c of res.collections) {
+      for (const r of res.pull[c] || []) {
+        const cur = col(c).get(r.id);
+        if (!cur || r.updatedAt - res.clockSkew > cur.updatedAt) col(c).set(r.id, { ...r, dirty: 0 });
+      }
+      for (const p of push[c] || []) {
+        const cur = col(c).get(p.id);
+        if (cur.dirty && cur.updatedAt === p.updatedAt) col(c).set(p.id, { ...cur, dirty: 0 });
+      }
+    }
+    since = res.seq;
+    return res;
+  }
+  /** Live records of a collection, sorted by id (to compare two devices). */
+  const records = (c) => live([...col(c).values()]);
+  const pending = () => Object.values(data).reduce((n, m) => n + [...m.values()].filter(r => r.dirty).length, 0);
+  return { ...phone, edit, sync, records, pending };
+}
+
+function live(list) {
+  return list.filter(r => !r.deleted).map(({ dirty, ...r }) => r).sort((a, b) => a.id.localeCompare(b.id));
 }
 
 /** Raw signed request built by hand (to tamper with it), node:crypto side. */
@@ -40,4 +79,4 @@ function signed(secret, method, pathname, { body, time = Date.now(), nonce = cry
   return { nonce, payload, headers, keys };
 }
 
-module.exports = { startPc, pairPhone, signed, proto };
+module.exports = { startPc, pairPhone, simPhone, live, signed, proto };

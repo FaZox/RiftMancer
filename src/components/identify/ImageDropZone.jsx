@@ -1,6 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { Upload, Image as ImageIcon, Camera } from 'lucide-react';
-import { tx } from '../../lib/i18n.js';
+import { t } from '../../lib/i18n.js';
 
 export default function ImageDropZone({ onImageSelected, isProcessing }) {
   const [isDragOver, setIsDragOver] = useState(false);
@@ -56,10 +56,10 @@ export default function ImageDropZone({ onImageSelected, isProcessing }) {
 
       <div className="text-center">
         <p className="text-sm lg:text-lg font-medium text-rift-200">
-          {isDragOver ? tx('Déposez l’image ici') : tx('Ajouter une image')}
+          {isDragOver ? t('cartes.deposez_l_image_ici') : t('cartes.ajouter_une_image')}
         </p>
         <p className="text-xs lg:text-sm text-rift-500 mt-1">
-          {tx('Glissez, prenez une photo ou importez')}
+          {t('cartes.glissez_prenez_une_photo_ou_importez')}
         </p>
       </div>
 
@@ -70,7 +70,7 @@ export default function ImageDropZone({ onImageSelected, isProcessing }) {
           className="flex-1 rounded-xl bg-rift-700 border border-rift-600/40 py-2.5 px-4 whitespace-nowrap flex items-center justify-center gap-2 text-sm font-medium text-rift-200 hover:bg-rift-600 hover:border-rift-500/60 transition-all disabled:opacity-50 disabled:pointer-events-none"
         >
           <Camera className="w-4 h-4" />
-          {tx('Prendre une photo')}
+          {t('scanner.prendre_une_photo')}
         </button>
 
         <button
@@ -79,7 +79,7 @@ export default function ImageDropZone({ onImageSelected, isProcessing }) {
           className="flex-1 rounded-xl bg-rift-700 border border-rift-600/40 py-2.5 px-4 whitespace-nowrap flex items-center justify-center gap-2 text-sm font-medium text-rift-200 hover:bg-rift-600 hover:border-rift-500/60 transition-all disabled:opacity-50 disabled:pointer-events-none"
         >
           <Upload className="w-4 h-4" />
-          {tx('Importer')}
+          {t('scanner.importer')}
         </button>
       </div>
 

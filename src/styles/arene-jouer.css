@@ -1,0 +1,59 @@
+/* Refonte créative Arène — lot « jouer » (maquette archive/maquettes/jeux/creatif-arene.html, variante A). */
+[data-universe="jeux"] .vs-screen { display:flex; flex-direction:column; gap:14px; }
+[data-universe="jeux"] .vs-arena { display:grid; grid-template-columns:1fr minmax(150px,200px) 1fr; align-items:center; min-height:240px; overflow:hidden; background:rgb(var(--p-carbon-900)); }
+[data-universe="jeux"] .vs-side { position:relative; height:240px; border:0; padding:0; cursor:default; color:rgb(var(--p-c-ffffff)); text-align:left;
+  background:linear-gradient(transparent 40%,rgb(var(--p-carbon-900) / 0.933)), var(--art) calc(var(--fx,.5)*100%) calc(var(--fy,.3)*100%)/cover no-repeat, rgb(var(--p-carbon-700)); }
+[data-universe="jeux"] .vs-me { clip-path:polygon(0 0,100% 0,82% 100%,0 100%); box-shadow:inset 4px 0 0 rgb(var(--ar-acc-rgb, 22 224 255)); }
+[data-universe="jeux"] .vs-opp { clip-path:polygon(18% 0,100% 0,100% 100%,0 100%); cursor:pointer; box-shadow:inset -4px 0 0 rgb(var(--p-pink-500)); text-align:right; }
+[data-universe="jeux"] .vs-side b { position:absolute; bottom:14px; left:20px; right:34px; font:900 italic 26px/1 "Barlow Condensed",sans-serif; text-transform:uppercase; }
+[data-universe="jeux"] .vs-opp b { left:34px; right:20px; }
+[data-universe="jeux"] .vs-side small { display:block; font:600 12px "JetBrains Mono",monospace; font-style:normal; color:rgb(var(--ar-acc-rgb, 22 224 255)); }
+[data-universe="jeux"] .vs-opp small { color:rgb(var(--p-pink-500)); }
+[data-universe="jeux"] .vs-me select { position:absolute; top:10px; left:14px; max-width:60%; background:rgb(var(--p-carbon-800) / 0.8); color:rgb(var(--p-c-ffffff)); border:1px solid rgb(var(--p-carbon-600)); font-size:12px; padding:3px 6px; }
+[data-play-style="amis"] .vs-vs { background-image:linear-gradient(rgb(var(--p-gold-400)),rgb(var(--p-pink-500))); }
+[data-universe="jeux"] .vs-center { text-align:center; padding:0 8px; }
+[data-universe="jeux"] .vs-vs { font:900 italic 60px/1 "Barlow Condensed",sans-serif; background:linear-gradient(rgb(var(--ar-acc-rgb, 22 224 255)),rgb(var(--p-pink-500))); -webkit-background-clip:text; background-clip:text; color:transparent; }
+[data-universe="jeux"] .vs-pts { display:flex; justify-content:center; align-items:center; gap:5px; margin:10px 0; }
+[data-universe="jeux"] .vs-pts i { width:14px; height:16px; clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%); background:rgb(var(--p-carbon-600)); }
+[data-universe="jeux"] .vs-pts i.c { background:rgb(var(--ar-acc-rgb, 22 224 255)); } [data-universe="jeux"] .vs-pts i.p { background:rgb(var(--p-pink-500)); }
+[data-universe="jeux"] .vs-pts span { width:10px; }
+[data-universe="jeux"] .vs-r { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:9px 18px; border:0; cursor:pointer; background:rgb(var(--ar-acc-rgb, 22 224 255)); color:rgb(var(--p-c-000000));
+  font:800 italic 15px "Barlow Condensed",sans-serif; text-transform:uppercase; letter-spacing:.08em; clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%); }
+[data-universe="jeux"] .vs-r:disabled { opacity:.5; }
+[data-universe="jeux"] .vs-res { display:flex; flex-direction:column; gap:6px; align-items:stretch; }
+[data-universe="jeux"] .vs-r-w { background:rgb(var(--p-c-3ddc84)); } [data-universe="jeux"] .vs-r-l { background:rgb(var(--p-pink-500)); color:rgb(var(--p-c-000000)); } [data-universe="jeux"] .vs-r-d { background:rgb(var(--p-carbon-600)); color:rgb(var(--p-c-ffffff)); }
+[data-universe="jeux"] .vs-res p { margin:0; text-align:center; color:rgb(var(--p-c-8b93a1)); font:700 italic 14px "Barlow Condensed",sans-serif; text-transform:uppercase; }
+[data-universe="jeux"] .vs-recent h3 { margin:0 0 6px; color:rgb(var(--p-c-8b93a1)); font:700 italic 16px "Barlow Condensed",sans-serif; text-transform:uppercase; }
+[data-universe="jeux"] .vs-recent ul { display:grid; gap:4px; margin:0; padding:0; list-style:none; }
+[data-universe="jeux"] .vs-recent button { display:flex; align-items:center; gap:10px; width:100%; padding:4px 10px; border:0; background:rgb(var(--p-c-11141b)); color:rgb(var(--p-c-ffffff)); text-align:left; cursor:pointer; font-size:14px; }
+[data-universe="jeux"] .vs-pill { flex:none; width:24px; height:24px; display:grid; place-items:center; font-weight:700; background:rgb(var(--p-carbon-600)); color:rgb(var(--p-c-ffffff)); }
+[data-universe="jeux"] .vs-pill-w { background:rgb(var(--p-c-3ddc84)); color:rgb(var(--p-carbon-700)); } [data-universe="jeux"] .vs-pill-l { background:rgb(var(--p-pink-500)); }
+[data-universe="jeux"] .vs-recent-art { flex:none; width:36px; height:44px; }
+[data-universe="jeux"] .vs-recent-name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+[data-universe="jeux"] .vs-recent time { flex:none; color:rgb(var(--p-c-8b93a1)); font-size:12px; }
+[data-universe="jeux"] .vs-timeline { display:flex; }
+[data-universe="jeux"] .vs-t { flex:1; min-width:0; padding:10px 6px; border:0; border-top:3px solid rgb(var(--p-carbon-600)); background:rgb(var(--p-c-11141b)); color:rgb(var(--p-c-8b93a1)); text-align:center; cursor:pointer;
+  font:700 italic 14px "Barlow Condensed",sans-serif; text-transform:uppercase; }
+[data-universe="jeux"] .vs-t-w { border-color:rgb(var(--p-c-3ddc84)); color:rgb(var(--p-c-3ddc84)); } [data-universe="jeux"] .vs-t-l { border-color:rgb(var(--p-pink-500)); color:rgb(var(--p-pink-500)); }
+[data-universe="jeux"] .vs-t-now { border-color:rgb(var(--ar-acc-rgb, 22 224 255)); color:rgb(var(--ar-acc-rgb, 22 224 255)); box-shadow:inset 0 0 20px rgb(var(--ar-acc-rgb, 22 224 255) / 0.13); cursor:default; }
+@media (max-width:640px) {
+  [data-universe="jeux"] .vs-arena { grid-template-columns:1fr 1fr; grid-template-rows:140px auto; }
+  [data-universe="jeux"] .vs-side { height:140px; } [data-universe="jeux"] .vs-side b { font-size:18px; }
+  [data-universe="jeux"] .vs-center { grid-column:1 / -1; grid-row:2; }
+  [data-universe="jeux"] .vs-vs { font-size:44px; }
+}
+
+/* Saisie : l'écran de versus occupe la largeur (centré, 1280 px au plus) et gagne en hauteur. */
+[data-universe="jeux"] .panel.mt-play.mt-play { max-width: 1280px; width: 100%; margin-inline: auto; padding: 18px 22px; }
+[data-universe="jeux"] .vs-arena.vs-arena { min-height: min(52vh, 440px); grid-template-columns: 1fr minmax(180px, 240px) 1fr; }
+[data-universe="jeux"] .vs-side.vs-side { height: min(52vh, 440px); }
+[data-universe="jeux"] .vs-vs.vs-vs { font-size: 88px; }
+
+/* Téléphone : les deux Légendes côte à côte, le score et le bouton dessous */
+@media (max-width:640px) {
+  [data-universe="jeux"] .panel.mt-play.mt-play { padding:12px; }
+  [data-universe="jeux"] .vs-arena.vs-arena { min-height:0; grid-template-columns:minmax(0,1fr) minmax(0,1fr); grid-template-rows:auto auto; padding-bottom:14px; }
+  [data-universe="jeux"] .vs-side.vs-side { height:190px; }
+  [data-universe="jeux"] .vs-center { padding-top:12px; }
+  [data-universe="jeux"] .vs-vs.vs-vs { font-size:44px; }
+}

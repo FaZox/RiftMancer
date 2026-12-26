@@ -77,3 +77,19 @@ test('sparkPoints : polyline 60x20 pour la courbe', () => {
   assert.equal(pts.split(' ').length, 3);
   assert.match(pts, /^0\.0,\d+(\.\d+)? 30\.0,\d+(\.\d+)? 60\.0,\d+(\.\d+)?$/);
 });
+
+const { seasonOf, previousSeason, seasonRanking, pastSeasons, daysLeft } = await import('../src/lib/seasons.js');
+
+test('saisons : le mois en UTC, l’Elo rejoué sur les seuls matchs du mois, identique dans tous les ordres', () => {
+  const players = [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }, { id: 'c', name: 'C' }];
+  const nov = { id: '1', date: Date.UTC(2026, 10, 30, 23, 59), me: 'b', opp: 'a', result: 'win' };
+  const dec = { id: '2', date: Date.UTC(2026, 11, 1), me: 'a', opp: 'b', result: 'win' };
+  assert.equal(seasonOf(nov.date), '2026-11');
+  assert.equal(previousSeason('2027-01'), '2026-12');
+  const rows = seasonRanking(players, [nov, dec], '2026-12');
+  assert.deepEqual(rows.map(r => [r.id, r.elo, r.played]), [['a', 1516, true], ['b', 1484, true], ['c', 1500, false]]);
+  assert.deepEqual(seasonRanking(players, [dec, nov], '2026-12'), rows);
+  assert.deepEqual(pastSeasons(players, [nov, dec], '2026-12').map(s => [s.season, s.champion.id]), [['2026-11', 'b']]);
+  assert.equal(seasonRanking(players, [dec], '2026-12', { resetAt: dec.date + 1 })[0].played, false);
+  assert.equal(daysLeft('2026-12', Date.UTC(2026, 11, 30, 12)), 2);
+});

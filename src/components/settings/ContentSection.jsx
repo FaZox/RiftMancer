@@ -14,7 +14,7 @@ import { useDialog } from '../common/Dialog.jsx';
 import { isDesktop, getMeta } from '../../lib/collectionDB.js';
 import { getMatcher } from '../../lib/cardMatcher.js';
 import { banSummary, getBanlist } from '../../lib/banlist.js';
-import { tx, locale } from '../../lib/i18n.js';
+import { t, locale } from '../../lib/i18n.js';
 import { getPrefs, setPrefs } from '../../lib/uiPrefs.js';
 import { Field } from '../common/SectionCard.jsx';
 
@@ -26,49 +26,49 @@ import { Field } from '../common/SectionCard.jsx';
 
 const day = (d) => (d ? new Date(d).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' }) : '—');
 const n = (x) => (x ?? 0).toLocaleString(locale());
-const SHIPPED = tx('contenu livré avec l’appli');
+const SHIPPED = t('reglages.contenu_livre_avec_l_appli');
 
-const SOURCE_LABEL = { 'galerie officielle Riot': tx('galerie officielle Riot'), 'dossier importé': tx('dossier importé'), 'règlement officiel des tournois': tx('règlement officiel des tournois') };
+const SOURCE_LABEL = { 'galerie officielle Riot': t('reglages.galerie_officielle_riot'), 'dossier importé': t('reglages.dossier_importe'), 'règlement officiel des tournois': t('reglages.reglement_officiel_des_tournois') };
 function sourceLine(layer, fallback) {
-  if (!layer) return tx('Source : {fallback}', { fallback });
+  if (!layer) return t('reglages.source', { fallback });
   // labels written by the app in French (« galerie officielle Riot », « dossier importé »): shown in the app's language
-  return tx('Source : {v0} · installée le {day}', { v0: layer.source?.label ? (SOURCE_LABEL[layer.source.label] || layer.source.label) : tx('mise à jour'), day: day(layer.createdAt) });
+  return t('reglages.source_installee_le', { v0: layer.source?.label ? (SOURCE_LABEL[layer.source.label] || layer.source.label) : t('reglages.mise_a_jour'), day: day(layer.createdAt) });
 }
-const layerStatus = (layer) => (layer ? <span className="text-state-ok">{tx('Mis à jour')}</span> : <span>{tx('D’origine')}</span>);
+const layerStatus = (layer) => (layer ? <span className="text-state-ok">{t('reglages.mis_a_jour')}</span> : <span>{t('reglages.d_origine')}</span>);
 
 /** The three cards (B.6.1); `actions[kind]` adds buttons (PC). */
 export function ContentCards({ info, actions = {}, cardsStatus = null }) {
   const L = info.layers || {};
   return (
     <>
-      <SectionCard icon={Layers} title={tx('Cartes')} status={cardsStatus || layerStatus(L.cartes)}>
-        <p className="text-[14px] text-rift-200">{n(info.cards)} {tx('cartes')}{info.lastSet ? tx(' · dernière extension : {lastSet}', { lastSet: info.lastSet }) : ''}</p>
-        <p className="text-[13px] text-rift-400 mt-0.5">{info.base && !info.base.cards && !L.cartes ? tx('Aucune carte livrée avec l’appli : téléchargez-les ou importez un dossier.') : sourceLine(L.cartes, tx('galerie officielle Riot, {SHIPPED} ({day})', { SHIPPED, day: day(info.base?.generatedAt) }))}</p>
-        {info.errata > 0 && <p className="text-[13px] text-state-info mt-0.5">{n(info.errata)} {tx('carte')}{info.errata > 1 ? 's' : ''} {tx('au texte modifié par une mise à jour (« Texte modifié » sur la fiche)')}</p>}
+      <SectionCard icon={Layers} title={t('nav.cartes')} status={cardsStatus || layerStatus(L.cartes)}>
+        <p className="text-[14px] text-rift-200">{n(info.cards)} {t('collection.cartes')}{info.lastSet ? t('reglages.derniere_extension', { lastSet: info.lastSet }) : ''}</p>
+        <p className="text-[13px] text-rift-400 mt-0.5">{info.base && !info.base.cards && !L.cartes ? t('reglages.aucune_carte_livree_avec_l_appli') : sourceLine(L.cartes, t('reglages.galerie_officielle_riot_2', { SHIPPED, day: day(info.base?.generatedAt) }))}</p>
+        {info.errata > 0 && <p className="text-[13px] text-state-info mt-0.5">{n(info.errata)} {t('collection.carte')}{info.errata > 1 ? 's' : ''} {t('reglages.au_texte_modifie_par_une_mise')}</p>}
         {actions.cartes}
       </SectionCard>
-      <SectionCard icon={Languages} title={tx('Traductions françaises')} status={layerStatus(L.traductions)}>
-        <p className="text-[14px] text-rift-200">{n(info.namesFr)} {tx('noms ·')} {n(info.textsFr)} {tx('textes · riftboundfr.fr, merci à eux')}</p>
+      <SectionCard icon={Languages} title={t('reglages.traductions_francaises')} status={layerStatus(L.traductions)}>
+        <p className="text-[14px] text-rift-200">{n(info.namesFr)} {t('reglages.noms')} {n(info.textsFr)} {t('reglages.textes_riftboundfr_fr_merci_a_eux')}</p>
         <p className="text-[13px] text-rift-400 mt-0.5">{sourceLine(L.traductions, SHIPPED)}</p>
         {actions.traductions}
       </SectionCard>
-      <SectionCard icon={Ban} title={tx('Cartes bannies')} status={info.banlist?.updatedAt ? `au ${day(info.banlist.updatedAt)}` : null}>
+      <SectionCard icon={Ban} title={t('reglages.cartes_bannies')} status={info.banlist?.updatedAt ? `au ${day(info.banlist.updatedAt)}` : null}>
         <p className="text-[14px] text-rift-200">{banSummary(info.banlist).text}</p>
-        <p className="text-[13px] text-rift-400 mt-0.5">{sourceLine(L.bannies, tx('règlement officiel des tournois, {SHIPPED}', { SHIPPED }))}</p>
+        <p className="text-[13px] text-rift-400 mt-0.5">{sourceLine(L.bannies, t('reglages.reglement_officiel_des_tournois_2', { SHIPPED }))}</p>
         {actions.bannies}
       </SectionCard>
-      <SectionCard icon={BookOpen} title={tx('Rulings')} status={info.rulings ? <span className="text-state-ok">{tx('Installés')}</span> : null}>
+      <SectionCard icon={BookOpen} title={t('collection.rulings')} status={info.rulings ? <span className="text-state-ok">{t('reglages.installes')}</span> : null}>
         <p className="text-[14px] text-rift-200">
           {info.rulings
-            ? tx('{count} rulings sur {cards} cartes', { count: n(info.rulings.count), cards: n(info.rulings.cards) })
-            : tx('Les questions et réponses de Riftbound FAQ, dans la fiche de chaque carte (en anglais).')}
+            ? t('reglages.rulings_sur_cartes', { count: n(info.rulings.count), cards: n(info.rulings.cards) })
+            : t('reglages.les_questions_et_reponses_de_riftbound')}
         </p>
         <p className="text-[13px] text-rift-400 mt-0.5">
-          {tx('Riftbound FAQ (riftboundfaq.com), Christian « Near » Ivicevic · licence CC BY-SA 4.0 · non officiel · via rifthunt.com')}
+          {t('reglages.riftbound_faq_riftboundfaq_com_christian')}
         </p>
         {info.rulingsFrMissing > 0 && (
           <p className="text-[13px] text-state-warn mt-0.5">
-            {tx('{n} ruling(s) en anglais sans traduction française pour l’instant — à traduire dans rulings-fr.json.', { n: n(info.rulingsFrMissing) })}
+            {t('reglages.ruling_s_en_anglais_sans_traduction', { n: info.rulingsFrMissing })}
           </p>
         )}
         {actions.rulings}
@@ -83,7 +83,7 @@ function WeeklyToggle({ api, kind, info, setInfo }) {
   return (
     <label className="flex items-center gap-2 mt-2 text-[13px] text-rift-300">
       <input type="checkbox" className="toggle" checked={c.weekly} onChange={async e => setInfo(await api.content.setWeekly(kind, e.target.checked))} />
-      {tx('Vérifier chaque semaine')}{c.lastCheck ? tx(' · vérifié le {day}', { day: day(c.lastCheck) }) : ''}
+      {t('reglages.verifier_chaque_semaine')}{c.lastCheck ? t('reglages.verifie_le', { day: day(c.lastCheck) }) : ''}
     </label>
   );
 }
@@ -107,9 +107,9 @@ function PcContent() {
   };
   const reset = () => run(async () => {
     if (!await ask({
-      title: tx('Revenir au contenu d’origine ?'),
-      message: tx('Les cartes, traductions et listes de cartes bannies installées depuis l’appli sont retirées : l’appli reprend le contenu livré avec sa version. Le téléphone le recevra à la prochaine synchro.'),
-      confirmLabel: tx('Revenir au contenu d’origine'), destructive: true,
+      title: t('reglages.revenir_au_contenu_d_origine'),
+      message: t('reglages.les_cartes_traductions_et_listes_de'),
+      confirmLabel: t('reglages.revenir_au_contenu_d_origine_2'), destructive: true,
     })) return info;
     return api.content.reset();
   });
@@ -117,17 +117,17 @@ function PcContent() {
   // Rulings: rifthunt's file, the cards found through its printings (by name when its card file does not answer)
   const [rulingsMsg, setRulingsMsg] = useState(null);
   const updateRulings = () => run(async () => {
-    setRulingsMsg(tx('Lecture des rulings…'));
+    setRulingsMsg(t('reglages.lecture_des_rulings'));
     try {
       const r = await api.content.fetch(RULINGS_URL);
-      if (!r.ok) throw new Error(r.message || tx('Les rulings n’ont pas pu être lus.'));
+      if (!r.ok) throw new Error(r.message || t('meta.les_rulings_n_ont_pas_pu'));
       let printings = null;
       const c = await api.content.fetch(RIFTHUNT_CARDS_URL);
       if (c.ok) { try { printings = parseRifthuntCards(c.text); } catch { /* by name */ } }
       const { data, unknown } = buildRulings(parseRulings(r.text), getMatcher().cards, printings);
       const s = await api.content.install('rulings', rulingsLayer(data));
       const count = data.cards.reduce((k, e) => k + e.rulings.length, 0);
-      setRulingsMsg(tx('{count} rulings installés sur {cards} cartes.', { count, cards: data.cards.length }) + (unknown.length ? ` ${tx('{n} cartes de la FAQ absentes du catalogue.', { n: unknown.length })}` : ''));
+      setRulingsMsg(t('reglages.rulings_installes_sur_cartes', { count, cards: data.cards.length }) + (unknown.length ? ` ${t('reglages.cartes_de_la_faq_absentes_du', { n: unknown.length })}` : ''));
       return s;
     } catch (err) {
       setRulingsMsg(null);
@@ -135,63 +135,63 @@ function PcContent() {
     }
   });
   const restoreBans = () => run(async () => {
-    if (!await ask({ title: tx('Restaurer la liste précédente ?'), message: tx('La liste des cartes bannies installée avant celle-ci reprend sa place.'), confirmLabel: tx('Restaurer') })) return info;
+    if (!await ask({ title: t('reglages.restaurer_la_liste_precedente'), message: t('reglages.la_liste_des_cartes_bannies_installee'), confirmLabel: t('reglages.restaurer') })) return info;
     return api.content.restorePrevious('bannies');
   });
 
-  if (!info) return <p className="text-[13px] text-rift-400">{tx('Chargement…')}</p>;
-  if (info.error) return <Banner tone="bad">{tx('Le contenu n’a pas pu être lu :')} {info.error}</Banner>;
+  if (!info) return <p className="text-[13px] text-rift-400">{t('codex.chargement')}</p>;
+  if (info.error) return <Banner tone="bad">{t('reglages.le_contenu_n_a_pas_pu')} {info.error}</Banner>;
   const hasLayers = Object.values(info.layers || {}).some(Boolean);
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
-        <p className="flex-1 min-w-[240px] text-[13px] text-rift-400">{tx('Le téléphone reçoit ce contenu à la synchro.')}</p>
-        <button onClick={reset} disabled={!hasLayers} className="btn-ghost text-[13px] py-2 px-3"><RotateCcw className="w-4 h-4" /> {tx('Revenir au contenu d’origine')}</button>
+        <p className="flex-1 min-w-[240px] text-[13px] text-rift-400">{t('reglages.le_telephone_recoit_ce_contenu_a')}</p>
+        <button onClick={reset} disabled={!hasLayers} className="btn-ghost text-[13px] py-2 px-3"><RotateCcw className="w-4 h-4" /> {t('reglages.revenir_au_contenu_d_origine_2')}</button>
       </div>
       {info.messages?.map((m, i) => <Banner key={i} tone={m.tone}>{m.text}</Banner>)}
       {error && <Banner tone="bad">{error}</Banner>}
       {notices.reminder && (
-        <Banner tone="info" action={{ label: tx('Importer des fichiers…'), onClick: () => setSheet('frImport') }} onClose={() => clearNotice('reminder')}>{notices.reminder.text}</Banner>
+        <Banner tone="info" action={{ label: t('reglages.importer_des_fichiers'), onClick: () => setSheet('frImport') }} onClose={() => clearNotice('reminder')}>{notices.reminder.text}</Banner>
       )}
       <ContentCards info={info}
-        cardsStatus={notices.cartes && <span className="text-gold-400 font-semibold">◆ {notices.cartes.added ? `${notices.cartes.added} nouvelle${notices.cartes.added > 1 ? 's' : ''} carte${notices.cartes.added > 1 ? 's' : ''}` : tx('{count} carte{v1} à mettre à jour', { count: notices.cartes.count, v1: notices.cartes.count > 1 ? 's' : '' })}</span>}
+        cardsStatus={notices.cartes && <span className="text-gold-400 font-semibold">◆ {notices.cartes.added ? t('reglages.nouvelle_carte', { n: notices.cartes.added }) : t('reglages.carte_a_mettre_a_jour', { n: notices.cartes.count })}</span>}
         actions={{
         cartes: (
           <>
             <WeeklyToggle api={api} kind="cartes" info={info} setInfo={setInfo} />
             <div className="flex flex-wrap justify-end gap-2 mt-3">
-              <button onClick={() => setSheet('cards')} className="btn-secondary text-[13px] py-2 px-3"><RefreshCw className="w-4 h-4" /> {tx('Rechercher')}</button>
-              <button onClick={importFolder} className="btn-ghost text-[13px] py-2 px-3"><FolderInput className="w-4 h-4" /> {tx('Importer un dossier…')}</button>
-              {notices.cartes && <button onClick={() => setSheet('cardsPending')} className="btn-primary text-[13px] py-2 px-3">{tx('Installer')} {notices.cartes.added ? `les ${notices.cartes.added}` : 'les corrections'}</button>}
+              <button onClick={() => setSheet('cards')} className="btn-secondary text-[13px] py-2 px-3"><RefreshCw className="w-4 h-4" /> {t('reglages.rechercher')}</button>
+              <button onClick={importFolder} className="btn-ghost text-[13px] py-2 px-3"><FolderInput className="w-4 h-4" /> {t('reglages.importer_un_dossier')}</button>
+              {notices.cartes && <button onClick={() => setSheet('cardsPending')} className="btn-primary text-[13px] py-2 px-3">{t('reglages.installer')} {notices.cartes.added ? `les ${notices.cartes.added}` : 'les corrections'}</button>}
             </div>
           </>
         ),
         traductions: (
           <>
             {notices.traductions && (
-              <Banner tone="ok" className="mt-3" action={{ label: tx('Voir et installer'), onClick: () => setSheet('frPending') }}>
-                {notices.traductions.count} {tx('traduction')}{notices.traductions.count > 1 ? 's' : ''} {tx('nouvelle')}{notices.traductions.count > 1 ? 's' : ''} {tx('ou modifiée')}{notices.traductions.count > 1 ? 's' : ''}.
+              <Banner tone="ok" className="mt-3" action={{ label: t('reglages.voir_et_installer'), onClick: () => setSheet('frPending') }}>
+                {notices.traductions.count} {t('reglages.traduction')}{notices.traductions.count > 1 ? 's' : ''} {t('reglages.nouvelle')}{notices.traductions.count > 1 ? 's' : ''} {t('reglages.ou_modifiee')}{notices.traductions.count > 1 ? 's' : ''}.
               </Banner>
             )}
             <WeeklyToggle api={api} kind="traductions" info={info} setInfo={setInfo} />
             <div className="flex flex-wrap justify-end gap-2 mt-3">
-              <button onClick={() => setSheet('fr')} className="btn-secondary text-[13px] py-2 px-3"><RefreshCw className="w-4 h-4" /> {tx('Mettre à jour')}</button>
-              <button onClick={() => setSheet('frImport')} className="btn-ghost text-[13px] py-2 px-3"><FileUp className="w-4 h-4" /> {tx('Importer des fichiers…')}</button>
+              <button onClick={() => setSheet('fr')} className="btn-secondary text-[13px] py-2 px-3"><RefreshCw className="w-4 h-4" /> {t('collection.mettre_a_jour')}</button>
+              <button onClick={() => setSheet('frImport')} className="btn-ghost text-[13px] py-2 px-3"><FileUp className="w-4 h-4" /> {t('reglages.importer_des_fichiers')}</button>
             </div>
           </>
         ),
         bannies: (
           <div className="flex flex-wrap justify-end gap-2 mt-3">
-            {info.previous?.bannies && <button onClick={restoreBans} className="btn-ghost text-[13px] py-2 px-3 mr-auto"><RotateCcw className="w-4 h-4" /> {tx('Restaurer la liste précédente')}</button>}
-            <button onClick={() => setSheet('bans')} className="btn-secondary text-[13px] py-2 px-3"><RefreshCw className="w-4 h-4" /> {tx('Mettre à jour')}</button>
-            <button onClick={() => setSheet('bansManual')} className="btn-ghost text-[13px] py-2 px-3"><Pencil className="w-4 h-4" /> {tx('Modifier à la main')}</button>
+            {info.previous?.bannies && <button onClick={restoreBans} className="btn-ghost text-[13px] py-2 px-3 mr-auto"><RotateCcw className="w-4 h-4" /> {t('reglages.restaurer_la_liste_precedente_2')}</button>}
+            <button onClick={() => setSheet('bans')} className="btn-secondary text-[13px] py-2 px-3"><RefreshCw className="w-4 h-4" /> {t('collection.mettre_a_jour')}</button>
+            <button onClick={() => setSheet('bansManual')} className="btn-ghost text-[13px] py-2 px-3"><Pencil className="w-4 h-4" /> {t('reglages.modifier_a_la_main')}</button>
           </div>
         ),
         rulings: (
           <>
             {rulingsMsg && <p className="text-[13px] text-state-ok mt-2">{rulingsMsg}</p>}
             <div className="flex flex-wrap justify-end gap-2 mt-3">
-              <button onClick={updateRulings} className="btn-secondary text-[13px] py-2 px-3"><RefreshCw className="w-4 h-4" /> {info.rulings ? tx('Mettre à jour') : tx('Installer')}</button>
+              <button onClick={updateRulings} className="btn-secondary text-[13px] py-2 px-3"><RefreshCw className="w-4 h-4" /> {info.rulings ? t('collection.mettre_a_jour') : t('reglages.installer')}</button>
             </div>
           </>
         ),
@@ -231,9 +231,9 @@ function PhoneContent() {
   };
   return (
     <div className="space-y-4">
-      <Banner tone="info">{tx('Le contenu se met à jour depuis l’appli PC, puis arrive ici à la synchro.')}</Banner>
-      {received && m.catalogInfo?.source === 'downloaded' && <p className="text-[13px] text-rift-400">{tx('Reçu du PC le')} {day(received)}.</p>}
-      {m.catalogInfo?.ignored && <Banner tone="warn">{tx('Catalogue du PC ignoré (')}{m.catalogInfo.ignored}{tx(') : celui de l’appli est utilisé.')}</Banner>}
+      <Banner tone="info">{t('reglages.le_contenu_se_met_a_jour')}</Banner>
+      {received && m.catalogInfo?.source === 'downloaded' && <p className="text-[13px] text-rift-400">{t('reglages.recu_du_pc_le')} {day(received)}.</p>}
+      {m.catalogInfo?.ignored && <Banner tone="warn">{t('reglages.catalogue_du_pc_ignore')}{m.catalogInfo.ignored}{t('reglages.celui_de_l_appli_est_utilise')}</Banner>}
       <ContentCards info={info} />
       <PricesCard />
     </div>
@@ -245,9 +245,11 @@ function PhoneContent() {
 function ActusNotifyToggle() {
   const [on, setOn] = useState(() => getPrefs().actusNotify !== false);
   return (
-    <SectionCard icon={BellRing} title={tx('Actus')}>
-      <Field label={tx('Notifier les nouvelles banlists et règles')}
-        help={tx('PC : une notification à chaque nouvelle banlist ou mise à jour des règles lue depuis le site officiel.')}>
+    <SectionCard icon={BellRing} title={t('commun.actus')}>
+      <Field label={t('reglages.notifier_les_nouvelles_banlists_et')}
+        help={isDesktop
+          ? t('reglages.pc_une_notification_a_chaque_nouvelle')
+          : t('reglages.une_notification_quand_la_synchro_avec')}>
         <input type="checkbox" checked={on} onChange={(e) => { setOn(e.target.checked); setPrefs({ actusNotify: e.target.checked }); }} className="w-4 h-4 accent-[#c8aa6e]" />
       </Field>
     </SectionCard>
@@ -257,7 +259,7 @@ function ActusNotifyToggle() {
 export default function ContentSection({ title = false }) {
   return (
     <div className="space-y-3">
-      {title && <h2 className="text-sm font-semibold text-rift-100 flex items-center gap-2"><Layers className="w-4 h-4 text-gold-400" /> {tx('Contenu')}</h2>}
+      {title && <h2 className="text-sm font-semibold text-rift-100 flex items-center gap-2"><Layers className="w-4 h-4 text-gold-400" /> {t('boites.contenu')}</h2>}
       {isDesktop ? <PcContent /> : <PhoneContent />}
       <ActusNotifyToggle />
     </div>

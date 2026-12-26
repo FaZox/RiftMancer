@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { getCardThumbUrl } from '../../lib/cardMatcher.js';
-import { tx } from '../../lib/i18n.js';
+import { t } from '../../lib/i18n.js';
 
 const OPS = {
-  '+': { cls: 'text-state-ok', word: tx('ajouté') },
-  '-': { cls: 'text-state-bad', word: tx('retiré') },
-  '~': { cls: 'text-state-warn', word: tx('modifié') },
+  '+': { cls: 'text-state-ok', word: t('scanner.ajoute') },
+  '-': { cls: 'text-state-bad', word: t('commun.retire') },
+  '~': { cls: 'text-state-warn', word: t('commun.modifie') },
 };
 
 /**
@@ -37,7 +37,7 @@ export default function DiffList({ items, max = 8 }) {
       </ul>
       {items.length > max && !all && (
         <button type="button" onClick={() => setAll(true)} className="w-full min-h-[40px] text-[13px] font-semibold text-gold-400 hover:text-gold-300 border-t border-rift-700/60">
-          {tx('et')} {items.length - max} {tx('autre')}{items.length - max > 1 ? 's' : ''}
+          {t('reglages.et')} {items.length - max} {t('commun.autre')}{items.length - max > 1 ? 's' : ''}
         </button>
       )}
     </div>

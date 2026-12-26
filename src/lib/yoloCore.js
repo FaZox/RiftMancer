@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Card detector (YOLO11-pose, 4 corners) — the pure parts, without DOM:
  * letterbox geometry, input tensor, decoding of the output, NMS. Shared by

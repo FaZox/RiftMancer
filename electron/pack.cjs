@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Content packs (lot 4.5 of AMELIORATIONS-APPLI.md): one friend updates the
  * content, puts the pack on the shared Drive, the others import it — even
@@ -189,7 +190,7 @@ function signPack(buf, privateKey) {
  * detectorSha256 }, layers: { kind: createdAt } } of this app. Returns
  * { manifest, layers: { kind: { layer, files } }, newer: [kinds], signed: true,
  * signedBy: fingerprint } or throws with the exact reason (B.6.2: « signature
- * invalide », « pack plus ancien que votre contenu », « fait pour un autre
+ * invalide », « pack plus ancien que ton contenu », « fait pour un autre
  * modèle de reconnaissance »).
  */
 function readPack(buf, { publicKeys = null, publicKeyPem = null, current }) {
@@ -211,7 +212,7 @@ function readPack(buf, { publicKeys = null, publicKeyPem = null, current }) {
   try { m = JSON.parse(mBytes.toString('utf8')); } catch { throw new Error(etx('Pack refusé : manifeste illisible.')); }
   if (m.kind !== 'riftbound-pack' || m.format !== 1) throw new Error(etx('Pack refusé : format inconnu (appli trop ancienne ?).'));
   if (m.model?.modelSha256 !== current.model?.modelSha256 || canonDetector(m.model?.detectorSha256) !== canonDetector(current.model?.detectorSha256)) {
-    throw new Error(etx('Pack refusé : fait pour un autre modèle de reconnaissance (mettez l’appli à jour).'));
+    throw new Error(etx('Pack refusé : fait pour un autre modèle de reconnaissance (mets l’appli à jour).'));
   }
   // 2. the other files: listed by the signed manifest before being read
   const listed = m.files || {};
@@ -239,7 +240,7 @@ function readPack(buf, { publicKeys = null, publicKeyPem = null, current }) {
   }
   const newer = Object.keys(layers).filter(k => !current.layers?.[k] || layers[k].layer.createdAt > current.layers[k]);
   if (!Object.keys(layers).length) throw new Error(etx('Pack refusé : il est vide.'));
-  if (!newer.length) throw new Error(etx('Pack refusé : pack plus ancien que votre contenu (ou déjà importé).'));
+  if (!newer.length) throw new Error(etx('Pack refusé : pack plus ancien que ton contenu (ou déjà importé).'));
   return { manifest: m, layers, newer, signed: true, signedBy: signer.fingerprint };
 }
 

@@ -1,4 +1,5 @@
-import { tx } from './i18n.js';
+// @ts-check
+import { t } from './i18n.js';
 /**
  * Match statistics (« Matchs »): win rate overall, per deck, per Legend played,
  * matchup matrix (my Legend × opposing Legend), going first / second, events.
@@ -6,7 +7,7 @@ import { tx } from './i18n.js';
  */
 
 export const SMALL_SAMPLE = 5;
-export const RESULT_LABEL = { win: tx('Victoire'), loss: tx('Défaite'), draw: tx('Nul') };
+export const RESULT_LABEL = { win: t('matchs.victoire_2'), loss: t('matchs.defaite_2'), draw: t('matchs.nul_2') };
 
 /** Overall result of a match (Bo3: from its games when the field is missing). */
 export function matchResult(m) {
@@ -47,12 +48,13 @@ export function gamesOf(matches) {
 }
 
 /**
- * @param {object} [opts]
- * @param {(id: string) => string} [opts.legendOf]  id → reference id of the
+ * @param {any[]} matches
+ * @param {{ legendOf?: (id: string) => string }} [opts]
+ * opts.legendOf:  id → reference id of the
  *   same Legend (legends.js canonicalLegendId): alternate arts are counted
  *   with their Legend, on one line of the matchups.
  */
-export function computeStats(matches, { legendOf = (id) => id } = {}) {
+export function computeStats(matches, { legendOf = (id) => id } = /** @type {any} */ ({})) {
   const live = matches.filter(m => !m.deleted).map(m => ({
     ...m,
     myLegendId: m.myLegendId ? legendOf(m.myLegendId) : m.myLegendId,
@@ -80,7 +82,7 @@ export function computeStats(matches, { legendOf = (id) => id } = {}) {
   const matrix = { rows, cols, cell: (a, b) => (cells[`${a}|${b}`] ? record(cells[`${a}|${b}`]) : null) };
   const events = [...groupBy(live, m => m.eventId || m.eventName)].map(([key, l]) => ({
     key,
-    name: l[0].eventName || tx('Événement'),
+    name: l[0].eventName || t('decks.evenement'),
     date: Math.min(...l.map(m => m.date || m.createdAt || 0)),
     matches: [...l].sort((a, b) => (a.round || 0) - (b.round || 0) || (a.date || 0) - (b.date || 0)),
     ...record(l),
@@ -101,8 +103,8 @@ export function computeStats(matches, { legendOf = (id) => id } = {}) {
 }
 
 /** CSV (« ; », French Excel) of the matches. `name(id)` resolves card / deck names. */
-export function matchesToCsv(matches, { cardName = (id) => id, deckName = (id) => id } = {}) {
-  const head = ['Date', tx('Événement'), 'Ronde', 'Deck', tx('Ma Légende'), tx('Légende adverse'), 'Adversaire', 'Format', 'Premier', tx('Résultat'), 'Manches', 'Notes'];
+export function matchesToCsv(matches, { cardName = (id) => id, deckName = (id) => id } = /** @type {any} */ ({})) {
+  const head = ['Date', t('decks.evenement'), 'Ronde', 'Deck', t('matchs.ma_legende'), t('matchs.legende_adverse'), 'Adversaire', 'Format', 'Premier', t('matchs.resultat'), 'Manches', 'Notes'];
   const esc = (v) => {
     const s = v == null ? '' : String(v);
     return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
@@ -118,4 +120,16 @@ export function matchesToCsv(matches, { cardName = (id) => id, deckName = (id) =
     ].map(esc).join(';'));
   }
   return '﻿' + lines.join('\r\n');
+}
+
+export function filterHistory(matches, { opponent, deck, result, days }, nameOf, now = new Date()) {
+  const fold = s => s.normalize('NFD').replace(/\p{M}/gu, '').trim().toLowerCase();
+  const query = fold(opponent || '');
+  const start = new Date(now);
+  start.setHours(0, 0, 0, 0);
+  start.setDate(start.getDate() - Number(days || 1) + 1);
+  return matches.filter(m => (!deck || String(m.deckId) === deck)
+    && (!result || matchResult(m) === result)
+    && (!days || new Date(m.date || m.createdAt) >= start)
+    && (!query || fold([m.oppName, m.oppLegendId && nameOf(m.oppLegendId)].join(' ')).includes(query)));
 }

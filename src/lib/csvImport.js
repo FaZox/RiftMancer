@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Collection import from a CSV file.
  *

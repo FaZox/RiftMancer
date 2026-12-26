@@ -1,0 +1,4 @@
+/* Refonte ergonomie Arène — lot « nav » (maquette archive/maquettes/jeux/ergonomie-arene.html). */
+[data-universe="jeux"] .nav-hub-bar { flex-shrink: 0; padding: 10px 32px 0; border-bottom: 1px solid rgb(var(--ar-acc-rgb, 22 224 255) / .15); }
+[data-universe="jeux"] .nav-hub-bar .jp-tabs { margin: 0; }
+[data-universe="jeux"] .nav-hub-phone .nav-hub-bar { padding: 8px 12px 0; overflow-x: auto; }

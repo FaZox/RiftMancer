@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { tx } from '../../lib/i18n.js';
+import { t } from '../../lib/i18n.js';
 
 import { CodexBody } from './codexViews.jsx';
 
@@ -13,7 +13,7 @@ export default function CodexTab() {
   return (
     <div className="jp cols">
       <CodexBody compact />
-      <p style={{ margin: 0, fontSize: 11.5, color: '#7f8694' }}>{tx('100 % local : catalogue, rulings FR/EN. L’arbitrage express ne cite que des rulings existants.')}</p>
+      <p style={{ margin: 0, fontSize: 12, color: '#7f8694' }}>{t('codex.100_local_catalogue_rulings_fr_en')}</p>
     </div>
   );
 }

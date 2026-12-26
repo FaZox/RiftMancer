@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * « Something to do » on the phone (B.3): a gold dot on the « Plus » tab and
  * on its « Réglages » line — the phone's equivalent of the PC's status zone:

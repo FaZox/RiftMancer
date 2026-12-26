@@ -33,3 +33,11 @@ test('the catalog: every signed card is grouped with its normal card, alternate 
   assert.ok(alts.length > 0);
   assert.equal(alts.filter(c => c.artGroup && cards.some(o => o.id !== c.id && o.artGroup === c.artGroup && o.id === c.id.replace(/(\d+)[a-z]-/, '$1-'))).length, 0);
 });
+
+test('S06: the heart of a variant follows its own wish, not the original card', async () => {
+  const { wantedFor } = await import('../src/lib/cardSheet.js');
+  const byCard = new Map([['b', { quantity: 2 }]]);
+  assert.equal(wantedFor(byCard, 5, 'b'), 2);
+  assert.equal(wantedFor(byCard, 5, 'a'), 0);
+  assert.equal(wantedFor(null, 5, 'a'), 5);
+});

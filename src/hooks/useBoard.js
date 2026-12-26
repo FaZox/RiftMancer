@@ -3,7 +3,8 @@
  * synchronisée `boards`) : lecture + écriture différée (750 ms après la
  * dernière modification, pas à chaque point).
  *
- * boardId = "deck:<id du deck>" (mes decks) ou "world:<slug rfr>" (deck de tournoi).
+ * boardId = "deck:<id du deck>" (mes decks), "world:<slug rfr>" (deck de tournoi) ou
+ * "meta:<id de Légende>" (liste type du Cercle).
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
@@ -12,7 +13,8 @@ import { sanitizeBoard } from '../lib/boardAnnotations.js';
 
 export function boardRef(boardId) {
   const [kind, id] = String(boardId || '').split(':');
-  return kind === 'world' ? { kind: 'world', slug: id } : { kind: 'deck', id };
+  if (kind === 'world') return { kind, slug: id };
+  return { kind: kind === 'meta' ? kind : 'deck', id };
 }
 
 // Liste vide stable : DeckBoard recharge ses annotations quand `items` change, un `[]` neuf à

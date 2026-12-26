@@ -4,7 +4,7 @@ import { WISH_STATUSES, WISH_SORTS, wishSets, statusCounts } from '../../lib/wis
 import { domainIcon } from '../../lib/symbols.js';
 import { setImage } from '../../lib/setImages.js';
 import { DOMAIN_COLORS, domainLabel } from '../../data/sampleCards.js';
-import { tx } from '../../lib/i18n.js';
+import { t } from '../../lib/i18n.js';
 
 const DOMS = Object.keys(DOMAIN_COLORS).filter(d => d !== 'colorless');
 
@@ -19,10 +19,10 @@ export default function WishFilterSheet({ open, onClose, rows, resultCount, view
   const toggleList = (key, v) => setView({ [key]: view[key].includes(v) ? view[key].filter(x => x !== v) : [...view[key], v] });
   const clear = () => setView({ status: 'todo', sets: [], domains: [], priority: 0 });
   return (
-    <Sheet open={open} onClose={onClose} title={tx('Filtres')}
-      action={<button type="button" onClick={clear}>{tx('Tout effacer')}</button>}
-      footer={<button type="button" className="go" onClick={onClose}>{tx('Voir {n} souhait(s)', { n: resultCount })}</button>}>
-      <div className="h6">{tx('Statut')}</div>
+    <Sheet open={open} onClose={onClose} title={t('collection.filtres')}
+      action={<button type="button" onClick={clear}>{t('collection.tout_effacer')}</button>}
+      footer={<button type="button" className="go" onClick={onClose}>{t('collection.voir_souhait_s', { n: resultCount })}</button>}>
+      <div className="h6">{t('collection.statut')}</div>
       <div className="statm">
         {WISH_STATUSES.map(s => (
           <button key={s.id} type="button" className={view.status === s.id ? 'on' : ''} style={{ '--k': s.color }}
@@ -31,7 +31,7 @@ export default function WishFilterSheet({ open, onClose, rows, resultCount, view
           </button>
         ))}
       </div>
-      <div className="h6">{tx('Extensions')}</div>
+      <div className="h6">{t('collection.extensions')}</div>
       <div className="setsm">
         {sets.map(s => {
           const img = setImage(s);
@@ -44,7 +44,7 @@ export default function WishFilterSheet({ open, onClose, rows, resultCount, view
           );
         })}
       </div>
-      <div className="h6">{tx('Domaines')}</div>
+      <div className="h6">{t('collection.domaines')}</div>
       <div className="domm">
         {DOMS.map(d => {
           const ic = domainIcon(d);
@@ -56,7 +56,7 @@ export default function WishFilterSheet({ open, onClose, rows, resultCount, view
           );
         })}
       </div>
-      <div className="h6">{tx('Priorité')}</div>
+      <div className="h6">{t('souhaits.priorite')}</div>
       <div className="priom">
         {[1, 2, 3].map(p => (
           <button key={p} type="button" className={view.priority === p ? 'on' : ''} aria-pressed={view.priority === p}
@@ -65,8 +65,8 @@ export default function WishFilterSheet({ open, onClose, rows, resultCount, view
           </button>
         ))}
       </div>
-      <div className="h6">{tx('Tri')}</div>
-      <select className="sortm" value={view.sort} onChange={e => setView({ sort: e.target.value })} aria-label={tx('Trier')}>
+      <div className="h6">{t('collection.tri_2')}</div>
+      <select className="sortm" value={view.sort} onChange={e => setView({ sort: e.target.value })} aria-label={t('collection.trier')}>
         {WISH_SORTS.map(s => <option key={s.id} value={s.id}>{s.label}</option>)}
       </select>
     </Sheet>

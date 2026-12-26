@@ -8,6 +8,8 @@ import usePhotoScan from '../../components/scan/usePhotoScan.js';
 import ScannerCamera from '../../components/scanner/ScannerCamera.jsx';
 import ScanResultCard from '../../components/scanner/ScanResultCard.jsx';
 import ScanSession from '../../components/scanner/ScanSession.jsx';
+import ScanReview, { BurstChip } from '../../components/scan/ScanReview.jsx';
+import useScanBurst from '../../components/scan/useScanBurst.js';
 import PendingRow from '../../components/scanner/PendingRow.jsx';
 import LanguageToggle from '../../components/scanner/LanguageToggle.jsx';
 import DetectionCanvas, { DETECTION_COLORS } from '../../components/identify/DetectionCanvas.jsx';
@@ -17,10 +19,12 @@ import CardPicker from '../../components/organize/CardPicker.jsx';
 import useReliquary from '../../components/collection/useReliquary.jsx';
 import { loadImageFile, detectCards, rematchCorners, resolveMatchCardData, isAcceptedDetection, learnFromDetections } from '../../lib/photoScan.js';
 import { isSameStack, getLocalizedName, displayLanguage } from '../../lib/cardLocale.js';
-import { euro, unitPrice, usePrices } from '../../lib/prices.js';
+import { estimateText, priceEstimate, euro, unitPrice, usePrices } from '../../lib/prices.js';
 import { getScanStats } from '../../lib/scanStats.js';
 import { usePrefs } from '../../lib/uiPrefs.js';
-import { tx } from '../../lib/i18n.js';
+import { peekRequest, takeRequest } from '../../lib/navRequest.js';
+import { t } from '../../lib/i18n.js';
+import { asButton } from '../../lib/a11yProps.js';
 
 const NO_OWNED = new Map();
 let nextId = 1;
@@ -40,9 +44,16 @@ export default function ScanPage(props) {
     onAddCardToExport, onAddCardsToCollection, copies,
     scannedCards, wishlist, onAddCopy, onAddCopies, onRemoveCopy, onUpdateCard,
   } = props;
-  const [mode, setMode] = useState('photos');
+  const [mode, setMode] = useState(() => (peekRequest()?.kind === 'scanPage' ? 'grid' : 'photos'));
+  useEffect(() => { takeRequest('scanPage'); }, []);
+  // the scanner's engines are prepared here, not at launch
+  const { initDetector } = detection;
+  useEffect(() => { initDetector(); }, [initDetector]);
   const [sessionOn, setSessionOn] = useState(false);
   const [searching, setSearching] = useState(false);
+  // Mode rafale (L8) : les doutes s'empilent dans une file à revoir
+  const burst = useScanBurst({ enabled: !!batchDefaults.burst, scanFeedback, onClearScan });
+  const [reviewing, setReviewing] = useState(false);
   const [checked, setChecked] = useState(new Set());
   const [prefs, setPrefs] = usePrefs();
   const prices = usePrices();
@@ -89,18 +100,18 @@ export default function ScanPage(props) {
   useEffect(() => () => camera.stopCamera(), []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const placeOptions = [
-    { value: '', label: tx('Aucun emplacement') },
-    ...org.boxes.items.map(b => ({ value: `box:${b.id}`, label: b.name, group: tx('Boîtes') })),
+    { value: '', label: t('scanner.aucun_emplacement') },
+    ...org.boxes.items.map(b => ({ value: `box:${b.id}`, label: b.name, group: t('nav.boites') })),
     ...org.decks.items.map(d => ({ value: `deck:${d.id}`, label: d.name, group: 'Decks' })),
   ];
   const ds = detection.detectorState;
-  const ai = ds === 'ready' ? [tx('IA prête'), 'var(--ok)'] : ds === 'error' ? [tx('Erreur de l’IA'), 'var(--dn)'] : [tx('Chargement de l’IA…'), 'var(--g4)'];
+  const ai = ds === 'ready' ? [t('scanner.ia_prete'), 'var(--ok)'] : ds === 'error' ? [t('collection.erreur_de_l_ia'), 'var(--dn)'] : [t('scanner.chargement_de_l_ia'), 'var(--g4)'];
 
   const sStats = getScanStats().session;
   const firstTry = sStats.scans > 0 ? Math.round((100 * sStats.success) / sStats.scans) : 100;
-  const valueAdded = pendingCards.reduce((s, c) => s + (unitPrice(prices, c.cardData.id, !!c.foil) || 0) * c.quantity, 0);
+  const valueAdded = priceEstimate(pendingCards, c => unitPrice(prices, c.cardData.id, !!c.foil, undefined, !!c.promo));
 
-  const modeLabel = mode === 'webcam' ? (sessionOn ? tx('session en cours') : tx('webcam')) : mode === 'grid' ? tx('grille · page de classeur ou plusieurs cartes') : tx('photos');
+  const modeLabel = mode === 'webcam' ? (sessionOn ? t('collection.session_en_cours') : t('collection.webcam')) : mode === 'grid' ? t('collection.grille_page_de_classeur_ou_plusieurs') : t('scanner.photos');
 
   const confirmChecked = () => {
     const list = [...checked].sort((a, b) => b - a);
@@ -112,30 +123,34 @@ export default function ScanPage(props) {
     <div className="scanp flex-1 min-h-0 flex flex-col">
       {/* En-tête (maquette .ph) */}
       <header className="ph">
-        <h2>{tx('Scanner')}<small>{modeLabel}</small></h2>
+        <h2>{t('nav.scanner')}<small>{modeLabel}</small></h2>
         <span className="ai"><i />{ai[0]}</span>
         <span className="grow" />
         {mode === 'webcam' && sessionOn && (
           <div className="counters">
-            <div className="kpi"><small>{tx('Cette session')}</small><b>{pendingCards.length} {tx('cartes')}</b></div>
-            <div className="kpi"><small>{tx('Valeur ajoutée')}</small><b className="up">+{euro(valueAdded)}</b></div>
-            <div className="kpi"><small>{tx('Justes du 1er coup')}</small><b>{firstTry} %</b></div>
+            <div className="kpi"><small>{t('collection.cette_session')}</small><b>{pendingCards.length} {t('collection.cartes')}</b></div>
+            <div className="kpi"><small>{t('collection.valeur_ajoutee')}</small><b className="up">{estimateText(valueAdded)}</b></div>
+            <div className="kpi"><small>{t('collection.justes_du_1er_coup')}</small><b>{firstTry} %</b></div>
           </div>
         )}
-        <div className="seg" role="tablist" aria-label={tx('Mode de scan')}>
-          <button role="tab" aria-selected={mode === 'webcam'} className={mode === 'webcam' ? 'on' : ''} onClick={() => switchMode('webcam')}><Camera className="w-4 h-4" /> {tx('Webcam')}</button>
-          <button role="tab" aria-selected={mode === 'photos'} className={mode === 'photos' ? 'on' : ''} onClick={() => switchMode('photos')}><ImageIcon className="w-4 h-4" /> {tx('Photos')}</button>
-          <button role="tab" aria-selected={mode === 'grid'} className={mode === 'grid' ? 'on' : ''} onClick={() => switchMode('grid')} title={tx('Grille : une page de classeur ou plusieurs cartes')}><LayoutGrid className="w-4 h-4" /> {tx('Grille')}</button>
+        <div className="seg" role="tablist" aria-label={t('collection.mode_de_scan')}>
+          <button role="tab" aria-selected={mode === 'webcam'} className={mode === 'webcam' ? 'on' : ''} onClick={() => switchMode('webcam')}><Camera className="w-4 h-4" /> {t('collection.webcam_2')}</button>
+          <button role="tab" aria-selected={mode === 'photos'} className={mode === 'photos' ? 'on' : ''} onClick={() => switchMode('photos')}><ImageIcon className="w-4 h-4" /> {t('scanner.photos_2')}</button>
+          <button role="tab" aria-selected={mode === 'grid'} className={mode === 'grid' ? 'on' : ''} onClick={() => switchMode('grid')} title={t('collection.grille_une_page_de_classeur_ou')}><LayoutGrid className="w-4 h-4" /> {t('scanner.grille')}</button>
         </div>
         <span><LanguageToggle value={batchDefaults.language} onChange={(language) => onUpdateDefaults({ ...batchDefaults, language })} /></span>
-        <div className="flex items-center gap-2" style={{ border: '1px solid #c8a84e33', padding: '0 6px 0 10px', height: 34, background: '#0a1220aa' }}>
-          <span style={{ fontSize: 12, color: 'var(--r5)' }}>{tx('Ranger dans')}</span>
-          <ThemedSelect value={batchDefaults.target || ''} options={placeOptions}
-            onChange={(v) => onUpdateDefaults({ ...batchDefaults, target: v })}
-            label={tx('Ranger les cartes scannées dans')} className="min-w-0" buttonClassName="text-sm font-bold text-gold-400" />
-        </div>
-        <button className="btn" onClick={() => { onClearScan(); setSearching(true); }} title={tx('Carte non reconnue ? La chercher par son nom')}>
-          <Search className="w-4 h-4" /> {tx('Chercher une carte')}
+        <BurstChip enabled={!!batchDefaults.burst} onToggle={() => onUpdateDefaults({ ...batchDefaults, burst: !batchDefaults.burst })}
+          count={burst.queue.length} onReview={() => setReviewing(true)} />
+        {mode === 'grid' && pendingCards.length === 0 && (
+          <div className="flex items-center gap-2" style={{ border: '1px solid #c8a84e33', padding: '0 6px 0 10px', height: 34, background: '#0a1220aa' }}>
+            <span style={{ fontSize: 12, color: 'var(--r5)' }}>{t('collection.ranger_dans')}</span>
+            <ThemedSelect value={batchDefaults.target || ''} options={placeOptions}
+              onChange={(v) => onUpdateDefaults({ ...batchDefaults, target: v })}
+              label={t('scanner.ranger_les_cartes_scannees_dans')} className="min-w-0" buttonClassName="text-sm font-bold text-gold-400" />
+          </div>
+        )}
+        <button className="btn" onClick={() => { onClearScan(); setSearching(true); }} title={t('collection.carte_non_reconnue_la_chercher_par')}>
+          <Search className="w-4 h-4" /> {t('nav.chercher_une_carte')}
         </button>
       </header>
       {ds !== 'ready' && <div style={{ padding: '10px 28px 0' }}><DetectorStatus detection={detection} /></div>}
@@ -145,7 +160,7 @@ export default function ScanPage(props) {
           {mode === 'photos' ? (
             <PhotosMode language={batchDefaults.language} onAddCards={onAddCardsToExport} showNotification={showNotification} detectorReady={ds === 'ready'} onZoom={(id) => zoom.open(id)} />
           ) : mode === 'grid' ? (
-            <GridScanView camera={camera} photo={gridPhoto} header={null} language={batchDefaults.language} detectorState={ds}
+            <GridScanView camera={camera} photo={gridPhoto} detectorState={ds}
               showNotification={showNotification} batchDefaults={batchDefaults} onUpdateDefaults={onUpdateDefaults} org={org} copies={copies} />
           ) : sessionOn ? (
             <ScanSession
@@ -199,33 +214,43 @@ export default function ScanPage(props) {
                   </div>
                 )}
               </div>
-              <div className="bar">
-                <button className="btn" onClick={camera.stopCamera}><X className="w-4 h-4" /> {tx('Arrêter la webcam')}</button>
-                <div className="seg" role="tablist" aria-label={tx('Vue webcam')}>
-                  <button className={!sessionOn ? 'on' : ''} aria-selected={!sessionOn} onClick={() => setSessionOn(false)}>{tx('Caméra + liste')}</button>
-                  <button className={sessionOn ? 'on' : ''} aria-selected={sessionOn} onClick={() => setSessionOn(true)}>{tx('Session')}</button>
-                </div>
-                <span className="optrow" style={{ flex: '0 0 auto' }}>{tx('Scan automatique')} <button className={`tg ${autoScanEnabled ? 'on' : ''}`} onClick={onToggleAutoScan} aria-label={tx('Scan automatique')} aria-pressed={autoScanEnabled} /></span>
-                {handsFree && (
-                  <span className="optrow" style={{ flex: '0 0 auto' }}>{tx('Mains libres')} <button className={`tg ${handsFree.enabled ? 'on' : ''}`} onClick={handsFree.toggle} aria-label={tx('Mains libres')} aria-pressed={handsFree.enabled} /></span>
-                )}
-                <span className="grow" />
-                <button className="btn" onClick={() => { onClearScan(); setSearching(true); }}>{tx('Carte non reconnue ? La chercher')}</button>
-              </div>
+              <ScanControlsBar camera={camera} sessionOn={sessionOn} setSessionOn={setSessionOn}
+                autoScanEnabled={autoScanEnabled} onToggleAutoScan={onToggleAutoScan} handsFree={handsFree}
+                onSearch={() => { onClearScan(); setSearching(true); }} />
             </div>
           )}
         </div>
 
-        <PendingPanel pendingCards={pendingCards} checked={checked} setChecked={setChecked} onUpdate={onUpdatePending} onRemove={onRemovePending}
+        {(mode !== 'grid' || pendingCards.length > 0) && <PendingPanel pendingCards={pendingCards} checked={checked} setChecked={setChecked} onUpdate={onUpdatePending} onRemove={onRemovePending}
           onConfirm={confirmChecked} onClear={onClearPending} batchDefaults={batchDefaults} onUpdateDefaults={onUpdateDefaults}
-          placeOptions={placeOptions} onZoom={(id) => zoom.open(id, { list: zoomList })} width={mode === 'photos' ? 360 : 400} />
+          placeOptions={placeOptions} onZoom={(id) => zoom.open(id, { list: zoomList })} width={mode === 'photos' ? 360 : 400} />}
       </div>
 
       {searching && (
-        <CardPicker title={tx('Ajouter une carte à la main')} ownedByCard={NO_OWNED}
+        <CardPicker title={t('scanner.ajouter_une_carte_a_la_main')} ownedByCard={NO_OWNED}
           onPick={(c) => { onManualAdd(c); setSearching(false); }} onClose={() => setSearching(false)} />
       )}
+      {reviewing && <ScanReview burst={burst} onManualAdd={onManualAdd} language={batchDefaults.language} onClose={() => setReviewing(false)} />}
       {zoom.element}
+    </div>
+  );
+}
+
+// ─── Barre de contrôles de la webcam (arrêt, vue, scan automatique, mains libres, recherche) ──
+function ScanControlsBar({ camera, sessionOn, setSessionOn, autoScanEnabled, onToggleAutoScan, handsFree, onSearch }) {
+  return (
+    <div className="bar">
+      <button className="btn" onClick={camera.stopCamera}><X className="w-4 h-4" /> {t('collection.arreter_la_webcam')}</button>
+      <div className="seg" role="tablist" aria-label={t('collection.vue_webcam')}>
+        <button className={!sessionOn ? 'on' : ''} aria-selected={!sessionOn} onClick={() => setSessionOn(false)}>{t('collection.camera_liste')}</button>
+        <button className={sessionOn ? 'on' : ''} aria-selected={sessionOn} onClick={() => setSessionOn(true)}>{t('scanner.session')}</button>
+      </div>
+      <span className="optrow" style={{ flex: '0 0 auto' }}>{t('scanner.scan_automatique')} <button className={`tg ${autoScanEnabled ? 'on' : ''}`} onClick={onToggleAutoScan} aria-label={t('scanner.scan_automatique')} aria-pressed={autoScanEnabled} /></span>
+      {handsFree && (
+        <span className="optrow" style={{ flex: '0 0 auto' }}>{t('scanner.mains_libres')} <button className={`tg ${handsFree.enabled ? 'on' : ''}`} onClick={handsFree.toggle} aria-label={t('scanner.mains_libres')} aria-pressed={handsFree.enabled} /></span>
+      )}
+      <span className="grow" />
+      <button className="btn" onClick={onSearch}>{t('collection.carte_non_reconnue_la_chercher')}</button>
     </div>
   );
 }
@@ -238,15 +263,15 @@ function PendingPanel({ pendingCards, checked, setChecked, onUpdate, onRemove, o
   return (
     <aside className="queue" style={{ width, flexShrink: 0 }}>
       <div className="hd">
-        <h3>{tx('À ajouter')} <span className="hexb">{pendingCards.length}</span>
-          <small>{total} {tx('carte')}{total > 1 ? 's' : ''} · {tx('décoche celles à ne pas ajouter')}</small>
+        <h3>{t('scanner.a_ajouter')} <span className="hexb">{pendingCards.length}</span>
+          <small>{total} {t('collection.carte')}{total > 1 ? 's' : ''} · {t('collection.decoche_celles_a_ne_pas_ajouter')}</small>
         </h3>
       </div>
       <div className="scroll">
         {pendingCards.length === 0 ? (
           <div style={{ padding: '40px 22px', textAlign: 'center' }}>
-            <p style={{ fontSize: 13, color: 'var(--r3)' }}>{tx('La liste est vide')}</p>
-            <p style={{ fontSize: 11.5, color: 'var(--r5)', marginTop: 4 }}>{tx('Les cartes reconnues sur vos photos ou à la webcam arrivent ici. Vous pouvez y changer la langue, l’état, le foil ou la quantité avant de les ajouter.')}</p>
+            <p style={{ fontSize: 13, color: 'var(--r3)' }}>{t('collection.la_liste_est_vide')}</p>
+            <p style={{ fontSize: 12, color: 'var(--r5)', marginTop: 4 }}>{t('collection.les_cartes_reconnues_sur_vos_photos')}</p>
           </div>
         ) : pendingCards.map((card, index) => (
           <PendingRow key={`${card.cardData.id}-${card.language}-${card.scanTimestamp}`} card={card} index={index}
@@ -255,14 +280,14 @@ function PendingPanel({ pendingCards, checked, setChecked, onUpdate, onRemove, o
         ))}
       </div>
       <div className="ft">
-        <div className="cap" style={{ margin: 0 }}>{tx('Ranger dans')}</div>
+        <div className="cap" style={{ margin: 0 }}>{t('collection.ranger_dans')}</div>
         <select className="sel" style={{ width: '100%' }} value={batchDefaults.target || ''} onChange={e => onUpdateDefaults({ ...batchDefaults, target: e.target.value })}>
           {placeOptions.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
         <button className="btn p" onClick={onConfirm} disabled={!pendingCards.length}>
-          <ChevronsRight className="w-4 h-4" /> {tx('Tout ajouter à la collection ({n})', { n: nAdd })}
+          <ChevronsRight className="w-4 h-4" /> {t('collection.tout_ajouter_a_la_collection', { n: nAdd })}
         </button>
-        <button className="btn sm" onClick={onClear} disabled={!pendingCards.length}>{tx('Vider la liste')}</button>
+        <button className="btn sm" onClick={onClear} disabled={!pendingCards.length}>{t('collection.vider_la_liste')}</button>
       </div>
     </aside>
   );
@@ -344,7 +369,7 @@ function PhotosMode({ language, onAddCards, showNotification, detectorReady, onZ
       setBatch({ done: k + 1, total: todo.length });
     }
     setBatch(null);
-    showNotification(tx('{added} carte{v1} ajoutée{v2} à la liste', { added, v1: added > 1 ? 's' : '', v2: added > 1 ? 's' : '' }), 'success');
+    showNotification(t('collection.carte_ajoutee_a_la_liste', { n: added }), 'success');
   };
 
   const removeItem = (id) => {
@@ -363,14 +388,14 @@ function PhotosMode({ language, onAddCards, showNotification, detectorReady, onZ
   if (!queue.length) {
     return (
       <div className="flex-1 p-6 flex" onDragOver={e => { e.preventDefault(); setDragOver(true); }} onDragLeave={() => setDragOver(false)} onDrop={onDrop}>
-        <div className="dropz" style={{ margin: 0, flex: 1, borderColor: dragOver ? 'var(--g4)' : undefined, alignItems: 'center', justifyContent: 'center' }}>
+        <div className="dropz" style={{ margin: 'auto', width: 'min(720px, 100%)', minHeight: 220, borderColor: dragOver ? 'var(--g4)' : undefined, alignItems: 'center', justifyContent: 'center' }}>
           <span className="big">⇪</span>
           <div>
-            <b>{tx('Glisse tes photos ici')}</b>
-            <p>{tx('Une ou plusieurs photos, avec une ou plusieurs cartes sur chacune (une page de classeur aussi).')}</p>
+            <b>{t('collection.glisse_tes_photos_ici')}</b>
+            <p>{t('collection.une_ou_plusieurs_photos_avec_une')}</p>
           </div>
           <span className="grow" />
-          <button className="btn" onClick={() => inputRef.current?.click()}><ImagePlus className="w-4 h-4" /> {tx('Choisir des photos')}</button>
+          <button className="btn" onClick={() => inputRef.current?.click()}><ImagePlus className="w-4 h-4" /> {t('collection.choisir_des_photos')}</button>
           {fileInput}
         </div>
       </div>
@@ -382,20 +407,20 @@ function PhotosMode({ language, onAddCards, showNotification, detectorReady, onZ
       <div className="dropz" style={{ borderColor: dragOver ? 'var(--g4)' : undefined }}>
         <span className="big">⇪</span>
         <div>
-          <b>{tx('Glisse tes photos ici')}</b>
-          <p>{tx('Une ou plusieurs photos, avec une ou plusieurs cartes sur chacune (une page de classeur aussi).')}</p>
+          <b>{t('collection.glisse_tes_photos_ici')}</b>
+          <p>{t('collection.une_ou_plusieurs_photos_avec_une')}</p>
         </div>
         <span className="grow" />
-        <button className="btn" onClick={() => inputRef.current?.click()}><Plus className="w-4 h-4" /> {tx('Choisir des photos')}</button>
+        <button className="btn" onClick={() => inputRef.current?.click()}><Plus className="w-4 h-4" /> {t('collection.choisir_des_photos')}</button>
         {fileInput}
         <button className="btn p" onClick={addAll} disabled={!!batch || !toAdd || !detectorReady}>
-          {batch ? <><Loader2 className="w-4 h-4 animate-spin" /> {batch.done} / {batch.total}</> : <><ChevronsRight className="w-4 h-4" /> {tx('Tout analyser et ajouter ({n})', { n: toAdd })}</>}
+          {batch ? <><Loader2 className="w-4 h-4 animate-spin" /> {batch.done} / {batch.total}</> : <><ChevronsRight className="w-4 h-4" /> {t('collection.tout_analyser_et_ajouter', { n: toAdd })}</>}
         </button>
       </div>
 
       <div className="photos">
         {queue.map(it => (
-          <div key={it.id} className="photo" style={{ cursor: 'pointer', outline: it.id === currentId ? '2px solid var(--g4)' : undefined }} onClick={() => setCurrentId(it.id)}>
+          <div key={it.id} className="photo" style={{ cursor: 'pointer', outline: it.id === currentId ? '2px solid var(--g4)' : undefined }} {...asButton(() => setCurrentId(it.id))}>
             <img className="fill" src={it.url} alt="" loading="lazy" />
             {it.image && (it.detections || []).map((d, i) => {
               const W = it.image.naturalWidth || it.image.width;
@@ -405,18 +430,18 @@ function PhotosMode({ language, onAddCards, showNotification, detectorReady, onZ
               return (
                 <div key={i} className={`box ${ok ? '' : 'q'}`}
                   style={{ left: `${((d.cx - d.w / 2) / W) * 100}%`, top: `${((d.cy - d.h / 2) / H) * 100}%`, width: `${(d.w / W) * 100}%`, height: `${(d.h / H) * 100}%` }}>
-                  <span>{ok ? (cd ? cd.name.split(',')[0] : '…') : tx('? pas sûr')}</span>
+                  <span>{ok ? (cd ? cd.name.split(',')[0] : '…') : t('collection.pas_sur')}</span>
                 </div>
               );
             })}
             <div className="cap2">
               <span>{it.name}</span>
               <span>
-                {it.status === 'analyzing' && tx('à analyser…')}
-                {it.status === 'waiting' && <span style={{ color: 'var(--g4)' }}>{tx('à analyser')}</span>}
-                {it.status === 'done' && <span className="up">{it.detections.length} {tx('reconnue')}{it.detections.length > 1 ? 's' : ''}</span>}
-                {it.status === 'added' && <span className="up">✓ {tx('ajoutée')}</span>}
-                {(it.status === 'empty' || it.status === 'error') && <span style={{ color: 'var(--dn)' }}>{tx('rien trouvé')}</span>}
+                {it.status === 'analyzing' && t('collection.a_analyser')}
+                {it.status === 'waiting' && <span style={{ color: 'var(--g4)' }}>{t('collection.a_analyser_2')}</span>}
+                {it.status === 'done' && <span className="up">{it.detections.length} {t('scanner.reconnue_2')}{it.detections.length > 1 ? 's' : ''}</span>}
+                {it.status === 'added' && <span className="up">✓ {t('collection.ajoutee')}</span>}
+                {(it.status === 'empty' || it.status === 'error') && <span style={{ color: 'var(--dn)' }}>{t('collection.rien_trouve')}</span>}
               </span>
             </div>
           </div>
@@ -430,9 +455,9 @@ function PhotosMode({ language, onAddCards, showNotification, detectorReady, onZ
             <div className="flex items-center gap-3">
               <p className="text-sm text-rift-300 truncate flex-1">{current.name}</p>
               {current.image && (
-                <button onClick={() => analyze({ ...current, detections: undefined })} className="btn sm"><RotateCcw className="w-4 h-4" /> {tx('Relancer')}</button>
+                <button onClick={() => analyze({ ...current, detections: undefined })} className="btn sm"><RotateCcw className="w-4 h-4" /> {t('scanner.relancer')}</button>
               )}
-              <button onClick={() => removeItem(current.id)} className="btn sm"><X className="w-4 h-4" /> {tx('Retirer la photo')}</button>
+              <button onClick={() => removeItem(current.id)} className="btn sm"><X className="w-4 h-4" /> {t('collection.retirer_la_photo')}</button>
             </div>
             {current.image ? (
               <div className="mx-auto" style={{ maxWidth: `calc((100vh - 380px) * ${(current.image.naturalWidth || current.image.width) / (current.image.naturalHeight || current.image.height)})` }}>
@@ -459,16 +484,16 @@ function PhotosMode({ language, onAddCards, showNotification, detectorReady, onZ
           <div className="w-[400px] 2xl:w-[460px] flex-shrink-0 flex flex-col border-l border-gold-500/20">
             <div className="px-5 py-4 border-b border-rift-600/40">
               {current.status === 'analyzing' || current.status === 'waiting' ? (
-                <p className="text-sm text-rift-300 flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin text-gold-400" /> {tx('Recherche des cartes…')}</p>
+                <p className="text-sm text-rift-300 flex items-center gap-2"><Loader2 className="w-4 h-4 animate-spin text-gold-400" /> {t('collection.recherche_des_cartes')}</p>
               ) : current.status === 'empty' || current.status === 'error' ? (
-                <p className="text-sm text-[#ff8a80] flex items-start gap-2"><AlertCircle className="w-4 h-4 mt-0.5" /> {tx('Aucune carte reconnue. Essayez une photo plus nette, sans reflet, ou cherchez la carte par son nom.')}</p>
+                <p className="text-sm text-[#ff8a80] flex items-start gap-2"><AlertCircle className="w-4 h-4 mt-0.5" /> {t('collection.aucune_carte_reconnue_essayez_une_photo')}</p>
               ) : current.status === 'added' ? (
-                <p className="text-sm text-[#7fd6a4] flex items-center gap-2"><Check className="w-4 h-4" /> {tx('Cartes de cette photo ajoutées à la liste.')}</p>
+                <p className="text-sm text-[#7fd6a4] flex items-center gap-2"><Check className="w-4 h-4" /> {t('collection.cartes_de_cette_photo_ajoutees_a')}</p>
               ) : (
                 <div className="space-y-3">
-                  <p className="text-sm text-rift-200"><strong className="text-gold-400">{current.detections.length}</strong> {tx('carte')}{current.detections.length > 1 ? 's' : ''} {tx('reconnue')}{current.detections.length > 1 ? 's' : ''} {tx('· décochez celles à ne pas ajouter')}</p>
+                  <p className="text-sm text-rift-200"><strong className="text-gold-400">{current.detections.length}</strong> {t('collection.carte')}{current.detections.length > 1 ? 's' : ''} {t('scanner.reconnue_2')}{current.detections.length > 1 ? 's' : ''} {t('collection.decochez_celles_a_ne_pas_ajouter')}</p>
                   <button onClick={addCurrent} disabled={!current.checked?.size} className="btn p" style={{ width: '100%', height: 44 }}>
-                    <Plus className="w-4 h-4" /> {tx('Ajouter')} {current.checked?.size || 0} {tx('carte')}{current.checked?.size > 1 ? 's' : ''}{toAdd > 1 ? tx(' et passer à la suivante') : ''}
+                    <Plus className="w-4 h-4" /> {t('collection.ajouter')} {current.checked?.size || 0} {t('collection.carte')}{current.checked?.size > 1 ? 's' : ''}{toAdd > 1 ? t('collection.et_passer_a_la_suivante') : ''}
                   </button>
                 </div>
               )}

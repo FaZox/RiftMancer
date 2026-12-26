@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * CardNexus / PowerTools export format.
  *

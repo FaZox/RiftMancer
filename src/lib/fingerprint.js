@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Card fingerprint (« empreinte ») — pure JavaScript, no DOM, so the browser,
  * the Android app and the Node test bench (scripts/eval-matcher.mjs) compute

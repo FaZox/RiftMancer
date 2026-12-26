@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Auto scan: reuse the card's corners while the picture does not move
  * (AMELIORATIONS-NATIF.md, before step 2). The detector (YOLO, ≈ 0.5 s on

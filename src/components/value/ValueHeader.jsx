@@ -1,11 +1,14 @@
-import React, { useMemo } from 'react';
+import { Medallion } from '../collection/CollectionParts.jsx';
+import PriceProvenance from './PriceProvenance.jsx';
+import React from 'react';
+import { Maximize2 } from 'lucide-react';
 
 import { euro, pct, valueHistory } from '../../lib/prices.js';
-import { locale, tx } from '../../lib/i18n.js';
+import { t } from '../../lib/i18n.js';
+import { money } from '../../lib/currency.js';
 import MovementsPanel from '../common/MovementsPanel.jsx';
 
-const euro0 = new Intl.NumberFormat(locale(), { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
-const eur0 = (v) => (v == null ? '—' : euro0.format(v));
+const eur0 = (v) => (v == null ? '—' : money(v, 0));
 const sgn0 = (v) => `${v >= 0 ? '+' : '−'}${eur0(Math.abs(v))}`;
 
 /**
@@ -43,36 +46,31 @@ export default function ValueHeader({ data, prices, history, mv, mvOpen, onToggl
   const week = data.week;
   const gain = data.paidCopies ? data.paidValue - data.paid : null;
   const mvCount = mv ? mv.up.length + mv.down.length + mv.wish.length : 0;
-  const priceDate = useMemo(() => new Date(prices.priceDate || prices.updatedAt).toLocaleDateString(locale()), [prices]);
   return (
     <>
       <div className="kst">
-        <div className="kpi"
-          title={`${data.total.priced} ${tx('exemplaire(s) avec un prix')}${data.total.unpriced ? ` · ${data.total.unpriced} ${tx('sans prix')}` : ''}${data.total.estimated ? ` · ${tx('dont {estimated} au prix estimé (≈)', { estimated: data.total.estimated })}` : ''}`}>
-          <small>{tx('Valeur')}</small><b>{euro(data.total.value)}</b>
-        </div>
-        <div className="kpi">
-          <small>{tx('7 jours')}</small>
-          <b className={week ? (week.diff >= 0 ? 'up' : 'dn') : ''}>{week ? sgn0(week.diff) : '—'}</b>
-        </div>
-        <div className="kpi">
-          <small>{tx('Plus-value')}</small>
-          <b className={gain == null ? '' : gain >= 0 ? 'up' : 'dn'}>{gain == null ? '—' : sgn0(gain)}</b>
-        </div>
-        <div className="kpi"><small>{tx('Prix du')}</small><b className="date">{priceDate}</b></div>
+        <Medallion green value={euro(data.total.priced === 0 && data.total.unpriced > 0 ? null : data.total.value)} label={t('nav.valeur')}
+          title={`${t('valeur.exemplaire_s_avec_un_prix', { n: data.total.priced })}${data.total.unpriced ? ` · ${data.total.unpriced} ${t('collection.sans_prix')}` : ''}${data.total.estimated ? ` · ${t('valeur.dont_au_prix_estime', { estimated: data.total.estimated })}` : ''}`} />
+        <Medallion value={week ? sgn0(week.diff) : '—'} label={t('collection.7_jours')} green={week?.diff > 0} bad={week?.diff < 0} />
+        <Medallion value={gain == null ? '—' : sgn0(gain)} label={t('valeur.plus_value')} green={gain > 0} bad={gain < 0} />
+        {data.sealed?.lines > 0 && (
+          <Medallion value={eur0(data.sealed.value)} label={t('collection.scelles')} title={`${t('collection.total_avec_les_scelles')} : ${eur0(data.totalWithSealed)}`} />
+        )}
         <button type="button" className="minichart" onClick={onChart}
-          title={tx('Voir la grande courbe')} aria-label={tx('Évolution de la valeur — grande courbe')}>
+          title={t('collection.voir_la_grande_courbe')} aria-label={t('collection.evolution_de_la_valeur_grande_courbe')}>
           <MiniArea points={valueHistory(history)} height={52} />
+          <span className="mc-hint"><Maximize2 className="w-3.5 h-3.5" aria-hidden="true" /> {t('collection.voir_la_grande_courbe')}</span>
         </button>
       </div>
+      <PriceProvenance prices={prices}/>
       {mvCount > 0 && (
         <>
           <button type="button" className="mvband" onClick={onToggleMv} aria-expanded={mvOpen}>
             {mvOpen ? '▾' : '▸'}
-            <span className="up">▲ {mv.up.length}</span>
-            <span className="dn">▼ {mv.down.length}</span>
+            {mv.up.length > 0 && <span className="up">▲ {mv.up.length}</span>}
+            {mv.down.length > 0 && <span className="dn">▼ {mv.down.length}</span>}
             {mv.wish.length > 0 && <span className="wish">◆ {mv.wish.length}</span>}
-            <span>{tx('mouvements cette semaine')}</span>
+            <span>{t('valeur.mouvements_cette_semaine')}</span>
           </button>
           {mvOpen && <div className="mvexp"><MovementsPanel scannedCards={scannedCards} wishItems={wishItems} onOpen={onOpen} /></div>}
         </>

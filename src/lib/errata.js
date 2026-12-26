@@ -1,4 +1,5 @@
-import { locale, tx } from './i18n.js';
+// @ts-check
+import { t, locale } from './i18n.js';
 /**
  * Errata on the card sheet (lot 7.6, B.6.5): the text shown changed at a
  * content update — the former text and the date. The PC records them when it
@@ -21,5 +22,5 @@ export function erratumFor(cardData, shown, language) {
 /** « Texte modifié le 12 nov. 2026 ». */
 export function errataLabel(at) {
   const d = new Date(at);
-  return Number.isNaN(d.getTime()) ? tx('Texte modifié') : tx('Texte modifié le {date}', { date: d.toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' }) });
+  return Number.isNaN(d.getTime()) ? t('meta.texte_modifie') : t('meta.texte_modifie_le', { date: d.toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' }) });
 }

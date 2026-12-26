@@ -7,10 +7,10 @@ import ArenaQG from '../../desktop/pages/ArenaQG.jsx';
  * qu'à la PC (ArenaQG, maquette identites.html#A) en colonne. La barre Arène et le
  * bandeau « EN DIRECT » sont dans UniverseTopBar (commune à tous les onglets Jeux).
  */
-export default function QGTab({ org, onLaunch, onPdf, onCreateDeck, onRecordMatch }) {
+export default function QGTab({ org, copies, collection, onLaunch, onPdf, onCreateDeck, onRecordMatch, onNavigate, notify }) {
   return (
     <div className="flex-1 min-h-0 flex flex-col">
-      <ArenaQG cols org={org} onLaunch={onLaunch} onPdf={onPdf || (() => {})} onCreateDeck={onCreateDeck} onRecordMatch={onRecordMatch} />
+      <ArenaQG cols org={org} copies={copies} collection={collection} notify={notify} onLaunch={onLaunch} onPdf={onPdf || (() => {})} onCreateDeck={onCreateDeck} onRecordMatch={onRecordMatch} onNavigate={onNavigate} />
     </div>
   );
 }

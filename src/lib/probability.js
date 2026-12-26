@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Draw probabilities (hypergeometric law — exact, no random simulation).
  *

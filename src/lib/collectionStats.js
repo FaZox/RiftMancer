@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Collection statistics for the PC « Salle du trésor », the set pages and the
  * « Chronique » (pure: no React, no catalog loaded — tests/collectionStats.test.mjs).
@@ -75,6 +76,30 @@ const addDays = (t, n) => { const d = new Date(t); d.setDate(d.getDate() + n); r
 const mondayOf = (t) => { const d = new Date(startOfDay(t)); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getTime(); };
 
 /**
+ * Value of the collection on the day of `t`, from the dated history [{ d, v }] (oldest first).
+ * The last point before that day only counts when it is recent (`gap` days): a phone left closed for
+ * two weeks must not show a two-week change as « depuis lundi ». Otherwise null.
+ */
+export function valueOnDay(points, t, gap = 2) {
+  const day = localDay(t), oldest = localDay(addDays(t, -gap));
+  let v = null;
+  for (const p of points || []) if (p.d <= day) v = p.d >= oldest ? p.v : null;
+  return v;
+}
+
+/** Points of the last `days` days (by date: the history has holes when the app stays closed). */
+export const lastDays = (points, days = 30, now = Date.now()) => {
+  const from = localDay(addDays(now, -days));
+  return (points || []).filter(p => p.d >= from);
+};
+
+/** Change of the value over `days` days, or null when the history does not go back that far. */
+export function valueChange(points, days = 30, now = Date.now()) {
+  const base = valueOnDay(points, addDays(now, -days), 3);
+  return base != null && points.length > 1 ? points[points.length - 1].v - base : null;
+}
+
+/**
  * Totals of the header: { total, different, value, pct, addedWeek, valueSinceMonday }.
  * `valueSince(t)` (optional): value of the collection at time t (history), for the change since Monday.
  */
@@ -90,7 +115,7 @@ export function collectionSummary(stacks, { catalogSize = 0, value = 0, copies =
     total, different: ids.size, value,
     pct: catalogSize ? ids.size / catalogSize : 0,
     addedWeek,
-    valueSinceMonday: base != null ? value - base : null,
+    valueSinceMonday: value != null && base != null ? value - base : null,
   };
 }
 

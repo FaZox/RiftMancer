@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * The scanner's proposal for a bench photo (MODULE-BANC.md 2): the same
  * chain as the app — YOLO at the size of the scan mode (camera 320 px,
@@ -14,6 +15,7 @@ import { APP_VERSION } from '../appVersion.js';
 import { isJpeg, stripJpegMetadata } from './jpegClean.js';
 import { benchKey, codeIndex, drawSplit, labelFor, localIso, newPhotoName } from './benchFormat.js';
 import { addItem, takenNames } from './benchStore.js';
+import { ensureScanner } from '../recognition.js';
 
 let indexCache = { cards: null, index: null };
 /** Printed codes of the catalog (benchKey). */
@@ -80,13 +82,14 @@ export function thumbnail(source, max = 240) {
  *   image     picture given to YOLO (photo: reduced to 2048 px, as the app)
  *   original  full-resolution picture the cards are cut from
  *   mode      'camera' (320 px) or 'photo' (416 px)
- * @returns {Promise<{ detections: object[], info: object }>} each detection:
+ * @returns {Promise<{ detections: Record<string, any>[], info: Record<string, any> }>} each detection:
  *   { corners: [[x, y] ×4] in 0–1 of the picture, crop: data URL,
  *     scanner: { key, id, cardData } | null, level, candidates: cardData[] }
  */
 export async function analyzePicture(image, original, mode) {
+  await ensureScanner();
   const detector = getDetector();
-  if (detector.state !== 'ready') throw new Error('Le détecteur n’est pas prêt : attendez la fin de son chargement (onglet Scanner).');
+  if (detector.state !== 'ready') throw new Error('Le détecteur n’est pas prêt : attends la fin de son chargement (onglet Scanner).');
   const matcher = getMatcher();
   if (!matcher.ready) throw new Error('Le catalogue n’est pas encore chargé.');
   const canvas = toCanvas(image);
@@ -156,7 +159,7 @@ export async function jpegFromCanvas(canvas) {
 
 /**
  * Saves a photo in « Ma collecte ». `cards`: decided cards (decideCard).
- * @returns {Promise<object>} the saved item
+ * @returns {Promise<Record<string, any>>} the saved item
  */
 export async function saveCollected({ type, source, info, cards, rejectedBoxes = 0, jpeg, thumbSource, width, height }) {
   const now = new Date();

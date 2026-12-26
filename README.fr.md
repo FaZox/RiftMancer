@@ -12,7 +12,7 @@ Deux applications qui partagent les mêmes données et se synchronisent entre el
 
 Reconnaissance des cartes par intelligence artificielle (YOLO11 + empreintes couleur, puis DINOv2), hors ligne, sans compte.
 
-**Documentation** : [sécurité](SECURITY.md) · [guide pour les amis](docs/LISEZ-MOI-AMIS.md) ([anglais](docs/FRIENDS-GUIDE.md)) (installer, appairer, synchroniser, mettre à jour) · [nouveautés par version](docs/NOUVEAUTES.md) ([anglais](docs/WHATS-NEW.md)) · [journal des changements](CHANGELOG.md) · [données et base de données](docs/BASE-DE-DONNEES.md) · études : [modèles d’IA](docs/RAPPORT-MODELES-IA.md), [langue détectée](docs/ETUDE-LANGUE.md), [variantes](docs/ETUDE-VARIANTES.md).
+**Documentation** : [sécurité](SECURITY.md) · [guide pour les amis](docs/LISEZ-MOI-AMIS.md) ([anglais](docs/FRIENDS-GUIDE.md)) (installer, appairer, synchroniser, mettre à jour) · [nouveautés par version](docs/NOUVEAUTES.md) ([anglais](docs/WHATS-NEW.md)) · [journal des changements](CHANGELOG.md) · [données et base de données](docs/BASE-DE-DONNEES.md).
 
 ## Télécharger
 
@@ -64,7 +64,7 @@ Les applis sont livrées **sans les cartes** (images, noms et textes appartienne
   - Dès qu’il y a un doute, rien n’est ajouté et « laquelle est-ce ? » propose les 5 meilleures. En caméra, une carte trop petite dans l’image (moins de 2 %) est toujours demandée.
   - **Rééditions à illustration identique** (runes OGN/RAD/VEN, versions ★…) : choix de l’extension sous la carte, mémorisé pour la session.
   - Champs de bataille reconnus dans les deux sens (testés à 180°).
-  - **Illustrations alternatives** reconnues comme cartes à part ; une **signée** est groupée avec sa carte normale et le scanner demande laquelle (`docs/ETUDE-VARIANTES.md`). Le foil ne se voit pas sur une photo : à indiquer soi-même.
+  - **Illustrations alternatives** reconnues comme cartes à part ; une **signée** est groupée avec sa carte normale et le scanner demande laquelle. Le foil ne se voit pas sur une photo : à indiquer soi-même.
   - « Pas la bonne carte » : 5 cartes proches proposées, ou recherche à la main.
   - **Il apprend de vos corrections** : la carte que vous choisissez vous-même devient un exemple pour les scans suivants (synchronisé avec le PC ; Réglages → Scanner → « Apprendre de mes corrections », « Oublier »).
   - Banc d’essai : `npm run eval:matcher` (photos simulées, faux positifs hors catalogue < 1 %).
@@ -440,7 +440,7 @@ The scanner uses a **dual-layer approach** to scan cards in real time:
 | Layer | Model | Question it answers | Details |
 |-------|-------|---------------------|---------|
 | **Detection** | YOLO11s-pose, one float32 model with a variable input size (`public/models/yolo11s-pose-riftbound-dyn.onnx`), run at **320 px** in camera mode and **416 px** in photo mode (`MODE_SIZES`, `yoloDetector.js`) | *Where* is there a card? | Locates cards in the camera frame and regresses the 4 card corners as keypoints (handles any rotation). Single class (`card`), trained on synthetic data. Out-of-focus crops are filtered out via Laplacian variance so background cards don't get matched. |
-| **Identification** | Color grid fingerprint, then AI when the colors hesitate | *Which* card is it? | Crops the detected region to the artwork area (adaptive per card layout), computes a 16×16 color grid with histogram equalization, and finds the best match via cosine similarity. When the colors are not sure, a fine-tuned **DINOv2-small** (`public/models/dinov2s-ft-fp16.onnx`, 168×168 input) scores the 100 best color candidates and a combined score decides (cascade: see `docs/RAPPORT-MODELES-IA.md`). Only one scan mode remains (« Prudent »): a doubtful card is never added without asking. Tests normal, 90°-rotated and horizontally-flipped orientations to handle landscape battlefields and mirrored photos. The user can drag the 4 corner keypoints on screen to manually fine-tune the crop — a perspective warp re-runs the matcher with the corrected quad. |
+| **Identification** | Color grid fingerprint, then AI when the colors hesitate | *Which* card is it? | Crops the detected region to the artwork area (adaptive per card layout), computes a 16×16 color grid with histogram equalization, and finds the best match via cosine similarity. When the colors are not sure, a fine-tuned **DINOv2-small** (`public/models/dinov2s-ft-fp16.onnx`, 168×168 input) scores the 100 best color candidates and a combined score decides (cascade). Only one scan mode remains (« Prudent »): a doubtful card is never added without asking. Tests normal, 90°-rotated and horizontally-flipped orientations to handle landscape battlefields and mirrored photos. The user can drag the 4 corner keypoints on screen to manually fine-tune the crop — a perspective warp re-runs the matcher with the corrected quad. |
 
 YOLO alone doesn't know which card it's looking at — it only finds rectangular card-shaped objects. The color grid matcher, helped by the AI model when needed, then takes each crop and identifies the specific card. Réglages → Scanner can switch to colors only (« Couleurs seules »).
 

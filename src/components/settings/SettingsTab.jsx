@@ -4,7 +4,7 @@ import { usePrefs } from '../../lib/uiPrefs.js';
 import { useBackHandler } from '../../lib/backButton.js';
 import { SECTIONS, DEV_SECTION, SectionContent, useSectionStatus, useSectionTone } from './settingsSections.jsx';
 import SettingsGrid, { filterSections } from './SettingsGrid.jsx';
-import { tx } from '../../lib/i18n.js';
+import { t } from '../../lib/i18n.js';
 
 /**
  * Phone settings — « Hexagones » (maquette maquettes/parties/mobile.html, R1 / R2) :
@@ -26,8 +26,8 @@ export default function SettingsTab({ batchDefaults, onUpdateDefaults, hideTitle
     return (
       <div className="flex-1 min-h-0 flex flex-col">
         <div className="mh flex-shrink-0">
-          <button type="button" className="bk" onClick={() => setOpen(null)} aria-label={tx('Retour aux réglages')}><ArrowLeft className="w-5 h-5" /></button>
-          <h2 className="h-title" style={{ fontSize: 20 }}>{tx('Réglages')}</h2>
+          <button type="button" className="bk" onClick={() => setOpen(null)} aria-label={t('reglages.retour_aux_reglages')}><ArrowLeft className="w-5 h-5" /></button>
+          <h2 className="h-title" style={{ fontSize: 20 }}>{t('nav.reglages')}</h2>
         </div>
         <div className="flex-1 min-h-0 overflow-y-auto">
           <div className="sechead">
@@ -48,26 +48,26 @@ export default function SettingsTab({ batchDefaults, onUpdateDefaults, hideTitle
     <div className="flex-1 min-h-0 flex flex-col">
       {!hideTitle && (
         <div className="mh flex-shrink-0">
-          {onClose && <button type="button" className="bk" onClick={onClose} aria-label={tx('Retour')}><ArrowLeft className="w-5 h-5" /></button>}
-          <h2 className="h-title" style={{ fontSize: 20 }}>{tx('Réglages')}</h2>
+          {onClose && <button type="button" className="bk" onClick={onClose} aria-label={t('collection.retour')}><ArrowLeft className="w-5 h-5" /></button>}
+          <h2 className="h-title" style={{ fontSize: 20 }}>{t('nav.reglages')}</h2>
         </div>
       )}
       <div className="flex-1 min-h-0 overflow-y-auto">
         <div className="searchm">
           <Search aria-hidden="true" />
-          <span className="sr-only">{tx('Chercher un réglage…')}</span>
-          <input type="text" value={q} spellCheck={false} placeholder={tx('Chercher un réglage…')}
-            aria-label={tx('Chercher un réglage…')}
+          <span className="sr-only">{t('reglages.chercher_un_reglage')}</span>
+          <input type="text" value={q} spellCheck={false} placeholder={t('reglages.chercher_un_reglage')}
+            aria-label={t('reglages.chercher_un_reglage')}
             onChange={(e) => setQ(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Enter') { const hit = filterSections(sections, status, q)[0]; if (hit) setOpen(hit.id); } }}
             className="flex-1 min-w-0 bg-transparent outline-none text-[14px] text-rift-100 placeholder:text-rift-500" />
         </div>
-        <nav aria-label={tx('Sections des réglages')} className="hexg">
+        <nav aria-label={t('reglages.sections_des_reglages')} className="hexg">
           <SettingsGrid sections={sections} status={status} tone={tone} open={null} onOpen={setOpen} query={q} />
         </nav>
         <p className="setnote">
-          {tx('Pastille verte = tout va bien · orange = quelque chose à faire.')}
-          {' '}{tx('Développeur : appui long sur « À propos ».')}
+          {t('reglages.pastille_verte_tout_va_bien_orange')}
+          {' '}{t('reglages.developpeur_appui_long_sur_a_propos')}
         </p>
       </div>
     </div>

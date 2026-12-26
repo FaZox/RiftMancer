@@ -12,6 +12,11 @@ import { join } from 'node:path';
 import { stripCardContent } from './lib/content.mjs';
 
 const test = process.argv.includes('--test');
+const assets = join('dist', 'assets');
+if ((!test || process.argv.includes('--public')) && existsSync(assets) &&
+    readdirSync(assets).some(name => name.startsWith('situationViews-'))) {
+  throw new Error('Reconstruisez dist/ sans RF_SITUATION avant de créer un installeur partagé.');
+}
 // Trial models (public/models/*-test.onnx, git-ignored): never in the everyday app.
 if (!test && existsSync(join('dist', 'models'))) {
   for (const f of readdirSync(join('dist', 'models'))) if (f.endsWith('-test.onnx')) rmSync(join('dist', 'models', f), { force: true });
@@ -26,6 +31,9 @@ const config = test
   }
   : { extraMetadata: { variant: 'daily' } };
 
+// Mise à jour automatique (electron/updater.cjs) : la source GitHub est déclarée dans la config (et non par l'option
+// `publish` du build), ce qui fait écrire latest.yml et le .blockmap à côté de l'installeur, sans rien envoyer.
+config.publish = [{ provider: 'github', owner: 'FaZox', repo: 'RiftMancer', releaseType: 'release' }];
 // publish: 'never': started from « npm run release », electron-builder would try to upload to GitHub itself.
 const make = () => build({ targets: Platform.WINDOWS.createTarget('nsis'), config, publish: 'never' });
 try {

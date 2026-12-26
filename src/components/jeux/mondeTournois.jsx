@@ -1,11 +1,12 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { shortageText } from '../../lib/prices.js';
+import React, { useCallback, useEffect, useMemo, useRef, useState, useLayoutEffect } from 'react';
 
-import { tx } from '../../lib/i18n.js';
+import { t } from '../../lib/i18n.js';
 
 import { getMatcher } from '../../lib/cardMatcher.js';
 
 import { useMonde, refreshWorldEvent, refreshWorldDeck } from '../../lib/worldSources.js';
-import { tournamentRows, eventLegendShares, topDecks, deckCollectionSummary } from '../../lib/worldTournaments.js';
+import { tournamentRows, hasDecklists, defaultTournament, eventLegendShares, topDecks, deckCollectionSummary, sortByBuildable } from '../../lib/worldTournaments.js';
 import { groupKey } from '../../lib/cardsBrowser.js';
 import { legendKey } from '../../lib/worldMeta.js';
 import { priceRef, PRICE_REF_LABEL, euro } from '../../lib/prices.js';
@@ -15,7 +16,7 @@ import { takeWorldEvent, onWorldEvent } from '../../lib/worldNav.js';
 
 import { Pp, artOf, legendIdByName, shortLegend } from './bits.jsx';
 import { DeckTable } from './deckTable.jsx';
-import { ZONE_LABELS, dateFr, dateShortFr, copyWorldDeck, readListDays, writeListDays } from './mondeViews.jsx';
+import { ZONE_LABELS, dateFr, dateShortFr, copyAndOpenWorldDeck, readListDays, writeListDays } from './mondeViews.jsx';
 
 /**
  * « Monde » › Tournois (PLAN-tournois-monde.md § 6.3-6.5 et § 6.8, maquette
@@ -42,7 +43,7 @@ const TierChip = ({ tier }) => (
 /** « 1er » (exposant), « 6e », « 17e »… depuis placementNum ; « — » si inconnu. */
 const Rank = ({ r }) => {
   if (r == null) return <span>—</span>;
-  return <>{r}<sup>{r === 1 ? tx('er') : tx('e')}</sup></>;
+  return <>{r}<sup>{r === 1 ? t('meta.er') : t('meta.e_2')}</sup></>;
 };
 
 /** Au moins une carte reconnue ET avec un prix (les cartes non reconnues ne comptent ni dans le prix ni dans « sans prix »). */
@@ -53,30 +54,30 @@ const PriceCell = ({ s }) => {
   if (!s) return <span className="wt-px">—</span>;
   const hasAny = hasPrice(s);
   return (
-    <span className="wt-px" title={s.unpriced > 0 ? tx('{n} cartes sans prix', { n: s.unpriced }) : undefined}>
+    <span className="wt-px" title={s.unpriced > 0 ? t('meta.cartes_sans_prix', { n: s.unpriced }) : undefined}>
       {hasAny ? <>{s.unpriced > 0 ? '≈ ' : ''}{euro(s.price)}</> : '—'}
-      <small>{tx('deck complet')}</small>
+      <small>{t('meta.deck_complet')}</small>
     </span>
   );
 };
 
 /** Colonne « Ma collection » : ✓ complet | il manque N · coût | liste non lue. */
 const MissCell = ({ s }) => {
-  if (!s) return <span className="wt-miss na">{tx('liste non lue')}</span>;
-  if (s.complete) return <span className="wt-miss ok">✓ {tx('complet')}</span>;
+  if (!s) return <span className="wt-miss na">{t('meta.liste_non_lue')}</span>;
+  if (s.complete) return <span className="wt-miss ok">✓ {t('meta.complet')}</span>;
   const tips = [
-    s.unknown > 0 ? tx('{n} cartes non reconnues dans le catalogue', { n: s.unknown }) : null,
-    s.unpriced > 0 ? tx('{n} cartes sans prix', { n: s.unpriced }) : null,
+    s.unknown > 0 ? t('meta.cartes_non_reconnues_dans_le_catalogue', { n: s.unknown }) : null,
+    s.unpriced > 0 ? t('meta.cartes_sans_prix', { n: s.unpriced }) : null,
   ].filter(Boolean).join(' · ');
   // aucun prix connu (cache des prix vide) : pas de « 0,00 € » trompeur, seulement le nombre
   const noPrice = s.unpriced >= s.total - s.unknown;
   return (
     <span className="wt-miss" title={tips || undefined}>
       {noPrice
-        ? (s.unknown > 0 ? tx('il manque ≥ {n}', { n: s.missing }) : tx('il manque {n}', { n: s.missing }))
+        ? (s.unknown > 0 ? t('meta.il_manque_2', { n: s.missing }) : t('meta.il_manque', { n: s.missing }))
         : s.unknown > 0
-          ? tx('il manque ≥ {n} · {cost}', { n: s.missing, cost: euro(s.missingCost) })
-          : tx('il manque {n} · {cost}', { n: s.missing, cost: euro(s.missingCost) })}
+          ? t('meta.il_manque_3', { n: s.missing, cost: shortageText(s) })
+          : t('meta.il_manque_4', { n: s.missing, cost: shortageText(s) })}
     </span>
   );
 };
@@ -84,7 +85,7 @@ const MissCell = ({ s }) => {
 /** Libellé du lien source du bandeau (§ 6.4 : « riftboundfrance ↗ »). */
 const SRC_LINK = { rfr: 'riftboundfrance', ort: 'openrift', atl: 'riftatlas' };
 
-export function MondeTournois({ layout = 'pc', org, wishlist, notify, owned, prices, onOpenCard }) {
+export function MondeTournois({ layout = 'pc', org, wishlist, notify, owned, prices, onOpenCard, onPrepare }) {
   const monde = useMonde();
   const events = useMemo(() => monde?.meta?.events || [], [monde]);
   const details = useMemo(() => monde?.meta?.details || {}, [monde]);
@@ -112,7 +113,7 @@ export function MondeTournois({ layout = 'pc', org, wishlist, notify, owned, pri
   }), [layout]);
   // Tournoi demandé depuis Actus : la ligne sélectionnée est amenée dans la liste (PC)
   const listRef = useRef(null);
-  const [scrollToSel, setScrollToSel] = useState(askedEvent ? 1 : 0);
+  const [scrollToSel, setScrollToSel] = useState(1);
   useEffect(() => {
     if (!scrollToSel) return;
     const t = setTimeout(() => listRef.current?.querySelector('.wt-row.sel')?.scrollIntoView({ block: 'center' }), 0);
@@ -127,6 +128,18 @@ export function MondeTournois({ layout = 'pc', org, wishlist, notify, owned, pri
     setScreen((s) => (s === 'deck' ? 'event' : 'list'));
   });
 
+  // Téléphone : la page entière défile. Un tournoi s'ouvre en haut ; au retour, la liste reprend où elle en était.
+  const mobileRef = useRef(null);
+  const listTop = useRef(0);
+  const scroller = () => mobileRef.current?.closest('.jp');
+  const openScreen = (next) => {
+    if (screen === 'list') listTop.current = scroller()?.scrollTop || 0;
+    setScreen(next);
+  };
+  useLayoutEffect(() => {
+    if (layout === 'mobile') scroller()?.scrollTo({ top: screen === 'list' ? listTop.current : 0 });
+  }, [layout, screen]);
+
   const getCard = useCallback((id) => getMatcher().getCardData(id), []);
   /** Possédé par oracle : toutes les impressions de la même carte ensemble (§ 5.3). */
   const ownedOf = useCallback((cardId) => {
@@ -134,12 +147,16 @@ export function MondeTournois({ layout = 'pc', org, wishlist, notify, owned, pri
     return c ? (owned?.get(groupKey(c)) || 0) : 0;
   }, [owned]);
 
-  const rows = useMemo(() => tournamentRows(events, details, { zone, days }), [events, details, zone, days]);
+  const [listsOnly, setListsOnly] = useState(false);
+  const rows = useMemo(() => {
+    const all = tournamentRows(events, details, { zone, days });
+    return listsOnly ? all.filter(hasDecklists) : all;
+  }, [events, details, zone, days, listsOnly]);
   const zones = useMemo(() => {
     const present = new Set(tournamentRows(events, details, {}).map(r => r.event.zone).filter(Boolean));
     return ['ALL', 'EU', 'US', 'AS', 'OC'].filter(z => z === 'ALL' || present.has(z));
   }, [events, details]);
-  const sel = useMemo(() => rows.find(r => r.event.id === selId) || rows[0] || null, [rows, selId]);
+  const sel = useMemo(() => rows.find(r => r.event.id === selId) || defaultTournament(rows), [rows, selId]);
   const selEvent = sel?.event || null;
   const selDetail = sel?.detail || null;
   const selWinner = sel?.winner || null;
@@ -151,7 +168,7 @@ export function MondeTournois({ layout = 'pc', org, wishlist, notify, owned, pri
     setExpanded(false);
     setPage(1);
     setErr(null);
-    if (layout === 'mobile') setScreen('event');
+    if (layout === 'mobile') openScreen('event');
   };
 
   const readEvent = async () => {
@@ -189,18 +206,21 @@ export function MondeTournois({ layout = 'pc', org, wishlist, notify, owned, pri
     <div className="wt-filters">
       {zones.map(z => (
         <button key={z} type="button" className={`wt-fch${zone === z ? ' on' : ''}`} onClick={() => setZone(z)}>
-          {z === 'ALL' ? tx('Toutes zones') : (ZONE_LABELS[z] ? ZONE_LABELS[z]() : z)}
+          {z === 'ALL' ? t('meta.toutes_zones') : (ZONE_LABELS[z] ? ZONE_LABELS[z]() : z)}
         </button>
       ))}
+      <button type="button" className={`wt-fch${listsOnly ? ' on' : ''}`} aria-pressed={listsOnly} onClick={() => setListsOnly(!listsOnly)}>
+        {t('meta.avec_decklists')}
+      </button>
       {layout === 'pc' && (
         <span className="wt-days">
           <button type="button" className={`wt-fch${daysOpen ? ' on' : ''}`} onClick={() => { setDaysOpen(!daysOpen); setSortOpen(false); }}>
-            {tx('{n} j', { n: days })} ▾
+            {t('meta.j', { n: days })} ▾
           </button>
           {daysOpen && (
             <span className="wt-pop">
               {[30, 60, 90].map(n => (
-                <button key={n} type="button" className={`wt-fch${days === n ? ' on' : ''}`} onClick={() => setPeriod(n)}>{tx('{n} j', { n })}</button>
+                <button key={n} type="button" className={`wt-fch${days === n ? ' on' : ''}`} onClick={() => setPeriod(n)}>{t('meta.j', { n })}</button>
               ))}
             </span>
           )}
@@ -219,8 +239,8 @@ export function MondeTournois({ layout = 'pc', org, wishlist, notify, owned, pri
         <div style={{ minWidth: 0 }}>
           <div className="t1"><TierChip tier={r.event.tier} /><span>{r.event.name}</span></div>
           <div className="t2">
-            {dateShortFr(r.event.date)} · {r.event.country || '—'} · {r.players ?? '—'} {tx('joueurs')}
-            {r.event.src?.length === 1 && r.event.src[0] === 'ort' ? ` · ${tx('OpenRift')}` : ''}
+            {dateShortFr(r.event.date)} · {r.event.country || '—'} · {r.players ?? '—'} {t('meta.joueurs_3')}
+            {r.event.src?.length === 1 && r.event.src[0] === 'ort' ? ` · ${t('meta.openrift')}` : ''}
           </div>
           {win && (
             <div className="win">🏆 <b>{win.player}</b> <span className="mu">· {shortLegend(win.legend || '')}</span></div>
@@ -252,15 +272,15 @@ export function MondeTournois({ layout = 'pc', org, wishlist, notify, owned, pri
       selEvent.zone && selEvent.zone !== 'OTHER' && ZONE_LABELS[selEvent.zone]
         ? `${ZONE_LABELS[selEvent.zone]()} (${selEvent.country || '—'})`
         : (selEvent.country || ''),
-      sel.players ? `${sel.players} ${tx('joueurs')}` : null,
-      selEvent.set ? `${tx('set')} ${selEvent.set}` : null,
+      sel.players ? `${sel.players} ${t('meta.joueurs_3')}` : null,
+      selEvent.set ? `${t('cartes.set_2')} ${selEvent.set}` : null,
     ].filter(Boolean).join(' · ');
     return (
       <div className="wt-banner" style={{ '--a': artOf(lid) }}>
         <Pp id={lid} cls={compact ? 'md' : 'lg'} char={selWinner?.legend ? shortLegend(selWinner.legend)[0] : null} />
         <div className="in">
           <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
-            <span className="wt-tag gd">{tx('Vainqueur')}</span>
+            <span className="wt-tag gd">{t('meta.vainqueur')}</span>
             <TierChip tier={selEvent.tier} />
           </div>
           <h2>{selEvent.name}</h2>
@@ -273,30 +293,31 @@ export function MondeTournois({ layout = 'pc', org, wishlist, notify, owned, pri
             <div className="cta">
               {selWinner?.deckSlug && (
                 <button type="button" className="a-btn" onClick={() => openDeck(selWinner.deckSlug)}>
-                  <span className="a-unskew">{tx('Voir le deck')}</span>
+                  <span className="a-unskew">{t('meta.voir_le_deck')}</span>
                 </button>
               )}
-              <button type="button" className="a-btn ghost" disabled={!winnerDeck} onClick={() => winnerDeck && copyWorldDeck(org, winnerDeck, notify)}>
-                <span className="a-unskew">{tx('Copier dans Decks')}</span>
+              <button type="button" className="a-btn ghost" disabled={!winnerDeck} onClick={() => winnerDeck && copyAndOpenWorldDeck(org, winnerDeck, notify)}>
+                <span className="a-unskew">{t('meta.copier_dans_decks')}</span>
               </button>
+              {onPrepare && <button type="button" className="a-btn ghost" onClick={onPrepare}><span className="a-unskew">{t('nav.preparer_un_tournoi')}</span></button>}
               <span className="wt-bstate">
                 {winnerSum ? (
                   <span>
-                    <span className="mu">{tx('Deck complet')}</span>{' '}
+                    <span className="mu">{t('meta.deck_complet_2')}</span>{' '}
                     <b className="jp-mono">{hasPrice(winnerSum) ? `${winnerSum.unpriced > 0 ? '≈ ' : ''}${euro(winnerSum.price)}` : '—'}</b>
-                    {' · '}{winnerSum.complete ? <span className="wt-miss ok">✓ {tx('complet')}</span> : <MissCell s={winnerSum} />}
+                    {' · '}{winnerSum.complete ? <span className="wt-miss ok">✓ {t('meta.complet')}</span> : <MissCell s={winnerSum} />}
                   </span>
                 ) : selWinner?.deckSlug ? (
                   <>
-                    <span className="wt-miss na">{tx('liste non lue')}</span>
+                    <span className="wt-miss na">{t('meta.liste_non_lue')}</span>
                     {canRefresh() && (
                       <button type="button" className="a-btn ghost sm" disabled={busyDeck === selWinner.deckSlug} onClick={() => openDeck(selWinner.deckSlug)}>
-                        <span className="a-unskew">{busyDeck === selWinner.deckSlug ? tx('Lecture…') : tx('Lire la liste')}</span>
+                        <span className="a-unskew">{busyDeck === selWinner.deckSlug ? t('meta.lecture') : t('meta.lire_la_liste')}</span>
                       </button>
                     )}
                   </>
                 ) : (
-                  <span className="mu">{tx('Decklist non publiée')}</span>
+                  <span className="mu">{t('meta.decklist_non_publiee')}</span>
                 )}
               </span>
             </div>
@@ -305,12 +326,13 @@ export function MondeTournois({ layout = 'pc', org, wishlist, notify, owned, pri
             <div className="cta">
               {selWinner?.deckSlug && (
                 <button type="button" className="a-btn sm" onClick={() => openDeck(selWinner.deckSlug)}>
-                  <span className="a-unskew">{tx('Voir le deck')}</span>
+                  <span className="a-unskew">{t('meta.voir_le_deck')}</span>
                 </button>
               )}
-              <button type="button" className="a-btn sm ghost" disabled={!winnerDeck} onClick={() => winnerDeck && copyWorldDeck(org, winnerDeck, notify)}>
-                <span className="a-unskew">{tx('Copier')}</span>
+              <button type="button" className="a-btn sm ghost" disabled={!winnerDeck} onClick={() => winnerDeck && copyAndOpenWorldDeck(org, winnerDeck, notify)}>
+                <span className="a-unskew">{t('collection.copier')}</span>
               </button>
+              {onPrepare && <button type="button" className="a-btn sm ghost" onClick={onPrepare}><span className="a-unskew">{t('meta.preparer')}</span></button>}
             </div>
           )}
         </div>
@@ -326,8 +348,8 @@ export function MondeTournois({ layout = 'pc', org, wishlist, notify, owned, pri
     const marker = zoneLegends.length > 0;
     const zoneLabel = selEvent?.zone && ZONE_LABELS[selEvent.zone] ? ZONE_LABELS[selEvent.zone]() : selEvent?.zone;
     const note = shares.sample === 'field'
-      ? tx('Parts sur le champ complet ({p} joueurs, OpenRift).', { p: shares.total })
-      : tx('Parts calculées sur les {n} decks publiés (sur {p} joueurs, {pct} %) — les mieux classés sont sur-représentés.', {
+      ? t('meta.parts_sur_le_champ_complet_joueurs', { p: shares.total })
+      : t('meta.parts_calculees_sur_les_decks_publies', {
         n: shares.total, p: sel.players || shares.total, pct: sel.players ? Math.round((shares.total / sel.players) * 100) : 0,
       });
     const body = (
@@ -342,7 +364,7 @@ export function MondeTournois({ layout = 'pc', org, wishlist, notify, owned, pri
               <div>
                 <div className="nm">
                   <span>{shortLegend(l.name)}</span>
-                  <span className="jp-mono mu">{shares.sample === 'field' ? tx('{n} joueurs', { n: l.count }) : tx('{n} decks', { n: l.count })}</span>
+                  <span className="jp-mono mu">{shares.sample === 'field' ? t('meta.joueurs_4', { n: l.count }) : t('meta.decks', { n: l.count })}</span>
                 </div>
                 <div className="wt-bar">
                   <i className={isWinner ? 'c' : ''} style={{ width: `${Math.min(100, (l.share || 0) * 200)}%` }} />
@@ -355,14 +377,14 @@ export function MondeTournois({ layout = 'pc', org, wishlist, notify, owned, pri
         })}
         <div className="wt-note">
           {note}
-          {marker && <> <span style={{ color: '#e8c973' }}>▮</span> {tx('= part dans la méta {zone} sur {d} j.', { zone: zoneLabel, d: windowDays })}</>}
+          {marker && <> <span style={{ color: '#e8c973' }}>▮</span> {t('meta.part_dans_la_meta_sur_j', { zone: zoneLabel, d: windowDays })}</>}
         </div>
       </>
     );
     if (inline) return body;
     return (
       <div className="wt-card wt-scroll">
-        <div className="wt-h">{tx('Légendes jouées')} <span>{tx('top {n}', { n: top })}</span></div>
+        <div className="wt-h">{t('meta.legendes_jouees_2')} <span>{t('meta.top', { n: top })}</span></div>
         {body}
       </div>
     );
@@ -370,40 +392,36 @@ export function MondeTournois({ layout = 'pc', org, wishlist, notify, owned, pri
 
   // ─── Decks publiés : tableau PC (maquette .dkh / .dk), lignes téléphone ─────
   const decksData = () => {
-    const all = topDecks(selEvent, selDetail, expanded ? 10000 : 8);
+    // « constructible » classe tous les decks publiés, pas seulement les 8 mieux placés
+    const all = topDecks(selEvent, selDetail, expanded || sortKey === 'missing' ? 10000 : 8);
     const total = Array.isArray(selDetail.decks) ? selDetail.decks.length : 0;
-    const visible = all.slice(0, page * 40);
-    const sums = new Map(visible.map(d => [d.slug, d.slug && decks[d.slug] ? deckCollectionSummary(decks[d.slug], ownedOf, prices, getCard) : null]));
-    const sorted = sortKey === 'rank'
-      ? visible
-      : [...visible].sort((a, b) => {
-        const sa = sums.get(a.slug);
-        const sb = sums.get(b.slug);
-        if (!sa || !sb) return 0;
-        return sortKey === 'price' ? (sb.price || 0) - (sa.price || 0) : (sb.missing || 0) - (sa.missing || 0);
-      });
-    return { sorted, sums, total, others: Math.max(0, total - 8), hidden: all.length - visible.length };
+    const sums = new Map(all.map(d => [d.slug, d.slug && decks[d.slug] ? deckCollectionSummary(decks[d.slug], ownedOf, prices, getCard) : null]));
+    const ordered = sortKey === 'missing' ? sortByBuildable(all, d => sums.get(d.slug))
+      : sortKey === 'price' ? [...all].sort((a, b) => (sums.get(b.slug)?.price || 0) - (sums.get(a.slug)?.price || 0))
+        : all;
+    const sorted = ordered.slice(0, page * 40);
+    return { sorted, sums, total, others: Math.max(0, total - 8), hidden: all.length - sorted.length };
   };
 
   const DecksCard = () => {
     if (!selDetail) {
       return (
         <div className="wt-card" style={{ display: 'grid', placeItems: 'center', minHeight: 160 }}>
-          <p className="a-where" style={{ margin: 0 }}>{tx('Détail non lu.')}</p>
+          <p className="a-where" style={{ margin: 0 }}>{t('meta.detail_non_lu')}</p>
           {canRefresh()
             ? <button type="button" className="a-btn" disabled={busyEvent} onClick={readEvent} style={{ marginTop: 10 }}>
-                <span className="a-unskew">{busyEvent ? tx('Lecture…') : tx('Lire ce tournoi')}</span>
+                <span className="a-unskew">{busyEvent ? t('meta.lecture') : t('meta.lire_ce_tournoi')}</span>
               </button>
-            : <p className="wt-note" style={{ marginTop: 10 }}>{tx('Lecture depuis le PC')}</p>}
+            : <p className="wt-note" style={{ marginTop: 10 }}>{t('meta.lecture_depuis_le_pc')}</p>}
         </div>
       );
     }
     const { sorted, sums, total, others, hidden } = decksData();
-    const sortLabels = { rank: tx('tri : rang'), price: tx('tri : prix'), missing: tx('tri : il me manque') };
+    const sortLabels = { rank: t('meta.tri_rang'), price: t('meta.tri_prix'), missing: t('meta.tri_constructible') };
     return (
       <div className="wt-card wt-scroll">
         <div className="wt-h">
-          {tx('Decks publiés')} <span>{tx('{n} meilleurs placements · {t} au total', { n: 8, t: total })}</span>
+          {t('meta.decks_publies')} <span>{t('meta.meilleurs_placements_au_total', { n: 8, t: total })}</span>
           <span className="jp-grow" />
           <span className="wt-days">
             <button type="button" className="wt-srcbtn" onClick={() => { setSortOpen(!sortOpen); setDaysOpen(false); }}>{sortLabels[sortKey]} ▾</button>
@@ -417,8 +435,8 @@ export function MondeTournois({ layout = 'pc', org, wishlist, notify, owned, pri
           </span>
         </div>
         <div className="wt-dk wt-dkh">
-          <span>{tx('Rang')}</span><span /><span>{tx('Joueur · légende')}</span>
-          <span style={{ textAlign: 'right' }}>{tx('Prix')}</span><span>{tx('Ma collection')}</span><span />
+          <span>{t('meta.rang')}</span><span /><span>{t('meta.joueur_legende')}</span>
+          <span style={{ textAlign: 'right' }}>{t('collection.prix')}</span><span>{t('nav.ma_collection')}</span><span />
         </div>
         {sorted.map((d, i) => {
           const s = sums.get(d.slug);
@@ -434,22 +452,22 @@ export function MondeTournois({ layout = 'pc', org, wishlist, notify, owned, pri
               <PriceCell s={s} />
               <MissCell s={s} />
               <button type="button" className="a-btn ghost sm" onClick={() => d.slug && openDeck(d.slug)}>
-                <span className="a-unskew">{tx('Ouvrir')}</span>
+                <span className="a-unskew">{t('meta.ouvrir')}</span>
               </button>
             </div>
           );
         })}
         <div className="wt-note" style={{ marginTop: 10 }}>
-          {tx('« Prix » = deck complet au prix du marché ({ref}) ; « Ma collection » compare chaque liste à ta collection.', { ref: PRICE_REF_LABEL[priceRef()] })}
+          {t('meta.prix_deck_complet_au_prix_du', { ref: PRICE_REF_LABEL[priceRef()] })}
           {others > 0 && (canRefresh() || expanded) && (
-            <> {tx('Les {n} autres decks :', { n: others })}
-              {!expanded && <button type="button" className="wt-link" onClick={() => setExpanded(true)}>{tx('lire à la demande (PC).')}</button>}</>
+            <> {t('meta.les_autres_decks', { n: others })}
+              {!expanded && <button type="button" className="wt-link" onClick={() => setExpanded(true)}>{t('meta.lire_a_la_demande_pc')}</button>}</>
           )}
-          {others > 0 && !canRefresh() && !expanded && <> {tx('lire à la demande (PC).')}</>}
+          {others > 0 && !canRefresh() && !expanded && <> {t('meta.lire_a_la_demande_pc')}</>}
         </div>
         {hidden > 0 && (
           <button type="button" className="wt-link" onClick={() => setPage(page + 1)}>
-            {tx('{n} autres decks', { n: hidden })}
+            {t('meta.autres_decks', { n: hidden })}
           </button>
         )}
       </div>
@@ -458,10 +476,13 @@ export function MondeTournois({ layout = 'pc', org, wishlist, notify, owned, pri
 
   /** Téléphone : « Decks publiés » en lignes rang · portrait · joueur · prix / manque (maquette .phone .dk). */
   const DecksCardMobile = () => {
-    if (!selDetail) return <p className="wt-note">{tx('Lecture depuis le PC')}</p>;
+    if (!selDetail) return <p className="wt-note">{t('meta.lecture_depuis_le_pc')}</p>;
     const { sorted, sums } = decksData();
     return (
       <>
+        <button type="button" className={`wt-fch${sortKey === 'missing' ? ' on' : ''}`} aria-pressed={sortKey === 'missing'} onClick={() => setSortKey(sortKey === 'missing' ? 'rank' : 'missing')}>
+          {t('meta.constructibles_d_abord')}
+        </button>
         {sorted.map((d, i) => {
           const s = sums.get(d.slug);
           const lid = d.legend ? legendIdByName(d.legend) : null;
@@ -470,7 +491,7 @@ export function MondeTournois({ layout = 'pc', org, wishlist, notify, owned, pri
               <span className={`rk${d.rank === 1 ? ' g' : ''}`}><Rank r={d.rank} /></span>
               <Pp id={lid} cls="xs" char={d.legend ? shortLegend(d.legend)[0] : null} />
               <span style={{ minWidth: 0 }}>
-                <span className="pl">{d.player} <span className="jp-mono mu" style={{ fontSize: 11.5 }}>· {hasPrice(s) ? `${s.unpriced > 0 ? '≈ ' : ''}${euro(s.price)}` : '—'}</span></span>
+                <span className="pl">{d.player} <span className="jp-mono mu" style={{ fontSize: 12 }}>· {hasPrice(s) ? `${s.unpriced > 0 ? '≈ ' : ''}${euro(s.price)}` : '—'}</span></span>
                 <MissCell s={s} />
               </span>
               <span className="wt-open">›</span>
@@ -502,10 +523,10 @@ export function MondeTournois({ layout = 'pc', org, wishlist, notify, owned, pri
     }
     return (
       <div className="wt-deckview wt-scroll">
-        <button type="button" className="wt-back" onClick={closeDeck}>‹ {tx('Retour au tournoi')}</button>
+        <button type="button" className="wt-back" onClick={closeDeck}>‹ {t('meta.retour_au_tournoi')}</button>
         {canRefresh()
-          ? <p className="a-where">{busyDeck ? tx('Lecture…') : (err || tx('La liste n’a pas pu être lue.'))}</p>
-          : <div className="wt-offline">{tx('Lecture depuis le PC')}</div>}
+          ? <p className="a-where">{busyDeck ? t('meta.lecture') : (err || t('meta.la_liste_n_a_pas_pu'))}</p>
+          : <div className="wt-offline">{t('meta.lecture_depuis_le_pc')}</div>}
       </div>
     );
   };
@@ -513,30 +534,30 @@ export function MondeTournois({ layout = 'pc', org, wishlist, notify, owned, pri
   // ─── Téléphone : pile liste → tournoi → deck (§ 6.8) ────────────────────────
   if (layout === 'mobile') {
     return (
-      <div className="wt-mobile">
+      <div className="wt-mobile" data-screen={screen} ref={mobileRef}>
         {screen === 'list' && (
           <>
             {filters}
             <div className="wt-scroll">
               {rows.map(r => <ListRow key={r.event.id} r={r} />)}
-              {!rows.length && <p className="a-where" style={{ padding: '0 14px' }}>{tx('Aucun tournoi avec résultats pour ce filtre.')}</p>}
+              {!rows.length && <p className="a-where" style={{ padding: '0 14px' }}>{t('meta.aucun_tournoi_avec_resultats_pour_ce')}</p>}
             </div>
           </>
         )}
         {screen === 'event' && sel && (
           <div className="wt-scroll">
-            <button type="button" className="wt-back" onClick={() => setScreen('list')}>‹ {tx('Tournois')}</button>
-            {err && <p className="a-where">{tx('Lecture refusée : {m}', { m: err })}</p>}
+            <button type="button" className="wt-back" onClick={() => setScreen('list')}>‹ {t('nav.tournois')}</button>
+            {err && <p className="a-where">{t('meta.lecture_refusee', { m: err })}</p>}
             <Banner compact />
-            {!selDetail && <div className="wt-offline">{tx('Lecture depuis le PC')}</div>}
+            {!selDetail && <div className="wt-offline">{t('meta.lecture_depuis_le_pc')}</div>}
             {shares && shares.legends.length > 0 && (
               <div className="wt-sec">
-                <div className="wt-h">{tx('Légendes jouées')} <span>{tx('top {n}', { n: 4 })}</span></div>
+                <div className="wt-h">{t('meta.legendes_jouees_2')} <span>{t('meta.top', { n: 4 })}</span></div>
                 <LegendsCard top={4} inline />
               </div>
             )}
             <div className="wt-sec">
-              <div className="wt-h">{tx('Decks publiés')} <span>{tx('top {n}', { n: 8 })}</span></div>
+              <div className="wt-h">{t('meta.decks_publies')} <span>{t('meta.top', { n: 8 })}</span></div>
               <DecksCardMobile />
             </div>
           </div>
@@ -556,11 +577,11 @@ export function MondeTournois({ layout = 'pc', org, wishlist, notify, owned, pri
         {filters}
         <div className="wt-scroll" ref={listRef}>
           {rows.map(r => <ListRow key={r.event.id} r={r} />)}
-          {!rows.length && <p className="a-where" style={{ padding: '0 14px' }}>{tx('Aucun tournoi avec résultats pour ce filtre.')}</p>}
+          {!rows.length && <p className="a-where" style={{ padding: '0 14px' }}>{t('meta.aucun_tournoi_avec_resultats_pour_ce')}</p>}
         </div>
       </div>
       <div className="wt-det">
-        {err && <p className="a-where" style={{ margin: '8px 18px 0' }}>{tx('Lecture refusée : {m}', { m: err })}</p>}
+        {err && <p className="a-where" style={{ margin: '8px 18px 0' }}>{t('meta.lecture_refusee', { m: err })}</p>}
         <Banner />
         {deckSlug ? (
           renderDeckView()

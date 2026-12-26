@@ -1,4 +1,5 @@
-import { tx } from './i18n.js';
+// @ts-check
+import { t } from './i18n.js';
 /**
  * Tournois en rondes suisses, Bo3 (PLAN-jeux-pages.md § 5) : appariements,
  * saisie des résultats 2-0 / 2-1 / 1-2 / 0-2, classement avec départage
@@ -28,6 +29,7 @@ export function bo3Result(s) {
 /** Nombre de rondes proposé selon le nombre de joueurs (point ouvert n° 2). */
 export function proposeRounds(n) {
   n = Math.max(2, Math.floor(n) || 2);
+  if (n === 2) return 1; // deux joueurs : un seul match, pas trois fois le même
   if (n <= 8) return 3;
   if (n <= 16) return 4;
   return Math.ceil(Math.log2(n));
@@ -106,7 +108,7 @@ export function pairRound(players, played, points, round, seed = 'soiree') {
  */
 export function standings(players, results) {
   const st = new Map((players || []).map(p => [p.id, {
-    id: p.id, name: p.name || p.id, pts: 0, w: 0, l: 0, d: 0, gw: 0, gl: 0, opp: [],
+    id: p.id, name: p.name || p.id, pts: 0, w: 0, l: 0, d: 0, gw: 0, gl: 0, omw: 0, gwp: 0, /** @type {string[]} */ opp: [],
   }]));
   for (const r of results || []) {
     const p = parseBo3(r.score);
@@ -137,5 +139,5 @@ export function standings(players, results) {
 
 /** Libellé « Suisse · 3 rondes · Bo3 » de l'en-tête Tournois. */
 export function formatLabel(rounds) {
-  return tx('Suisse · {n} rondes · Bo3', { n: rounds });
+  return t('tournois.suisse_rondes_bo3', { n: rounds });
 }

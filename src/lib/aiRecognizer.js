@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * AI recognition (AMELIORATIONS-MODELES.md, step 4): DINOv2-small int8 combined
  * with the colour fingerprint.
@@ -17,7 +18,8 @@
  */
 import { createOnnxEngine, ENGINE_CONFIGS, decodeEmbedding } from './engines/index.js';
 import { MatchIndex } from './matchIndex.js';
-import { Sha256 } from './sha256.js';import { tx } from './i18n.js';
+import { Sha256 } from './sha256.js';
+import { t } from './i18n.js';
 
 
 /** SHA-256 (hex) of bytes: Web Crypto when available, else the incremental one. */
@@ -42,14 +44,14 @@ export function aiKey(header) {
  * (same order) or throws a French message.
  */
 export function readCatalogEmbeddings(header, cards) {
-  if (!header) throw new Error(tx('Ce catalogue n’a pas de signatures IA (npm run catalog:update).'));
-  if (!ENGINE_CONFIGS[header.engine]) throw new Error(tx('Moteur IA inconnu : {engine}', { engine: header.engine }));
-  if (!/^[0-9a-f]{64}$/.test(header.modelSha256 || '')) throw new Error(tx('Signatures IA sans empreinte de modèle : refusées.'));
+  if (!header) throw new Error(t('scanner.ce_catalogue_n_a_pas_de'));
+  if (!ENGINE_CONFIGS[header.engine]) throw new Error(t('scanner.moteur_ia_inconnu', { engine: header.engine }));
+  if (!/^[0-9a-f]{64}$/.test(header.modelSha256 || '')) throw new Error(t('scanner.signatures_ia_sans_empreinte_de_modele'));
   const out = [];
   for (const c of cards) {
-    if (typeof c.e !== 'string') throw new Error(tx('Signatures IA incomplètes (carte {id}) : relancez npm run catalog:update.', { id: c.id }));
+    if (typeof c.e !== 'string') throw new Error(t('scanner.signatures_ia_incompletes_carte_relancez', { id: c.id }));
     const v = decodeEmbedding(c.e);
-    if (v.length !== header.dim) throw new Error(tx('Signatures IA de taille inattendue : refusées.'));
+    if (v.length !== header.dim) throw new Error(t('scanner.signatures_ia_de_taille_inattendue'));
     out.push(v);
   }
   return out;
@@ -57,17 +59,24 @@ export function readCatalogEmbeddings(header, cards) {
 
 /**
  * Loads the model named by the header and checks it.
- * @param {object} header   catalog.embeddings
- * @param {{ ort: object, loadModel: (file: string) => Promise<Uint8Array>, executionProviders?: string[] }} io
+ * @param {Record<string, any>} header   catalog.embeddings
+ * @param {{ ort: Record<string, any>, loadModel: (file: string) => Promise<Uint8Array>, executionProviders?: string[], [k: string]: any }} io
  */
-export async function loadAIEngine(header, { ort, loadModel, executionProviders = ['wasm'] }) {
+export async function loadAIEngine(header, { ort, loadModel, executionProviders = ['wasm'], webFallback }) {
   const bytes = await loadModel(header.model);
   if (await sha256Hex(bytes) !== header.modelSha256) {
-    throw new Error(tx('Le modèle IA ne correspond pas aux signatures du catalogue : refusé.'));
+    throw new Error(t('scanner.le_modele_ia_ne_correspond_pas'));
   }
   const engine = createOnnxEngine(header.engine, ENGINE_CONFIGS[header.engine]);
-  await engine.init({ ort, model: bytes, executionProviders });
-  if (engine.dim !== header.dim) throw new Error(tx('Modèle IA de taille inattendue : refusé.'));
+  try {
+    await engine.init({ ort, model: bytes, executionProviders, modelFile: header.model });
+  } catch (err) {
+    // Native engine (Android) refused the model: onnxruntime-web takes over
+    if (!ort?.native || !webFallback) throw err;
+    console.warn('[AI] Native engine failed, retrying with WASM:', err?.message || err);
+    await engine.init({ ort: await webFallback(), model: bytes, executionProviders: ['wasm'] });
+  }
+  if (engine.dim !== header.dim) throw new Error(t('scanner.modele_ia_de_taille_inattendue_refuse'));
   return engine;
 }
 
@@ -89,13 +98,6 @@ export function buildAIIndex(cards, catalogVecs, extra, header, mean) {
     entries.push({ id: x.card.id, f: f || catalogVecs[x.cardIndex], artBottom: x.card.artBottom, artGroup: x.card.artGroup, learned: true });
   }
   return new MatchIndex(entries, mean ? { generic: true, mean } : { generic: true });
-}
-
-/** score = α·AI + (1 − α)·colours, for every entry. */
-export function fuseScores(colour, ai, alpha) {
-  const out = new Float32Array(colour.length);
-  for (let i = 0; i < out.length; i++) out[i] = alpha * ai[i] + (1 - alpha) * colour[i];
-  return out;
 }
 
 /** Best entries of a score array, best first ({ index, id, group, score }, like MatchIndex.rank). */

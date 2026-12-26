@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Couleurs de l'univers Collection (PLAN-collection-ecrin.md § 4.1 / § 4.2) :
  *   - une couleur par extension (hexagones de la Salle du trésor, noms, page d'extension) ;

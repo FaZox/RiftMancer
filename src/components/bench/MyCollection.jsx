@@ -8,12 +8,12 @@ import { getMatcher, LEVEL_LABEL } from '../../lib/cardMatcher.js';
 import { useBackHandler } from '../../lib/backButton.js';
 import CardChooser from './CardChooser.jsx';
 import { FramedPhoto } from './GridLabeler.jsx';
-import { tx } from '../../lib/i18n.js';
+import { t } from '../../lib/i18n.js';
 
 /** Folder of the bench on the PC (help texts). */
 export const PC_BENCH_DIR = 'model\\real-photos-raw';
 
-const SOURCE_LABEL = { photo: tx('Photo'), camera: tx('Image caméra'), 'scan-hesitant': tx('Scan hésitant') };
+const SOURCE_LABEL = { photo: t('scanner.photo'), camera: t('scanner.image_camera'), 'scan-hesitant': t('scanner.scan_hesitant') };
 const STATUS_STYLE = { 'confirmé': 'text-[#7fd6a4] border-[#7fd6a4]/50', 'corrigé': 'text-[#f0c27a] border-[#f0c27a]/50', 'ajouté': 'text-sky-300 border-sky-300/50' };
 
 /**
@@ -37,7 +37,7 @@ export default function MyCollection() {
   }, []);
 
   if (editing) return <ItemEditor item={editing} onClose={() => setEditing(null)} />;
-  if (!items) return <p className="flex items-center gap-2 text-sm text-rift-300"><Loader2 className="w-4 h-4 animate-spin" /> {tx('Chargement…')}</p>;
+  if (!items) return <p className="flex items-center gap-2 text-sm text-rift-300"><Loader2 className="w-4 h-4 animate-spin" /> {t('codex.chargement')}</p>;
 
   const st = collectStats(items);
   const fresh = items.filter(it => !it.exportedAt);
@@ -50,7 +50,7 @@ export default function MyCollection() {
       const r = await exportCollecte(toExport, { onProgress: (done, total) => setExporting({ done, total }) });
       setExported(r);
     } catch (err) {
-      setError(tx('Export impossible : {message}', { message: err.message }));
+      setError(t('scanner.export_impossible', { message: err.message }));
     }
     setExporting(null);
   };
@@ -63,10 +63,10 @@ export default function MyCollection() {
   return (
     <div className="space-y-4">
       <div className="grid grid-cols-4 gap-2 text-center">
-        {[[st.photos, 'photos'], [st.cards, 'cartes'], [st.corrected, tx('corrigées')], [st.outside, 'hors catalogue']].map(([n, l]) => (
+        {[[st.photos, 'photos'], [st.cards, 'cartes'], [st.corrected, t('scanner.corrigees')], [st.outside, 'hors catalogue']].map(([n, l]) => (
           <div key={l} className="p-2 border border-rift-600/60 bg-rift-800/40">
             <p className="text-lg font-bold text-gold-400">{n}</p>
-            <p className="text-[11px] text-rift-400">{l}</p>
+            <p className="text-[12px] text-rift-400">{l}</p>
           </div>
         ))}
       </div>
@@ -74,27 +74,27 @@ export default function MyCollection() {
       <div className="space-y-2">
         <button onClick={doExport} disabled={!toExport.length || !!exporting} className="btn-primary w-full min-h-[48px] disabled:opacity-40">
           {exporting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Download className="w-4 h-4" />}
-          {exporting ? tx('Export… {done} / {total}', { done: exporting.done, total: exporting.total })
-            : all ? tx('Tout réexporter ({length} photo{v1}, ZIP)', { length: items.length, v1: items.length > 1 ? 's' : '' })
-              : tx('Exporter les nouvelles photos ({length}, ZIP)', { length: fresh.length })}
+          {exporting ? t('scanner.export', { done: exporting.done, total: exporting.total })
+            : all ? t('scanner.tout_reexporter_photo_zip', { n: items.length })
+              : t('scanner.exporter_les_nouvelles_photos_zip', { length: fresh.length })}
         </button>
         <label className="flex items-center gap-2 text-xs text-rift-300 cursor-pointer">
           <input type="checkbox" checked={all} onChange={e => setAll(e.target.checked)} className="rounded" />
-          {tx('Tout réexporter, y compris les')} {items.length - fresh.length} {tx('photo(s) déjà exportée(s)')}
+          {t('scanner.photo_s_deja_exportee_s', { n: items.length - fresh.length })}
         </label>
-        <p className="text-[11px] text-rift-500 leading-relaxed">
-          {tx('Sur le PC :')} <code className="text-rift-300">npm run bench:import -- &lt;fichier.zip&gt;</code> {tx('le range dans')}
-          <span className="text-rift-300 break-all"> {PC_BENCH_DIR}</span> {tx('en fusionnant')} <code>_collecte.json</code>{tx('. Les positions GPS et les informations de l’appareil sont retirées des photos.')}
+        <p className="text-[12px] text-rift-500 leading-relaxed">
+          {t('scanner.sur_le_pc')} <code className="text-rift-300">{'npm run bench:import -- <fichier.zip>'}</code> {t('scanner.le_range_dans')}
+          <span className="text-rift-300 break-all"> {PC_BENCH_DIR}</span> {t('scanner.en_fusionnant')} <code>{'_collecte.json'}</code>{t('scanner.les_positions_gps_et_les_informations')}
         </p>
         {exported && (
           <div role="status" className="p-3 border border-[#7fd6a4]/50 bg-rift-800/40 space-y-2">
-            <p className="text-sm text-[#7fd6a4] flex items-start gap-2"><CheckCircle2 className="w-4 h-4 mt-0.5 flex-shrink-0" /> {exported.photos} {tx('photo(s),')} {exported.cards} {tx('carte(s) →')} <span className="break-all">{exported.where}</span></p>
+            <p className="text-sm text-[#7fd6a4] flex items-start gap-2"><CheckCircle2 className="w-4 h-4 mt-0.5 flex-shrink-0" /> {t('scanner.photo_s', { n: exported.photos })} {t('scanner.carte_s', { n: exported.cards })} <span className="break-all">{exported.where}</span></p>
             {!clearing ? (
-              <button onClick={() => setClearing(true)} className="btn-ghost text-xs border border-rift-600 min-h-[40px] w-full">{tx('Vider la collecte de cet appareil ?')}</button>
+              <button onClick={() => setClearing(true)} className="btn-ghost text-xs border border-rift-600 min-h-[40px] w-full">{t('scanner.vider_la_collecte_de_cet_appareil')}</button>
             ) : (
               <div className="grid grid-cols-2 gap-2">
-                <button onClick={() => setClearing(false)} className="btn-secondary text-sm min-h-[40px]">{tx('Garder')}</button>
-                <button onClick={doClear} className="btn-secondary text-sm min-h-[40px] !text-[#ff8a80] !border-[#ff8a80]/50"><Trash2 className="w-4 h-4" /> {tx('Vider')}</button>
+                <button onClick={() => setClearing(false)} className="btn-secondary text-sm min-h-[40px]">{t('collection.garder')}</button>
+                <button onClick={doClear} className="btn-secondary text-sm min-h-[40px] !text-[#ff8a80] !border-[#ff8a80]/50"><Trash2 className="w-4 h-4" /> {t('matchs.vider')}</button>
               </div>
             )}
           </div>
@@ -103,7 +103,7 @@ export default function MyCollection() {
       </div>
 
       {!items.length ? (
-        <p className="text-sm text-rift-400">{tx('Aucune photo pour l’instant. Prenez une carte seule ou une grille.')}</p>
+        <p className="text-sm text-rift-400">{t('scanner.aucune_photo_pour_l_instant_prenez')}</p>
       ) : (
         <ul className="space-y-2">
           {items.map(it => {
@@ -115,12 +115,12 @@ export default function MyCollection() {
                   <span className="flex-1 min-w-0 space-y-0.5">
                     <span className="flex items-center gap-1.5 text-sm font-semibold text-rift-100">
                       {it.type === 'grille' ? <LayoutGrid className="w-4 h-4 text-gold-400" /> : <Square className="w-4 h-4 text-gold-400" />}
-                      <span className="truncate">{it.type === 'grille' ? tx('Grille · {length} cartes', { length: it.cards.length }) : it.cards[0].final}</span>
+                      <span className="truncate">{it.type === 'grille' ? t('scanner.grille_cartes', { length: it.cards.length }) : it.cards[0].final}</span>
                     </span>
                     {it.type === 'grille' && <span className="block text-xs text-rift-300 truncate">{it.cards.map(c => c.final).join(', ')}</span>}
-                    <span className="block text-[11px] text-rift-400">{it.date.replace('T', ' ')} · {SOURCE_LABEL[it.source] || it.source}{it.exportedAt ? tx(' · exportée') : ''}</span>
+                    <span className="block text-[12px] text-rift-400">{it.date.replace('T', ' ')} · {SOURCE_LABEL[it.source] || it.source}{it.exportedAt ? t('scanner.exportee') : ''}</span>
                   </span>
-                  <span className={`self-start px-1.5 py-0.5 text-[11px] border ${STATUS_STYLE[status]}`}>{status}</span>
+                  <span className={`self-start px-1.5 py-0.5 text-[12px] border ${STATUS_STYLE[status]}`}>{status}</span>
                 </button>
               </li>
             );
@@ -154,7 +154,7 @@ function ItemEditor({ item, onClose }) {
     const final = choice.cardData ? keyOf(choice.cardData) : choice.freeCode;
     const finalId = choice.cardData ? choice.cardData.id : null;
     if (choosing === 'add') {
-      setCards(cs => [...cs, { final, finalId, scanner: null, scannerId: null, level: null, label: tx('ajouté'), corners: null }]);
+      setCards(cs => [...cs, { final, finalId, scanner: null, scannerId: null, level: null, label: t('scanner.ajoute'), corners: null }]);
     } else {
       setCards(cs => cs.map((c, i) => (i === choosing ? { ...c, final, finalId, label: labelFor(final, c.scanner) } : c)));
     }
@@ -187,43 +187,43 @@ function ItemEditor({ item, onClose }) {
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-2">
-        <p className="text-sm font-semibold text-rift-100 mr-auto">{item.type === 'grille' ? tx('Grille') : tx('Carte seule')} · {item.date.replace('T', ' ')}</p>
-        <button onClick={onClose} aria-label={tx('Fermer')} className="p-2 text-rift-400 hover:text-rift-100"><X className="w-5 h-5" /></button>
+        <p className="text-sm font-semibold text-rift-100 mr-auto">{item.type === 'grille' ? t('scanner.grille') : t('scanner.carte_seule')} · {item.date.replace('T', ' ')}</p>
+        <button onClick={onClose} aria-label={t('collection.fermer')} className="p-2 text-rift-400 hover:text-rift-100"><X className="w-5 h-5" /></button>
       </div>
       {url ? <FramedPhoto url={url} boxes={cards.map(c => ({ corners: c.corners, done: true }))} /> : !error && <Loader2 className="w-5 h-5 animate-spin text-rift-400" />}
-      <p className="text-[11px] text-rift-500">{SOURCE_LABEL[item.source]} · {item.detector} · {item.engine} {tx('· seuils')} {item.thresholds?.join(' / ')} · {item.split === 'test' ? 'jeu de mesure' : 'jeu de calibrage'}{item.rejectedBoxes ? tx(' · {rejectedBoxes} cadre(s) écarté(s)', { rejectedBoxes: item.rejectedBoxes }) : ''}</p>
+      <p className="text-[12px] text-rift-500">{SOURCE_LABEL[item.source]} · {item.detector} · {item.engine} {t('scanner.seuils')} {item.thresholds?.join(' / ')} · {item.split === 'test' ? 'jeu de mesure' : 'jeu de calibrage'}{item.rejectedBoxes ? t('scanner.cadre_s_ecarte_s', { n: item.rejectedBoxes }) : ''}</p>
       <ol className="space-y-1.5">
         {cards.map((c, i) => (
           <li key={i} className="flex items-center gap-2 px-2 min-h-[48px] border border-rift-600/60 bg-rift-800/40">
             <span className="w-6 text-center text-sm font-bold text-gold-400">{i + 1}</span>
             <span className="flex-1 min-w-0">
-              <span className="block text-sm text-rift-100">{c.final}{!c.finalId && <span className="text-[11px] text-rift-400"> {tx('· hors catalogue')}</span>}</span>
-              <span className="block text-[11px] text-rift-400">{tx('Scanner :')} {c.scanner || 'rien'}{c.level ? ` (${LEVEL_LABEL[c.level] || c.level})` : ''} · <span className={STATUS_STYLE[c.label]?.split(' ')[0]}>{c.label}</span></span>
+              <span className="block text-sm text-rift-100">{c.final}{!c.finalId && <span className="text-[12px] text-rift-400"> {t('scanner.hors_catalogue')}</span>}</span>
+              <span className="block text-[12px] text-rift-400">{t('scanner.scanner')} {c.scanner || 'rien'}{c.level ? ` (${LEVEL_LABEL[c.level] || c.level})` : ''} · <span className={STATUS_STYLE[c.label]?.split(' ')[0]}>{c.label}</span></span>
             </span>
-            <button onClick={() => setChoosing(i)} aria-label={tx('Changer la carte {v0}', { v0: i + 1 })} className="p-2 text-rift-300 hover:text-gold-400"><Pencil className="w-4 h-4" /></button>
+            <button onClick={() => setChoosing(i)} aria-label={t('scanner.changer_la_carte', { v0: i + 1 })} className="p-2 text-rift-300 hover:text-gold-400"><Pencil className="w-4 h-4" /></button>
             {item.type === 'grille' && cards.length > 1 && (
-              <button onClick={() => setCards(cs => cs.filter((_, k) => k !== i))} aria-label={tx('Retirer la carte {v0}', { v0: i + 1 })} className="p-2 text-rift-400 hover:text-[#ff8a80]"><Trash2 className="w-4 h-4" /></button>
+              <button onClick={() => setCards(cs => cs.filter((_, k) => k !== i))} aria-label={t('scanner.retirer_la_carte', { v0: i + 1 })} className="p-2 text-rift-400 hover:text-[#ff8a80]"><Trash2 className="w-4 h-4" /></button>
             )}
           </li>
         ))}
       </ol>
       {item.type === 'grille' && (
-        <button onClick={() => setChoosing('add')} className="btn-secondary w-full text-sm min-h-[44px]"><Plus className="w-4 h-4" /> {tx('Ajouter une carte non détectée')}</button>
+        <button onClick={() => setChoosing('add')} className="btn-secondary w-full text-sm min-h-[44px]"><Plus className="w-4 h-4" /> {t('scanner.ajouter_une_carte_non_detectee')}</button>
       )}
       {item.type === 'grille' && <p className="text-xs text-rift-300">{cardsSummary(cards)}</p>}
       {error && <p role="alert" className="text-sm text-[#ff8a80]">{error}</p>}
-      <button onClick={save} disabled={!changed || busy} className="btn-primary w-full min-h-[48px] disabled:opacity-40"><Save className="w-4 h-4" /> {tx('Enregistrer les corrections')}</button>
+      <button onClick={save} disabled={!changed || busy} className="btn-primary w-full min-h-[48px] disabled:opacity-40"><Save className="w-4 h-4" /> {t('scanner.enregistrer_les_corrections')}</button>
       {!confirmDelete ? (
-        <button onClick={() => setConfirmDelete(true)} disabled={busy} className="btn-ghost w-full text-sm min-h-[44px] border border-rift-600 !text-[#ff8a80]"><Trash2 className="w-4 h-4" /> {tx('Supprimer cette photo')}</button>
+        <button onClick={() => setConfirmDelete(true)} disabled={busy} className="btn-ghost w-full text-sm min-h-[44px] border border-rift-600 !text-[#ff8a80]"><Trash2 className="w-4 h-4" /> {t('scanner.supprimer_cette_photo')}</button>
       ) : (
         <div className="grid grid-cols-2 gap-2">
-          <button onClick={() => setConfirmDelete(false)} className="btn-secondary text-sm min-h-[44px]">{tx('Annuler')}</button>
-          <button onClick={remove} disabled={busy} className="btn-secondary text-sm min-h-[44px] !text-[#ff8a80] !border-[#ff8a80]/50">{tx('Supprimer définitivement')}</button>
+          <button onClick={() => setConfirmDelete(false)} className="btn-secondary text-sm min-h-[44px]">{t('collection.annuler')}</button>
+          <button onClick={remove} disabled={busy} className="btn-secondary text-sm min-h-[44px] !text-[#ff8a80] !border-[#ff8a80]/50">{t('scanner.supprimer_definitivement')}</button>
         </div>
       )}
       {choosing !== null && (
         <CardChooser
-          title={choosing === 'add' ? tx('Carte non détectée : laquelle ?') : tx('Quelle est la bonne carte ?')}
+          title={choosing === 'add' ? t('scanner.carte_non_detectee_laquelle') : t('scanner.quelle_est_la_bonne_carte')}
           candidates={choosing !== 'add' && scannerCard(cards[choosing]) ? [scannerCard(cards[choosing])] : []}
           onChoose={choose}
           onCancel={() => setChoosing(null)}

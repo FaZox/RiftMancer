@@ -12,17 +12,19 @@ import { displayName } from '../../lib/cardLocale.js';
 
 import { motionOk } from '../../lib/motion.js';
 
-import { tx, locale } from '../../lib/i18n.js';
+import { CalendarDays } from 'lucide-react';
+import EmptyState from '../common/EmptyState.jsx';
+import { t, locale } from '../../lib/i18n.js';
 
-const PERIODS = [[7, tx('7 jours')], [30, tx('30 jours')], [90, tx('3 mois')], [null, tx('Tout')]];
+const PERIODS = [[7, t('collection.7_jours')], [30, t('collection.30_jours')], [90, t('collection.3_mois')], [null, t('meta.tout')]];
 
 const PAGE_DAYS = 30;
 
-const SOURCE = { scan: `⌖ ${tx('Scanner')}`, manual: `＋ ${tx('Ajout manuel')}`, import: `⇪ ${tx('Import')}`, trade: `⇄ ${tx('Échange')}` };
+const SOURCE = { scan: `⌖ ${t('nav.scanner')}`, manual: `＋ ${t('collection.ajout_manuel')}`, import: `⇪ ${t('collection.import')}`, trade: `⇄ ${t('collection.echange')}` };
 
 function dayTitle(day, now = Date.now()) {
-  if (day === localDay(now)) return [tx('Aujourd’hui'), new Date(`${day}T12:00:00`).toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' })];
-  if (day === localDay(now - 86400000)) return [tx('Hier'), new Date(`${day}T12:00:00`).toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' })];
+  if (day === localDay(now)) return [t('collection.aujourd_hui'), new Date(`${day}T12:00:00`).toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' })];
+  if (day === localDay(now - 86400000)) return [t('collection.hier'), new Date(`${day}T12:00:00`).toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' })];
   return [new Date(`${day}T12:00:00`).toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, (c) => c.toUpperCase()), ''];
 }
 
@@ -61,14 +63,14 @@ export default function JournalMobile({ copies, prices, onOpen, onBack }) {
   return (
     <div ref={rootRef} className="flex-1 min-h-0 overflow-y-auto pb-4">
       <div className="mh" style={{ paddingTop: 8 }}>
-        <button type="button" className="back" onClick={onBack}>‹ {tx('Ma collection')}</button>
+        <button type="button" className="back" onClick={onBack}>‹ {t('nav.ma_collection')}</button>
       </div>
       <div className="px-[18px] pb-2.5">
-        <div className="m-eb ok">✦ {tx('Chronique de la collection')}</div>
-        <h2 className="font-display text-[28px] font-bold text-rift-100 leading-tight">{tx('Derniers ajouts')}</h2>
+        <div className="m-eb ok">✦ {t('collection.chronique_de_la_collection')}</div>
+        <h2 className="font-display text-[28px] font-bold text-rift-100 leading-tight">{t('collection.derniers_ajouts')}</h2>
       </div>
 
-      <div className="perm" role="tablist" aria-label={tx('Période')}>
+      <div className="perm" role="tablist" aria-label={t('collection.periode')}>
         {PERIODS.map(([d, l]) => (
           <button key={l} type="button" role="tab" aria-selected={period === d} className={period === d ? 'on' : ''}
             onClick={() => { setPeriod(d); setShownDays(PAGE_DAYS); }}>{l}</button>
@@ -76,14 +78,14 @@ export default function JournalMobile({ copies, prices, onOpen, onBack }) {
       </div>
 
       <div className="jstm">
-        <div><b>+{totals.cards}</b><small>{tx('cartes')}</small></div>
-        <div><b>{totals.fresh}</b><small>{tx('nouvelles')}</small></div>
-        <div><b className="ok">{prices ? `+${nf(totals.value)} €` : '—'}</b><small>{tx('de valeur')}</small></div>
-        <div><b>{totals.active}</b><small>{tx('jours actifs')}</small></div>
+        <div><b>+{totals.cards}</b><small>{t('collection.cartes')}</small></div>
+        <div><b>{totals.fresh}</b><small>{t('collection.nouvelles')}</small></div>
+        <div><b className="ok">{prices ? `+${nf(totals.value)} €` : '—'}</b><small>{t('collection.de_valeur')}</small></div>
+        <div><b>{totals.active}</b><small>{t('collection.jours_actifs')}</small></div>
       </div>
 
       <div className="actm">
-        <div className="m-cap mb-1.5">{tx('Activité')} · {tx('14 jours')}</div>
+        <div className="m-cap mb-1.5">{t('collection.activite')} · {t('collection.14_jours')}</div>
         <div className="bars">
           {act.map(a => (
             <i key={a.day} role="button" tabIndex={-1} aria-label={`${a.day} : ${a.n}`} className={!a.n ? 'z' : ''}
@@ -94,7 +96,7 @@ export default function JournalMobile({ copies, prices, onOpen, onBack }) {
       </div>
 
       <div className="tlm">
-        {shown.length === 0 && <p className="py-16 text-center text-rift-500">{tx('Aucun ajout sur cette période')}</p>}
+        {shown.length === 0 && <EmptyState icon={CalendarDays} title={t('collection.aucun_ajout_sur_cette_periode')} />}
         {shown.map(d => {
           const ids = d.cards.map(c => c.cardId);
           const best = prices ? d.cards.reduce((b, c) => { const p = unitPrice(prices, c.cardId, false) || 0; return p > (b?.p || 0) ? { id: c.cardId, p } : b; }, null) : null;
@@ -105,7 +107,7 @@ export default function JournalMobile({ copies, prices, onOpen, onBack }) {
               <div className={`node ${d.day === todayKey ? 'rf-glow' : ''}`} aria-hidden="true">{d.count}</div>
               <h4>{t1}{t2 && <small>{t2}</small>}</h4>
               <div className="ch">
-                <span>+{d.count} {d.count > 1 ? tx('cartes') : tx('carte')}</span>
+                <span>+{d.count} {d.count > 1 ? t('collection.cartes') : t('collection.carte')}</span>
                 {prices && <span className="ok">+{nf(d.value)} €</span>}
                 {sources.map(s => <span key={s} className="src">{SOURCE[s] || s}</span>)}
               </div>
@@ -125,7 +127,7 @@ export default function JournalMobile({ copies, prices, onOpen, onBack }) {
           );
         })}
         {days.length > shownDays && (
-          <button type="button" className="vtall !margin-0 mb-5" onClick={() => setShownDays(n => n + PAGE_DAYS)}>{tx('Afficher plus')}</button>
+          <button type="button" className="vtall !margin-0 mb-5" onClick={() => setShownDays(n => n + PAGE_DAYS)}>{t('collection.afficher_plus')}</button>
         )}
       </div>
     </div>

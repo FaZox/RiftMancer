@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * 4-point perspective warp for manual OBB correction.
  *
@@ -123,8 +124,8 @@ function _sortCornersVisually(corners) {
  * @returns {HTMLCanvasElement} the warped crop
  */
 export function warpQuadToPortrait(srcImage, srcCorners) {
-  const srcW = srcImage.naturalWidth || srcImage.width;
-  const srcH = srcImage.naturalHeight || srcImage.height;
+  const srcW = /** @type {any} */ (srcImage).naturalWidth || srcImage.width;
+  const srcH = /** @type {any} */ (srcImage).naturalHeight || srcImage.height;
   const srcCanvas = document.createElement('canvas');
   srcCanvas.width = srcW;
   srcCanvas.height = srcH;
@@ -137,7 +138,7 @@ export function warpQuadToPortrait(srcImage, srcCorners) {
   dst.width = w;
   dst.height = h;
   const dstCtx = dst.getContext('2d');
-  dstCtx.putImageData(new ImageData(data, w, h), 0, 0);
+  dstCtx.putImageData(new ImageData(/** @type {any} */ (data), w, h), 0, 0);
   return dst;
 }
 
@@ -151,8 +152,8 @@ export function warpQuadToPortrait(srcImage, srcCorners) {
  * @returns {HTMLCanvasElement}
  */
 export function warpQuadRegion(srcImage, srcCorners) {
-  const W = srcImage.naturalWidth || srcImage.width;
-  const H = srcImage.naturalHeight || srcImage.height;
+  const W = /** @type {any} */ (srcImage).naturalWidth || srcImage.width;
+  const H = /** @type {any} */ (srcImage).naturalHeight || srcImage.height;
   const xs = srcCorners.map(p => p[0]);
   const ys = srcCorners.map(p => p[1]);
   const x0 = Math.max(0, Math.floor(Math.min(...xs)) - 2);
@@ -162,7 +163,7 @@ export function warpQuadRegion(srcImage, srcCorners) {
   if (x1 - x0 < 2 || y1 - y0 < 2) return warpQuadToPortrait(srcImage, srcCorners);
   const w = x1 - x0;
   const h = y1 - y0;
-  let ctx = typeof srcImage.getContext === 'function' ? srcImage.getContext('2d', { willReadFrequently: true }) : null;
+  let ctx = typeof /** @type {any} */ (srcImage).getContext === 'function' ? /** @type {any} */ (srcImage).getContext('2d', { willReadFrequently: true }) : null;
   let sx = x0;
   let sy = y0;
   if (!ctx) {
@@ -179,7 +180,7 @@ export function warpQuadRegion(srcImage, srcCorners) {
   const dst = document.createElement('canvas');
   dst.width = ow;
   dst.height = oh;
-  dst.getContext('2d').putImageData(new ImageData(data, ow, oh), 0, 0);
+  dst.getContext('2d').putImageData(new ImageData(/** @type {any} */ (data), ow, oh), 0, 0);
   return dst;
 }
 

@@ -168,3 +168,39 @@ test('wish view remembered in localStorage (sanitized)', () => {
   assert.deepEqual(loadWishView(), { ...DEFAULT_WISH_VIEW });
   delete globalThis.localStorage;
 });
+
+test('prix cible mobile : la jauge enregistre le prix (comme sur PC)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const row = readFileSync(new URL('../src/components/collection/WishRowMobile.jsx', import.meta.url), 'utf8');
+  assert.match(row, /onChange=\{v => onMaxPrice\?\.\(row\.cardId, v\)\}/);
+  assert.doesNotMatch(row, /onChange=\{\(\) => \{\}\}/);
+  const view = readFileSync(new URL('../src/components/collection/WishlistView.jsx', import.meta.url), 'utf8');
+  assert.match(view, /onMaxPrice=\{\(id, v\) => wishlist\.setMaxPrice\(id, v\)\}/);
+});
+
+test('unknown, mixed and free copies are distinct in basket totals', async () => {
+  const { estimateText, euro } = await import('../src/lib/prices.js');
+  const unknown = { missing: 2, unit: null };
+  assert.equal(wishBasket([unknown]).total, null);
+  assert.equal(estimateText(wishBasket([unknown])), '—');
+  const mixed = wishBasket([unknown, { missing: 3, unit: 0.1 }]);
+  assert.equal(mixed.unpriced, 2);
+  assert.equal(estimateText(mixed), '≥ ' + euro(0.3));
+  assert.equal(estimateText(wishBasket([{ missing: 1, unit: 0 }])), euro(0));
+});
+
+test('target comparison excludes prior copies, missing payments and surplus', async () => {
+  const { wishSavings } = await import('../src/lib/wishlistView.js');
+  const since = new Date(2026, 2, 15).getTime();
+  const copies = [1, null, 3, 5, 1].map((paid, i) => ({ paid, paidAt: '2026-03-' + (14 + i) }));
+  assert.equal(wishSavings(copies, since, 6, 4), 4);
+  assert.equal(wishSavings(copies, since, 6, 2), null);
+  assert.equal(wishSavings(copies, since, null, 5), null);
+});
+
+test('history combines opponent, deck, result and local calendar days', async () => {
+  const { filterHistory } = await import('../src/lib/matchStats.js');
+  const m = { oppName: 'Émile', deckId: 'd', result: 'win', date: new Date(2026, 3, 2).getTime() };
+  const rows = [m, { ...m, date: m.date - 1 }, { ...m, oppName: 'Bob' }, { ...m, deckId: 'x' }, { ...m, result: 'loss' }];
+  assert.deepEqual(filterHistory(rows, { days: '7', deck: 'd', opponent: 'emile', result: 'win' }, String, new Date(2026, 3, 8, 15)), [m]);
+});

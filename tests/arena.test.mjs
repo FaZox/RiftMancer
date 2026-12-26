@@ -122,6 +122,9 @@ test('tickerMessages : BANLIST / CONTENU / VERSION / DECK / MATCH, sources local
   assert.ok(tags.includes('BANLIST') && tags.includes('CONTENU') && tags.includes('VERSION') && tags.includes('DECK') && tags.includes('MATCH'), tags.join(','));
   assert.match(out.find((o) => o.tag === 'BANLIST').text, /2026/);
   assert.match(out.find((o) => o.tag === 'MATCH').text, /Hugo/);
+  assert.match(out.find((o) => o.tag === 'DECK').text, /à compléter/, 'un deck en construction n’est pas « plus légal »');
+  // Légende inconnue du catalogue (pas encore chargé) → aucune fausse alerte
+  assert.equal(tickerMessages({ decks: [deck('x', 1, { legendId: 'inconnue' })], now: NOW }).length, 0);
   // rien → bandeau masqué
   assert.deepEqual(tickerMessages({}), []);
 });
@@ -158,7 +161,7 @@ test('openingDeckSession : épinglé supprimé → efface rf_seuil_deck et retom
 });
 
 test('openingDeck : pas d’épinglé, des decks → deck du moment', () => {
-  const r = openingDeck({ decks: [deck('a', 1), deck('b', 2)], matches: [match('a', NOW - DAY)], pinnedId: null, legends, seed: 's1' });
+  const r = openingDeck({ decks: [deck('a', 1), deck('b', 2)], matches: [match('a', NOW - DAY)], pinnedId: null, legends, seed: 's1', now: NOW });
   assert.equal(r.source, 'moment');
   assert.equal(r.deck.id, 'a');
 });
@@ -211,4 +214,13 @@ test('tickerMessages avec news (PLAN-actus.md § 6.9) : ≤ 3 actus main ≤ 14 
   // sans news : sortie inchangée
   const plain = tickerMessages({ ban: { updatedAt: '2026-11-13' }, now: NOW });
   assert.match(plain.find(m => m.tag === 'BANLIST').text, /à jour du/);
+});
+
+test('latestEvening selects stable archive ID even with identical names; planned event is not history', async () => {
+  const {latestEvening} = await import('../src/lib/arena.js');
+  const a = {id:'soir-a',name:'Soirée',date:1,players:[],results:[]};
+  const b = {...a,id:'soir-b',date:2};
+  assert.equal(latestEvening([b,a], []).archive.id, 'soir-b');
+  assert.deepEqual(latestEvening([],[]), {archive:null,match:null});
+  assert.equal(latestEvening([], [{eventName:'Sans archive',date:3},{eventName:'Supprimé',date:4,deleted:true}]).match.eventName,'Sans archive');
 });

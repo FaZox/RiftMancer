@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { tx } from '../../lib/i18n.js';
+import { t } from '../../lib/i18n.js';
 
 /**
  * Un hexagone de la grille « Réglages » (PC 84×96, téléphone 76×86) : bord
@@ -16,8 +16,8 @@ export default function SettingsHex({ s, status, tone, open, onClick }) {
         <span className="hin"><s.icon aria-hidden="true" /></span>
         {tone && (
           <span className={`badge ${tone}`} role="img"
-            aria-label={tone === 'ok' ? tx('Tout va bien') : tx('Quelque chose à faire')}
-            title={tone === 'ok' ? tx('Tout va bien') : tx('Quelque chose à faire')} />
+            aria-label={tone === 'ok' ? t('reglages.tout_va_bien') : t('reglages.quelque_chose_a_faire')}
+            title={tone === 'ok' ? t('reglages.tout_va_bien') : t('reglages.quelque_chose_a_faire')} />
         )}
       </span>
       <b>{s.label}</b>

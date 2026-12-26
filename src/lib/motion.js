@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Are animations allowed? Off when Réglages → « Animations des cartes » is off (class rf-calm
  * on <html>, src/lib/uiPrefs.js) or when the system asks for reduced motion.

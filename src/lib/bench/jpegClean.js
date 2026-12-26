@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Removes the personal data of a JPEG without touching its picture
  * (MODULE-BANC.md 3): the EXIF block (GPS position, phone model, dates…),

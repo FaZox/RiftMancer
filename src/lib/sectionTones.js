@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Règles des pastilles des hexagones de « Réglages » (PC et téléphone) :
  * 'ok' = tout va bien (vert), 'warn' = quelque chose à faire (orange),
@@ -8,7 +9,7 @@ export const HOUR = 3600000;
 export const DAY = 86400000;
 
 /**
- * @param {object} o
+ * @param {Record<string, any>} o
  *   paired    la synchro est appairée (PC : au moins un téléphone ; téléphone : appairé)
  *   lastSync  timestamp de la dernière synchro, ou null
  *   lastBackup timestamp de la dernière sauvegarde, ou null

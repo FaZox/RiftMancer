@@ -1,0 +1,56 @@
+/* Refonte créative Collection — lot « souhaits » (maquette archive/maquettes/collection/creatif-collection.html). */
+.wl .wside { width:262px; flex-shrink:0; overflow-y:auto; border-right:1px solid rgb(var(--gold-500) / 0.2); background:rgb(var(--rift-900)); scrollbar-width:thin; }
+.wl .wside .fpan { width:auto; border-right:0; overflow:visible; }
+.wl .wfilt > summary { cursor:pointer; padding:10px 16px; font:600 12px/1 var(--font-display-m, Cinzel, Georgia, serif); letter-spacing:.08em; color:var(--g4); }
+.wl .wchase { margin:14px; padding:18px 16px; text-align:center; border-radius:16px; background:radial-gradient(circle at 50% 30%,rgb(var(--p-c-1f3054)),rgb(var(--p-c-0e1729))); border:1px solid rgb(var(--p-gold-400) / 0.2); }
+.wl .wchase h6 { font:600 14px var(--font-display-m, Cinzel, Georgia, serif); color:rgb(var(--p-gold-400)); margin-bottom:6px; }
+.wl .wring-wrap { position:relative; width:140px; height:140px; margin:6px auto 12px; }
+.wl .wring { --p:0; width:100%; height:100%; border-radius:50%; background:conic-gradient(rgb(var(--p-gold-400)) calc(var(--p) * 1%), rgb(var(--p-c-ffffff) / 0.078) 0); -webkit-mask:radial-gradient(circle, transparent 54%, rgb(var(--p-c-000000)) 55%); mask:radial-gradient(circle, transparent 54%, rgb(var(--p-c-000000)) 55%); }
+.wl .wring-label { position:absolute; inset:0; display:grid; place-content:center; }
+.wl .wring-label b { font:600 28px var(--font-display-m, Cinzel, Georgia, serif); color:rgb(var(--p-c-f6dc93)); }
+.wl .wring-label span { font-size:12px; color:var(--r5); }
+.wl .wstat { display:flex; justify-content:space-between; padding:7px 0; border-top:1px solid rgb(var(--p-c-ffffff) / 0.063); font-size:13.5px; text-align:left; }
+.wl .wstat b { color:rgb(var(--p-gold-400)); } .wl .wstat b.ok { color:var(--ok); }
+.wl .wgold { display:inline-flex; align-items:center; gap:8px; margin-top:12px; padding:9px 16px; border-radius:12px; border:0; cursor:pointer; background:linear-gradient(rgb(var(--p-c-f6dc93)),rgb(var(--p-c-c79b45))); color:rgb(var(--p-c-1a1408)); font-weight:700; font-size:13px; box-shadow:0 2px 0 rgb(var(--p-c-7a5a20)), 0 0 18px rgb(var(--p-gold-400) / 0.267); }
+.wl .wgold:disabled { opacity:.45; cursor:default; }
+.wl .wgold svg { width:14px; height:14px; }
+.wl .whunt { padding:6px 28px 40px; }
+.wl .whunt h3 { margin:18px 0 0; font:600 17px var(--font-display-m, Cinzel, Georgia, serif); color:rgb(var(--p-gold-400)); display:flex; gap:10px; align-items:baseline; }
+.wl .whunt h3 small { font:500 12px inherit; color:var(--r5); }
+.wl .wfan { display:flex; flex-wrap:wrap; padding:14px 0 28px 20px; row-gap:30px; }
+.wl .wcard { position:relative; width:118px; height:165px; margin-left:-20px; padding:0; border-radius:9px; border:1px solid rgb(var(--p-c-ffffff) / 0.133); background:rgb(var(--p-c-0d1526)); box-shadow:0 8px 20px rgb(var(--p-c-000000) / 0.667); transform:rotate(var(--rot,0deg)); transition:transform .2s; cursor:pointer; }
+.wl .wcard img { width:100%; height:100%; object-fit:cover; border-radius: var(--radius-md); display:block; }
+.wl .wcard:hover, .wl .wcard:focus-visible { transform:translateY(-14px) rotate(0); z-index:5; }
+.wl .wcard.got { opacity:.55; }
+.wl .wcard.deal { box-shadow:0 0 0 2px var(--ok), 0 8px 24px rgb(var(--p-c-78dfab) / 0.267); }
+.wl .wtag { position:absolute; left:50%; bottom:-14px; transform:translateX(-50%); white-space:nowrap; padding:3px 10px; border-radius:999px; font:700 12px inherit; background:rgb(var(--p-c-0d1526)); border:1px solid rgb(var(--p-gold-400) / 0.4); color:rgb(var(--p-gold-400)); }
+.wl .wcard.deal .wtag { background:var(--ok); color:rgb(var(--p-c-06210f)); border-color:var(--ok); box-shadow:0 0 14px rgb(var(--p-c-78dfab) / 0.533); }
+.wl .wheart { position:absolute; right:6px; top:6px; width:24px; height:24px; border-radius:50%; background:rgb(var(--p-c-000000) / 0.667); color:rgb(var(--p-red-400)); display:grid; place-items:center; font-size:13px; }
+.wl .wempty { padding:40px 30px; }
+.wl .wempty h3 { font:700 22px var(--font-display-m, Cinzel, Georgia, serif); color:var(--g4); text-align:center; margin-bottom:20px; }
+.wl .wscrolls { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; max-width:900px; margin:0 auto; }
+.wl .wscroll { position:relative; text-align:left; border-radius:16px; padding:20px 18px; min-height:230px; overflow:hidden; cursor:pointer; border:1px solid rgb(var(--p-gold-400) / 0.267); background:linear-gradient(180deg,rgb(var(--p-c-16233f) / 0.867),rgb(var(--p-c-0c1527) / 0.949)); color:inherit; transition:transform .2s; }
+.wl .wscroll:hover, .wl .wscroll:focus-visible { transform:translateY(-4px); }
+.wl .wscroll .wbg { position:absolute; inset:0; opacity:.22; background-size:cover; background-position:center; }
+.wl .wscroll > *:not(.wbg) { position:relative; display:block; }
+.wl .wscroll .wnum { font:600 40px var(--font-display-m, Cinzel, Georgia, serif); color:rgb(var(--p-gold-400) / 0.333); line-height:1; }
+.wl .wscroll h4 { margin:6px 0; font:600 18px var(--font-display-m, Cinzel, Georgia, serif); color:rgb(var(--p-c-f6dc93)); }
+.wl .wscroll p { color:rgb(var(--p-c-c0c9dc)); font-size:13px; min-height:40px; }
+.wl .wscroll .wgold { display:inline-flex; }
+@media (prefers-reduced-motion:reduce) { .wl .wcard, .wl .wscroll { transition:none; } }
+.rf-calm .wl .wcard, .rf-calm .wl .wscroll { transition:none; }
+.wl .wempty .whint { text-align:center; color:var(--r5); font-size:13.5px; margin:-10px 0 20px; }
+
+/* Objectif : compléter les decks ou la collection */
+.wgoal { display:inline-flex; border:1px solid rgb(var(--p-gold-400) / 0.333); border-radius:999px; overflow:hidden; }
+.wgoal button { padding:6px 14px; font:600 13px "Cinzel",Georgia,serif; color:rgb(var(--p-c-c9d2e6)); background:transparent; border:0; cursor:pointer; }
+.wgoal button[aria-pressed="true"] { background:linear-gradient(rgb(var(--p-c-f6dc93)),rgb(var(--p-c-c79b45))); color:rgb(var(--p-c-1a1408)); }
+
+/* « Reçue » : la carte achetée entre dans la collection */
+.wl .wcell { position:relative; margin-left:-20px; }
+.wl .wcell .wcard { margin-left:0; }
+.wl .wcell .wrecv { position:absolute; left:50%; top:-12px; transform:translateX(-50%); z-index:6; opacity:0; white-space:nowrap;
+  padding:3px 10px; border-radius:999px; border:1px solid var(--ok,rgb(var(--p-c-78dfab))); background:rgb(var(--p-c-0b2417)); color:var(--ok,rgb(var(--p-c-78dfab))); font:700 12px "Source Sans 3",sans-serif; cursor:pointer; transition:opacity .15s; }
+.wl .wcell:hover .wrecv, .wl .wcell:focus-within .wrecv { opacity:1; }
+.wl .wcell:hover .wcard { transform:translateY(-14px) rotate(0); z-index:5; }
+.wl .wrecv:not(.wcell .wrecv) { border:1px solid rgb(var(--p-c-78dfab) / 0.533); color:rgb(var(--p-c-78dfab)); background:transparent; border-radius: var(--radius-md); width:28px; height:28px; cursor:pointer; }

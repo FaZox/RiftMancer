@@ -1,4 +1,5 @@
-import { tx } from './i18n.js';
+// @ts-check
+import { t } from './i18n.js';
 import { compileQuery } from './cardQuery.js';
 import { compareCollector } from './catalogOrder.js';
 import { zoneForCard } from './deckRules.js';
@@ -10,13 +11,13 @@ import { zoneForCard } from './deckRules.js';
  */
 
 export const CARD_SORTS = [
-  { value: 'collector', label: tx('Extension et numéro') },
-  { value: 'name', label: tx('Nom') },
-  { value: 'rarity', label: tx('Rareté') },
-  { value: 'energy', label: tx('Énergie') },
-  { value: 'price', label: tx('Prix : le plus cher d’abord') },
-  { value: 'priceAsc', label: tx('Prix : le moins cher d’abord') },
-  { value: 'quantity', label: tx('Quantité') },
+  { value: 'collector', label: t('cartes.extension_et_numero') },
+  { value: 'name', label: t('cartes.nom') },
+  { value: 'rarity', label: t('cartes.rarete') },
+  { value: 'energy', label: t('cartes.energie') },
+  { value: 'price', label: t('cartes.prix_le_plus_cher_d_abord') },
+  { value: 'priceAsc', label: t('cartes.prix_le_moins_cher_d_abord') },
+  { value: 'quantity', label: t('cartes.quantite') },
 ];
 const RARITY_RANK = { common: 0, uncommon: 1, rare: 2, epic: 3, showcase: 4 };
 
@@ -81,7 +82,7 @@ export function cardComparator(sort, { nameOf, priceOf, ownedOf }) {
       const dir = sort === 'priceAsc' ? 1 : -1;
       return (a, b) => {
         const pa = priceOf(a.card); const pb = priceOf(b.card);
-        if (pa == null || pb == null) return (pa == null) - (pb == null) || byNum(a, b);
+        if (pa == null || pb == null) return +(pa == null) - +(pb == null) || byNum(a, b);
         return dir * (pa - pb) || byNum(a, b);
       };
     }

@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Keeps the screen on during a game (score counter).
  * Android app: native flag (RiftboundScreen plugin, ScreenPlugin.java);

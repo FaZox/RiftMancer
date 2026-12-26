@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Camera, AlertCircle, ScanLine, Upload } from 'lucide-react';
-import { tx } from '../../lib/i18n.js';
+import { t } from '../../lib/i18n.js';
 
 export default function ScannerCamera({
   onUseUpload,
@@ -118,7 +118,7 @@ export default function ScannerCamera({
                   <span className="hexagon w-16 h-16 bg-rift-900/85 flex items-center justify-center">
                     <span className="w-9 h-9 border-[3px] border-gold-400 border-t-transparent rounded-full animate-spin" />
                   </span>
-                  <span className="px-3 py-1 bg-rift-900/85 text-sm font-bold text-gold-400">{tx('Scan en cours…')}</span>
+                  <span className="px-3 py-1 bg-rift-900/85 text-sm font-bold text-gold-400">{t('scanner.scan_en_cours')}</span>
                 </div>
               </div>
             )}
@@ -143,10 +143,10 @@ export default function ScannerCamera({
               <div className="scan-pop flex items-center gap-2 px-3.5 py-1.5 bg-rift-900/90 border text-[13px] font-bold whitespace-nowrap"
                 style={{ borderColor: phaseColor, color: phaseColor }}>
                 {scanning
-                  ? <><span className="w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin" /> {tx('Analyse de la carte…')}</>
-                  : scanPhase === 'success' ? tx('Carte reconnue')
-                    : scanPhase === 'duplicate' ? tx('Même carte ?')
-                      : tx('Non reconnue')}
+                  ? <><span className="w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin" /> {t('scanner.analyse_de_la_carte')}</>
+                  : scanPhase === 'success' ? t('matchs.carte_reconnue')
+                    : scanPhase === 'duplicate' ? t('scanner.meme_carte')
+                      : t('scanner.non_reconnue')}
               </div>
             </div>
           )}
@@ -168,7 +168,7 @@ export default function ScannerCamera({
             <button
               onClick={onSnapScan}
               disabled={scanning || !isReady}
-              aria-label={scanning ? tx('Analyse en cours') : tx('Scanner la carte')}
+              aria-label={scanning ? t('scanner.analyse_en_cours') : t('scanner.scanner_la_carte')}
               className={`hexagon w-[74px] h-[74px] flex items-center justify-center transition-colors ${scanning ? 'bg-rift-700' : 'bg-gold-500 active:bg-gold-600'} disabled:cursor-not-allowed`}
             >
               {scanning
@@ -176,7 +176,7 @@ export default function ScannerCamera({
                 : <ScanLine className="w-8 h-8 text-rift-900" strokeWidth={2.4} />}
             </button>
             <p className="text-xs font-semibold text-white/80 bg-black/40 px-2 py-0.5">
-              {scanning ? tx('Ne bougez pas…') : autoScanEnabled ? tx('Scan auto…') : tx('Appuyez pour scanner')}
+              {scanning ? t('scanner.ne_bougez_pas') : autoScanEnabled ? t('scanner.scan_auto') : t('scanner.appuyez_pour_scanner')}
             </p>
             </>)}
           </div>
@@ -185,27 +185,27 @@ export default function ScannerCamera({
 
       {/* Inactive state */}
       {!isActive && !error && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-5 bg-rift-900/95">
+        <div className="cam-off absolute inset-0 flex flex-col items-center justify-center gap-5 bg-rift-900/95">
           <div className="hexagon w-20 h-20 bg-rift-800 flex items-center justify-center">
             <Camera className="w-9 h-9 text-gold-400" />
           </div>
           <div className="text-center px-8">
             <p className="font-display text-lg font-bold text-gold-400 mb-1">
-              {tx('Caméra désactivée')}
+              {t('scanner.camera_desactivee')}
             </p>
             <p className="text-sm text-rift-500">
-              {onUseUpload ? tx('Activez la caméra, ou importez des photos de vos cartes') : tx('Activez la caméra pour scanner des cartes')}
+              {onUseUpload ? t('scanner.activez_la_camera_ou_importez_des') : t('scanner.activez_la_camera_pour_scanner_des')}
             </p>
           </div>
           <div className="flex flex-wrap justify-center gap-3 mt-1">
             <button onClick={onStartCamera} className="btn-primary text-base px-7 py-3 min-h-[50px]">
               <Camera className="w-4 h-4" />
-              {tx('Activer la caméra')}
+              {t('scanner.activer_la_camera')}
             </button>
             {onUseUpload && (
               <button onClick={onUseUpload} className="btn-secondary text-base px-7 py-3 min-h-[50px]">
                 <Upload className="w-4 h-4" />
-                {tx('Importer des photos')}
+                {t('scanner.importer_des_photos')}
               </button>
             )}
           </div>
@@ -220,7 +220,7 @@ export default function ScannerCamera({
           </div>
           <p className="text-sm text-red-300 text-center font-body">{error}</p>
           <button onClick={onStartCamera} className="btn-secondary text-sm rounded-xl">
-            {tx('Réessayer')}
+            {t('scanner.reessayer')}
           </button>
         </div>
       )}
@@ -246,9 +246,9 @@ function HandsFreeRing({ hf, scanning }) {
           WebkitMaskImage: ring, maskImage: ring, animationDuration: '2.4s',
         }} />
       <p className="text-[15px] font-semibold text-white bg-black/40 px-2 py-0.5">
-        {scanning || hf.state === 'scanning' ? tx('Analyse…') : filling ? tx('Ne bougez plus…') : tx('Posez une carte')}
+        {scanning || hf.state === 'scanning' ? t('scanner.analyse') : filling ? t('scanner.ne_bougez_plus_2') : t('scanner.posez_une_carte')}
       </p>
-      {!filling && !scanning && <p className="text-[13px] text-white/80 bg-black/40 px-2 py-0.5">{tx('Elle est scannée dès qu’elle ne bouge plus.')}</p>}
+      {!filling && !scanning && <p className="text-[13px] text-white/80 bg-black/40 px-2 py-0.5">{t('scanner.elle_est_scannee_des_qu_elle')}</p>}
     </div>
   );
 }

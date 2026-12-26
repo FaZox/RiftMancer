@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Finds the paired PC on the local network with mDNS (_riftbound._tcp), through
  * the app's own Android plugin (android/…/DiscoveryPlugin.java). Only PCs

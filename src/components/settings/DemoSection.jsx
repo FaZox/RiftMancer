@@ -1,13 +1,13 @@
+import { toastMsg as setMsg } from '../../lib/notify.js';
 import React, { useEffect, useState } from 'react';
 import { FlaskConical } from 'lucide-react';
 import { hasDemoData, loadDemoData, removeDemoData } from '../../lib/demoData.js';
-import { tx } from '../../lib/i18n.js';
+import { t } from '../../lib/i18n.js';
 
 /** Settings: load / remove demo data to try every screen without scanning. */
 export default function DemoSection() {
   const [present, setPresent] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState(null);
   useEffect(() => { hasDemoData().then(setPresent).catch(() => {}); }, []);
 
   const run = async (fn, done) => {
@@ -17,7 +17,7 @@ export default function DemoSection() {
       setMsg(done(n));
       setPresent(await hasDemoData());
     } catch (err) {
-      setMsg(tx('Erreur : {message}', { message: err.message }));
+      setMsg(t('reglages.erreur', { message: err.message }));
     } finally {
       setBusy(false);
     }
@@ -27,21 +27,20 @@ export default function DemoSection() {
     <section className="panel p-4 space-y-3">
       <h2 className="text-sm font-semibold text-rift-100 flex items-center gap-2">
         <FlaskConical className="w-4 h-4 text-gold-400" />
-        {tx('Données de démonstration')}
+        {t('reglages.donnees_de_demonstration')}
       </h2>
       <p className="text-xs text-rift-400">
-        {tx('Ajoute une petite collection d’essai (24 cartes Jinx), une boîte, un deck, un prêt, une carte souhaitée avec alerte de prix et un échange — pour tester tous les écrans. Sur le téléphone, des prix de démonstration sont ajoutés s’il n’y a pas encore de vrais prix. Vos vraies cartes ne sont pas touchées.')}
+        {t('reglages.ajoute_une_petite_collection_d_essai')}
       </p>
       <div className="flex flex-wrap gap-2">
-        <button disabled={busy || present} onClick={() => run(loadDemoData, n => tx('{n} exemplaires de démonstration ajoutés.', { n }))} className="btn-primary text-sm">
-          {tx('Charger la démo')}
+        <button disabled={busy || present} onClick={() => run(loadDemoData, n => t('reglages.exemplaires_de_demonstration_ajoutes', { n }))} className="btn-primary text-sm">
+          {t('reglages.charger_la_demo')}
         </button>
-        <button disabled={busy || !present} onClick={() => run(removeDemoData, n => tx('{n} éléments de démonstration retirés.', { n }))} className="btn-secondary text-sm">
-          {tx('Retirer la démo')}
+        <button disabled={busy || !present} onClick={() => run(removeDemoData, n => t('reglages.elements_de_demonstration_retires', { n }))} className="btn-secondary text-sm">
+          {t('reglages.retirer_la_demo')}
         </button>
       </div>
-      {present && <p className="text-[11px] text-[#f0c27a]">{tx('La démo est chargée. Si vous synchronisez, elle sera aussi envoyée sur l’autre appareil (et retirée des deux si vous la retirez).')}</p>}
-      {msg && <p className="text-xs text-[#7fd6a4]">{msg}</p>}
+      {present && <p className="text-[12px] text-[#f0c27a]">{t('reglages.la_demo_est_chargee_si_vous')}</p>}
     </section>
   );
 }

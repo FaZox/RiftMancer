@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Phone ↔ PC sync (phone side). Local-first: the phone always works on its
  * own data; changes are exchanged with the PC app (same network) when the
@@ -34,7 +35,7 @@ import { APP_VERSION } from './appVersion.js';
 import { phoneCompat } from './versionCompat.js';
 import { PROTO, deriveKeys, helloHashes, secureRequest, catalogHash, utcDay } from './syncProtocol.js';
 import { discoverPcs } from './pcDiscovery.js';
-import { setBanlist } from './banlist.js';import { tx } from './i18n.js';
+import { setBanlist } from './banlist.js';import { t } from './i18n.js';
 
 
 const HELLO_TIMEOUT = 2500;
@@ -126,13 +127,13 @@ async function helloCheck(host, port, hashes) {
 
 const request = (base, path, keys, opts) => secureRequest((url, o) => fetchWithTimeout(url, o, 60000), base, path, keys, opts);
 
-const UNPAIRED_BY_PC = tx('Le PC a dissocié ce téléphone. Scannez à nouveau son QR code pour synchroniser.');
+const UNPAIRED_BY_PC = t('reglages.le_pc_a_dissocie_ce_telephone');
 
 function deviceName() {
   const ua = navigator.userAgent;
   const m = ua.match(/Android [\d.]+; ([^;)]+)/);
   if (m) return m[1].replace(/ Build.*/, '').trim() || 'Android';
-  return /Android/.test(ua) ? tx('Android') : tx('Navigateur');
+  return /Android/.test(ua) ? t('reglages.android') : t('reglages.navigateur');
 }
 
 /** Parse the pairing QR code / text shown by the PC app. */
@@ -235,7 +236,7 @@ async function doSync(mode = 'both') {
   if (!host) {
     if (lastProtoMismatch != null) {
       const c = phoneCompat({ myProto: PROTO, pcProto: lastProtoMismatch, myVersion: APP_VERSION, pcVersion: state.pcVersion?.version });
-      setState({ status: 'error', lastError: c?.text || tx('Versions incompatibles.'), pcProto: lastProtoMismatch });
+      setState({ status: 'error', lastError: c?.text || t('reglages.versions_incompatibles'), pcProto: lastProtoMismatch });
       return;
     }
     setState({ status: 'offline' });
@@ -336,7 +337,7 @@ async function updateBanlist(base, version) {
   const r = await fetchWithTimeout(`${base}/banlist.json`, {}, 20000);
   if (!r.ok) return;
   const text = await r.text();
-  if (await catalogHash(text) !== version) throw new Error(tx('Liste des cartes bannies altérée : ignorée.'));
+  if (await catalogHash(text) !== version) throw new Error(t('reglages.liste_des_cartes_bannies_alteree_ignoree'));
   const list = JSON.parse(text);
   await setMeta('banlist', list);
   await setMeta('banlistVersion', version);
@@ -351,7 +352,7 @@ async function updateCatalog(base, version) {
   const text = await r.text();
   // The catalog travels in clear (public data): check it is exactly the one
   // the PC announced in its (authenticated) answer.
-  if (await catalogHash(text) !== version) throw new Error(tx('Catalogue reçu altéré : ignoré.'));
+  if (await catalogHash(text) !== version) throw new Error(t('reglages.catalogue_recu_altere_ignore'));
   JSON.parse(text); // validate before saving
   await saveCatalog(text);
   await setMeta('catalogVersion', version);
@@ -402,7 +403,7 @@ async function bundledCardIds() {
 /** Pair with the PC described by the QR code text. Throws a French message on failure. */
 export async function pair(code) {
   const p = parsePairingCode(code);
-  if (!p) throw new Error(tx('Ce QR code n’est pas un code d’appairage RiftMancer.'));
+  if (!p) throw new Error(t('reglages.ce_qr_code_n_est_pas'));
   let host = null;
   const why = new Set();
   for (const h of p.hosts) {
@@ -411,8 +412,8 @@ export async function pair(code) {
     why.add(c.why);
   }
   if (!host) {
-    if (why.has('old')) throw new Error(tx('Le PC répond mais son application n’est pas de la même version : installez la même version sur le PC et sur le téléphone.'));
-    throw new Error(tx('PC introuvable à {join}. Vérifiez que l’application PC est ouverte, que la synchronisation réseau y est autorisée, que les deux appareils sont sur le même Wi-Fi et que le pare-feu Windows autorise l’application (réseaux privés).', { join: p.hosts.map(h => `${h}:${p.port}`).join(', ') }));
+    if (why.has('old')) throw new Error(t('reglages.le_pc_repond_mais_son_application'));
+    throw new Error(t('reglages.pc_introuvable_a_verifiez_que_l', { join: p.hosts.map(h => `${h}:${p.port}`).join(', ') }));
   }
   // The PC proves it holds the QR code secret (its answer is encrypted with
   // it) and gives this phone its own key.
@@ -420,7 +421,7 @@ export async function pair(code) {
   try {
     res = await request(`http://${host}:${p.port}`, '/api/pair', await deriveKeys(p.token), { method: 'POST', body: { deviceName: deviceName() } });
   } catch (err) {
-    if (err?.status === 401) throw new Error(tx('Le PC a refusé ce QR code (clé régénérée ?) : scannez le QR code affiché en ce moment sur le PC.'));
+    if (err?.status === 401) throw new Error(t('reglages.le_pc_a_refuse_ce_qr'));
     throw err; // 403: QR code not shown on the PC any more (message from syncProtocol)
   }
   const previous = await getMeta('pairing');
@@ -437,7 +438,7 @@ export async function pair(code) {
   refreshPending();
 }
 
-export async function unpair({ notifyPc = true, reason = null } = {}) {
+export async function unpair({ notifyPc = true, reason = null } = /** @type {any} */ ({})) {
   stopImages = true;
   const pairing = await getMeta('pairing');
   // Best effort: the PC removes this phone from its list.
@@ -486,7 +487,7 @@ export async function initSync() {
     // Paired with an older version (one shared key): pair again (protocol v3).
     await setMeta('pairing', null);
     pairing = null;
-    migrationMessage = tx('Nouvelle version de la synchronisation : scannez à nouveau le QR code du PC (Réglages → Synchronisation).');
+    migrationMessage = t('reglages.nouvelle_version_de_la_synchronisation');
   }
   const fullImages = await getMeta('fullImages');
   const banlist = await getMeta('banlist');

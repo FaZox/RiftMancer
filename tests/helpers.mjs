@@ -3,6 +3,7 @@
  * browser (no fetch, no model).
  */
 import { readFileSync, openSync, readSync, closeSync } from 'node:fs';
+import FR_KEYS from '../src/i18n/fr/index.js';
 
 globalThis.__BUILD_TIME__ = 'test';
 globalThis.__APP_VERSION__ = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
@@ -55,5 +56,10 @@ export const NO_FR = hasFrenchNames() ? false : 'catalogue sans noms français (
  * aria-label="X", tx('X') → 'X'.
  */
 export function untx(src) {
-  return src.replace(/=\{tx\('((?:[^'\\]|\\.)*)'\)\}/g, '="$1"').replace(/\btx\(('(?:[^'\\]|\\.)*')\)/g, '$1');
+  const fr = (k) => { const v = FR_KEYS[k]; return v === undefined ? null : (typeof v === 'string' ? v : v.other); };
+  const esc = (v) => v.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+  return src
+    .replace(/=\{t\('([\w.]+)'(?:, \{[^}]*\})?\)\}/g, (m, k) => (fr(k) === null ? m : `="${fr(k)}"`))
+    .replace(/\bt\('([\w.]+)'(?:, \{[^}]*\})?\)/g, (m, k) => (fr(k) === null ? m : `'${esc(fr(k))}'`))
+    .replace(/=\{tx\('((?:[^'\\]|\\.)*)'\)\}/g, '="$1"').replace(/\btx\(('(?:[^'\\]|\\.)*')\)/g, '$1');
 }

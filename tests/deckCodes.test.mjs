@@ -87,3 +87,19 @@ test('« Copier pour l’inscription » is refused while the deck has a problem,
   assert.equal(r.ok, false);
   assert.equal(r.reason, 'Called Shot est bannie en Standard. (et 1 autre problème)');
 });
+
+test('community codes count a separate chosen champion once and leave the Legend outside the 40', () => {
+  const cards = new Map([['OGN-001', {id:'legend', type:'legend'}], ['OGN-002',{id:'champion',type:'unit'}]]);
+  const main = [{cardCode:'OGN-001', count:1}];
+  for (let n=3; n<=15; n++) {
+    const cardCode = 'OGN-' + String(n).padStart(3, '0');
+    cards.set(cardCode,{id:cardCode,type:'unit'});
+    main.push({cardCode,count:3});
+  }
+  for (const list of [main, [...main,{cardCode:'OGN-002',count:1}]]) {
+    const {deck} = communityCodeToDeck(getCodeFromDeck(list, [], 'OGN-002'),cards);
+    assert.equal(deck.legendId,'legend');
+    assert.equal(deck.cards.reduce((sum,c) => sum+c.quantity,0),40);
+    assert.equal(deck.cards.filter(c => c.cardId === 'champion').length,1);
+  }
+});

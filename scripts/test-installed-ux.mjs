@@ -1,0 +1,51 @@
+import {spawn} from 'node:child_process';
+import {mkdtempSync,mkdirSync,writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join,resolve} from 'node:path';
+import assert from 'node:assert/strict';
+const out=resolve('test-results/ux-plan');mkdirSync(out,{recursive:true});
+const data=mkdtempSync(join(tmpdir(),'riftmancer-ux-installed-'));
+const exe=join(process.env.LOCALAPPDATA,'Programs','RiftMancer Test','RiftMancer Test.exe');
+const env={...process.env,RIFTBOUND_DATA_DIR:data};delete env.ELECTRON_RUN_AS_NODE;
+const child=spawn(exe,['--remote-debugging-port=0','--remote-allow-origins=http://localhost'],{env,windowsHide:true,stdio:['ignore','pipe','pipe']});
+let diagnostic='',endpoint='';
+child.stderr.on('data',d=>{diagnostic+=d;const m=diagnostic.match(/DevTools listening on (ws:\/\/[^\s]+)/);if(m)endpoint=m[1];});
+child.stdout.on('data',d=>diagnostic+=d);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let ws;
+try {
+ for(let i=0;i<200&&!endpoint;i++)await sleep(100);
+ assert.ok(endpoint,'DevTools endpoint: '+diagnostic.slice(-600));
+ const origin='http://'+new URL(endpoint).host;
+ let target;
+ for(let i=0;i<200&&!target;i++){const rows=await(await fetch(origin+'/json/list')).json();target=rows.find(x=>x.type==='page'&&!x.url.startsWith('devtools'));if(!target)await sleep(100);}
+ assert.ok(target,'renderer target');
+ ws=new WebSocket(target.webSocketDebuggerUrl);
+ await new Promise((r,j)=>{ws.addEventListener('open',r,{once:true});ws.addEventListener('error',j,{once:true});});
+ let seq=0;const pending=new Map();
+ ws.addEventListener('message',e=>{const m=JSON.parse(e.data);if(m.id){const p=pending.get(m.id);pending.delete(m.id);m.error?p?.reject(m.error):p?.resolve(m.result);}});
+ const send=(method,params={})=>new Promise((resolve,reject)=>{const id=++seq;pending.set(id,{resolve,reject});ws.send(JSON.stringify({id,method,params}));});
+ const js=async expression=>{const r=await send('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true});if(r.exceptionDetails)throw new Error(JSON.stringify(r.exceptionDetails));return r.result?.value;};
+ const wait=async(expression,label)=>{for(let i=0;i<450;i++){try{if(await js(expression))return;}catch{}await sleep(150);}throw new Error(label+': '+await js('document.body.innerText.slice(0,800)'));};
+ await wait('!!window.riftboundDesktop && !!document.querySelector("nav")','installed app ready');
+ await js(`localStorage.setItem('rb.lang','fr');localStorage.setItem('rf_play_style','amis');localStorage.setItem('rf_play_style_choice_seen','1');[...document.querySelectorAll('button')].find(b=>b.innerText==='Passer')?.click();`);
+ const fixture={id:'installed-ux-deck',name:'UX SQLite',legendId:null,championId:null,format:'standard',cards:[{cardId:'ogn-066-298',quantity:2,zone:'main'},{cardId:'ogn-066a-298',quantity:1,zone:'side'}],createdAt:Date.now(),updatedAt:Date.now(),deleted:false};
+ const copies=[{id:'installed-copy-a',cardId:'ogn-066-298'},{id:'installed-copy-b',cardId:'ogn-066a-298'}].map(c=>({...c,language:'French',condition:'NM',deleted:false,updatedAt:Date.now()}));
+ await js(`(async()=>{await riftboundDesktop.db.put('decks',${JSON.stringify([fixture])});await riftboundDesktop.db.put('copies',${JSON.stringify(copies)});})()`);
+ const backup=await js('riftboundDesktop.backup.now()');
+ console.log('SQLite backup timestamp',backup.lastBackup);
+ await js(`(async()=>{await riftboundDesktop.db.put('decks',${JSON.stringify([{...fixture,cards:[]},{...fixture,id:'installed-second',name:'Après sauvegarde'}])});await riftboundDesktop.db.put('copies',${JSON.stringify([{...copies[0],id:'after-copy'}])});})()`);
+ const names=await js('riftboundDesktop.backup.list()');
+ console.log('Backups',JSON.stringify(names));
+ const name=names[0]?.name;
+ assert.ok(name,'backup filename');
+ await js(`riftboundDesktop.backup.restore(${JSON.stringify(name)})`);
+ await wait('!!window.riftboundDesktop && !!document.querySelector("nav")','restored app ready');
+ const decks=await js("riftboundDesktop.db.load('decks')"),restoredCopies=await js("riftboundDesktop.db.load('copies')");
+ const active=decks.filter(d=>!d.deleted);
+ assert.equal(active.length,1);assert.equal(active[0].id,fixture.id);assert.deepEqual(active[0].cards,fixture.cards);
+ assert.deepEqual(restoredCopies.filter(c=>!c.deleted).map(c=>[c.id,c.cardId]).sort(),copies.map(c=>[c.id,c.cardId]).sort());
+ const image=await send('Page.captureScreenshot',{format:'png'});writeFileSync(join(out,'installed-sqlite-restore.png'),Buffer.from(image.data,'base64'));
+ console.log('PASS installed executable: SQLite backup, restore, stable IDs, zones, quantities; isolated profile '+data);
+} catch(e){console.error(e);console.error(diagnostic.slice(-1000));process.exitCode=1;}
+finally{ws?.close();child.kill();}

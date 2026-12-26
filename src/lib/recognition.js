@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Recognition engine of the app (Réglages → Scanner → « Moteur de
  * reconnaissance »): starts / stops the AI engine of the card matcher, follows
@@ -5,12 +6,13 @@
  */
 import { useEffect, useState } from 'react';
 import { getMatcher } from './cardMatcher.js';
-import { getDetector, loadOrt, canShareMemory } from './yoloDetector.js';
+import { getDetector, loadOrt, loadWebOrt, canShareMemory, DetectorState } from './yoloDetector.js';
 import { getPrefs } from './uiPrefs.js';
 import { fullImageSrc } from './nativeAssets.js';
 import { warpQuadToPortrait } from './perspectiveCrop.js';
 import { CornerCache, frameSignature } from './cornerCache.js';
-import { rememberSpeed } from './errorLog.js';import { tx } from './i18n.js';
+import { rememberSpeed, logError } from './errorLog.js';
+import { t } from './i18n.js';
 
 
 /** How the browser app gets ONNX Runtime and the model file (public/models/). */
@@ -20,13 +22,38 @@ async function browserIO() {
   return {
     ort,
     // AI model on the CPU (WASM): as fast as the graphics card for one small image
-    executionProviders: ['wasm'],
+    executionProviders: ort?.native ? ['nnapi'] : ['wasm'],
+    webFallback: () => loadWebOrt(false),
     loadModel: async (file) => {
       const resp = await fetch(`/models/${file}`);
-      if (!resp.ok) throw new Error(tx('Modèle IA introuvable ({status})', { status: resp.status }));
+      if (!resp.ok) throw new Error(t('scanner.modele_ia_introuvable', { status: resp.status }));
       return new Uint8Array(await resp.arrayBuffer());
     },
   };
+}
+
+let preparing = null;
+/**
+ * The scanner's engines, prepared when a scan screen first needs them, never at
+ * launch (both freeze the interface while ONNX Runtime builds them): the
+ * detector, then the AI engine on the same runtime. Resolves once the detector
+ * is ready or has failed (state ERROR; calling again retries).
+ */
+export function ensureScanner() {
+  if (getDetector().state === DetectorState.READY) return Promise.resolve();
+  preparing ||= new Promise(r => setTimeout(r, 50)) // the « preparing » banner is painted first
+    .then(() => getDetector().initialize())
+    .catch((err) => logError(err, t('reglages.demarrage_detecteur')))
+    .finally(() => {
+      preparing = null;
+      startRecognition(); // loads in the background, scans wait for it
+    });
+  return preparing;
+}
+
+/** New catalog: the AI engine follows it, if the scanner has been used. */
+export function restartRecognition() {
+  return getDetector().state === DetectorState.UNLOADED ? Promise.resolve() : startRecognition();
 }
 
 /** Applies the preference: AI engine started (in the background) or stopped. */
@@ -62,7 +89,7 @@ function loadImage(src) {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error(tx('Image illisible : {src}', { src })));
+    img.onerror = () => reject(new Error(t('scanner.image_illisible_2', { src })));
     img.src = src;
   });
 }
@@ -74,10 +101,11 @@ function loadImage(src) {
  * (or a reprint with the same artwork).
  * `detection`: the scan mode measured, 'camera' (320 px) or 'photo' (416 px).
  */
-export async function runSpeedTest({ n = 20, onProgress, detection = 'camera' } = {}) {
+export async function runSpeedTest({ n = 20, onProgress, detection = 'camera' } = /** @type {any} */ ({})) {
   const matcher = getMatcher();
+  await ensureScanner();
   const detector = getDetector();
-  if (!matcher.ready) throw new Error(tx('Catalogue pas encore chargé'));
+  if (!matcher.ready) throw new Error(t('scanner.catalogue_pas_encore_charge'));
   const detectOpts = { mode: detection };
   const used = detector.models?.[detection];
   const yoloModel = used ? `${used.inputSize} px` : '—';

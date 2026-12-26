@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import {
   ALIGNED_WIDTH, ALIGNED_HEIGHT, alignedSignature, alignedScore, pickAlignedWinner, alignedFrameWeight,
   downscaleGray, focusScore, encodeSignature, decodeSignature, upperMedian, DEFAULT_ALIGNED_OPTIONS,
-} from '../src/lib/alignedVerify.js';
-import { snapQuadToEdges } from '../src/lib/edgeSnap.js';
+} from '../scripts/lib/alignedVerify.js';
+import { snapQuadToEdges } from '../scripts/lib/edgeSnap.js';
 
 const N = ALIGNED_WIDTH * ALIGNED_HEIGHT;
 /** Deterministic textured RGBA picture (w × h), `seed` changes the pattern. */

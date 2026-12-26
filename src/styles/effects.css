@@ -1,0 +1,79 @@
+/* Scan feedback: result card pops in, frame flashes once */
+.scan-pop {
+  animation: scanPop 0.22s ease-out both;
+}
+.scan-flash {
+  animation: scanFlash 0.7s ease-out;
+}
+@keyframes scanPop {
+  from { opacity: 0; transform: translateY(-8px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes scanFlash {
+  0% { background: color-mix(in srgb, var(--flash) 45%, transparent); }
+  100% { background: transparent; }
+}
+
+/* Légende et champion d'un deck (RiftCard) : la carte apparaît, se balance une fois puis reste immobile (nette) */
+@keyframes rfSettle { 0% { transform: none; } 30% { transform: translateY(-7px) rotate(-1.2deg); } 65% { transform: translateY(-3px) rotate(.7deg); } 100% { transform: none; } }
+@keyframes rfRun { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -100; } }
+@keyframes rfAppear { 0% { transform: translateY(28px) scale(.94); opacity: 0; } 100% { transform: none; opacity: 1; } }
+.rf-on .rf-appear { animation: rfAppear .9s cubic-bezier(.2,.8,.2,1) both; }
+.rf-on .rf-card { animation: rfSettle 3s ease-in-out 2.4s 1; }
+.rf-on .rf-run { animation: rfRun 6s linear infinite; }  /* lent : un tour du cadre en 6 s */
+.rf-on .rf-run2 { animation: rfRun 9s linear infinite reverse; }
+/* Réglages → « Animations des cartes » coupé : la carte est simplement là */
+:root:root.rf-calm .rf-on .rf-appear { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .rf-on .rf-appear, .rf-on .rf-card, :root:root .rf-on .rf-run, :root:root .rf-on .rf-run2 { animation: none; }
+}
+
+@keyframes scanPulse {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+
+@keyframes guidePulse {
+  0%, 100% { border-color: rgba(200, 168, 78, 0.4); }
+  50% { border-color: rgba(200, 168, 78, 0.8); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeOut {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(16px); }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes scanLine {
+  0% { top: 0; }
+  100% { top: 100%; }
+}
+
+.scan-line {
+  animation: scanLine 1.5s linear infinite;
+}
+
+/* Test version of the apps (src/lib/variant.js) */
+.rb-test-badge {
+  position: fixed;
+  top: env(safe-area-inset-top, 0px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  padding: 0 6px;
+  font: 700 12px/1.4 system-ui, sans-serif;
+  letter-spacing: .08em;
+  color: rgb(var(--p-c-ffffff));
+  background: rgb(var(--p-c-d9480f));
+  border: 1px solid rgb(var(--p-c-ffa94d));
+  pointer-events: none;
+}

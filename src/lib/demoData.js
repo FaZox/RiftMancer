@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Demo data, to try the app without scanning: a small collection, a box, a
  * deck, a loan, a wish list with a price alert, a trade — and, on the phone
@@ -9,7 +10,7 @@
  * other device at the next sync). Real data is never touched.
  */
 import { loadRecords, putRecords, reloadAllViews, isDesktop, getMeta } from './collectionDB.js';
-import { getPricesState, savePrices } from './prices.js';import { tx } from './i18n.js';
+import { getPricesState, savePrices } from './prices.js';import { t } from './i18n.js';
 
 
 const PREFIX = 'demo-';
@@ -54,7 +55,7 @@ function demoPrices(now) {
   }
   return {
     prices: {
-      updatedAt: now, priceDate: day(0), source: tx('Démonstration'), demo: true,
+      updatedAt: now, priceDate: day(0), source: t('reglages.demonstration'), demo: true,
       matched: Object.keys(PRICES).length, total: 1408, cards: PRICES, hist: { days, cards },
     },
     history: days.map((d, i) => ({ d, v: Math.round((18 + i * 0.33) * 100) / 100 })),
@@ -70,11 +71,11 @@ export async function hasDemoData() {
 export function demoRecords(now = Date.now()) {
   const rec = (id, fields) => ({ id: PREFIX + id, createdAt: now, updatedAt: now, deleted: false, ...fields });
 
-  const box = rec('box', { name: tx('Boîte démo'), note: '' });
-  const person = rec('person', { name: tx('Alex (démo)'), note: '' });
+  const box = rec('box', { name: t('reglages.boite_demo'), note: '' });
+  const person = rec('person', { name: t('reglages.alex_demo'), note: '' });
   const loan = rec('loan', { personId: person.id, startedAt: now - 12 * 86400000, returnedAt: null, cardIds: ['ogn-171-298', 'ogn-171-298'], note: '' });
   const deck = rec('deck', {
-    name: tx('Jinx Aggro (démo)'), legendId: 'ogn-251-298', championId: 'ogn-030-298', note: '',
+    name: t('reglages.jinx_aggro_demo'), legendId: 'ogn-251-298', championId: 'ogn-030-298', note: '',
     cards: [
       { cardId: 'ogn-030-298', zone: 'main', quantity: 3 },
       { cardId: 'ogn-004-298', zone: 'main', quantity: 3 },
@@ -90,7 +91,7 @@ export function demoRecords(now = Date.now()) {
   const copies = [];
   let n = 0;
   for (const [cardId, qty, language, paid, place] of COPIES) {
-    for (let i = 0; i < qty; i++) {
+    for (let i = 0; i < +qty; i++) {
       copies.push(rec(`copy-${n++}`, {
         cardId, language, foil: false, promo: false, condition: 'Near Mint', paid,
         boxId: place === 'box' ? box.id : null,
@@ -101,7 +102,7 @@ export function demoRecords(now = Date.now()) {
   }
   const wish = { ...rec('wish', { cardId: 'ogn-005-298', quantity: 2, maxPrice: 1.5 }), id: 'wish:ogn-005-298', demo: true };
   const trade = rec('trade', {
-    personId: person.id, date: now - 3 * 86400000, applied: false, note: tx('Échange de démonstration'),
+    personId: person.id, date: now - 3 * 86400000, applied: false, note: t('reglages.echange_de_demonstration'),
     given: [{ cardId: 'ogn-167-298', quantity: 1 }], received: [{ cardId: 'ogn-005-298', quantity: 1 }],
   });
   return { box, person, loan, deck, copies, wish, trade };

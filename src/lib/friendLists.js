@@ -1,4 +1,5 @@
-import { tx, locale } from './i18n.js';
+// @ts-check
+import { t, locale } from './i18n.js';
 import { groupKey } from './cardsBrowser.js';
 /**
  * Between friends, without a server (lot 10). Each one exports a small file
@@ -17,12 +18,12 @@ const CARD_ID = /^[a-z0-9]{2,5}-[a-z0-9*]{1,6}(-[a-z0-9*-]{1,20})?$/;
 // « Garder N exemplaires par carte, le reste est échangeable » (shared with Mes doubles)
 export const KEEP_KEY = 'riftbound_trade_threshold';
 export function readKeep(storage = globalThis.localStorage) {
-  try { return Number(storage?.getItem(KEEP_KEY)) || 3; } catch { return 3; }
+  try {
+    const raw = storage?.getItem(KEEP_KEY);
+    const keep = Number(raw);
+    return raw != null && Number.isInteger(keep) && keep >= 0 ? keep : 3;
+  } catch { return 3; }
 }
-export function writeKeep(n, storage = globalThis.localStorage) {
-  try { storage?.setItem(KEEP_KEY, String(n)); } catch { /* ignore */ }
-}
-
 // A stable random id of this collection, so that a friend's new list replaces the old one
 const MY_ID_KEY = 'rb.friends.myId';
 export function myListId(storage = globalThis.localStorage) {
@@ -57,9 +58,22 @@ export function ownedByOracle(stacks) {
   return m;
 }
 
-/** My doubles: what is above `keep` copies of a card. */
+/** Copies in my hands per card: owned, minus those lent to someone (`loanId`). */
+export function inHandByCard(stacks) {
+  return ownedByCard(stacks.filter(s => !s.loanId));
+}
+
+/**
+ * My doubles: what is above `keep` copies of a card, but only copies in my
+ * hands — a card lent to a friend can't be traded away, but it still counts
+ * in the kept copies since it comes back (keep 3 : 5 owned, 2 lent → 2 ;
+ * 5 owned, 4 lent → 1 ; all lent → 0).
+ */
 export function spareCards(stacks, keep = 3) {
-  return [...ownedByCard(stacks)].filter(([, n]) => n > keep).map(([cardId, n]) => ({ cardId, quantity: n - keep }));
+  const inHand = inHandByCard(stacks.filter(s => !s.deckId));
+  return [...ownedByCard(stacks)]
+    .map(([cardId, n]) => ({ cardId, quantity: Math.min(n - keep, inHand.get(cardId) || 0) }))
+    .filter(s => s.quantity > 0);
 }
 
 /** My wishes still missing: wanted minus owned. */
@@ -86,8 +100,8 @@ export function listFileName(name, now = Date.now()) {
 
 const fail = (msg) => { throw new Error(msg); };
 function entries(raw, what) {
-  if (!Array.isArray(raw)) fail(tx('Fichier incomplet ({what} manquants).', { what }));
-  if (raw.length > MAX_ENTRIES) fail(tx('Fichier trop grand.'));
+  if (!Array.isArray(raw)) fail(t('cercle.fichier_incomplet_manquants', { what }));
+  if (raw.length > MAX_ENTRIES) fail(t('cercle.fichier_trop_grand'));
   const byCard = new Map();
   for (const e of raw) {
     const q = Math.floor(Number(e?.quantity));
@@ -100,10 +114,10 @@ function entries(raw, what) {
 /** A friend's file → { id, name, exportedAt, haves, wants }; throws a French message when it is not one. */
 export function parseFriendList(text) {
   let o;
-  try { o = JSON.parse(text); } catch { fail(tx('Ce fichier n’est pas une liste Riftbound.')); }
-  if (o?.format !== LIST_FORMAT) fail(tx('Ce fichier n’est pas une liste Riftbound.'));
-  if (!(o.version >= 1)) fail(tx('Version de liste inconnue.'));
-  if (o.version > LIST_VERSION) fail(tx('Cette liste vient d’une version plus récente de l’appli : mettez l’appli à jour.'));
+  try { o = JSON.parse(text); } catch { fail(t('cercle.ce_fichier_n_est_pas_une')); }
+  if (o?.format !== LIST_FORMAT) fail(t('cercle.ce_fichier_n_est_pas_une'));
+  if (!(o.version >= 1)) fail(t('cercle.version_de_liste_inconnue'));
+  if (o.version > LIST_VERSION) fail(t('cercle.cette_liste_vient_d_une_version'));
   const name = typeof o.name === 'string' ? o.name.trim().slice(0, 40) : '';
   return {
     id: typeof o.id === 'string' ? o.id.slice(0, 40) : null,
@@ -129,21 +143,57 @@ export function personForList(people, list, fallbackName = 'Ami') {
     : { record: { name: list.name || fallbackName, note: '', list: stored }, created: true };
 }
 
+const normName = (s) => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase();
+
+/**
+ * One « latest list » per friend, whatever the file: the list imported in
+ * Échanges (`people[].list`) or the sceau received in the Cercle (doubles +
+ * wishes), the newer of the two. A sceau goes to the person whose list has
+ * the same id (both files carry the sender's myListId), else the same name.
+ * Sceaux matching nobody come last, without personId.
+ * → [{ kind: 'liste' | 'sceau', id, name, personId, exportedAt, doubles, wishes }]
+ * (`id` / `name` / `exportedAt` / `doubles` : the shape lendersFor reads).
+ */
+export function friendSources(people = [], sceaux = []) {
+  const used = new Set();
+  const out = [];
+  for (const p of people) {
+    const seal = sceaux.find(s => !used.has(s) && ((s.id && p.list?.id === s.id) || (s.name && normName(s.name) === normName(p.name))));
+    if (seal) used.add(seal);
+    const a = seal && { kind: 'sceau', id: seal.id, exportedAt: seal.exportedAt || 0, doubles: seal.doubles || [], wishes: seal.wishes || [] };
+    const b = p.list && { kind: 'liste', id: p.list.id, exportedAt: p.list.at || 0, doubles: p.list.haves || [], wishes: p.list.wants || [] };
+    const best = a && b ? (a.exportedAt >= b.exportedAt ? a : b) : (a || b);
+    if (best) out.push({ ...best, id: best.id || p.id, name: p.name, personId: p.id });
+  }
+  for (const s of sceaux) {
+    if (!used.has(s)) out.push({ kind: 'sceau', id: s.id, name: s.name || '', personId: null, exportedAt: s.exportedAt || 0, doubles: s.doubles || [], wishes: s.wishes || [] });
+  }
+  return out;
+}
+
+/** A source of friendSources in the list shape tradeMatches reads. */
+export const asList = (src) => ({ haves: src?.doubles || [], wants: src?.wishes || [] });
+
 /**
  * What can be traded with a friend:
  *   forMe   his doubles that are on my wish list (up to what I still miss)
  *   forThem my doubles that are on his wish list (up to what he wants)
  */
-export function tradeMatches(friendList, myStacks, myWishItems, keep = 3) {
+export function tradeMatches(friendList, myStacks, myWishItems, keep = 3, spares = spareCards(myStacks, keep)) {
   const owned = ownedByCard(myStacks);
   const myWants = new Map(missingWishes(myWishItems, owned).map(w => [w.cardId, w.quantity]));
-  const mySpares = new Map(spareCards(myStacks, keep).map(s => [s.cardId, s.quantity]));
-  const meet = (offer, want) => offer
-    .filter(o => want.has(o.cardId))
-    .map(o => ({ cardId: o.cardId, quantity: Math.min(o.quantity, want.get(o.cardId)) }));
+  const meet = (offer, want) => {
+    const found = new Map();
+    for (const { cardId, quantity } of offer) {
+      const current = found.get(cardId) ?? 0;
+      const canMove = Math.min(quantity, (want.get(cardId) ?? 0) - current);
+      if (canMove > 0) found.set(cardId, current + canMove);
+    }
+    return [...found].map(([cardId, quantity]) => ({ cardId, quantity }));
+  };
   return {
     forMe: meet(friendList?.haves || [], myWants),
-    forThem: meet([...mySpares].map(([cardId, quantity]) => ({ cardId, quantity })), new Map((friendList?.wants || []).map(w => [w.cardId, w.quantity]))),
+    forThem: meet(spares, new Map((friendList?.wants || []).map(w => [w.cardId, w.quantity]))),
   };
 }
 
@@ -159,6 +209,8 @@ export function tradeGap(give, get) {
 }
 
 /** « liste du 12 nov. » */
-export function listDate(at) {
-  return at ? tx('liste du {date}', { date: new Date(at).toLocaleDateString(locale(), { day: 'numeric', month: 'short' }) }) : tx('liste sans date');
+export function listDate(at, kind = 'liste') {
+  const date = at && new Date(at).toLocaleDateString(locale(), { day: 'numeric', month: 'short' });
+  if (kind === 'sceau') return date ? t('cercle.sceau_du', { date }) : t('cercle.sceau_sans_date');
+  return date ? t('cercle.liste_du', { date }) : t('cercle.liste_sans_date');
 }

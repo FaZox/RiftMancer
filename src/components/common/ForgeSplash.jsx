@@ -3,14 +3,14 @@ import '../../styles/splash.css';
 import { APP_VERSION } from '../../lib/appVersion.js';
 import { getPrefs } from '../../lib/uiPrefs.js';
 import { SPLASH, SPLASH_CALM, leaveDelay, gaugeStart, gaugeFinish, halfKeyframes } from '../../lib/splashTiming.js';
-import { tx } from '../../lib/i18n.js';
+import { t } from '../../lib/i18n.js';
 
 /**
  * Loading screen, proposal A « Forge hextech » (B.6.13, chosen 18/11/2026;
  * mockups pc-15 / tel-18, docs/maquettes/splash.css). CSS and SVG only.
  *   - the gold gauge (Gauge below) is two half-rings turned by the browser
  *     itself, so it stays smooth while the phone loads the models: full at
- *     2.4 s when the app is ready by then, else it waits near the end and
+ *     0.5 s when the app is ready by then, else it waits near the end and
  *     finishes once the app is ready (splashTiming.js); the step text is the
  *     real step. Calm: a still arc that shows the real progress;
  *   - the hexagon is already there (same as Android's native launch screen,
@@ -20,12 +20,12 @@ import { tx } from '../../lib/i18n.js';
  *   - durations: useSplashGate.
  */
 export const STAGE_TEXT = {
-  db: tx('Ouverture de la collection…'),
-  collection: tx('Ouverture de la collection…'),
-  model: tx('Préparation du scanner…'),
-  matcher: tx('Chargement des cartes…'),
-  ai: tx('Démarrage de la reconnaissance…'),
-  ready: tx('Démarrage de la reconnaissance…'),
+  db: t('commun.ouverture_de_la_collection'),
+  collection: t('commun.ouverture_de_la_collection'),
+  model: t('commun.preparation_du_scanner'),
+  matcher: t('commun.chargement_des_cartes'),
+  ai: t('commun.demarrage_de_la_reconnaissance'),
+  ready: t('commun.demarrage_de_la_reconnaissance'),
 };
 const ARC = 930; // circumference of r = 148
 const SPARKS = [[-120, 0], [-70, 0.7], [-30, 1.9], [20, 0.3], [64, 1.3], [110, 2.4], [-96, 2.9], [86, 3.2], [0, 1.1], [140, 0.9]];
@@ -37,7 +37,7 @@ export default function ForgeSplash({ progress = 0, stage = 'db', leaving = fals
   const calm = isCalm();
   const p = Math.max(0, Math.min(1, progress));
   return (
-    <div className={`forge ${pc ? '' : 'ph'} ${calm ? 'calm' : ''} ${leaving ? 'leaving' : ''}`} role="status" aria-label={tx('Chargement : {v0}', { v0: STAGE_TEXT[stage] || STAGE_TEXT.db })}>
+    <div className={`forge ${pc ? '' : 'ph'} ${calm ? 'calm' : ''} ${leaving ? 'leaving' : ''}`} role="status" aria-label={t('commun.chargement', { v0: STAGE_TEXT[stage] || STAGE_TEXT.db })}>
       {!calm && SPARKS.map(([x, d], i) => <i key={i} className="spark" style={{ '--x': `${x}px`, animationDelay: `${d}s` }} />)}
       <div className="emblem">
         <svg viewBox="0 0 340 340" aria-hidden="true">
@@ -60,7 +60,7 @@ export default function ForgeSplash({ progress = 0, stage = 'db', leaving = fals
         </svg>
         {!calm && <Gauge ready={ready} />}
       </div>
-      <div className="name">{tx('RIFTMANCER')}</div>
+      <div className="name">{t('commun.riftmancer')}</div>
       <div className="status" key={stage}>{STAGE_TEXT[stage] || STAGE_TEXT.db}</div>
       <div className="ver">v{APP_VERSION}</div>
     </div>
@@ -106,10 +106,9 @@ function Gauge({ ready }) {
 }
 
 /**
- * When to show the loading screen (splashTiming.js): a fixed time from the
- * launch so that the whole animation plays (2.4 s, longer only if the app
- * needs it), then a 300 ms exit over the app. Calm: the former rule (nothing
- * under 300 ms, else 900 ms). Returns 'blank' (calm, first 300 ms: the
+ * When to show the loading screen (splashTiming.js): until the app is ready
+ * (at least 0.5 s, so no flash), then a 300 ms exit over the app. Calm: the
+ * former rule (nothing under 300 ms, else 500 ms). Returns 'blank' (calm, first 300 ms: the
  * background only) | 'splash' | 'leaving' | 'gone', and the time shown.
  */
 export function useSplashGate(isLoading, timing = SPLASH) {

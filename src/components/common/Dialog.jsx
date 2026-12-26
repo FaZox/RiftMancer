@@ -1,7 +1,8 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useBackHandler } from '../../lib/backButton.js';
-import { tx } from '../../lib/i18n.js';
+import { t } from '../../lib/i18n.js';
+import { useFocusTrap } from './useFocusTrap.js';
 
 /**
  * Themed dialog (AMELIORATIONS-APPLI.md B.2): replaces the system confirm() / alert().
@@ -9,9 +10,10 @@ import { tx } from '../../lib/i18n.js';
  * Cinzel title, buttons on the right: secondary then main. A destructive action is
  * never gold: red text on rift-800. Escape and the Android back button close it.
  */
-export default function Dialog({ open, title, children, confirmLabel = tx('Valider'), cancelLabel = tx('Annuler'),
-  destructive = false, onConfirm, onCancel, hideCancel = false }) {
+export default function Dialog({ open, title, children, confirmLabel = t('cercle.valider'), cancelLabel = t('collection.annuler'),
+  destructive = false, onConfirm, onCancel, hideCancel = false, alternativeLabel, onAlternative }) {
   const boxRef = useRef(null);
+  useFocusTrap(open, boxRef);
   useBackHandler(open, () => { onCancel?.(); return true; });
   useEffect(() => {
     if (!open) return undefined;
@@ -30,14 +32,15 @@ export default function Dialog({ open, title, children, confirmLabel = tx('Valid
         className="panel hex-cut w-full max-w-[360px] sm:max-w-[480px] p-5">
         <h2 id="rb-dialog-title" className="font-display text-[18px] font-bold text-gold-400">{title}</h2>
         {children && <div className="mt-2 text-[14px] text-rift-200 leading-relaxed">{children}</div>}
-        <div className="mt-5 flex justify-end gap-2">
+        <div className="mt-5 flex flex-wrap justify-end gap-2">
           {!hideCancel && <button type="button" className="btn-ghost min-h-[44px]" onClick={onCancel}>{cancelLabel}</button>}
-          <button type="button" data-dialog-main onClick={onConfirm}
+          {alternativeLabel && <button type="button" className="btn-secondary min-h-[44px]" onClick={onAlternative}>{alternativeLabel}</button>}
+          {confirmLabel !== null && <button type="button" data-dialog-main onClick={onConfirm}
             className={destructive
               ? 'flex items-center justify-center gap-2 px-4 min-h-[44px] bg-rift-800 border border-state-bad/60 text-state-bad font-semibold hover:bg-rift-700'
               : 'btn-primary min-h-[44px]'}>
             {confirmLabel}
-          </button>
+          </button>}
         </div>
       </div>
     </div>,
@@ -57,12 +60,13 @@ export function DialogProvider({ children }) {
     setState((s) => { s?.resolve(value); return null; });
   }, []);
   const ask = useCallback((opts) => new Promise((resolve) => setState({ ...opts, resolve })), []);
-  const inform = useCallback((opts) => new Promise((resolve) => setState({ confirmLabel: tx('OK'), ...opts, hideCancel: true, resolve })), []);
+  const inform = useCallback((opts) => new Promise((resolve) => setState({ confirmLabel: t('collection.ok'), ...opts, hideCancel: true, resolve })), []);
   return (
     <DialogContext.Provider value={{ ask, inform }}>
       {children}
       <Dialog open={!!state} title={state?.title} confirmLabel={state?.confirmLabel} cancelLabel={state?.cancelLabel}
         destructive={state?.destructive} hideCancel={state?.hideCancel}
+        alternativeLabel={state?.alternativeLabel} onAlternative={() => close('alternative')}
         onConfirm={() => close(true)} onCancel={() => close(false)}>
         {state?.message}
       </Dialog>

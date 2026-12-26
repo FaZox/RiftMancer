@@ -1,3 +1,4 @@
+// @ts-check
 /** Order of the catalog (pure: no catalog loaded): sets in release order, then numbers. */
 
 // Display order of sets (release order); unknown sets go last, alphabetically.

@@ -1,0 +1,70 @@
+/* Affiche de duel et mur des rivaux (DuelPoster.jsx, RivalWall dans cercleViews.jsx). */
+/* L'image (5:7) couvre le cadre et le point focal de la Légende (--fx/--fy) est placé dedans, quel que soit
+   le format : --w × --h est la taille de l'image, --at la hauteur où tombe le visage. */
+[data-universe="jeux"] .lg-art { display: block; container-type: size; overflow: hidden; background: rgb(var(--p-carbon-700)); }
+[data-universe="jeux"] .lg-art::before { content: ""; --w: max(108cqw, 77.2cqh); --h: calc(var(--w) * 1.4); position: absolute; inset: 0; background: var(--art) no-repeat; background-size: var(--w) var(--h);
+  background-position: clamp(100cqw - var(--w), 50cqw - var(--fx, .5) * var(--w), 0px) clamp(100cqh - var(--h), var(--at, .66) * 100cqh - var(--fy, .3) * var(--h), 0px); }
+[data-universe="jeux"] .lg-art.mono::before { content: none; }
+[data-universe="jeux"] .lg-art.mono { display: grid; place-items: center;
+  background: repeating-linear-gradient(115deg, rgb(var(--p-pink-500) / .16) 0 2px, transparent 2px 16px), linear-gradient(200deg, rgb(var(--p-pink-500) / .42), rgb(var(--p-carbon-900)) 78%); }
+[data-universe="jeux"] .lg-art.mono b { font: italic 900 min(92cqh, 60cqw)/1 "Barlow Condensed", sans-serif; color: rgb(var(--p-c-ffffff) / .2); }
+
+[data-universe="jeux"] .duel { container-type: inline-size; position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-rows: 1fr auto; align-items: end; gap: 0 clamp(12px, 3vw, 48px);
+  min-height: clamp(300px, 54vh, 640px); padding: clamp(18px, 2vw, 32px); overflow: hidden; background: rgb(var(--p-carbon-900)); border: 1px solid rgb(var(--p-carbon-600)); }
+[data-universe="jeux"] .duel > .lg-art { position: absolute; z-index: -2; top: 0; bottom: 0; width: 56%; }
+[data-universe="jeux"] .duel > .lg-art.me { left: 0; clip-path: polygon(0 0, 100% 0, 78.6% 100%, 0 100%); }
+[data-universe="jeux"] .duel > .lg-art.op { right: 0; clip-path: polygon(21.4% 0, 100% 0, 100% 100%, 0 100%); }
+[data-universe="jeux"] .duel::before { content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(0deg, rgb(var(--p-carbon-900) / .96), rgb(var(--p-carbon-900) / .55) 38%, transparent 72%), radial-gradient(38% 90% at 50% 60%, rgb(var(--p-carbon-900) / .8), transparent); }
+/* lame qui sépare les deux joueurs */
+[data-universe="jeux"] .duel-cut { position: absolute; inset: 0; z-index: -1; clip-path: polygon(55.8% 0, 56.2% 0, 44.2% 100%, 43.8% 100%); background: linear-gradient(rgb(var(--p-gold-400)), rgb(var(--p-pink-500))); }
+[data-universe="jeux"] .duel-tag { position: absolute; top: clamp(12px, 1.6vw, 24px); left: clamp(14px, 2vw, 32px); margin: 0; padding: 5px 16px; background: rgb(var(--p-pink-500)); color: rgb(var(--p-c-000000)); font: 700 14px "Barlow Condensed", sans-serif; letter-spacing: .16em; text-transform: uppercase; transform: skewX(var(--shape-cut)); }
+[data-universe="jeux"] .duel-tag > span { display: inline-block; transform: skewX(calc(var(--shape-cut) * -1)); }
+[data-universe="jeux"] .duel-side { min-width: 0; }
+[data-universe="jeux"] .duel-side.op { text-align: right; }
+[data-universe="jeux"] .duel-side b { display: block; font: italic 900 clamp(30px, 4.4vw, 76px)/.95 "Barlow Condensed", sans-serif; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-inline: 4px; }
+[data-universe="jeux"] .duel-side.op b { color: rgb(var(--p-pink-500)); }
+[data-universe="jeux"] .duel-side small { display: block; margin-top: 4px; font: 500 15px "Source Sans 3", sans-serif; color: rgb(var(--p-slate-300)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-universe="jeux"] .duel-mid { display: grid; justify-items: center; gap: 8px; }
+[data-universe="jeux"] .duel-mid strong { display: flex; align-items: center; gap: .14em; font: italic 900 clamp(56px, 7vw, 124px)/.85 "Barlow Condensed", sans-serif; font-variant-numeric: tabular-nums; text-shadow: 0 4px 24px rgb(var(--p-c-000000)); }
+[data-universe="jeux"] .duel-mid strong i { font-style: inherit; }
+[data-universe="jeux"] .duel-mid strong .w { color: rgb(var(--ar-acc-rgb, 22 224 255)); }
+[data-universe="jeux"] .duel-mid strong .l { color: rgb(var(--p-pink-500)); }
+[data-universe="jeux"] .duel-mid strong span { font-size: .5em; color: rgb(var(--p-slate-400)); }
+[data-universe="jeux"] .duel-mid small { font-size: 14px; color: rgb(var(--p-slate-300)); }
+[data-universe="jeux"] .duel-last { display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
+[data-universe="jeux"] .duel-last li { min-width: 26px; padding: 2px 6px; text-align: center; font: 800 13px "JetBrains Mono", monospace; color: rgb(var(--p-c-000000)); background: rgb(var(--p-slate-400)); }
+[data-universe="jeux"] .duel-last .win { background: rgb(var(--ar-acc-rgb, 22 224 255)); }
+[data-universe="jeux"] .duel-last .loss { background: rgb(var(--p-pink-500)); color: rgb(var(--p-c-000000)); }
+[data-universe="jeux"] .duel-foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; margin-top: 16px; }
+[data-universe="jeux"] .duel-foot p { margin: 0; font-size: 15px; color: rgb(var(--p-slate-300)); text-align: center; }
+
+[data-universe="jeux"] .duel.compact { min-height: 240px; gap: 0 12px; padding: 16px; }
+[data-universe="jeux"] .duel.compact .duel-side b { font-size: 26px; }
+[data-universe="jeux"] .duel.compact .duel-side small { font-size: 14px; }
+[data-universe="jeux"] .duel.compact .duel-mid strong { font-size: 50px; }
+
+/* mur des rivaux */
+[data-universe="jeux"] .rv-wall { display: flex; flex-wrap: wrap; gap: 12px; margin: 0; padding: 0; list-style: none; }
+[data-universe="jeux"] .rv-wall li { position: relative; isolation: isolate; flex: 1 1 220px; min-width: 0; height: 210px; display: flex; flex-direction: column; justify-content: flex-end; padding: 14px; border: 1px solid rgb(var(--p-carbon-600)); overflow: hidden; }
+[data-universe="jeux"] .rv-wall .lg-art { position: absolute; inset: 0; z-index: -2; }
+[data-universe="jeux"] .rv-wall li::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgb(var(--p-carbon-900) / .96), transparent 75%); }
+[data-universe="jeux"] .rv-wall b { font: italic 800 24px/1.05 "Barlow Condensed", sans-serif; text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-universe="jeux"] .rv-wall small { font: 700 14px "JetBrains Mono", monospace; color: rgb(var(--p-slate-300)); }
+[data-universe="jeux"] .rv-bar { display: block; height: 5px; margin-top: 8px; background: rgb(var(--p-pink-500)); }
+[data-universe="jeux"] .rv-bar i { display: block; height: 100%; background: rgb(var(--ar-acc-rgb, 22 224 255)); }
+
+/* Cercle, PC : l'affiche en tête, puis classement et onglets côte à côte */
+[data-universe="jeux"] .cc-root.wide { overflow-y: auto; padding-inline: max(18px, calc((100% - 1840px) / 2)); gap: 18px; }
+[data-universe="jeux"] .cc-root.wide > * { flex-shrink: 0; }
+[data-universe="jeux"] .cc-cols { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 18px; align-items: start; }
+[data-universe="jeux"] .cc-cols > div { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+@media (max-width: 1100px) { [data-universe="jeux"] .cc-cols { grid-template-columns: minmax(0, 1fr); } }
+
+/* affiche étroite (téléphone) */
+@container (max-width: 560px) {
+  [data-universe="jeux"] .duel-side b { font-size: 24px; }
+  [data-universe="jeux"] .duel-side small { font-size: 13px; }
+  [data-universe="jeux"] .duel-mid strong { font-size: 46px; }
+}
+@media (max-width: 700px) { [data-universe="jeux"] .duel { min-height: 250px; padding: 14px; gap: 0 10px; } }

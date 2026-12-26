@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import jsQR from 'jsqr';
 import { X } from 'lucide-react';
 
-import { useBackHandler } from '../../lib/backButton.js';import { tx } from '../../lib/i18n.js';
+import { useBackHandler } from '../../lib/backButton.js';import { t } from '../../lib/i18n.js';
 
 /**
  * Full-screen camera view that reads a QR code (pairing with the PC).
@@ -48,7 +48,7 @@ export default function QrScanner({ onResult, onClose }) {
         videoRef.current.play().catch(() => {});
         tick();
       })
-      .catch(() => setError(tx('Impossible d’accéder à la caméra.')));
+      .catch(() => setError(t('reglages.impossible_d_acceder_a_la_camera')));
 
     return () => {
       stopped = true;
@@ -60,8 +60,8 @@ export default function QrScanner({ onResult, onClose }) {
   return (
     <div className="fixed inset-0 z-50 bg-black flex flex-col">
       <div className="flex items-center justify-between p-4">
-        <p className="text-sm font-semibold text-white">{tx('Scannez le QR code affiché sur le PC')}</p>
-        <button onClick={onClose} className="p-2 rounded-lg text-white/80 hover:bg-white/10" aria-label={tx('Fermer')}>
+        <p className="text-sm font-semibold text-white">{t('reglages.scannez_le_qr_code_affiche_sur')}</p>
+        <button onClick={onClose} className="p-2 rounded-lg text-white/80 hover:bg-white/10" aria-label={t('collection.fermer')}>
           <X className="w-5 h-5" />
         </button>
       </div>

@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Annotations de la planche de deck (PLAN-planche-deck.md § 5) — module PURE :
  * une seule définition géométrique partagée entre le SVG (écran) et le canvas

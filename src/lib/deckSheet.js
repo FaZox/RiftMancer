@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Deck registration sheet for tournaments (print / PDF): player, Legend,
  * champion, main deck, runes, battlefields, sideboard, totals.
@@ -7,7 +8,7 @@
 import { getMatcher } from './cardMatcher.js';
 import { getLocalizedName } from './cardLocale.js';
 import { formatDeckList } from './deckList.js';
-import { locale, tx, tp, getLang } from './i18n.js';
+import { t, locale, getLang } from './i18n.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -46,20 +47,20 @@ export function buildDeckSheetHtml(deck, { playerName = '', language = 'English'
 </style></head><body>
 <h1>${esc(deck.name || 'Deck')}</h1>
 <div class="meta">
-  <div><b>${tx('Joueur')}</b> ${esc(playerName)}</div>
-  <div><b>${tx('Date')}</b> ${esc(new Date().toLocaleDateString(locale()))}</div>
-  <div><b>${tx('Légende')}</b> ${esc(deck.legendId ? name(deck.legendId) : '')}</div>
-  <div><b>${tx('Champion')}</b> ${esc(deck.championId ? name(deck.championId) : '')}</div>
-  <div><b>${tx('Deck principal')}</b> ${tp(main.reduce((n, r) => n + r.q, 0), '{n} carte', '{n} cartes')}</div>
-  <div><b>${tx('Événement')}</b> </div>
+  <div><b>${t('decks.joueur')}</b> ${esc(playerName)}</div>
+  <div><b>${t('decks.date')}</b> ${esc(new Date().toLocaleDateString(locale()))}</div>
+  <div><b>${t('cartes.legende')}</b> ${esc(deck.legendId ? name(deck.legendId) : '')}</div>
+  <div><b>${t('cartes.champion')}</b> ${esc(deck.championId ? name(deck.championId) : '')}</div>
+  <div><b>${t('decks.deck_principal')}</b> ${t('decks.carte', { n: main.reduce((n, r) => n + r.q, 0) })}</div>
+  <div><b>${t('decks.evenement')}</b> </div>
 </div>
 <div class="cols">
-${section(tx('Deck principal'), main)}
-${section(tx('Runes'), zone('rune'))}
-${section(tx('Champs de bataille'), zone('battlefield'))}
-${section(tx('Réserve (sideboard)'), zone('side'))}
+${section(t('decks.deck_principal'), main)}
+${section(t('decks.runes'), zone('rune'))}
+${section(t('decks.champs_de_bataille'), zone('battlefield'))}
+${section(t('decks.reserve_sideboard'), zone('side'))}
 </div>
-<footer>${tx('RiftMancer — liste texte :')}<pre>${esc(formatDeckList(deck, 'English'))}</pre></footer>
+<footer>${t('decks.riftmancer_liste_texte')}<pre>${esc(formatDeckList(deck, 'English'))}</pre></footer>
 </body></html>`;
 }
 

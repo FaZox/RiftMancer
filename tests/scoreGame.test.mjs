@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {
   MODES, sidesOf, scoreOf, addPoint, removePoint, undoLast, leader, scoreText, packLog, unpackLog,
   resumable, loadRunning, saveRunning, clearRunning, RUNNING_KEY, RUNNING_MAX_AGE,
+  newRound, roundRemaining, roundStatus, roundTone, startRound, pauseRound, resetRound, ROUND_MINUTES, ROUND_DEFAULT_MINUTES,
 } from '../src/lib/scoreGame.js';
 import { computeStats, matchesToCsv } from '../src/lib/matchStats.js';
 
@@ -70,4 +71,44 @@ test('statistics: 2v2 and chacun pour soi count overall and per mode, not in the
   assert.deepEqual(s.byMode.map(r => [r.key, r.n]).sort(), [['1v1', 2], ['2v2', 1], ['ffa', 1]]);
   assert.deepEqual(computeStats(ms.slice(0, 2)).byMode, []); // duels only: no « Par mode » table
   assert.match(matchesToCsv(ms), /Chacun pour soi \(4\) BO1/);
+});
+
+test('minuteur de ronde: 50 min par défaut, pause, reprise, fin et remise à zéro, calculés depuis l’horloge', () => {
+  assert.deepEqual(ROUND_MINUTES, [30, 50, 55, 60]);
+  assert.equal(ROUND_DEFAULT_MINUTES, 50);
+  const t0 = 1e12;
+  let r = newRound();
+  assert.equal(roundStatus(r, t0), 'idle');
+  assert.equal(roundRemaining(r, t0), 50 * 60e3);
+  r = startRound(r, t0);
+  assert.equal(roundStatus(r, t0 + 1000), 'running');
+  assert.equal(roundRemaining(r, t0 + 60e3), 49 * 60e3);
+  r = pauseRound(r, t0 + 10 * 60e3); // 10 min run, then paused
+  assert.equal(roundStatus(r, t0 + 99 * 60e3), 'paused');
+  assert.equal(roundRemaining(r, t0 + 99 * 60e3), 40 * 60e3); // the pause does not count
+  r = startRound(r, t0 + 100 * 60e3); // resumed
+  assert.equal(roundRemaining(r, t0 + 105 * 60e3), 35 * 60e3);
+  // The timer keeps running while the counter is closed: only the start time is stored.
+  assert.equal(roundStatus(r, t0 + 200 * 60e3), 'over');
+  assert.equal(roundRemaining(r, t0 + 200 * 60e3), 0);
+  assert.equal(startRound(r, t0 + 201 * 60e3), r); // over: no restart
+  r = resetRound(r);
+  assert.equal(roundStatus(r, t0), 'idle');
+  assert.equal(roundRemaining(r, t0), 50 * 60e3);
+  assert.equal(pauseRound(r, t0), r); // not running: nothing to pause
+});
+
+test('minuteur de ronde: alerte dans les 5 dernières minutes, « temps écoulé » à 0', () => {
+  const t0 = 1e12;
+  const r = startRound(newRound(30), t0);
+  assert.equal(roundTone(r, t0), 'ok');
+  assert.equal(roundTone(r, t0 + 25 * 60e3), 'alert'); // 5 min left
+  assert.equal(roundTone(r, t0 + 25 * 60e3 - 1), 'ok');
+  assert.equal(roundTone(r, t0 + 30 * 60e3), 'over');
+});
+
+test('une partie avec minuteur de ronde se reprend même sans point encore marqué', () => {
+  const now = 1e12;
+  assert.equal(resumable({ log: [], games: [], round: newRound(), at: now }, now), true);
+  assert.equal(resumable({ log: [], games: [], at: now }, now), false);
 });

@@ -1,6 +1,6 @@
 import React from 'react';
 import { getMatcher } from '../../lib/cardMatcher.js';
-import { typeLabel } from '../../data/sampleCards.js';import { tx } from '../../lib/i18n.js';
+import { typeLabel } from '../../data/sampleCards.js';import { t } from '../../lib/i18n.js';
 
 
 /** Energy curve (main deck, 0…7+) and card types of a deck. */
@@ -24,19 +24,19 @@ export default function DeckCurve({ deck }) {
   return (
     <div className="panel p-3 space-y-2">
       <p className="text-xs text-rift-300 flex">
-        <span className="mr-auto font-display font-bold text-gold-400">{tx('Courbe d’énergie')}</span>
-        <span className="text-rift-400">{tx('moyenne')} {avg.toFixed(1).replace('.', ',')}</span>
+        <span className="mr-auto font-display font-bold text-gold-400">{t('decks.courbe_d_energie')}</span>
+        <span className="text-rift-400">{t('decks.moyenne')} {avg.toFixed(1).replace('.', ',')}</span>
       </p>
       <div className="flex items-end gap-1.5 h-20">
         {curve.map((n, i) => (
           <div key={i} className="flex-1 flex flex-col items-center gap-0.5">
-            <span className="text-[11px] font-mono text-rift-300">{n || ''}</span>
+            <span className="text-[12px] font-mono text-rift-300">{n || ''}</span>
             <div className="w-full bg-gold-500/80" style={{ height: `${max ? (n / max) * 52 : 0}px` }} />
-            <span className="text-[11px] font-mono text-rift-500">{i === 7 ? '7+' : i}</span>
+            <span className="text-[12px] font-mono text-rift-500">{i === 7 ? '7+' : i}</span>
           </div>
         ))}
       </div>
-      <p className="text-[11px] text-rift-400 flex flex-wrap gap-x-3">
+      <p className="text-[12px] text-rift-400 flex flex-wrap gap-x-3">
         {[...types].sort((a, b) => b[1] - a[1]).map(([t, n]) => <span key={t}>{typeLabel(t)} <strong className="text-rift-200">{n}</strong></span>)}
       </p>
     </div>

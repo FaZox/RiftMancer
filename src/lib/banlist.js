@@ -1,4 +1,5 @@
-import { tx } from './i18n.js';
+// @ts-check
+import { t } from './i18n.js';
 /**
  * Banned / restricted cards (public/banlist.json), used by deckRules.validateDeck.
  *
@@ -52,7 +53,7 @@ export function banSummary(list) {
   const cards = std.length - battlefields;
   const extra = duo.filter(e => !names.has(entryName(e))).length;
   const s = (n) => (n > 1 ? 's' : '');
-  let text = tx('Standard : {cards} carte{s}', { cards, s: s(cards) });
+  let text = t('meta.standard_carte', { n: cards });
   if (battlefields) text += `, ${battlefields} champ${s(battlefields)} de bataille`;
   if (extra) text += ` · 2v2 : +${extra}`;
   return { cards, battlefields, extra2v2: extra, text };

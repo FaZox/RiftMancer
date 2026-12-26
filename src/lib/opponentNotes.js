@@ -1,4 +1,6 @@
-import { tx, tp } from './i18n.js';
+// @ts-check
+import { t } from './i18n.js';
+import { sidePlanBasis } from './sidePlan.js';
 /**
  * Notes per opponent (lot 7.4, B.6.3, tel-16): for each opposing Legend, notes
  * and a sideboard plan (cards to take out of the deck, cards to bring in from
@@ -13,10 +15,11 @@ const same = (x) => x;
 /** The plan against a Legend (empty when there is none). */
 export function planFor(deck, legendId, canon = same) {
   const p = legendId ? deck?.opponents?.[canon(legendId)] : null;
-  return { note: p?.note || '', out: p?.out || [], in: p?.in || [], at: p?.at || null };
+  return { note: p?.note || '', out: p?.out || [], in: p?.in || [], at: p?.at || null,
+    basis: p?.basis ?? null, playOrder: p?.playOrder ?? 'any', threats: p?.threats ?? '', history: p?.history ?? [] };
 }
 
-export const hasPlan = (p) => !!(p && (p.note?.trim() || p.out?.length || p.in?.length));
+export const hasPlan = (p) => !!(p && (p.note?.trim() || p.out?.length || p.in?.length || p.threats?.trim() || (p.playOrder && p.playOrder !== 'any')));
 
 /**
  * One line per Legend met with this deck, or prepared in advance:
@@ -46,9 +49,14 @@ export function opponentRows(deck, matches, canon = same) {
 export function setPlan(deck, legendId, patch, now = Date.now()) {
   const opponents = { ...(deck.opponents || {}) };
   const p = { ...planFor(deck, legendId), ...patch, at: now };
-  if (hasPlan(p)) opponents[legendId] = { note: p.note, out: p.out, in: p.in, at: p.at };
+  if (hasPlan(p)) opponents[legendId] = { ...p, basis: p.basis ?? sidePlanBasis(deck) };
   else delete opponents[legendId];
   return { ...deck, opponents };
+}
+
+export function duplicatePlan(deck, legendId, now = Date.now()) {
+  const { history, ...prior } = planFor(deck, legendId);
+  return setPlan(deck, legendId, { basis: sidePlanBasis(deck), history: [...history, prior] }, now);
 }
 
 /**
@@ -82,8 +90,8 @@ export function planIssues(deck, plan) {
   const n = (l) => l.reduce((t, s) => t + s.quantity, 0);
   const issues = [];
   const out = n(plan.out), inn = n(plan.in);
-  if (out !== inn) issues.push(tx('{out} carte{v1} sortie{v2}, {inn} rentrée{v4}', { out, v1: out > 1 ? 's' : '', v2: out > 1 ? 's' : '', inn, v4: inn > 1 ? 's' : '' }));
+  if (out !== inn) issues.push(t('matchs.carte_sortie_rentree', { out: t('matchs.carte_sortie', { n: out }), inn: t('matchs.carte_rentree', { n: inn }) }));
   const gone = [...plan.out.filter(s => (choices.out.get(s.cardId) || 0) < s.quantity), ...plan.in.filter(s => (choices.in.get(s.cardId) || 0) < s.quantity)];
-  if (gone.length) issues.push(tp(gone.length, '{n} carte du plan n’est plus dans le deck en nombre suffisant', '{n} cartes du plan ne sont plus dans le deck en nombre suffisant'));
+  if (gone.length) issues.push(t('matchs.carte_du_plan_n_est_plus', { n: gone.length }));
   return issues;
 }

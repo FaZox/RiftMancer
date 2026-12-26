@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Groups of cards with the same illustration (reprints, star / alt-art
  * prints): field `artGroup` of the catalog — the scanner asks for the set

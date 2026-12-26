@@ -3,7 +3,7 @@ import React from 'react';
 import SettingsHex from './SettingsHex.jsx';
 import { SECTION_KEYWORDS } from './sectionList.js';
 import { normText } from '../../lib/valueView.js';
-import { tx } from '../../lib/i18n.js';
+import { t } from '../../lib/i18n.js';
 
 /**
  * La grille d'hexagones des sections + la recherche : le texte cherché porte sur
@@ -20,7 +20,7 @@ export function filterSections(sections, status, query = '') {
 export default function SettingsGrid({ sections, status, tone, open, onOpen, query = '' }) {
   const keep = filterSections(sections, status, query);
   if (keep.length === 0) {
-    return <p className="col-span-full py-10 text-center text-rift-500">{tx('Aucun réglage ne correspond.')}</p>;
+    return <p className="col-span-full py-10 text-center text-rift-500">{t('reglages.aucun_reglage_ne_correspond')}</p>;
   }
   return keep.map(s => (
     <SettingsHex key={s.id} s={s} status={status[s.id]} tone={tone[s.id]} open={open === s.id} onClick={() => onOpen(s.id)} />

@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Card images and catalog on the phone (Android app).
  *
@@ -19,6 +20,17 @@ import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
 export const isNative = Capacitor.isNativePlatform();
 
 let dataUri = null; // file:// URI of the app's Data directory (native only)
+/** Images received from the PC (file names), read at startup and kept up to date by the download. */
+const downloaded = { cards: new Set(), thumbs: new Set() };
+
+/**
+ * Best image that really exists on the phone: 'cards' (full size, from the PC), 'thumbs'
+ * (thumbnail from the PC) or 'bundled'. A CSS background has no onError to fall back on.
+ */
+export function bestImage(cardId, have) {
+  const name = `${cardId}.webp`;
+  return have.cards.has(name) ? 'cards' : have.thumbs.has(name) ? 'thumbs' : 'bundled';
+}
 
 /** Must be awaited once at startup before using the *Src helpers on native. */
 export async function initNativeAssets() {
@@ -26,6 +38,7 @@ export async function initNativeAssets() {
   try {
     const { uri } = await Filesystem.getUri({ directory: Directory.Data, path: '' });
     dataUri = uri.replace(/\/$/, '');
+    [downloaded.cards, downloaded.thumbs] = await Promise.all([listDir('cards'), listDir('thumbs')]);
   } catch (err) {
     console.warn('[assets] Data directory unavailable:', err);
   }
@@ -53,10 +66,13 @@ export async function removeDownloadedModels() {
 /**
  * Full-size card image (zoom / detail views). PC and browser: served with the
  * app. Phone: the APK has no full-size images any more (lot 4.6): the copy
- * received from the PC at sync.
+ * received from the PC at sync, else the thumbnail.
  */
 export function fullImageSrc(cardId) {
-  if (isNative) return downloadedImageSrc(cardId) || `/cards/thumbs/${cardId}.webp`;
+  if (isNative) {
+    const best = dataUri ? bestImage(cardId, downloaded) : 'bundled';
+    return best === 'bundled' ? thumbSrc(cardId) : localSrc(`${best}/${cardId}.webp`);
+  }
   return `/cards/${cardId}.webp`;
 }
 
@@ -78,8 +94,8 @@ export function imageFallbacks(cardId) {
   const list = [thumbSrc(cardId)];
   if (isNative && dataUri) list.push(localSrc(`thumbs/${cardId}.webp`));
   list.push(fullImageSrc(cardId));
-  const downloaded = downloadedImageSrc(cardId);
-  if (downloaded) list.push(downloaded);
+  const fromPc = downloadedImageSrc(cardId);
+  if (fromPc) list.push(fromPc);
   return list;
 }
 
@@ -151,7 +167,7 @@ function blobToBase64(blob) {
  * @param {string} baseUrl       PC address, e.g. "http://192.168.1.20:47321"
  * @param {string[]} cardIds     every card of the current catalog
  * @param {Set<string>} bundled  card ids whose thumbnail ships with the app
- * @param {object} opts          { full: download full-size images, onProgress, shouldStop }
+ * @param {Record<string, any>} opts          { full: download full-size images, onProgress, shouldStop }
  */
 export async function downloadMissingImages(baseUrl, cardIds, bundled, { full = true, onProgress, shouldStop } = {}) {
   if (!isNative) return { done: 0, failed: 0 };
@@ -180,6 +196,8 @@ export async function downloadMissingImages(baseUrl, cardIds, bundled, { full = 
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
         const data = await blobToBase64(await resp.blob());
         await Filesystem.writeFile({ directory: Directory.Data, path: job.path, data, recursive: true });
+        const [dir, file] = job.path.split('/');
+        downloaded[dir].add(file);
         done++;
       } catch {
         failed++;

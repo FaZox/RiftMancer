@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * The scanner learns from the user's corrections.
  *

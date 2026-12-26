@@ -1,11 +1,12 @@
-import { tx } from './i18n.js';
+// @ts-check
+import { t } from './i18n.js';
 /**
  * Global search (lot 6 e, B.6.11): one search for cards, decks, boxes,
  * people and settings. Pure (tests/globalSearch.test.mjs); the palette is
  * SearchPalette.jsx. Accents and case ignored; a card matches by its French
  * or English name, full name or printed code (« OGN-030 »).
  */
-export const GROUP_LABEL = { cards: tx('Cartes'), decks: tx('Decks'), boxes: tx('Boîtes'), people: tx('Personnes'), settings: tx('Réglages') };
+export const GROUP_LABEL = { cards: t('nav.cartes'), decks: t('nav.decks'), boxes: t('nav.boites'), people: t('nav.personnes'), settings: t('nav.reglages') };
 const MAX = 8;
 
 export const fold = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[’']/g, "'").trim();
@@ -30,7 +31,7 @@ const best = (texts, words) => Math.max(0, ...texts.map(t => score(t, words)));
  * `allCards`: also the cards you do not own (« Chercher dans toutes les cartes »).
  * Returns [{ group, label, items: [{ type, id, label, detail, cardId? }] }], groups without result left out.
  */
-export function searchAll(query, data, { allCards = false } = {}) {
+export function searchAll(query, data, { allCards = false } = /** @type {any} */ ({})) {
   const words = fold(query).split(/\s+/).filter(Boolean);
   if (!words.length) return [];
   const out = [];
@@ -48,7 +49,7 @@ export function searchAll(query, data, { allCards = false } = {}) {
   }
   const cards = [...byName.values()]
     .sort((a, b) => {
-      const diffOwned = (b.owned > 0) - (a.owned > 0);
+      const diffOwned = +(b.owned > 0) - +(a.owned > 0);
       if (diffOwned !== 0) return diffOwned;
       const diffScore = b.s - a.s;
       if (diffScore !== 0) return diffScore;
@@ -57,8 +58,12 @@ export function searchAll(query, data, { allCards = false } = {}) {
       return nameA.localeCompare(nameB);
     })
     .slice(0, MAX)
-    .map(({ c, owned }) => ({ type: 'card', id: c.id, cardId: c.id, label: c.nameFr || c.nameEn || c.name, detail: owned ? tx('×{owned} possédée{v1}', { owned, v1: owned > 1 ? 's' : '' }) : tx('non possédée') }));
+    .map(({ c, owned }) => ({ type: 'card', id: c.id, cardId: c.id, label: c.nameFr || c.nameEn || c.name, detail: owned ? t('nav.possedee', { n: owned }) : t('nav.non_possedee') }));
   if (cards.length) out.push({ group: 'cards', label: GROUP_LABEL.cards, items: cards });
+  const legends = (data.cards || []).filter(c => /legend/i.test(c.type || '') && best([...(c.tags || []), c.name, c.nameEn], words) > 0)
+    .sort((a,b)=>best([...(b.tags||[]),b.name,b.nameEn],words)-best([...(a.tags||[]),a.name,a.nameEn],words))
+    .slice(0,MAX).map(c=>({type:'legend',id:c.id,cardId:c.id,label:`${c.tags?.at(-1)||c.name} · ${c.name}`}));
+  if (legends.length) out.push({group:'legends',label:t('nav.legendes'),items:legends});
   const records = (list, type, group, detail) => {
     const items = (list || []).filter(r => !r.deleted && score(r.name, words)).sort((a, b) => score(b.name, words) - score(a.name, words)).slice(0, MAX)
       .map(r => ({ type, id: r.id, label: r.name, detail: detail?.(r) || null }));
@@ -68,7 +73,7 @@ export function searchAll(query, data, { allCards = false } = {}) {
   records(data.boxes, 'box', 'boxes');
   records(data.people, 'person', 'people');
   const settings = (data.settings || []).filter(s => score(s.label, words) || score(s.keywords, words)).slice(0, MAX)
-    .map(s => ({ type: 'setting', id: s.id, label: s.label, detail: tx('Réglages') }));
+    .map(s => ({ type: 'setting', id: s.id, label: s.label, detail: t('nav.reglages') }));
   if (settings.length) out.push({ group: 'settings', label: GROUP_LABEL.settings, items: settings });
   return out;
 }
@@ -88,13 +93,13 @@ export function rememberSearch(query, storage = globalThis.localStorage) {
 
 /** Keywords of the settings sections, so « QR », « sauvegarde » or « texte » find them. */
 export const SETTINGS_KEYWORDS = {
-  sync: tx('appairer QR code téléphone PC synchroniser'),
-  backup: tx('sauvegarde restaurer dossier clé USB'),
+  sync: t('nav.appairer_qr_code_telephone_pc'),
+  backup: t('nav.sauvegarde_restaurer_dossier_cle_usb'),
   content: 'nouvelles cartes traductions bannies pack',
-  scan: tx('IA moteur apprentissage état langue foil vitesse'),
+  scan: t('nav.ia_moteur_apprentissage_etat_langue_foil'),
   price: 'prix tendance Cardmarket',
-  display: tx('français animations taille texte'),
+  display: t('nav.francais_animations_taille_texte'),
   game: 'format points compteur main',
-  help: tx('rapport démonstration présentation aide'),
-  about: tx('version nouveautés licences'),
+  help: t('nav.rapport_demonstration_presentation_aide'),
+  about: t('nav.version_nouveautes_licences'),
 };

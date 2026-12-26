@@ -71,3 +71,13 @@ test('same detector, two SHA-256: the shipped file and the former one (same weig
   const pack = readFileSync(new URL('../electron/pack.cjs', import.meta.url), 'utf8');
   for (const old of DETECTOR.sameWeights) assert.ok(pack.includes(`'${old}': '${DETECTOR.sha256}'`), 'packs: same list (electron/pack.cjs)');
 });
+
+test('bulk photo scan preserves a manually corrected printing outside top three', async () => {
+  const {resolveMatchCardData} = await import('../src/lib/photoScan.js');
+  const original={id:'base',name:'Original'};
+  const corrected={id:'variant',name:'Corrected',code:'OGN-066a/298'};
+  const detection={activeCardId:'variant',matchResult:{card:original,top3:[original]}};
+  assert.equal(resolveMatchCardData(detection,id=>id==='variant'?corrected:null).id,'variant');
+  assert.equal(resolveMatchCardData({...detection,activeCardId:'gone'},()=>null),null);
+  assert.equal(resolveMatchCardData({matchResult:{card:original,top3:[original]}},()=>null).id,'base');
+});

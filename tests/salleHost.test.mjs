@@ -111,7 +111,8 @@ test('resultat : un joueur du match saisit un Bo3 ; un inconnu est refusé', () 
   const pair = started.pairs[0];
   const ok = post(started, '/api/salle/resultat', { code, match: 0, score: '2-1', by: pair.a });
   assert.equal(ok.status, 200);
-  assert.equal(ok.state.pairs[0].score, '2-1');
+  assert.equal(ok.state.pairs[0].pending, '2-1');
+  assert.equal(ok.state.pairs[0].score, null);
   const stranger = post(started, '/api/salle/resultat', { code, match: 0, score: '2-0', by: 'joueur-99999999' });
   assert.equal(stranger.status, 409);
   assert.equal(stranger.body.error, 'not-in-match');
@@ -126,6 +127,9 @@ test('ronde : refusée tant qu’un match n’a pas de score, puis ronde 2 aprè
   assert.equal(pending.body.error, 'pending');
   s = post(s, '/api/salle/resultat', { code, match: 0, score: '2-0', by: s.pairs[0].a }).state;
   s = post(s, '/api/salle/resultat', { code, match: 1, score: '1-2', by: s.pairs[1].a }).state;
+  assert.equal(post(s, '/api/salle/ronde', { code, hostId: HOST }).body.error, 'pending'); // à confirmer
+  s = post(s, '/api/salle/confirmer', { code, match: 0, by: HOST }).state;
+  s = post(s, '/api/salle/confirmer', { code, match: 1, by: HOST }).state;
   const next = post(s, '/api/salle/ronde', { code, hostId: HOST });
   assert.equal(next.status, 200);
   assert.equal(next.body.salle.round, 1);
@@ -152,4 +156,37 @@ test('route inconnue → 404 sans toucher à l’état', () => {
   const r = handleSalleRequest(s, { method: 'DELETE', path: '/api/salle/tout' }, CTX, NOW);
   assert.equal(r.status, 404);
   assert.equal(r.state, s);
+});
+
+test('confirmer : l’adversaire confirme ; contester efface la saisie et prévient l’hôte', () => {
+  const { state, code } = lobby4();
+  let s = post(state, '/api/salle/demarrer', { code, hostId: HOST }).state;
+  const i = s.pairs.findIndex(p => p.a !== HOST && p.b !== HOST); // table sans l’hôte
+  const { a, b } = s.pairs[i];
+  s = post(s, '/api/salle/resultat', { code, match: i, score: '2-1', by: a }).state;
+  assert.equal(post(s, '/api/salle/confirmer', { code, match: i, by: a }).body.error, 'not-in-match'); // pas à soi
+  const no = post(s, '/api/salle/confirmer', { code, match: i, by: b, ok: false });
+  assert.deepEqual([no.state.pairs[i].pending, no.state.pairs[i].score], [null, null]);
+  assert.deepEqual(no.body.salle.calls.map(c => [c.match, c.reason]), [[i, 'dispute']]);
+  s = post(no.state, '/api/salle/resultat', { code, match: i, score: '1-2', by: b }).state;
+  s = post(s, '/api/salle/confirmer', { code, match: i, by: a }).state;
+  assert.equal(s.pairs[i].score, '1-2');
+  assert.equal(s.calls.length, 0); // la contestation est close
+  assert.equal(post(s, '/api/salle/resultat', { code, match: i, score: '2-0', by: a }).body.error, 'done');
+  assert.equal(post(s, '/api/salle/resultat', { code, match: i, score: '2-0', by: HOST }).state.pairs[i].score, '2-0');
+});
+
+test('appel arbitre : un par table, annulable ; vidé à la ronde suivante ; clôture compte les saisies', () => {
+  const { state, code } = lobby4();
+  let s = post(state, '/api/salle/demarrer', { code, hostId: HOST }).state;
+  s = post(s, '/api/salle/appel', { code, by: s.pairs[1].a }).state;
+  s = post(s, '/api/salle/appel', { code, by: s.pairs[1].b }).state;
+  assert.equal(s.calls.length, 1);
+  assert.equal(post(s, '/api/salle/appel', { code, by: 'joueur-99999999' }).body.error, 'no-match');
+  assert.equal(post(s, '/api/salle/appel-fin', { code, match: 1, by: s.pairs[0].a }).body.error, 'not-in-match');
+  assert.equal(post(s, '/api/salle/appel-fin', { code, match: 1, by: s.pairs[1].b }).state.calls.length, 0);
+  s = post(s, '/api/salle/resultat', { code, match: 0, score: '2-0', by: s.pairs[0].a }).state;
+  const done = post(s, '/api/salle/terminer', { code, hostId: HOST });
+  assert.equal(done.body.results.length, 1);
+  assert.equal(done.body.salle.calls.length, 0);
 });

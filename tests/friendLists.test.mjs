@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import './helpers.mjs';
 
 const {
-  buildMyList, parseFriendList, personForList, tradeMatches, tradeGap, spareCards, listFileName, listDate, count, itemsValue,
+  buildMyList, parseFriendList, personForList, tradeMatches, tradeGap, spareCards, inHandByCard, listFileName, listDate, count, itemsValue, friendSources, asList,
 } = await import('../src/lib/friendLists.js');
 
 const card = (id) => ({ id, set: 'OGN' });
@@ -29,6 +29,21 @@ test('my list: doubles above the kept copies, and the wishes still missing — n
   assert.deepEqual(spareCards(stacks, 1).map(s => s.quantity), [4, 1, 3]);
   assert.equal(listFileName('Léa Dupont', Date.parse('2026-11-20')), 'liste-riftbound-lea-dupont-2026-11-20.json');
   assert.equal(listDate(Date.parse('2026-11-12T12:00:00Z')), 'liste du 12 nov.');
+});
+
+test('lent copies are not doubles: a card at a friend\'s can\'t be traded away', () => {
+  const lent = [
+    { cardData: card('ogn-001-298'), quantity: 1 },
+    { cardData: card('ogn-001-298'), quantity: 4, loanId: 'L1' }, // 5 owned, 4 lent → 1 (the lent ones come back)
+    { cardData: card('ogn-002-298'), quantity: 4 },
+    { cardData: card('ogn-002-298'), quantity: 1, loanId: 'L1' }, // 5 owned, 1 lent → 2
+    { cardData: card('ogn-003-298'), quantity: 5, loanId: 'L2' }, // all lent
+  ];
+  assert.deepEqual(spareCards(lent, 3), [{ cardId: 'ogn-001-298', quantity: 1 }, { cardId: 'ogn-002-298', quantity: 2 }]);
+  assert.deepEqual([...inHandByCard(lent)], [['ogn-001-298', 1], ['ogn-002-298', 4]]);
+  // still mine: a lent card is not a missing wish, nor offered in a trade
+  const m = tradeMatches({ haves: [{ cardId: 'ogn-003-298', quantity: 1 }], wants: [{ cardId: 'ogn-003-298', quantity: 2 }] }, lent, [{ cardId: 'ogn-003-298', quantity: 2 }], 3);
+  assert.deepEqual(m, { forMe: [], forThem: [] });
 });
 
 test('reading a friend\'s file: checked, bad lines skipped, clear messages', () => {
@@ -78,4 +93,26 @@ test('calculator: the gap, fair under 10 %', () => {
   assert.equal(tradeGap(13.5, 9.3).fair, false);
   assert.equal(Math.round(tradeGap(13.5, 9.3).diff * 100) / 100, -4.2);
   assert.deepEqual(tradeGap(0, 0), { diff: 0, share: 0, fair: true });
+});
+
+test('one latest list per friend: the imported list or the Cercle sceau, whichever is newer', () => {
+  const people = [
+    { id: 'p1', name: 'Léa', list: { id: 'L-lea', at: 100, haves: [{ cardId: 'ogn-001-298', quantity: 1 }], wants: [] } },
+    { id: 'p2', name: 'Hugo', list: { id: 'L-hugo', at: 500, haves: [{ cardId: 'ogn-002-298', quantity: 1 }], wants: [] } },
+    { id: 'p3', name: 'Inès' }, // no list
+  ];
+  const sceaux = [
+    { id: 'L-lea', name: 'Lea D.', exportedAt: 300, doubles: [{ cardId: 'ogn-003-298', quantity: 2 }], wishes: [{ cardId: 'ogn-004-298', quantity: 1 }] }, // same id → Léa, newer
+    { id: 'S-hugo', name: 'hugo', exportedAt: 200, doubles: [], wishes: [] }, // same name → Hugo, older than his list
+    { id: 'S-ines', name: 'INES', exportedAt: 50, doubles: [], wishes: [] }, // name without accent → Inès
+    { id: 'S-zoe', name: 'Zoé', exportedAt: 10, doubles: [{ cardId: 'ogn-005-298', quantity: 1 }], wishes: [] }, // nobody
+  ];
+  const out = friendSources(people, sceaux);
+  assert.deepEqual(out.map(s => [s.name, s.kind, s.personId, s.exportedAt]), [
+    ['Léa', 'sceau', 'p1', 300], ['Hugo', 'liste', 'p2', 500], ['Inès', 'sceau', 'p3', 50], ['Zoé', 'sceau', null, 10],
+  ]);
+  assert.deepEqual(asList(out[0]), { haves: [{ cardId: 'ogn-003-298', quantity: 2 }], wants: [{ cardId: 'ogn-004-298', quantity: 1 }] });
+  assert.equal(out[1].id, 'L-hugo');
+  assert.deepEqual(friendSources([], []), []);
+  assert.equal(listDate(Date.parse('2026-11-12T12:00:00Z'), 'sceau'), 'sceau du 12 nov.');
 });

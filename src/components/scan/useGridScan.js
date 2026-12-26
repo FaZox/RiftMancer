@@ -1,21 +1,20 @@
 /**
  * « Grille » mode of the scanner (src/lib/gridScan.js): watches the camera,
  * takes the page as a full-size photo when it stays still, then hands it to
- * the photo mode's checking screen (usePhotoScan / PhotoScanView). After
+ * the checking screen of the page (PageReview). After
  * « page suivante », back to the camera for the next page.
- * → { phase: 'aim' | 'capture' | 'review', view, session, capture, next, retake, finish }
+ * → { phase: 'aim' | 'capture' | 'review', view, session, capture, importFile, next, done, retake, finish }
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getDetector } from '../../lib/yoloDetector.js';
 import { frameSignature } from '../../lib/cornerCache.js';
-import { createGridWatcher, GRID } from '../../lib/gridScan.js';
+import { createGridWatcher, GRID, GRID_MAX_ROWS, GRID_MAX_COLS } from '../../lib/gridScan.js';
 import { nextBinderPage, pageCount } from '../../lib/binder.js';
 import { playScanSound } from '../../lib/scanSounds.js';
 
 import { usePrefs } from '../../lib/uiPrefs.js';
 
-import { GRID_MAX_ROWS, GRID_MAX_COLS } from './GridSetup.jsx';
-import { tx } from '../../lib/i18n.js';
+import { t } from '../../lib/i18n.js';
 
 const EMPTY_VIEW = { state: 'empty', count: 0, progress: 0, boxes: [], W: 0, H: 0 };
 
@@ -23,12 +22,12 @@ function blobToImage(blob) {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = () => resolve(img);
-    img.onerror = () => reject(new Error(tx('Photo illisible')));
+    img.onerror = () => reject(new Error(t('scanner.photo_illisible')));
     img.src = URL.createObjectURL(blob);
   });
 }
 
-const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(tx('délai dépassé'))), ms))]);
+const withTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(t('scanner.delai_depasse'))), ms))]);
 
 /**
  * The page as a photo: full size from the camera (ImageCapture, Android /
@@ -105,7 +104,25 @@ export default function useGridScan({ camera, photo, showNotification, binder = 
       await ph.current.analyseImage(img, `Page ${pages.current + 1}`, { grid: true, expected });
     } catch (err) {
       console.error('[Grille] photo failed:', err);
-      showNotification?.(tx('La photo de la page a échoué : réessayez'), 'error');
+      showNotification?.(t('scanner.la_photo_de_la_page_a'), 'error');
+      setPhase('aim');
+    } finally {
+      busy.current = false;
+    }
+  }, [showNotification, expected]);
+
+  /** A photo of the page already taken (file): checked like one from the camera. */
+  const importFile = useCallback(async (file) => {
+    if (busy.current || !file) return;
+    busy.current = true;
+    try {
+      const img = await blobToImage(file);
+      cam.current.stopCamera();
+      setPhase('review');
+      await ph.current.analyseImage(img, file.name, { grid: true, expected });
+    } catch (err) {
+      console.error('[Grille] photo file:', err);
+      showNotification?.(t('scanner.image_illisible'), 'error');
       setPhase('aim');
     } finally {
       busy.current = false;
@@ -144,18 +161,23 @@ export default function useGridScan({ camera, photo, showNotification, binder = 
     cam.current.startCamera();
   }, []);
 
-  /** Adds the checked cards, then the next page (this one is not taken again). */
-  const next = useCallback(() => {
+  /** Adds the checked cards → how many. */
+  const store = useCallback(() => {
     setOnceAuto(false);
     const extraFor = boxId
       ? (det) => ({ binderPage: page, binderSlot: det.slot || null, binderCols: det.cols || null })
       : null;
-    const added = ph.current.addCheckedToExport(extraFor) || 0;
+    return ph.current.addCheckedToExport(extraFor) || 0;
+  }, [boxId, page]);
+
+  /** Adds the checked cards, then the next page (this one is not taken again). */
+  const next = useCallback(() => {
+    const added = store();
     setSession(s => ({ pages: s.pages + 1, cards: s.cards + added }));
     if (boxId) setChosen({ boxId, page: page + 1 });
     watcher.current.w.captured(lastSig.current);
     backToCamera();
-  }, [backToCamera, boxId, page]);
+  }, [backToCamera, store, boxId, page]);
 
   /** Nothing added: the same page again. */
   const retake = useCallback(() => {
@@ -170,14 +192,23 @@ export default function useGridScan({ camera, photo, showNotification, binder = 
     setChosen(null);
   }, []);
 
+  /** Adds the checked cards and ends the series, the camera stays off. */
+  const done = useCallback(() => {
+    store();
+    ph.current.handleReset();
+    setView(EMPTY_VIEW);
+    setPhase('aim');
+    finish();
+  }, [store, finish]);
+
   const grid = {
     mode: expected ? 'fixed' : 'auto',
-    rows: expected?.rows ?? 3,
-    cols: expected?.cols ?? 3,
+    rows: expected?.rows ?? (prefs.gridRows || 3),
+    cols: expected?.cols ?? (prefs.gridCols || 3),
     expected,
     setMode: (m) => { setOnceAuto(false); setPrefs({ gridMode: m }); },
     setSize: (rows, cols) => { setPrefs({ gridRows: rows, gridCols: cols }); },
     passAuto: () => setOnceAuto(true),
   };
-  return { phase, view, session, capture, next, retake, finish, grid, binder: boxId ? { page, setPage, already } : null };
+  return { phase, view, session, capture, importFile, next, done, retake, finish, grid, binder: boxId ? { page, setPage, already } : null };
 }

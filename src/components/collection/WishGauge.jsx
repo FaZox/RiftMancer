@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { euro } from '../../lib/prices.js';
 import { gaugeGeometry } from '../../lib/wishlistView.js';
-import { tx } from '../../lib/i18n.js';
+import AlertSigil from './AlertSigil.jsx';
+import { t } from '../../lib/i18n.js';
 
 const fmt = (v) => (v != null && v > 0 ? v.toFixed(2).replace('.', ',') : '');
 
@@ -33,8 +34,8 @@ export default function WishGauge({ unit, maxPrice, onChange, compact = false, s
   };
 
   const state = g
-    ? (hit ? tx('✓ sous ton prix') : tx('encore {montant}', { montant: euro(g.gap) }))
-    : tx('pas d’alerte');
+    ? (hit ? t('collection.sous_ton_prix_2') : t('collection.encore', { montant: euro(g.gap) }))
+    : t('collection.pas_d_alerte');
 
   return (
     <div className={compact ? 'gm' : `gauge${hit ? ' hit' : ''}`}>
@@ -43,7 +44,7 @@ export default function WishGauge({ unit, maxPrice, onChange, compact = false, s
           <span className={`ainput${hit ? ' hit' : ''}`}>
             ≤&nbsp;<input
               type="text" inputMode="decimal" value={text} placeholder="—"
-              aria-label={tx('Prix d’alerte pour {nom}', { nom: name })}
+              aria-label={t('collection.prix_d_alerte_pour', { nom: name })}
               onFocus={() => setEditing(true)}
               onChange={e => setText(e.target.value)}
               onBlur={commit}
@@ -58,11 +59,11 @@ export default function WishGauge({ unit, maxPrice, onChange, compact = false, s
       )}
       {showInput && compact && (
         <span className={`pill${g ? (hit ? ' hit' : '') : ' none'}`}>
-          {g ? `≤ ${euro(maxPrice)}` : <>🔔 {tx('Fixer une alerte')}</>}
+          {g ? `≤ ${euro(maxPrice)}` : <><AlertSigil size={13} className="inline align-[-2px]" /> {t('collection.fixer_une_alerte')}</>}
         </span>
       )}
       {g && (
-        <div className="gt" role="img" aria-label={tx('Cote {cote}, alerte {alerte}', { cote: euro(unit), alerte: euro(maxPrice) })}>
+        <div className="gt" role="img" aria-label={t('collection.cote_alerte', { cote: euro(unit), alerte: euro(maxPrice) })}>
           <span className="z" style={{ width: `${g.targetPct}%` }} aria-hidden="true" />
           <span className="tg" style={{ left: `${g.targetPct}%` }} aria-hidden="true" />
           <span className="cur" style={{ left: `${g.curPct}%` }} aria-hidden="true" />

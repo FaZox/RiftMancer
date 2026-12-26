@@ -1,7 +1,7 @@
 {
   "name": "riftmancer",
   "private": true,
-  "version": "2.4.3",
+  "version": "2.5.0",
   "license": "AGPL-3.0-or-later",
   "type": "module",
   "scripts": {
@@ -26,15 +26,20 @@
     "eval:matcher": "node scripts/eval-matcher.mjs",
     "photos:prepare": "node scripts/photos-prepare.mjs",
     "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.json",
+    "coverage": "c8 --all --include \"src/lib/**\" --include \"electron/**\" --check-coverage --lines 80 --reporter=text-summary --reporter=html node scripts/run-tests.mjs",
+    "bundle:budget": "node scripts/bundle-budget.mjs",
     "release": "node scripts/release.mjs",
     "release:check": "node scripts/release-check.mjs",
     "check:electron": "node scripts/check-electron.mjs",
     "pack:keygen": "node scripts/pack-keygen.mjs",
     "pack:sign": "node scripts/pack-sign.mjs",
-    "test": "node scripts/run-tests.mjs",
+    "test": "npm run typecheck && node scripts/run-tests.mjs",
     "content:import": "node scripts/content-import.mjs",
     "public:export": "node scripts/public-export.mjs",
     "test:e2e": "node scripts/e2e.mjs",
+    "test:a11y": "electron tests/e2e/a11y.cjs",
+    "perf": "node scripts/perf.mjs",
     "eval:detector": "node scripts/eval-detector.mjs",
     "bench:import": "node scripts/bench-import.mjs"
   },
@@ -45,9 +50,11 @@
     "@capacitor/filesystem": "8.1.0",
     "@fontsource/barlow-condensed": "^5.3.0",
     "@fontsource/cinzel": "^5.3.0",
+    "@fontsource/cormorant-garamond": "^5.3.1",
     "@fontsource/jetbrains-mono": "^5.3.0",
     "@fontsource/source-sans-3": "^5.3.1",
     "@tanstack/react-virtual": "3.10.8",
+    "electron-updater": "^6.6.2",
     "idb": "^8.0.0",
     "jsqr": "1.4.0",
     "lucide-react": "^0.263.1",
@@ -59,10 +66,11 @@
   "devDependencies": {
     "@capacitor/cli": "8.4.3",
     "@eslint/js": "^9.39.5",
-    "@tailwindcss/forms": "^0.5.7",
     "@vitejs/plugin-basic-ssl": "^2.3.0",
     "@vitejs/plugin-react": "^5.2.0",
     "autoprefixer": "^10.4.17",
+    "axe-core": "^4.10.0",
+    "c8": "^12.0.0",
     "electron": "45.4.1",
     "electron-builder": "^26.18.0",
     "eslint": "^9.39.5",
@@ -71,11 +79,12 @@
     "globals": "^17.14.0",
     "onnxruntime-node": "1.31.1",
     "postcss": "^8.5.32",
+    "rollup-plugin-visualizer": "^7.3.0",
     "sharp": "0.35.5",
     "tailwindcss": "^3.4.1",
+    "typescript": "^7.1.2",
     "vite": "^8.3.6",
-    "vite-plugin-pwa": "^2.0.0",
-    "workbox-window": "^7.4.1"
+    "vite-plugin-pwa": "^2.0.0"
   },
   "allowScripts": {
     "electron@45.2.3": true
@@ -86,6 +95,12 @@
   "build": {
     "appId": "com.riftmancer.app",
     "productName": "RiftMancer",
+    "publish": {
+      "provider": "github",
+      "owner": "FaZox",
+      "repo": "RiftMancer",
+      "releaseType": "release"
+    },
     "directories": {
       "output": "release",
       "buildResources": "build"
@@ -111,8 +126,10 @@
       "src/lib/swiss.js",
       "src/lib/i18n.js",
       "src/lib/uiLang.js",
-      "src/i18n/en.js",
-      "!node_modules/**"
+      "src/i18n/en/**/*",
+      "src/i18n/fr/**/*",
+      "src/i18n/flatten.js",
+      "!node_modules/{@capacitor,@fontsource,@tanstack,idb,jsqr,lucide-react,onnxruntime-web,qrcode,react,react-dom}/**"
     ],
     "win": {
       "target": "nsis",

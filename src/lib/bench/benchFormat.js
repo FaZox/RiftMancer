@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Format of the bench photos collected in the app (MODULE-BANC.md): labels,
  * file names, export tree read by scripts/eval-detector.mjs and
@@ -197,7 +198,7 @@ const baseName = (file) => String(file).split('/').pop();
  * Merges new entries into an existing _collecte.json (array): nothing is
  * lost. A photo exported again (same name, maybe corrected and so moved to
  * another folder) replaces its old entry.
- * @returns {object[]}
+ * @returns {Record<string, any>[]}
  */
 export function mergeCollecte(existing, entries) {
   const out = Array.isArray(existing) ? [...existing] : [];

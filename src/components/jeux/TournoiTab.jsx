@@ -1,12 +1,16 @@
 import React from 'react';
+import { Pause, Play } from 'lucide-react';
 
-import { tx } from '../../lib/i18n.js';
+import { t } from '../../lib/i18n.js';
 
 import { BO3 } from '../../lib/swiss.js';
-import { Av, Chip, Grow, H } from './bits.jsx';
+import { Av, Chip, Grow, H, Tabs } from './bits.jsx';
 import { useCercle } from './cercleViews.jsx';
-import { useTournoi, Stand, CreateTournoi, MesTournois } from './tournoiViews.jsx';
-import { useSalleApi, SalleLobby, SalleRoom } from './salleViews.jsx';
+import { useTournoi, Pairs, Stand, MesTournois } from './tournoiViews.jsx';
+import { TournoiStep, useTournoiSteps } from './tournoiFlow.jsx';
+import { roundDone } from '../../lib/tournoi.js';
+import { SoireesList } from './chroniqueViews.jsx';
+import { useSalleApi } from './salleViews.jsx';
 import { startPhoneHost, stopPhoneHost, phoneHostBase } from '../../lib/salleHostBridge.js';
 
 /**
@@ -22,7 +26,7 @@ function phoneSalleApi(salle, notify) {
       try {
         await startPhoneHost();
       } catch (e) {
-        notify?.(tx('Serveur du téléphone impossible : {m}', { m: String(e?.message || e) }), 'error');
+        notify?.(t('cercle.serveur_du_telephone_impossible', { m: String(e?.message || e) }), 'error');
         return null;
       }
       return salle.heberger(name, phoneHostBase());
@@ -43,51 +47,52 @@ function phoneSalleApi(salle, notify) {
 export default function TournoiTab({ org, showNotification }) {
   const cercle = useCercle(org, [], null);
   const tv = useTournoi(org, showNotification);
-  const salle = useSalleApi(org, showNotification);
-  const phone = phoneSalleApi(salle, showNotification);
-  const t = tv.t;
+  const salle = phoneSalleApi(useSalleApi(org, showNotification), showNotification);
+  const flow = useTournoiSteps(tv, salle);
+  return (
+    <div className="jp cols">
+      <Tabs tabs={flow.tabs} value={flow.step} onChange={flow.setStep} ariaLabel={t('nav.tournois')} />
+      <TournoiStep flow={flow} tv={tv} salle={salle} cercle={cercle} org={org} notify={showNotification}
+        canHost hostHint={t('tournois.wi_fi_local_telephone_hote')} localRounds={tv.t && <PhoneRounds tv={tv} />} />
+      <SoireesList cercle={cercle} notify={showNotification} />
+      <MesTournois org={org} />
+    </div>
+  );
+}
 
-  if (!t) {
-    return (
-      <div className="jp cols">
-        <CreateTournoi players={cercle.players} onCreate={tv.create} />
-        {salle.room
-          ? <SalleRoom room={salle.room} api={phone} />
-          : <SalleLobby api={phone} notify={showNotification} canHost hostLabel={tx('Héberger une salle sur ce téléphone')} hostSub={tx('Wi-Fi local · téléphone hôte')} />}
-        <MesTournois org={org} />
-      </div>
-    );
-  }
-
-  const myPair = t.pairs.find(p => p.a === 'me' || p.b === 'me');
-  const myIdx = t.pairs.indexOf(myPair);
+/** Les rondes jouées sur ce téléphone : minuteur, ta table en grand, les autres repliées. */
+function PhoneRounds({ tv }) {
+  const tt = tv.t;
+  const myPair = tt.pairs.find(p => p.a === 'me' || p.b === 'me');
+  const myIdx = tt.pairs.indexOf(myPair);
   const A = myPair ? tv.playersById.get(myPair.a) : null;
   const B = myPair?.b ? tv.playersById.get(myPair.b) : null;
   const mmss = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 
   return (
-    <div className="jp cols">
+    <>
       <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-        <Chip c>{t.name}</Chip>
-        <Chip>{tx('Suisse · Bo3')}</Chip>
+        <Chip c>{tt.name}</Chip>
+        <Chip>{t('tournois.suisse_bo3')}</Chip>
       </div>
       <div className="clk">
-        <b>{mmss(t.left)}</b>
+        <b>{mmss(tt.left)}</b>
         <div>
-          <small>{tx('RONDE {r} / {of}', { r: t.round + 1, of: t.rounds })}</small>
-          <div style={{ fontSize: 11, color: '#9aa1ad' }}>{tx('hébergé sur cet appareil')}</div>
+          <small>{t('cercle.ronde', { r: tt.round + 1, of: tt.rounds })}</small>
         </div>
         <Grow />
-        <button type="button" className="a-btn ghost" style={{ padding: '7px 10px', fontSize: 11 }} onClick={tv.pause}>{t.paused ? '▶' : '⏸'}</button>
-        <button type="button" className="a-btn" style={{ padding: '7px 10px', fontSize: 11 }} onClick={tv.next}>{tx('RONDE ▶')}</button>
+        <button type="button" className="a-btn ghost" style={{ padding: '7px 12px' }} aria-label={tt.paused ? t('tournois.reprendre') : t('tournois.pause')} onClick={tv.pause}>{tt.paused ? <Play size={16} /> : <Pause size={16} />}</button>
+        {tt.round >= tt.rounds - 1
+          ? <button type="button" className="a-btn" style={{ padding: '7px 10px', fontSize: 12 }} disabled={!roundDone(tt)} onClick={tv.finish}>{t('tournois.terminer')}</button>
+          : <button type="button" className="a-btn" style={{ padding: '7px 10px', fontSize: 12 }} disabled={!roundDone(tt)} onClick={tv.next}>{t('tournois.ronde')}</button>}
       </div>
-      {myPair && (
+      {myPair?.b && (
         <div className="a-card">
-          <H>{tx('TA TABLE')} <span>· T{t.round + 1}</span></H>
+          <H>{t('tournois.ta_table')} <span>· {myIdx + 1}</span></H>
           <div className="mytab">
             <div className="p">{A ? <Av p={A} /> : null}{A?.name || '—'}</div>
-            <b style={{ textAlign: 'center', font: "italic 700 18px 'Barlow Condensed', Bahnschrift, sans-serif" }}>VS</b>
-            <div className="p">{B ? <Av p={B} /> : null}{B?.name || tx('bye')}</div>
+            <b style={{ textAlign: 'center', font: "italic 700 18px 'Barlow Condensed', sans-serif" }}>VS</b>
+            <div className="p">{B ? <Av p={B} /> : null}{B?.name || t('cercle.bye')}</div>
           </div>
           <div className="res4">
             {BO3.map(v => (
@@ -96,7 +101,14 @@ export default function TournoiTab({ org, showNotification }) {
           </div>
         </div>
       )}
-      <Stand t={t} compact />
-    </div>
+      {tt.pairs.some(p => p !== myPair && p.b) && (
+        <details className="ch-lg" open={tt.round >= tt.rounds - 1}>
+          <summary>{t('tournois.les_autres_tables')}</summary>
+          <Pairs t={tt} playersById={tv.playersById} onScore={tv.setScore} skip={myIdx} />
+        </details>
+      )}
+      <Stand t={tt} compact />
+      <button type="button" className="a-btn ghost" onClick={tv.abandon}>{t('tournois.abandonner_le_tournoi')}</button>
+    </>
   );
 }

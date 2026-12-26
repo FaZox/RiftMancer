@@ -27,7 +27,7 @@ export default function ThemedSelect({ value, options, onChange, label, classNam
         onClick={() => setOpen(o => !o)}
         aria-haspopup="listbox"
         aria-expanded={open}
-        aria-label={label}
+        aria-label={current?.label ? `${label} : ${current.label}` : label}
         className={`w-full flex items-center gap-1.5 text-left ${buttonClassName}`}
       >
         <span className="flex-1 min-w-0 truncate">{current?.label}</span>
@@ -41,7 +41,7 @@ export default function ThemedSelect({ value, options, onChange, label, classNam
             const selected = o.value === value;
             return (
               <React.Fragment key={o.value}>
-                {title && <p className="px-3 pt-2 pb-1 text-[11px] uppercase tracking-wider text-rift-500">{title}</p>}
+                {title && <p className="px-3 pt-2 pb-1 text-[12px] uppercase tracking-wider text-rift-500">{title}</p>}
                 <button
                   type="button"
                   role="option"

@@ -4,7 +4,7 @@ import { useDialog } from '../common/Dialog.jsx';
 import Sheet from '../common/Sheet.jsx';
 import { WhatsNewList, currentNotes } from '../common/WhatsNew.jsx';
 import { getSyncState, subscribeSync } from '../../lib/syncClient.js';
-import { tx, locale } from '../../lib/i18n.js';
+import { t, locale } from '../../lib/i18n.js';
 
 const day = (t) => new Date(t).toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric' });
 
@@ -29,28 +29,28 @@ export default function AboutVersions() {
     try {
       const { createReport } = await import('../../lib/diagnosticReport.js');
       const r = await createReport();
-      await inform({ title: tx('Rapport créé'), message: tx('{where}\n\nVersions, réglages du scanner, dernières erreurs. Aucune carte, aucun nom, aucun mot de passe.', { where: r.where }) });
+      await inform({ title: t('reglages.rapport_cree'), message: t('reglages.versions_reglages_du_scanner_dernieres', { where: r.where }) });
     } catch (err) {
-      await inform({ title: tx('Rapport impossible'), message: err.message });
+      await inform({ title: t('reglages.rapport_impossible'), message: err.message });
     } finally { setBusy(false); }
   };
   return (
     <div className="space-y-1 text-[13px] text-rift-400">
       {api
-        ? phones.filter(d => d.appVersion).map(d => <p key={d.id}>{d.name} : v{d.appVersion} {tx('(vu le')} {day(d.lastSync)})</p>)
-        : s.pcVersion && <p>{tx('PC : v')}{s.pcVersion.version} {tx('(vu le')} {day(s.pcVersion.at)})</p>}
+        ? phones.filter(d => d.appVersion).map(d => <p key={d.id}>{d.name} : v{d.appVersion} {t('reglages.vu_le')} {day(d.lastSync)})</p>)
+        : s.pcVersion && <p>{t('reglages.pc_v')}{s.pcVersion.version} {t('reglages.vu_le')} {day(s.pcVersion.at)})</p>}
       <button onClick={report} disabled={busy} className="inline-flex items-center gap-1.5 text-gold-400 hover:text-gold-300 min-h-[36px] mr-4">
-        <FileText size={14} /> {busy ? tx('Création du rapport…') : tx('Créer un rapport')}
+        <FileText size={14} /> {busy ? t('reglages.creation_du_rapport') : t('reglages.creer_un_rapport')}
       </button>
       {notes && (
         <button onClick={() => setOpen(true)} className="inline-flex items-center gap-1.5 text-gold-400 hover:text-gold-300 min-h-[36px]">
-          <Sparkles size={14} /> {tx('Nouveautés de cette version')}
+          <Sparkles size={14} /> {t('reglages.nouveautes_de_cette_version')}
         </button>
       )}
       {notes && (
-        <Sheet open={open} title={tx('Nouveautés')} onClose={() => setOpen(false)}>
+        <Sheet open={open} title={t('reglages.nouveautes')} onClose={() => setOpen(false)}>
           <div className="space-y-4 pb-2">
-            <p className="text-[13px] text-rift-400">{tx('Version')} {notes.title}</p>
+            <p className="text-[13px] text-rift-400">{t('meta.version')} {notes.title}</p>
             <WhatsNewList notes={notes} />
           </div>
         </Sheet>

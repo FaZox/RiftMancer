@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import SearchPalette from './SearchPalette.jsx';
-import CardZoom from '../collection/CardZoom.jsx';
+import CardReliquary from '../collection/CardReliquary.jsx';
 import { getMatcher } from '../../lib/cardMatcher.js';
 import { requestOpen, onRequest } from '../../lib/navRequest.js';
-import { tx } from '../../lib/i18n.js';
+import { t } from '../../lib/i18n.js';
 
 /**
  * The global search of both apps (lot 6 e): the palette, and what a result
@@ -25,7 +25,7 @@ export default function GlobalSearch({ open, mode, onClose, onOpen, scannedCards
   const pick = (item) => {
     onClose();
     if (item.type === 'card') {
-      if (mode === 'add') { onAddCopy?.(item.cardId, language); notify?.(tx('{label} ajoutée à la collection', { label: item.label }), 'success'); }
+      if (mode === 'add') { onAddCopy?.(item.cardId, language); notify?.(t('nav.ajoutee_a_la_collection', { label: item.label }), 'success'); }
       else setZoom(item.cardId);
     } else if (item.type === 'cardsTab') {
       requestOpen({ kind: 'cards', query: item.query, ownership: 'all' });
@@ -33,7 +33,9 @@ export default function GlobalSearch({ open, mode, onClose, onOpen, scannedCards
     } else if (item.type === 'deck') {
       requestOpen({ kind: 'deck', id: item.id });
       navigate('decks');
-    } else if (item.type === 'box') navigate('boxes');
+    } else if (item.type === 'legend') {
+      import('../../lib/legendTipsNav.js').then(({ openLegendTips }) => openLegendTips(item.cardId));
+    } else if (item.type === 'box') navigate('boxes', { box: item.id });
     else if (item.type === 'person') navigate('loans');
     else if (item.type === 'setting') navigate('settings', { setting: item.id });
   };
@@ -42,7 +44,7 @@ export default function GlobalSearch({ open, mode, onClose, onOpen, scannedCards
     <>
       {open && data && <SearchPalette open mode={mode} data={data} onPick={pick} onClose={onClose} />}
       {zoom && (
-        <CardZoom cardId={zoom} stacks={scannedCards} byCard={wishlist?.byCard}
+        <CardReliquary cardId={zoom} stacks={scannedCards} byCard={wishlist?.byCard}
           onSetWanted={wishlist?.setWanted} wishlist={wishlist} onAddCopy={onAddCopy} onClose={() => setZoom(null)} />
       )}
     </>

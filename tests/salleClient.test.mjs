@@ -16,6 +16,23 @@ test('parseSalleQr : JSON du QR, URL ?salle=, ou rien', () => {
   assert.equal(C.parseSalleQr('texte au hasard'), null);
 });
 
+test('saveRoom / loadRoom : la salle est retenue, une salle terminée est oubliée', () => {
+  const store = new Map();
+  const storage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: (k) => store.delete(k) };
+  const room = { base: 'http://127.0.0.1:47322', phone: true, code: 'ABC23K', playerId: 'joueur-0001', salle: { status: 'running' } };
+  C.saveRoom(room, storage);
+  assert.deepEqual(C.loadRoom(storage), room);
+  C.saveRoom({ ...room, salle: { status: 'done' } }, storage);
+  assert.equal(C.loadRoom(storage), null);
+  C.saveRoom(room, storage);
+  C.saveRoom(null, storage);
+  assert.equal(C.loadRoom(storage), null);
+  storage.setItem(C.SALLE_ROOM_KEY, '{abîmé');
+  assert.equal(C.loadRoom(storage), null);
+  storage.setItem(C.SALLE_ROOM_KEY, '{"code":"ABC23K"}');
+  assert.equal(C.loadRoom(storage), null);
+});
+
 test('salleIdOf : id stable, format accepté par le serveur', () => {
   const store = new Map();
   const storage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) };
@@ -46,4 +63,15 @@ test('salleMatchesFor : mes matchs à la clôture, id déterministe, adversaire 
   assert.equal(mine[1].games.filter(g => g.result === 'win').length, 2);
   // l'autre joueur ne me voit pas
   assert.equal(C.salleMatchesFor(snap, 'inconnu-inconnu').length, 0);
+});
+
+test('chrono à l’heure de l’hôte, scores vus par l’adversaire, ma table', () => {
+  const salle = { status: 'running', timerEndsAt: 100_000, skew: 30_000, pairs: [{ a: 'x', b: 'y' }, { a: 'z', b: null }], calls: [{ match: 0, by: 'y' }] };
+  assert.equal(C.timeLeft(salle, 10_000), 60); // l'hôte a 30 s d'avance
+  assert.equal(C.timeLeft(salle, 500_000), 0);
+  assert.equal(C.mirrorScore('2-1'), '1-2');
+  const t = C.myTable(salle, 'y');
+  assert.deepEqual([t.i, t.opp, t.iAmA, t.call.by], [0, 'x', false, 'y']);
+  assert.equal(C.myTable(salle, 'z').opp, null); // exempt
+  assert.equal(C.myTable({ ...salle, status: 'lobby' }, 'x'), null);
 });

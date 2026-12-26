@@ -1,13 +1,14 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 
-import { tx } from '../../lib/i18n.js';
+import { t } from '../../lib/i18n.js';
 
 import { motionOk } from '../../lib/motion.js';
 import { euro } from '../../lib/prices.js';
 
+import { artVars } from '../../lib/legendFocus.js';
 import { useBackHandler } from '../../lib/backButton.js';
 
-import { getCardThumbUrl, getCardImageUrl } from '../../lib/cardMatcher.js';
+import { getCardThumbUrl } from '../../lib/cardMatcher.js';
 
 /**
  * Écran d'ouverture « Le Seuil » (PLAN-ouverture-seuil.md, maquette
@@ -109,7 +110,6 @@ export default function UniverseThreshold({
 
   // ── Données d'affichage ────────────────────────────────────────────────
   const deck = opening.deck || null;
-  const heroUrl = opening.legendId ? `url(${getCardImageUrl(opening.legendId)})` : null;
   const fan = recent.length
     ? recent.map((r, i) => (
       <img key={r.cardId} src={getCardThumbUrl(r.cardId)} alt=""
@@ -126,25 +126,25 @@ export default function UniverseThreshold({
     ));
   const subCol = (
     <>
-      <b>{summary.total ?? 0}</b> {tx('cartes')} · <b>{euro(summary.value ?? 0)}</b>
+      <b>{summary.total ?? 0}</b> {t('collection.cartes')} · <b>{summary.valueText ?? euro(summary.value)}</b>
       {summary.valueSinceMonday != null && summary.valueSinceMonday !== 0 && (
-        <> · <span className="up">{summary.valueSinceMonday > 0 ? '+' : '−'}{Math.abs(Math.round(summary.valueSinceMonday))} € {tx('depuis lundi')}</span></>
+        <> · <span className="up">{summary.valueSinceMonday > 0 ? '+' : '−'}{Math.abs(Math.round(summary.valueSinceMonday))} € {t('collection.variation_de_la_valeur_totale_depuis_2')}</span></>
       )}
     </>
   );
   const subJx = deck
-    ? <>Deck : {deck.name}{nextEventLabel ? <> · <b>{nextEventLabel}</b></> : null}</>
-    : <>{openingLegendLabel} · <b>{tx('crée ton premier deck')}</b></>;
+    ? nextEventLabel && <b>{nextEventLabel}</b>
+    : <>{openingLegendLabel} · <b>{t('commun.cree_ton_premier_deck')}</b></>;
   const deckcLabel = deck
-    ? <>⇄ {tx('Deck affiché :')} <b>{deck.name}</b></>
-    : <>⇄ <b>{tx('Légende au hasard')}</b> · {tx('aucun deck')}</>;
+    ? <>⇄ {t('commun.deck_affiche')} <b>{deck.name}</b></>
+    : <>⇄ <b>{t('commun.legende_au_hasard')}</b> · {t('commun.aucun_deck')}</>;
   const pinValue = (id) => { onPin(id); };
   const randThumb = opening.source === 'random' && opening.legendId
     ? getCardThumbUrl(opening.legendId)
     : (deck?.legendId || deckOptions[0]?.legendId) ? getCardThumbUrl(deck?.legendId || deckOptions[0].legendId) : null;
   const pickPanel = (
     <>
-      <h4>{tx('DECK À L’OUVERTURE')} <button type="button" onClick={() => setPop(false)}>✕</button></h4>
+      <h4>{t('commun.deck_a_l_ouverture')} <button type="button" onClick={() => setPop(false)}>✕</button></h4>
       {deckOptions.map((d) => (
         <button key={d.id} type="button" className={`opt${pinnedId === d.id ? ' on' : ''}`} onClick={() => pinValue(d.id)}>
           {d.legendId && <img src={getCardThumbUrl(d.legendId)} alt="" />}
@@ -153,7 +153,7 @@ export default function UniverseThreshold({
       ))}
       <button type="button" className={`opt rand${pinnedId === 'random' ? ' on' : ''}`} onClick={() => pinValue('random')}>
         {randThumb && <img src={randThumb} alt="" />}
-        <div><b>{tx('Légende au hasard')}</b><small>{deckOptions.length ? tx('une Légende différente à chaque lancement') : tx('aucun deck pour l’instant · change à chaque lancement')}</small></div>
+        <div><b>{t('commun.legende_au_hasard')}</b><small>{deckOptions.length ? t('commun.une_legende_differente_a_chaque') : t('commun.aucun_deck_pour_l_instant_change')}</small></div>
       </button>
     </>
   );
@@ -164,29 +164,29 @@ export default function UniverseThreshold({
   if (mobile) {
     return (
       <div className={cls} onPointerDown={onPointerDown} onPointerUp={onPointerUp}>
-        <div className={`su ${lastCls}${go ? ` ${go}` : ''}`} role="dialog" aria-modal="true" aria-label={tx('Choisir un univers')}>
-          <button type="button" ref={lastUniverse === 'collection' ? lastSideRef : otherSideRef} className="zc" aria-label={tx('Ouvrir la Collection')} onClick={() => choose('collection')}>
-            {lastUniverse === 'collection' && <span className="last">{tx('Dernière fois')}</span>}
+        <div className={`su ${lastCls}${go ? ` ${go}` : ''}`} role="dialog" aria-modal="true" aria-label={t('commun.choisir_un_univers')}>
+          <button type="button" ref={lastUniverse === 'collection' ? lastSideRef : otherSideRef} className="zc" aria-label={t('commun.ouvrir_la_collection')} onClick={() => choose('collection')}>
+            {lastUniverse === 'collection' && <span className="last">{t('commun.derniere_fois')}</span>}
             <div className="fanm">{fan}</div>
             <div className="lab">
-              <div className="big foil">{tx('Collection')}</div>
+              <div className="big foil">{t('nav.collection')}</div>
               <small>{subCol}</small>
             </div>
           </button>
-          <button type="button" ref={lastUniverse === 'jeux' ? lastSideRef : otherSideRef} className="zj" aria-label={tx('Ouvrir Jeux')} style={heroUrl ? { '--art': heroUrl } : undefined} onClick={() => choose('jeux')}>
+          <button type="button" ref={lastUniverse === 'jeux' ? lastSideRef : otherSideRef} className="zj" aria-label={t('commun.ouvrir_jeux')} style={artVars(opening.legendId)} onClick={() => choose('jeux')}>
             <div className="art" /><div className="str" />
-            {lastUniverse === 'jeux' && <span className="last">{tx('Dernière fois')}</span>}
+            {lastUniverse === 'jeux' && <span className="last">{t('commun.derniere_fois')}</span>}
             <div className="lab">
               <div className="big">JEUX<i>{"//"}</i></div>
-              <small>{subJx}</small>
+              {subJx && <small>{subJx}</small>}
             </div>
           </button>
           <button type="button" className="deckc" onClick={() => setPop((v) => !v)}>{deckcLabel}</button>
           <div className="seam" />
-          <div className="mid"><span className="emb"><span>R</span></span><span className="q">{tx('OÙ VA-T-ON')} <i>?</i></span></div>
+          <div className="mid"><span className="emb"><span>R</span></span><span className="q">{t('commun.ou_va_t_on')} <i>?</i></span></div>
           <label className="remember rem">
             <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
-            {tx('Ouvrir sur mon dernier univers')}
+            {t('commun.ouvrir_sur_mon_dernier_univers')}
           </label>
           <div className={`sheet${pop ? ' on' : ''}`} role="menu">{pickPanel}</div>
         </div>
@@ -196,19 +196,19 @@ export default function UniverseThreshold({
 
   return (
     <div className={cls}>
-      <div className={`s1 ${lastCls}${go ? ` ${go}` : ''}`} role="dialog" aria-modal="true" aria-label={tx('Choisir un univers')}>
-        <button type="button" ref={lastUniverse === 'collection' ? lastSideRef : otherSideRef} className="side col" aria-label={tx('Ouvrir la Collection')} onClick={() => choose('collection')}>
+      <div className={`s1 ${lastCls}${go ? ` ${go}` : ''}`} role="dialog" aria-modal="true" aria-label={t('commun.choisir_un_univers')}>
+        <button type="button" ref={lastUniverse === 'collection' ? lastSideRef : otherSideRef} className="side col" aria-label={t('commun.ouvrir_la_collection')} onClick={() => choose('collection')}>
           <div className="aur" />
           <div className="fan">{fan}</div>
-          {lastUniverse === 'collection' && <span className="last">{tx('Dernière fois')}</span>}
+          {lastUniverse === 'collection' && <span className="last">{t('commun.derniere_fois')}</span>}
           <div className="lab">
-            <div className="big foil">{tx('Collection')}</div>
+            <div className="big foil">{t('nav.collection')}</div>
             <div className="sub">{subCol}</div>
           </div>
         </button>
-        <button type="button" ref={lastUniverse === 'jeux' ? lastSideRef : otherSideRef} className="side jx" aria-label={tx('Ouvrir Jeux')} style={heroUrl ? { '--art': heroUrl } : undefined} onClick={() => choose('jeux')}>
+        <button type="button" ref={lastUniverse === 'jeux' ? lastSideRef : otherSideRef} className="side jx" aria-label={t('commun.ouvrir_jeux')} style={artVars(opening.legendId)} onClick={() => choose('jeux')}>
           <div className="hero" /><div className="str" />
-          {lastUniverse === 'jeux' && <span className="last">{tx('Dernière fois')}</span>}
+          {lastUniverse === 'jeux' && <span className="last">{t('commun.derniere_fois')}</span>}
           <div className="lab">
             <div className="big">JEUX<i>{"//"}</i></div>
             <div className="sub">{subJx}</div>
@@ -217,10 +217,10 @@ export default function UniverseThreshold({
         <button type="button" className="deckc" onClick={() => setPop((v) => !v)}>{deckcLabel}</button>
         {pop && <div className="dpop" role="menu">{pickPanel}</div>}
         <div className="seam" />
-        <div className="mid"><div className="emb"><span>R</span></div><div className="q">{tx('OÙ VA-T-ON')} <i>?</i></div></div>
+        <div className="mid"><div className="emb"><span>R</span></div><div className="q">{t('commun.ou_va_t_on')} <i>?</i></div></div>
         <label className="remember">
           <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
-          {tx('Ouvrir directement sur mon dernier univers')} · <kbd>←</kbd> {tx('Collection')} <kbd>→</kbd> {tx('Jeux')}
+          {t('commun.ouvrir_directement_sur_mon_dernier')} · <kbd>←</kbd> {t('nav.collection')} <kbd>→</kbd> {t('commun.jeux')}
         </label>
       </div>
     </div>

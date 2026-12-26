@@ -1,0 +1,14 @@
+/* Refonte ergonomie Arène — lot « codex » (maquette archive/maquettes/jeux/ergonomie-arene.html). */
+[data-universe="jeux"] .jp-codex { grid-template-rows: auto auto minmax(0, 1fr); }
+[data-universe="jeux"] .codex-duel { grid-column: 1 / -1; }
+[data-universe="jeux"] .codex-duel .kx-duel { padding: 14px 16px; }
+[data-universe="jeux"] .codex-duel .kx-duel .vs { grid-template-columns: 1fr 56px 1fr; }
+[data-universe="jeux"] .codex-duel .kx-duel .slot { min-height: 64px; font-size: 16px; }
+[data-universe="jeux"] .codex-duel .kx-duel .slot img { height: 54px; }
+[data-universe="jeux"] .jp-codex .codex-duel .kx-duel .ans { max-height: 220px; overflow-y: auto; }
+[data-universe="jeux"] .jp .kws, [data-universe="jeux"] .jp.cols .kws { display: flex; flex-direction: column; flex-wrap: nowrap; gap: 4px; align-content: stretch; overflow-y: auto; min-height: 0; }
+[data-universe="jeux"] .jp .kw, [data-universe="jeux"] .jp.cols .kw { display: flex; align-items: baseline; gap: 10px; padding: 7px 12px; clip-path: none; width: 100%; }
+[data-universe="jeux"] .jp .kw b, [data-universe="jeux"] .jp.cols .kw b { display: inline; font-size: 18px; }
+[data-universe="jeux"] .jp .kw small, [data-universe="jeux"] .jp.cols .kw small { display: inline; margin-left: auto; font-size: 12px; }
+[data-universe="jeux"] .jp.cols .kws { max-height: 260px; }
+[data-universe="jeux"] .kd .kd-en { font: 600 12px "JetBrains Mono", monospace; color: rgb(var(--p-carbon-500)); text-transform: none; }

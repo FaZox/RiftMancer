@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * The app's language at start (i18n.js), without any dependency: the one
  * chosen in Réglages, else French when the phone / PC is in French, else

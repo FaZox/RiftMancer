@@ -53,3 +53,15 @@ test('every icon-only button has an accessible label', () => {
   }
   assert.deepEqual(missing, []);
 });
+
+test('S04: touch screens get 44 px minimum for the main buttons; secondary text keeps 4.5:1', async () => {
+  const { readFileSync } = await import('node:fs');
+  const dir = new URL('../src/styles/', import.meta.url);
+  const css = [readFileSync(new URL('../src/index.css', import.meta.url), 'utf8'), ...readdirSync(dir).filter((f) => f.endsWith('.css')).map((f) => readFileSync(new URL(f, dir), 'utf8'))].join('\n');
+  assert.match(css, /@media \(pointer: coarse\)\s*\{[^}]*\.btn-ghost[^}]*min-height: 44px/);
+  const lum = (c) => { const [r, g, b] = c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+  for (const m of css.matchAll(/--rift-900:\s*(\d+) (\d+) (\d+);[^]*?--rift-500:\s*(\d+) (\d+) (\d+);/g)) {
+    assert.ok(ratio([+m[4], +m[5], +m[6]], [+m[1], +m[2], +m[3]]) >= 4.5);
+  }
+});

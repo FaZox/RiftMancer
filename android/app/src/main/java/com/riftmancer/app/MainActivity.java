@@ -13,6 +13,12 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(ScreenPlugin.class);
         // Prototype : serveur HTTP de la salle hébergée par le téléphone, see HostPlugin.
         registerPlugin(HostPlugin.class);
+        // Planche de deck envoyée à Discord, see SharePlugin.
+        registerPlugin(SharePlugin.class);
+        // Notification « nouvelle banlist / règles », see NotifyPlugin.
+        registerPlugin(NotifyPlugin.class);
+        // Scanner natif ONNX Runtime (NNAPI, repli XNNPACK), see OnnxPlugin.
+        registerPlugin(OnnxPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

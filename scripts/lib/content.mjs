@@ -13,18 +13,25 @@ import { join } from 'node:path';
 export const PUBLIC_EXCLUDED = [
   ['public/cards/', 'images des cartes (Riot Games)'],
   ['public/card-hashes.json', 'catalogue : noms et textes des cartes (Riot Games, riftboundfr.fr)'],
-  ['public/sym/', 'symboles du jeu : gemmes de rareté, puissance (Riot Games)'],
-  ['public/sets/', 'visuels des boosters d’extension (Riot Games)'],
   ['model/textures/', 'textures DTD (licence de recherche seulement)'],
   ['model/distractors/', 'images d’arrière-plan de licence inconnue'],
   ['model/manual-cards/', 'image d’une carte (Riot Games)'],
   ['docs/maquettes/', 'maquettes avec des captures de cartes'],
   ['archive/maquettes/', 'maquettes de design archivées, avec des images de cartes et de boosters'],
+  ['src/lib/situation/', 'simulateur de situation privé'],
+  ['src/components/jeux/situationViews.jsx', 'simulateur de situation privé'],
+  ['src/components/jeux/situation.css', 'simulateur de situation privé'],
+  ['tests/situation.test.mjs', 'simulateur de situation privé'],
   ['CLAUDE.md', 'notes de travail de Claude Code (privées)'],
+  ['AGENTS.md', 'notes de travail des assistants (privées)'],
+  ['.vibe/', 'notes de travail des assistants (privées)'],
+  ['.agents/', 'notes de travail des assistants (privées)'],
+  ['.codex/', 'notes de travail des assistants (privées)'],
+  ['docs/lots/', 'notes de travail des assistants (privées)'],
+  ['docs/PLAN-autonomie.md', 'notes de travail des assistants (privées)'],
+  ['maquettes/', 'notes de travail des assistants (privées)'],
   ['dist/cards/', 'images des cartes (Riot Games), dans le build web suivi'],
   ['dist/card-hashes.json', 'catalogue (Riot Games), dans le build web suivi'],
-  ['dist/sym/', 'symboles du jeu (Riot Games), dans le build web suivi'],
-  ['dist/sets/', 'visuels des boosters (Riot Games), dans le build web suivi'],
   ['public/card-texts-fr.json', 'traductions des textes de cartes (Riot Games)'],
   ['public/rulings-fr.json', 'traductions de la FAQ officielle (Riot Games)'],
   ['dist/card-texts-fr.json', 'traductions des textes de cartes (Riot Games)'],
@@ -72,18 +79,15 @@ export function stripCardContent(dir) {
     rmSync(cards, { recursive: true, force: true });
   }
   if (existsSync(join(dir, 'card-hashes.json'))) { rmSync(join(dir, 'card-hashes.json')); removed++; }
-  // the game's symbols (Riot Games, public/sym): out of the public build too; the app keeps its former signs
-  const sym = join(dir, 'sym');
-  if (existsSync(sym)) { removed += readdirSync(sym).length; rmSync(sym, { recursive: true, force: true }); }
-  // the boosters' pictures (Riot Games, public/sets): the app shows the set code instead
-  const sets = join(dir, 'sets');
-  if (existsSync(sets)) { removed += readdirSync(sets).length; rmSync(sets, { recursive: true, force: true }); }
+  // the French card texts and FAQ (Riot Games): same rule as PUBLIC_EXCLUDED
+  for (const f of ['card-texts-fr.json', 'rulings-fr.json']) if (existsSync(join(dir, f))) { rmSync(join(dir, f)); removed++; }
+  // sym/, sets/ and sealed/ (symbols, boosters, sealed products) stay: owner's decision, 26/12/2026
   return removed;
 }
 
 /** Card content inside a built app: paths under `prefix` (« assets/public/ » in the APK, « dist/ » in the PC app). */
 export function cardContentIn(paths, prefix) {
-  return paths.filter(p => p.startsWith(prefix) && (p.startsWith(`${prefix}cards/`) || p.startsWith(`${prefix}sym/`) || p.startsWith(`${prefix}sets/`) || p === `${prefix}card-hashes.json`));
+  return paths.filter(p => p.startsWith(prefix) && (p.startsWith(`${prefix}cards/`) || ['card-hashes.json', 'card-texts-fr.json', 'rulings-fr.json'].includes(p.slice(prefix.length))));
 }
 
 /** Files kept out of the public repository that some tests read (saved pages, FR translations). */

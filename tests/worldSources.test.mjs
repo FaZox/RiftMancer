@@ -551,9 +551,14 @@ test('rfrCodeToEntries + rfrCodeToDeck : code rfr réel → deck de l’app (loa
   const d = W.rfrCodeToDeck(deck.code, (id) => m.getCardData(id));
   assert.equal(d.legendId, 'ven-155-166');
   assert.equal(d.championId, 'ven-113-166');
-  assert.equal(d.cards.length, 33);
+  assert.ok(d.cards.some(c => c.zone === 'main' && c.cardId === d.championId));
   assert.deepEqual(d.cards.filter(c => c.zone === 'rune').map(c => c.cardId).sort(), ['ogn-166-298', 'ogn-214-298']);
-  assert.equal(d.cards.filter(c => c.zone === 'main').reduce((s, c) => s + c.quantity, 0), 39);
+  assert.equal(d.cards.filter(c => c.zone === 'main').reduce((s, c) => s + c.quantity, 0), 40);
+});
+
+test('rfrCodeToDeck adds the chosen champion even when another copy is listed in the main deck', () => {
+  const result = W.rfrCodeToDeck('C:ogn-001-298|M:ogn-001-298.2', id => ({ id }));
+  assert.deepEqual(result.cards, [{ cardId: 'ogn-001-298', quantity: 3, zone: 'main' }]);
 });
 
 test('decksToPreload : ≤ 8 par tournoi, datés ≥ DECK_PRELOAD_FROM, déjà en cache ignorés, plafond max, slugs hors forme ignorés', () => {
@@ -823,7 +828,8 @@ test('refreshWorldDeck : decklist lue à la demande, cachée 7 j, slug filtré',
   assert.equal((await W.refreshWorldDeck(slug, null)).reason, 'pc-only');
 });
 
-test('worldNewsItems v2 (PLAN-actus) : news.items + AUCUN événement de liste (D2), carte « grand tournoi » S ≤ 7 j', () => {
+test('worldNewsItems v2 (PLAN-actus) : news.items + AUCUN événement de liste (D2), carte « grand tournoi » S ≤ 7 j', (t) => {
+  t.mock.method(Date, 'now', () => Date.UTC(2026, 10, 29));
   const items = W.worldNewsItems({
     news: { items: [
       { id: 'rfr:best-of-stuttgart', src: 'rfr', lang: 'fr', date: '2026-11-23', title: 'Best of Stuttgart', text: '…', url: 'https://riftboundfrance.fr/articles/best-of-stuttgart', theme: 'fr', level: 'main', flags: [], img: null },

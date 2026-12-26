@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Zones géographiques des sources « monde » — SPEC-sources-monde.md § 5.1.
  *

@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Card recognition index — pure JavaScript (browser, Android, Node test bench).
  *
@@ -61,7 +62,7 @@ function pool(f, grid, size) {
 export class MatchIndex {
   /**
    * @param {{ id: string, f: Float32Array, artBottom?: number, artGroup?: string }[]} cards  features 0–1
-   * @param {{ mean?: Float32Array, scales?: number[] }} [opts]
+   * @param {{ mean?: Float32Array, scales?: number[], [k: string]: any }} [opts]
    *   scales: grid sizes compared (16 = catalog grid; 8 and 4 are pooled from it
    *   and tolerate a slightly misaligned crop). Score = mean of the cosines.
    *   Only for colour-grid fingerprints (grid × grid × 3 values); any other
@@ -79,7 +80,7 @@ export class MatchIndex {
     this.group = cards.map(c => c.artGroup || c.id);
     // Learned examples (user corrections) count a little less than the
     // catalog's own pictures: a blurry example must not attract other photos.
-    this.penalty = cards.map(c => (c.learned ? (opts.learnedPenalty ?? LEARNED_PENALTY) : 0));
+    this.penalty = cards.map(c => (/** @type {any} */ (c).learned ? (opts.learnedPenalty ?? LEARNED_PENALTY) : 0));
     this.bottom = cards.map(c => (typeof c.artBottom === 'number' ? c.artBottom : 0.55));
     this.bottoms = [...new Set(this.bottom)];
     const rd = this.rawDim;
@@ -154,11 +155,11 @@ export class MatchIndex {
 
   /**
    * Best cards for the query (max over views), best first.
-   * @param {object[]} views  from fingerprint.queryViews()
-   * @param {{ mode?: 'centered'|'raw', k?: number, exclude?: (i: number) => boolean }} [o]
+   * @param {Record<string, any>[]} views  from fingerprint.queryViews()
+   * @param {{ mode?: 'centered'|'raw', k?: number, exclude?: (i: number) => boolean, [k: string]: any }} [o]
    * @returns {{ index: number, id: string, group: string, score: number }[]}
    */
-  rank(views, { mode = 'centered', k = TOP_K, exclude } = {}) {
+  rank(views, { mode = 'centered', k = TOP_K, exclude } = /** @type {any} */ ({})) {
     const q = this.prepare(views, mode);
     const db = mode === 'raw' ? this.raw : this.vecs;
     const d = mode === 'raw' ? this.rawDim : this.dim;

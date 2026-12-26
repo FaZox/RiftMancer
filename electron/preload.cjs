@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Bridge between the web app (renderer) and the PC app (main process).
  * Exposed as window.riftboundDesktop — its presence is how the web app knows
@@ -10,6 +11,8 @@ contextBridge.exposeInMainWorld('riftboundDesktop', {
   variant: ipcRenderer.sendSync('app:variant'),
   /** The language chosen in the app (src/lib/i18n.js), for the dialogs of the PC app. */
   setLang: (lang) => ipcRenderer.send('app:lang', lang),
+  /** Opens Discord (the installed app, else the web one): deck board sharing. */
+  openDiscord: () => ipcRenderer.invoke('discord:open'),
   db: {
     load: (collection) => ipcRenderer.invoke('db:load', collection),
     put: (collection, records) => ipcRenderer.invoke('db:put', collection, records),
@@ -48,6 +51,7 @@ contextBridge.exposeInMainWorld('riftboundDesktop', {
     reset: () => ipcRenderer.invoke('content:reset'),
     restorePrevious: (kind) => ipcRenderer.invoke('content:restorePrevious', kind),
     fetch: (url) => ipcRenderer.invoke('content:fetch', url),
+    rulesPdf: (url) => ipcRenderer.invoke('content:rulesPdf', url),
     install: (kind, layer) => ipcRenderer.invoke('content:install', kind, layer),
     fetchImage: (url) => ipcRenderer.invoke('content:fetchImage', url),
     installCards: (layer, files) => ipcRenderer.invoke('content:installCards', layer, files),
@@ -59,6 +63,19 @@ contextBridge.exposeInMainWorld('riftboundDesktop', {
       const handler = () => cb();
       ipcRenderer.on('content:changed', handler);
       return () => ipcRenderer.removeListener('content:changed', handler);
+    },
+  },
+  /** Mise à jour de l'appli (electron/updater.cjs) : le téléchargement et l'installation ne partent qu'au clic. */
+  update: {
+    state: () => ipcRenderer.invoke('update:state'),
+    check: () => ipcRenderer.invoke('update:check'),
+    download: () => ipcRenderer.invoke('update:download'),
+    install: () => ipcRenderer.invoke('update:install'),
+    openRelease: () => ipcRenderer.invoke('update:openRelease'),
+    on: (cb) => {
+      const chans = ['update:available', 'update:progress', 'update:downloaded', 'update:error'];
+      const handlers = chans.map(ch => { const h = (_e, payload) => cb(ch.slice(7), payload); ipcRenderer.on(ch, h); return [ch, h]; });
+      return () => handlers.forEach(([ch, h]) => ipcRenderer.removeListener(/** @type {string} */ (ch), /** @type {any} */ (h)));
     },
   },
   /** Réglages → Affichage: text size (window zoom). */

@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * « Créer un rapport » (lot 5.3 of AMELIORATIONS-APPLI.md): a file, made
  * without any network, that the user gives to whoever helps them.
@@ -8,14 +9,14 @@
  * collection's content (no card list), people's names, photos.
  * buildReport is pure (tests/diagnostic.test.mjs, on the demo database).
  */
-import { scrub } from './errorLog.js';import { tx } from './i18n.js';
+import { scrub } from './errorLog.js';import { t } from './i18n.js';
 
 
 /** Operating system in a few words, from the user agent (never the device's name). */
 export function platformOf(ua = '') {
   const android = /Android (\d+)/.exec(ua);
   if (android) return `Android ${android[1]}`;
-  if (/Windows NT 10/.test(ua)) return tx('Windows 10/11');
+  if (/Windows NT 10/.test(ua)) return t('reglages.windows_10_11');
   if (/Windows/.test(ua)) return 'Windows';
   if (/Mac OS X/.test(ua)) return 'macOS';
   if (/Linux/.test(ua)) return 'Linux';
@@ -40,9 +41,9 @@ export function buildReport(input, now = new Date()) {
   }]));
   const speed = input.speed ? Object.fromEntries(Object.entries(input.speed).filter(([, v]) => typeof v !== 'object' || v === null).map(([k, v]) => [k, typeof v === 'string' ? clean(v) : v])) : null;
   return {
-    rapport: tx('RiftMancer — rapport de diagnostic'),
+    rapport: t('reglages.riftmancer_rapport_de_diagnostic'),
     createdAt: now.toISOString(),
-    contenu: tx('Aucune carte, aucun nom, aucun mot de passe, aucune adresse.'),
+    contenu: t('reglages.aucune_carte_aucun_nom_aucun_mot'),
     app: { version: input.app?.version || null, build: input.app?.build || null, variant: input.app?.variant || null },
     platform: { kind: input.kind || null, os: platformOf(input.ua), cores: input.cores ?? null },
     recognition: {

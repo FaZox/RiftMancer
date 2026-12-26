@@ -1,7 +1,7 @@
 // Scanner « Grille », step 3: binders — page and pocket of each copy.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { slotLabel, slotsLabel, nextBinderPage, pageCount, placePatch, binderPages, binderSlotOf } from '../src/lib/binder.js';
+import { slotLabel, slotsLabel, nextBinderPage, pageCount, placePatch, binderPages, binderSlotOf, binderBook, BOOK_MAX } from '../src/lib/binder.js';
 import { gridSlots } from '../src/lib/gridScan.js';
 
 const copy = (o) => ({ id: Math.random().toString(36).slice(2), cardId: 'ogn-001-298', boxId: 'b1', deleted: false, ...o });
@@ -63,4 +63,15 @@ test('pockets from the photo: a full 3×3 page, a page with empty pockets, a 4-c
   assert.equal(four.cols, 4);
   assert.deepEqual(four.slots, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
   assert.deepEqual(gridSlots([]).slots, []);
+});
+
+test('binderBook: scanned pages at their place, empty ones between, loose cards apart', () => {
+  const book = binderBook({ pageCols: 3, pageRows: 3, pages: 5 }, [copy({ binderPage: 3, binderSlot: 2, binderCols: 3 }), copy({})]);
+  assert.equal(book.pages.length, 6, 'always an even number of pages');
+  assert.equal(book.pages[2].cells[1].copies.length, 1);
+  assert.equal(book.pages[0].cells.length, 9);
+  assert.equal(book.loose.length, 1);
+  assert.equal(book.placed, 1);
+  assert.equal(binderBook({ pages: 9999 }, []).pages.length, BOOK_MAX);
+  assert.equal(binderBook({ pageCols: 2, pageRows: 2, pages: 2 }, [copy({ binderPage: 1, binderSlot: 1, binderCols: 2 })]).pages[0].cells.length, 4);
 });

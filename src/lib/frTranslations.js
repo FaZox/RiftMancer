@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * « Mettre à jour les traductions françaises » (lot 4.3 of AMELIORATIONS-APPLI.md).
  * The French names and rules texts are the community's work on riftboundfr.fr
@@ -10,14 +11,14 @@
  * those of another print of the same card. Texts go through sanitizeHtml.
  * Pure functions, tested in tests/frTranslations.test.mjs.
  */
-import { sanitizeHtml } from './sanitizeHtml.js';import { tx } from './i18n.js';
+import { sanitizeHtml } from './sanitizeHtml.js';import { t } from './i18n.js';
 
 
 export const FR_URLS = ['https://riftboundfr.fr/repertoire-cartes.json', 'https://riftboundfr.fr/textes-cartes.json'];
 export const FR_SOURCE = { label: 'riftboundfr.fr', url: 'https://riftboundfr.fr/' };
 
 const PRINT = /\s*\((Alternate Art|Overnumbered|Signature)[^)]*\)\s*$/;
-const NOT_FR = tx('Ce fichier ne vient pas de riftboundfr.fr (format inattendu).');
+const NOT_FR = t('meta.ce_fichier_ne_vient_pas_de');
 const MAX = 4000;
 
 /** Which file is this text? 'repertoire' | 'textes' (throws for anything else). */
@@ -79,9 +80,8 @@ export function translationChanges(tr, cards) {
 }
 
 export function changesText({ names, texts }) {
-  if (!names.length && !texts.length) return tx('Les traductions sont à jour.');
-  const s = (n) => (n > 1 ? 's' : '');
-  return tx('{length} nom{s} et {length2} texte{s2} nouveaux ou modifiés.', { length: names.length, s: s(names.length), length2: texts.length, s2: s(texts.length) });
+  if (!names.length && !texts.length) return t('meta.les_traductions_sont_a_jour');
+  return t('meta.nom_et_texte_nouveaux_ou_modifies', { names: t('meta.nom_nouveau', { n: names.length }), texts: t('meta.texte_nouveau', { n: texts.length }) });
 }
 
 /** The content layer (electron/content.cjs, kind « traductions »). */

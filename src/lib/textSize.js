@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * « Taille du texte » Normal / Grand (B.4, Affichage). The platform's own
  * zoom, so every text grows without breaking the layout:

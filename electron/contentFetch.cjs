@@ -1,3 +1,4 @@
+// @ts-check
 const { etx } = require('./i18n.cjs');
 /**
  * The only network calls of lot 4 (AMELIORATIONS-APPLI.md, rule 4): made by
@@ -32,6 +33,7 @@ const ALLOWED = [
   /^https:\/\/riftatlas\.com\/events\/?$/,
   /^https:\/\/riftatlas\.com\/events\/[a-z0-9-]{3,80}\/?$/,
   /^https:\/\/playriftbound\.com\/en-us\/news\/?$/, // the news list (articles already allowed above)
+  /^https:\/\/playriftbound\.com\/fr-fr\/rules-hub\/?$/, // the French one: the core rules read into the Codex
   /^https:\/\/playriftbound\.com\/en-us\/rules-hub\/?$/, // the official rules documents (Core Rules PDF…), Codex « Règles »
   /^https:\/\/cmsassets\.rgpub\.io\/[\w./%-]+\.pdf$/, // the rules PDFs linked from the rules hub
   /^https:\/\/riftbound\.org\/news\/?$/,
@@ -92,7 +94,8 @@ const drop = async (res) => { try { await res.body?.cancel(); } catch { /* ignor
  * 'too-big' | 'forbidden-url' | 'too-many-redirects', status? }. `etag` / `lastModified`: the values
  * of the previous download (conditional request: 304 → notModified).
  */
-async function fetchContent(url, { version = '0', etag, lastModified, binary = false, fetchImpl = fetch } = {}) {
+/** @returns {Promise<Record<string, any>>} */
+async function fetchContent(url, { version = '0', etag, lastModified, binary = false, fetchImpl = fetch } = /** @type {any} */ ({})) {
   if (!allowed(url)) return { ok: false, reason: 'forbidden-url' };
   // SPEC-sources-monde.md § 6.2 : le dépôt GitHub du projet sert de moyen de contact (OpenRift le demande)
   const headers = { 'User-Agent': `RiftMancer/${version} (+https://github.com/FaZox/RiftMancer; collection app, content update)` };
@@ -147,7 +150,7 @@ async function fetchContent(url, { version = '0', etag, lastModified, binary = f
 
 /** What the screen says for each failure (B.6.2), in the app's language (electron/i18n.cjs). */
 const FETCH_TEXT = {
-  offline: 'Impossible de joindre le site. Vérifiez votre connexion.',
+  offline: 'Impossible de joindre le site. Vérifie ta connexion.',
   unavailable: 'Le site est indisponible pour l’instant (fichier introuvable ou site fermé).',
   refused: 'Le site n’accepte pas le téléchargement automatique.',
   http: 'Le site a répondu par une erreur. Réessaie plus tard.',

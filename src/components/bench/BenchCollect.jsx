@@ -10,9 +10,9 @@ import CardLabeler from './CardLabeler.jsx';
 import CardChooser from './CardChooser.jsx';
 import GridLabeler from './GridLabeler.jsx';
 import MyCollection from './MyCollection.jsx';
-import { tx } from '../../lib/i18n.js';
+import { t } from '../../lib/i18n.js';
 
-const TABS = [['carte', tx('Carte seule')], ['grille', tx('Grille')], ['collecte', tx('Ma collecte')]];
+const TABS = [['carte', t('scanner.carte_seule')], ['grille', t('scanner.grille')], ['collecte', t('scanner.ma_collecte')]];
 
 /**
  * « Collecte banc d'essai » (developer mode, MODULE-BANC.md): photos taken in
@@ -32,8 +32,8 @@ export default function BenchCollect({ onClose }) {
   return (
     <div className="fixed inset-0 z-50 bg-rift-900 flex flex-col">
       <header className="flex items-center gap-1 px-2 pt-3 pb-2 border-b border-rift-700/60 flex-shrink-0">
-        <button onClick={onClose} aria-label={tx('Retour')} className="w-11 h-11 flex items-center justify-center text-rift-100"><ArrowLeft className="w-5 h-5" /></button>
-        <h1 className="h-title text-[20px]">{tx('Collecte banc d’essai')}</h1>
+        <button onClick={onClose} aria-label={t('collection.retour')} className="w-11 h-11 flex items-center justify-center text-rift-100"><ArrowLeft className="w-5 h-5" /></button>
+        <h1 className="h-title text-[20px]">{t('scanner.collecte_banc_d_essai')}</h1>
       </header>
       <div role="tablist" className="flex border-b border-rift-700/60 flex-shrink-0">
         {TABS.map(([id, label]) => (
@@ -132,7 +132,7 @@ function Capture({ kind }) {
     try {
       blob = await camera.takePhoto();
     } catch (err) {
-      setError(tx('Photo impossible : {message}', { message: err.message }));
+      setError(t('scanner.photo_impossible', { message: err.message }));
       return;
     }
     analyzeFile(new File([blob], 'photo.jpg', { type: blob.type || 'image/jpeg' }));
@@ -140,7 +140,7 @@ function Capture({ kind }) {
 
   const captureFrame = async () => {
     const frame = camera.captureFrame();
-    if (!frame) { setError(tx('La caméra n’est pas prête.')); return; }
+    if (!frame) { setError(t('scanner.la_camera_n_est_pas_prete')); return; }
     setStage('analyzing');
     setError('');
     try {
@@ -193,31 +193,31 @@ function Capture({ kind }) {
       {stage === 'idle' && (
         <>
           {kind === 'grille' && (
-            <p className="text-sm text-rift-300">{tx('Plusieurs cartes sur une photo pleine résolution (détection 416 px). Chaque carte sera encadrée et numérotée.')}</p>
+            <p className="text-sm text-rift-300">{t('scanner.plusieurs_cartes_sur_une_photo_pleine')}</p>
           )}
-          <div className="flex gap-2" role="radiogroup" aria-label={tx('Source')}>
+          <div className="flex gap-2" role="radiogroup" aria-label={t('meta.source')}>
               {(kind === 'carte'
-                ? [['photo', tx('Photo'), tx('Pleine résolution, détection 416 px')], ['camera', tx('Image caméra'), tx('Résolution du scan caméra, détection 320 px')]]
-                : [['live', tx('Appareil photo'), tx('Viseur ici, photo pleine résolution')], ['photo', tx('Photo du téléphone'), tx('Appli photo ou galerie')]]
+                ? [['photo', t('scanner.photo'), t('scanner.pleine_resolution_detection_416_px')], ['camera', t('scanner.image_camera'), t('scanner.resolution_du_scan_camera_detection_320')]]
+                : [['live', t('scanner.appareil_photo'), t('scanner.viseur_ici_photo_pleine_resolution')], ['photo', t('scanner.photo_du_telephone'), t('scanner.appli_photo_ou_galerie')]]
               ).map(([v, l, sub]) => (
                 <button key={v} role="radio" aria-checked={source === v} onClick={() => setSource(v)}
                   className={`flex-1 p-2 border text-left ${source === v ? 'border-gold-400 bg-gold-500/10' : 'border-rift-600 bg-rift-800/40'}`}>
                   <span className={`block text-sm font-semibold ${source === v ? 'text-gold-400' : 'text-rift-100'}`}>{l}</span>
-                  <span className="block text-[11px] text-rift-400">{sub}</span>
+                  <span className="block text-[12px] text-rift-400">{sub}</span>
                 </button>
               ))}
           </div>
 
           {cameraOn ? (
             <button onClick={kind === 'grille' ? takeGridPhoto : captureFrame} disabled={!camera.isActive} className="btn-primary w-full min-h-[52px] text-[15px] disabled:opacity-40">
-              <Aperture className="w-5 h-5" /> {kind === 'grille' ? tx('Prendre la photo') : tx('Capturer')}
+              <Aperture className="w-5 h-5" /> {kind === 'grille' ? t('scanner.prendre_la_photo') : t('scanner.capturer')}
             </button>
           ) : (
             <div className="grid gap-2 sm:grid-cols-2">
-              <button onClick={() => takeRef.current?.click()} className="btn-primary min-h-[52px] text-[15px]"><Camera className="w-5 h-5" /> {tx('Prendre une photo')}</button>
-              <button onClick={() => pickRef.current?.click()} className="btn-secondary min-h-[52px] text-[15px]"><Upload className="w-5 h-5" /> {tx('Importer')} {kind === 'carte' ? 'des photos' : 'une photo'}</button>
+              <button onClick={() => takeRef.current?.click()} className="btn-primary min-h-[52px] text-[15px]"><Camera className="w-5 h-5" /> {t('scanner.prendre_une_photo')}</button>
+              <button onClick={() => pickRef.current?.click()} className="btn-secondary min-h-[52px] text-[15px]"><Upload className="w-5 h-5" /> {t('scanner.importer')} {kind === 'carte' ? 'des photos' : 'une photo'}</button>
               {isDesktop && kind === 'carte' && (
-                <button onClick={() => dirRef.current?.click()} className="btn-secondary min-h-[52px] text-[15px] sm:col-span-2"><FolderOpen className="w-5 h-5" /> {tx('Importer un dossier de photos')}</button>
+                <button onClick={() => dirRef.current?.click()} className="btn-secondary min-h-[52px] text-[15px] sm:col-span-2"><FolderOpen className="w-5 h-5" /> {t('scanner.importer_un_dossier_de_photos')}</button>
               )}
               <input ref={takeRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={onFiles} />
               <input ref={pickRef} type="file" accept="image/jpeg,image/png,image/webp" multiple={kind === 'carte'} className="hidden" onChange={onFiles} />
@@ -228,25 +228,25 @@ function Capture({ kind }) {
           {kind === 'carte' && (
             <label className="flex items-center gap-2 text-sm text-rift-200 cursor-pointer">
               <input type="checkbox" checked={burst} onChange={e => setBurst(e.target.checked)} className="rounded" />
-              {tx('Rafale : après chaque confirmation, retour direct à la prise de vue')}
+              {t('scanner.rafale_apres_chaque_confirmation_retour')}
             </label>
           )}
         </>
       )}
 
       {saved && stage !== 'done' && (
-        <p role="status" className="flex items-center gap-2 text-sm text-[#7fd6a4]"><CheckCircle2 className="w-4 h-4" /> {tx('Enregistrée :')} {saved.cards.map(c => c.final).join(', ')} ({saved.cards[0].label}{saved.cards.length > 1 ? '…' : ''})</p>
+        <p role="status" className="flex items-center gap-2 text-sm text-[#7fd6a4]"><CheckCircle2 className="w-4 h-4" /> {t('scanner.enregistree')} {saved.cards.map(c => c.final).join(', ')} ({saved.cards[0].label}{saved.cards.length > 1 ? '…' : ''})</p>
       )}
       {error && <p role="alert" className="text-sm text-[#ff8a80]">{error}</p>}
 
       {stage === 'analyzing' && (
-        <p className="flex items-center gap-2 text-sm text-rift-300"><Loader2 className="w-4 h-4 animate-spin" /> {tx('Analyse par le scanner…')}</p>
+        <p className="flex items-center gap-2 text-sm text-rift-300"><Loader2 className="w-4 h-4 animate-spin" /> {t('scanner.analyse_par_le_scanner')}</p>
       )}
 
       {stage === 'done' && (
         <div className="space-y-2">
-          <p className="flex items-center gap-2 text-sm text-[#7fd6a4]"><CheckCircle2 className="w-4 h-4" /> {tx('Photo enregistrée dans « Ma collecte ».')}</p>
-          <button onClick={reset} className="btn-primary w-full min-h-[48px]">{tx('Photo suivante')}</button>
+          <p className="flex items-center gap-2 text-sm text-[#7fd6a4]"><CheckCircle2 className="w-4 h-4" /> {t('scanner.photo_enregistree_dans_ma_collecte')}</p>
+          <button onClick={reset} className="btn-primary w-full min-h-[48px]">{t('scanner.photo_suivante')}</button>
         </div>
       )}
 
@@ -257,29 +257,29 @@ function Capture({ kind }) {
       ) : (
         <div className="space-y-3">
           <div className="bg-rift-900 border border-rift-600">
-            <img src={current.picture.url} alt={tx('Photo prise')} className="block w-full max-h-[40vh] object-contain" />
+            <img src={current.picture.url} alt={t('scanner.photo_prise')} className="block w-full max-h-[40vh] object-contain" />
           </div>
           {dets.length === 1 && (
             <CardLabeler det={dets[0]} busy={saving} onDecide={(choice) => saveSingle(dets[0], choice)} />
           )}
           {dets.length === 0 && (
             <div className="space-y-2">
-              <p className="text-sm text-[#f0c27a]">{tx('Aucune carte détectée. Indiquez la carte pour garder quand même la photo : elle sert à mesurer le détecteur.')}</p>
-              <button onClick={() => setChoosing(true)} disabled={saving} className="btn-primary w-full min-h-[48px]">{tx('Indiquer la carte')}</button>
+              <p className="text-sm text-[#f0c27a]">{t('scanner.aucune_carte_detectee_indiquez_la_carte')}</p>
+              <button onClick={() => setChoosing(true)} disabled={saving} className="btn-primary w-full min-h-[48px]">{t('scanner.indiquer_la_carte')}</button>
             </div>
           )}
           {dets.length > 1 && (
             <div className="space-y-2">
-              <p className="text-sm text-[#f0c27a]">{dets.length} {tx('cartes détectées sur cette image.')}</p>
-              <button onClick={() => setAsGrid(true)} className="btn-primary w-full min-h-[48px]"><LayoutGrid className="w-4 h-4" /> {tx('L’enregistrer comme grille')}</button>
+              <p className="text-sm text-[#f0c27a]">{dets.length} {t('scanner.cartes_detectees_sur_cette_image')}</p>
+              <button onClick={() => setAsGrid(true)} className="btn-primary w-full min-h-[48px]"><LayoutGrid className="w-4 h-4" /> {t('scanner.l_enregistrer_comme_grille')}</button>
             </div>
           )}
           <button onClick={queue.current.length ? next : reset} disabled={saving} className="btn-ghost w-full text-sm min-h-[44px] border border-rift-600">
-            <RotateCcw className="w-4 h-4" /> {queue.current.length ? tx('Passer cette photo') : tx('Ne pas garder, reprendre')}
+            <RotateCcw className="w-4 h-4" /> {queue.current.length ? t('scanner.passer_cette_photo') : t('scanner.ne_pas_garder_reprendre')}
           </button>
-          {queue.current.length > 0 && <p className="text-xs text-rift-500">{tx('Encore')} {queue.current.length} {tx('photo(s) à étiqueter.')}</p>}
+          {queue.current.length > 0 && <p className="text-xs text-rift-500">{t('scanner.photo_s_a_etiqueter', { n: queue.current.length })}</p>}
           {choosing && (
-            <CardChooser title={tx('Quelle carte est sur la photo ?')} onCancel={() => setChoosing(false)}
+            <CardChooser title={t('scanner.quelle_carte_est_sur_la_photo')} onCancel={() => setChoosing(false)}
               onChoose={(choice) => { setChoosing(false); saveSingle(null, choice); }} />
           )}
         </div>

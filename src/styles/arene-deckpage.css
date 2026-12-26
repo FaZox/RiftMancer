@@ -1,0 +1,119 @@
+/* Page d'un deck — maquette « F · Plateau de jeu » (archive/maquettes/jeux/deck-page-v2.html). Portée : Rift Arène. */
+[data-universe="jeux"] .dkp { --dk-acc: rgb(var(--ar-acc-rgb, 22 224 255)); --dk-acc-rgb: var(--ar-acc-rgb, 22 224 255); --dk-ed: rgb(var(--p-carbon-600)); --dk-mu: rgb(var(--p-carbon-500)); --dk-or: rgb(var(--p-c-ff9f43)); --dk-ok: rgb(var(--p-c-3df59a)); --dk-p: rgb(var(--p-pink-500)); }
+[data-universe="jeux"] .dkp-left { container-type: inline-size; container-name: dkp; }
+
+/* 1. Title line + tabs */
+[data-universe="jeux"] .dkp-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 18px 4px; }
+[data-universe="jeux"] .dkp-back { justify-self: start; }
+[data-universe="jeux"] .dkp-pills { justify-self: end; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+[data-universe="jeux"] .dkp-name { justify-self: center; min-width: 160px; max-width: 100%; height: 44px; padding: 0 8px; text-align: center; background: transparent; border: 1px solid transparent; color: rgb(var(--p-carbon-100));
+  font: 800 italic 28px/1 'Barlow Condensed', sans-serif; text-transform: uppercase; text-overflow: ellipsis; }
+[data-universe="jeux"] .dkp-name:hover { border-color: var(--dk-ed); }
+[data-universe="jeux"] .dkp-name:focus { border-color: var(--dk-acc); }
+[data-universe="jeux"] .dkp-tabs { display: flex; justify-content: center; padding: 4px 18px 10px; }
+
+/* 2. The mat */
+[data-universe="jeux"] .dkp-mat { display: grid; grid-template-columns: minmax(200px, 260px) minmax(0, 1fr) minmax(200px, 260px); border-top: 1px solid var(--dk-ed); border-bottom: 1px solid var(--dk-ed); }
+[data-universe="jeux"] .dkp-col { padding: 10px 12px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-content: start; background: rgb(var(--p-c-0b0d11)); min-width: 0; }
+[data-universe="jeux"] .dkp-l { border-right: 1px solid var(--dk-ed); }
+[data-universe="jeux"] .dkp-r { border-left: 1px solid var(--dk-ed); }
+[data-universe="jeux"] .dkp-stage { display: flex; gap: 22px; justify-content: center; align-items: flex-start; padding: 8px 16px 4px; min-width: 0;
+  background: radial-gradient(ellipse at 50% 100%, rgb(var(--dk-acc-rgb) / .16), transparent 62%), rgb(var(--p-c-07060d)); }
+[data-universe="jeux"] .dkp-hero { width: min(230px, 44%); min-width: 0; }
+[data-universe="jeux"] .dkp-tile { border: 1px solid var(--dk-ed); padding: 8px 10px; background: rgb(var(--p-c-0d0f14)); font-size: 12px; color: rgb(var(--p-c-c3cad6)); display: grid; gap: 4px; align-content: start;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%); }
+[data-universe="jeux"] .dkp-tile h5 { margin: 0 0 2px; font: 800 italic 13px 'Barlow Condensed', sans-serif; letter-spacing: .1em; color: var(--dk-acc); text-transform: uppercase; }
+[data-universe="jeux"] .dkp-tile.bad h5 { color: var(--dk-p); }
+[data-universe="jeux"] .dkp-tile p { margin: 0; }
+[data-universe="jeux"] .dkp-tile b { font: 700 12px 'JetBrains Mono', monospace; color: rgb(var(--p-c-eef2f7)); }
+[data-universe="jeux"] .dkp-miss { color: var(--dk-p); }
+[data-universe="jeux"] .dkp-okline { color: var(--dk-ok); }
+[data-universe="jeux"] .dkp-gauge { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; align-items: center; font-size: 12px; color: var(--dk-mu); text-transform: uppercase; }
+[data-universe="jeux"] .dkp-gauge i { grid-column: 1 / -1; height: 6px; background: var(--dk-ed); position: relative; transform: skewX(-20deg); }
+[data-universe="jeux"] .dkp-gauge i::after { content: ""; position: absolute; inset: 0; width: var(--v); background: var(--dk-acc); }
+[data-universe="jeux"] .dkp-gauge.w i::after { background: var(--dk-or); }
+[data-universe="jeux"] .dkp-gauge.w b { color: var(--dk-or); }
+[data-universe="jeux"] .dkp-tile .banner, [data-universe="jeux"] .dkp-tile [role="status"], [data-universe="jeux"] .dkp-tile [role="alert"] { font-size: 12px; }
+[data-universe="jeux"] .dkp-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 6px 12px; min-height: 32px; background: var(--dk-acc); color: rgb(var(--p-c-000000)); cursor: pointer;
+  font: 800 italic 13px 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: .06em; clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%); white-space: nowrap; border: 0; }
+[data-universe="jeux"] .dkp-btn.pk { background: var(--dk-p); color: rgb(var(--p-c-000000)); }
+[data-universe="jeux"] .dkp-btn.gh { background: none; color: var(--dk-acc); clip-path: none; box-shadow: inset 0 0 0 1px rgb(var(--dk-acc-rgb) / .7); }
+[data-universe="jeux"] .dkp-btn:hover { filter: brightness(1.15); }
+[data-universe="jeux"] .dkp-btn:disabled { opacity: .45; cursor: default; }
+[data-universe="jeux"] .dkp-tile .dkp-btn { white-space: normal; text-align: center; }
+[data-universe="jeux"] .dkp-acts { display: flex; flex-wrap: wrap; gap: 6px; }
+[data-universe="jeux"] .dkp-acts .dkp-btn.gh { flex: 1 1 auto; }
+[data-universe="jeux"] .dkp-loan { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 6px; font-size: 12px; color: rgb(var(--p-c-bae6fd)); border: 1px solid rgb(14 165 233 / .3); }
+[data-universe="jeux"] .dkp-loan button { color: var(--dk-ok); }
+[data-universe="jeux"] .dkp-menu { position: relative; display: inline-flex; }
+[data-universe="jeux"] .dkp-menu-list { display: none; position: absolute; top: calc(100% + 4px); right: 0; z-index: 30; width: 250px; padding: 6px; background: rgb(var(--p-carbon-800)); border: 1px solid rgb(var(--dk-acc-rgb) / .5); box-shadow: 0 10px 30px rgb(var(--p-c-000000) / 0.8); }
+[data-universe="jeux"] .dkp-acts .dkp-menu-list { right: 0; }
+[data-universe="jeux"] .dkp-menu-list.open { display: block; }
+[data-universe="jeux"] .dkp-menu-list > button, [data-universe="jeux"] .dkp-menu-list .dkp-mi { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 9px; text-align: left; font-size: 13px; color: rgb(var(--p-c-c3cad6)); background: none; border: 0; }
+[data-universe="jeux"] .dkp-menu-list > button:hover, [data-universe="jeux"] .dkp-menu-list .dkp-mi:hover { background: rgb(var(--dk-acc-rgb) / .12); color: rgb(var(--p-c-ffffff)); }
+[data-universe="jeux"] .dkp-menu-list .danger { color: rgb(var(--p-red-400)); }
+[data-universe="jeux"] .dkp-stock { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: baseline; padding: 8px 18px; border-bottom: 1px solid var(--dk-ed); }
+
+/* 3. The board */
+[data-universe="jeux"] .dkp-board { display: grid; grid-template-columns: minmax(0, 1fr) minmax(190px, 230px); align-items: start; }
+[data-universe="jeux"] .dkp-zone { padding: 12px 14px; min-width: 0; }
+[data-universe="jeux"] .dkp-main { padding: 14px 18px; }
+[data-universe="jeux"] .dkp-zh { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; margin-bottom: 10px; }
+[data-universe="jeux"] .dkp-zh h3 { margin: 0; font: 800 italic 18px 'Barlow Condensed', sans-serif; text-transform: uppercase; color: rgb(var(--p-carbon-100)); }
+[data-universe="jeux"] .dkp-cnt { font: 700 12px 'JetBrains Mono', monospace; padding: 0 7px; border: 1px solid var(--dk-ed); }
+[data-universe="jeux"] .dkp-cnt.ok { color: var(--dk-ok); border-color: var(--dk-ok); }
+[data-universe="jeux"] .dkp-cnt.w { color: var(--dk-or); border-color: var(--dk-or); }
+[data-universe="jeux"] .dkp-zic { width: 20px; height: 22px; background: var(--dk-acc); clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+[data-universe="jeux"] .dkp-zic[data-zone="rune"] { background: rgb(var(--p-c-9a7cff)); }
+[data-universe="jeux"] .dkp-zic[data-zone="battlefield"] { background: var(--dk-ok); }
+[data-universe="jeux"] .dkp-zic[data-zone="side"] { background: var(--dk-or); }
+[data-universe="jeux"] .dkp-opt { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; color: var(--dk-mu); }
+[data-universe="jeux"] .dkp-seg { display: inline-flex; border: 1px solid var(--dk-ed); }
+[data-universe="jeux"] .dkp-seg button { min-width: 30px; height: 30px; padding: 0 9px; font-size: 12px; font-weight: 600; color: var(--dk-mu); }
+[data-universe="jeux"] .dkp-seg button:hover { color: rgb(var(--p-c-ffffff)); }
+[data-universe="jeux"] .dkp-seg button[aria-pressed="true"] { background: rgb(var(--dk-acc-rgb) / .2); color: var(--dk-acc); }
+[data-universe="jeux"] .dkp-empty { font-size: 12px; color: var(--dk-mu); margin: 0; }
+[data-universe="jeux"] .dkp-foot { padding: 14px 18px 24px; border-top: 1px solid var(--dk-ed); }
+
+/* Battlefields lying down */
+[data-universe="jeux"] .dkp-bfrow { display: grid; gap: 8px; }
+[data-universe="jeux"] .dkp-mini { position: relative; }
+[data-universe="jeux"] .dkp-mini-pic { display: block; width: 100%; position: relative; }
+[data-universe="jeux"] .dkp-mini-pic img { display: block; width: 100%; aspect-ratio: 5 / 7; object-fit: cover; border: 1px solid rgb(var(--p-c-ffffff) / 0.133); border-radius: 3px; }
+[data-universe="jeux"] .dkp-mini.lying .dkp-mini-pic { aspect-ratio: 7 / 5; overflow: hidden; }
+[data-universe="jeux"] .dkp-mini.lying .dkp-mini-pic img { position: absolute; left: 50%; top: 50%; width: 71.43%; transform: translate(-50%, -50%) rotate(90deg); }
+[data-universe="jeux"] .dkp-mini-q { position: absolute; top: 3px; right: 3px; padding: 0 5px; background: rgb(var(--p-c-000000) / 0.8); color: var(--dk-acc); font: 800 12px 'JetBrains Mono', monospace; }
+[data-universe="jeux"] .dkp-mini-bar { position: absolute; left: 0; right: 0; bottom: 0; display: flex; height: 26px; background: rgb(var(--p-carbon-900) / 0.949); border-top: 1px solid rgb(var(--dk-acc-rgb) / .4); opacity: 0; transition: opacity .12s; }
+[data-universe="jeux"] .dkp-mini:hover .dkp-mini-bar, [data-universe="jeux"] .dkp-mini:focus-within .dkp-mini-bar { opacity: 1; }
+[data-universe="jeux"] .dkp-mini-bar button { flex: 1; display: flex; align-items: center; justify-content: center; color: rgb(var(--p-c-c3cad6)); }
+[data-universe="jeux"] .dkp-mini-bar button:hover { background: rgb(var(--p-c-ffffff) / 0.078); color: rgb(var(--p-c-ffffff)); }
+
+/* Runes */
+
+/* Sideboard bench */
+[data-universe="jeux"] .dkp-over { margin: -4px 0 8px; font: 700 12px 'JetBrains Mono', monospace; color: var(--dk-or); }
+
+/* Narrow left column (1280 px screens): the board's side column goes under the deck, the mat folds to 2 rows */
+@container dkp (max-width: 880px) {
+  [data-universe="jeux"] .dkp-name { font-size: 22px; }
+  [data-universe="jeux"] .dkp-mat { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "stage stage" "l r"; }
+  [data-universe="jeux"] .dkp-center { grid-area: stage; }
+  [data-universe="jeux"] .dkp-l { grid-area: l; border-top: 1px solid var(--dk-ed); }
+  [data-universe="jeux"] .dkp-r { grid-area: r; border-top: 1px solid var(--dk-ed); }
+  [data-universe="jeux"] .dkp-hero { width: min(200px, 40%); }
+  [data-universe="jeux"] .dkp-board { grid-template-columns: minmax(0, 1fr); }
+}
+@container dkp (max-width: 620px) {
+  [data-universe="jeux"] .dkp-head { grid-template-columns: 1fr; justify-items: center; }
+  [data-universe="jeux"] .dkp-back, [data-universe="jeux"] .dkp-pills { justify-self: center; }
+  [data-universe="jeux"] .dkp-mat { grid-template-columns: minmax(0, 1fr); grid-template-areas: "stage" "l" "r"; }
+}
+@media (prefers-reduced-motion: reduce) { [data-universe="jeux"] .dkp-mini-bar { transition: none; } }
+
+/* Proposition simple : champs de bataille sous la scène, runes et réserve dans le deck principal */
+[data-universe="jeux"] .dkp-center { min-width: 0; display: flex; flex-direction: column; }
+[data-universe="jeux"] .dkp-bf { border-top: 0; padding: 4px 16px 12px; }
+[data-universe="jeux"] .dkp-bf .dkp-zh { justify-content: center; }
+[data-universe="jeux"] .dkp-bf .dkp-bfrow { grid-template-columns: repeat(3, minmax(0, 170px)); justify-content: center; }
+[data-universe="jeux"] .dkp-board { grid-template-columns: minmax(0, 1fr); }
+[data-universe="jeux"] .dkp-sub { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--dk-ed); }

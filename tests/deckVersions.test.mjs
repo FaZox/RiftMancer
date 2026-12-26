@@ -34,7 +34,8 @@ test('matches keep the version played; win rate per version (deck menu and stati
   const decks = { byId: new Map([['d1', V.saveVersion(V.saveVersion(deck, 'a', 1), 'b', 2)]]) };
   const m = V.withDeckVersion({ deckId: 'd1', result: 'win' }, decks);
   assert.equal(m.deckVersion, 2);
-  assert.equal(V.withDeckVersion({ deckId: 'd1', deckVersion: 1 }, decks).deckVersion, 1, 'an edited match keeps its version');
+  const original = { deckId: 'd1', deckVersion: 1 };
+  assert.equal(V.withDeckVersion({ ...original, result: 'draw' }, decks, { original }).deckVersion, 1);
   assert.equal(V.withDeckVersion({ deckId: null }, decks).deckVersion, undefined);
   const matches = [
     { deckId: 'd1', deckVersion: 1, result: 'win' }, { deckId: 'd1', deckVersion: 1, result: 'loss' },
@@ -43,4 +44,34 @@ test('matches keep the version played; win rate per version (deck menu and stati
   assert.deepEqual([...V.versionStats(matches, 'd1')], [[1, { games: 2, wins: 1, rate: 50 }], [2, { games: 1, wins: 1, rate: 100 }]]);
   const s = computeStats(matches.map((x, i) => ({ id: `m${i}`, ...x })));
   assert.deepEqual(s.byDeckVersion.map(r => r.key), ['d1|1', 'd1|2', 'd2|1']);
+});
+
+test('a modified list cannot receive the last saved version', () => {
+  const v1 = V.saveVersion(deck);
+  const dirty = { ...v1, cards: v1.cards.map(card => ({ ...card, quantity: card.quantity + 1 })) };
+  assert.equal(V.withDeckVersion({ deckId: deck.id }, { byId: new Map([[deck.id, dirty]]) }).deckVersion, undefined);
+});
+
+test('list comparison ignores order, split quantities and historical defaults', () => {
+  const v1 = V.saveVersion(deck);
+  const [first, ...rest] = v1.cards;
+  const reordered = { ...v1, format: undefined, cards: [
+    ...rest.reverse(),
+    { ...first, zone: undefined, quantity: 1 },
+    { ...first, quantity: first.quantity - 1 },
+  ] };
+  assert.deepEqual(V.resolvePlayedVersion(reordered), { state: 'clean', n: 1 });
+  assert.deepEqual(V.resolvePlayedVersion({ ...v1, cards: [{ ...first, zone: 'side' }, ...rest] }), { state: 'dirty' });
+  assert.deepEqual(V.resolvePlayedVersion({ ...v1, championId: null }), { state: 'dirty' });
+  assert.deepEqual(V.resolvePlayedVersion(undefined), { state: 'none' });
+});
+
+test('versionSummary : V/D/N par version, matchs supprimés, autres decks et sans version exclus', async () => {
+  const { versionSummary } = await import('../src/lib/deckVersions.js');
+  const m = (result, deckVersion, extra) => ({ deckId: 'a', result, deckVersion, date: 1000, ...extra });
+  const rows = [m('win', 1), m('loss', 1), m('draw', 1), m('win', 1, { deleted: true }), m('win', 1, { deckId: 'b' }), m('win'), m('loss', 2)];
+  const v1 = versionSummary(rows, 'a', 1);
+  assert.deepEqual([v1.games, v1.win, v1.loss, v1.draw, v1.rate], [3, 1, 1, 1, 33]);
+  assert.equal(versionSummary(rows, 'a', 2).rate, 0);
+  assert.equal(versionSummary(rows, 'a', 3), null);
 });

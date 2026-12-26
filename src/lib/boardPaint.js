@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Dessin et export de la planche de deck (PLAN-planche-deck.md § 6).
  * `paintBoard` peint la planche dans n'importe quel contexte 2D à partir de la
@@ -9,9 +10,9 @@ import { BOARD_W, BOARD_PAD, GRID_X, DOMAIN_HEX, DOMAIN_SHORT } from './deckBoar
 import { strokeToCanvas } from './boardAnnotations.js';
 import { getCardThumbUrl } from './cardMatcher.js';
 import { largeImageSources, imageFallbacks } from './nativeAssets.js';
-import { tx } from './i18n.js';
+import { t } from './i18n.js';
 
-const FONT_DISP = '"Barlow Condensed", Bahnschrift, "Segoe UI", sans-serif';
+const FONT_DISP = '"Barlow Condensed", "Segoe UI", sans-serif';
 const FONT_BODY = '"Source Sans 3", "Segoe UI", sans-serif';
 
 function rr(ctx, x, y, w, h, r) {
@@ -28,10 +29,10 @@ function rr(ctx, x, y, w, h, r) {
  * Dessine la planche dans un contexte 2D.
  * @param ctx     contexte 2D (déjà cadré sur W×H × scale via ctx.scale)
  * @param layout  sortie de layoutBoard
- * @param opts    { images: Map<cardId, CanvasImageSource|null>, missing: Map<cardId,n>|null,
+ * @param opts    — { images: Map<cardId, CanvasImageSource|null>, missing: Map<cardId,n>|null,
  *                  items: annotations, scale }
  */
-export function paintBoard(ctx, layout, { images, missing = null, items = [], scale = 1 } = {}) {
+export function paintBoard(ctx, layout, { images, missing = null, items = [], scale = 1 } = /** @type {any} */ ({})) {
   const { W, H } = layout;
   ctx.save();
   ctx.scale(scale, scale);
@@ -126,7 +127,7 @@ export function paintBoard(ctx, layout, { images, missing = null, items = [], sc
     ctx.textAlign = 'left';
     ctx.fillStyle = '#f2f4f7';
     ctx.font = `700 26px ${FONT_DISP}`;
-    ctx.fillText(tx('{domain} x{n}', { domain: r.label, n: r.qty }), r.x + 44, r.y + 21);
+    ctx.fillText(t('decks.x', { domain: r.label, n: r.qty }), r.x + 44, r.y + 21);
     ctx.textBaseline = 'top';
   }
 
@@ -140,13 +141,13 @@ export function paintBoard(ctx, layout, { images, missing = null, items = [], sc
     ctx.fillStyle = sg;
     ctx.fillRect(GRID_X, layout.sep.y, layout.W - GRID_X - BOARD_PAD, 2);
     ctx.font = `700 24px ${FONT_DISP}`;
-    const lw = ctx.measureText(tx('RÉSERVE')).width + 28;
+    const lw = ctx.measureText(t('decks.reserve')).width + 28;
     const lx = GRID_X + (layout.W - GRID_X - BOARD_PAD) / 2 - lw / 2;
     ctx.fillStyle = '#1b1f2a';
     ctx.fillRect(lx, layout.sep.y - 16, lw, 34);
     ctx.fillStyle = '#e8c973';
     ctx.textBaseline = 'middle';
-    ctx.fillText(tx('RÉSERVE'), lx + 14, layout.sep.y + 1);
+    ctx.fillText(t('decks.reserve'), lx + 14, layout.sep.y + 1);
     ctx.textBaseline = 'top';
   }
 
@@ -154,7 +155,7 @@ export function paintBoard(ctx, layout, { images, missing = null, items = [], sc
   ctx.fillStyle = '#ffffff55';
   ctx.font = `600 22px ${FONT_BODY}`;
   ctx.textAlign = 'right';
-  const foot = [layout.footer.text, layout.unknown ? tx('{n} cartes non reconnues', { n: layout.unknown }) : ''].filter(Boolean).join(' · ');
+  const foot = [layout.footer.text, layout.unknown ? t('decks.cartes_non_reconnues', { n: layout.unknown }) : ''].filter(Boolean).join(' · ');
   ctx.fillText(foot, layout.footer.x, layout.footer.y);
   ctx.textAlign = 'left';
 
@@ -169,7 +170,7 @@ export function paintBoard(ctx, layout, { images, missing = null, items = [], sc
  * (vignettes 300 px pour la mini-carte). Même origine → canvas non « sali » ;
  * crossOrigin anonymous + repli null sinon. Map<cardId, CanvasImageSource|null>.
  */
-export async function loadBoardImages(layout, { size = 'full' } = {}) {
+export async function loadBoardImages(layout, { size = 'full' } = /** @type {any} */ ({})) {
   const sourcesOf = (id) => (size === 'thumb' ? [...new Set([getCardThumbUrl(id), ...imageFallbacks(id)])] : largeImageSources(id));
   const images = new Map();
   if (typeof Image === 'undefined') return images;
@@ -201,7 +202,7 @@ export async function loadBoardImages(layout, { size = 'full' } = {}) {
  * PNG de la planche : canvas W×H (ou `width` px de large, ex. 1500), annotations
  * incluses → Blob. Nom de fichier conseillé : planche-<slug>-<AAAA-MM-JJ>.png.
  */
-export async function boardToPngBlob(layout, { width = BOARD_W, items = [], missing = null } = {}) {
+export async function boardToPngBlob(layout, { width = BOARD_W, items = [], missing = null } = /** @type {any} */ ({})) {
   if (typeof document !== 'undefined' && document.fonts?.ready) await document.fonts.ready;
   // Plafond du canvas (Chromium : 16 384 px par côté) — l'export HD 8000 px d'une planche très haute est réduit d'autant
   const scale = Math.min(width / layout.W, 16000 / layout.H);

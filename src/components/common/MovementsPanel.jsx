@@ -5,7 +5,7 @@ import { movements, moveLine, wishLine } from '../../lib/priceMoves.js';
 import { getMatcher } from '../../lib/cardMatcher.js';
 import { getLocalizedName, displayLanguage } from '../../lib/cardLocale.js';
 import StatusPill from './StatusPill.jsx';
-import { tx } from '../../lib/i18n.js';
+import { t } from '../../lib/i18n.js';
 
 /**
  * « Mouvements » (B.6.6, lot 9): the cards you own that moved past your
@@ -33,11 +33,11 @@ export default function MovementsPanel({ scannedCards, wishItems = [], onOpen, c
     </li>
   );
   return (
-    <section className={`panel p-4 space-y-1 ${className}`} aria-label={tx('Mouvements de prix')}>
+    <section className={`panel p-4 space-y-1 ${className}`} aria-label={t('valeur.mouvements_de_prix')}>
       <div className="flex items-baseline gap-2">
-        <h3 className="font-display text-[15px] font-bold text-gold-400">{tx('Mouvements')}</h3>
-        <span className="ml-auto text-[11px] text-rift-400">
-          {prefs.priceAlertPct > 0 ? `± ${prefs.priceAlertPct} % en 7 jours, cartes de plus de ${String(prefs.priceAlertMin).replace('.', ',')} €` : tx('alertes sur vos cartes coupées')}
+        <h3 className="font-display text-[15px] font-bold text-gold-400">{t('collection.mouvements')}</h3>
+        <span className="ml-auto text-[12px] text-rift-400">
+          {prefs.priceAlertPct > 0 ? `± ${prefs.priceAlertPct} % en 7 jours, cartes de plus de ${String(prefs.priceAlertMin).replace('.', ',')} €` : t('valeur.alertes_sur_vos_cartes_coupees')}
         </span>
       </div>
       <ul className="divide-y divide-rift-600/30">

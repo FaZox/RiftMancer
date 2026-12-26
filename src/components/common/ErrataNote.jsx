@@ -3,7 +3,7 @@ import { ChevronDown } from 'lucide-react';
 import StatusPill from './StatusPill.jsx';
 import { rulesTextHtml } from '../../lib/cardLocale.js';
 import { erratumFor, errataLabel } from '../../lib/errata.js';
-import { tx } from '../../lib/i18n.js';
+import { t } from '../../lib/i18n.js';
 
 /**
  * « TEXTE MODIFIÉ » next to the rules text (lot 7.6, B.6.5, tel-05): a tap
@@ -25,7 +25,7 @@ export default function ErrataNote({ cardData, text, language, children }) {
       {children}
       {open && (
         <div className="mt-2 pt-2 border-t border-rift-600/50">
-          <p className="text-[12px] text-rift-400 mb-1">{tx('Ancien texte')}</p>
+          <p className="text-[12px] text-rift-400 mb-1">{t('commun.ancien_texte')}</p>
           <div className="text-[14px] text-rift-400 line-through leading-relaxed" dangerouslySetInnerHTML={{ __html: rulesTextHtml({ text: e.old, isHtml: e.isHtml }) }} />
         </div>
       )}

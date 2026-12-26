@@ -25,7 +25,7 @@ import { getScanStats } from '../../lib/scanStats.js';
 
 import { euro, unitPrice, usePrices } from '../../lib/prices.js';
 
-import { tx } from '../../lib/i18n.js';
+import { t } from '../../lib/i18n.js';
 
 export default function ScanSession({
   pendingCards, onUpdatePending, onConfirmAll, batchDefaults, onUpdateDefaults, org, owned,
@@ -62,7 +62,7 @@ export default function ScanSession({
   const setLast = (patch) => { if (last) onUpdatePending(pendingCards.length - 1, patch); };
 
   const placeOptions = [
-    { value: '', label: tx('Aucun emplacement') },
+    { value: '', label: t('scanner.aucun_emplacement') },
     ...(org?.boxes.items || []).map(b => ({ value: `box:${b.id}`, label: b.name })),
     ...(org?.decks.items || []).map(d => ({ value: `deck:${d.id}`, label: d.name })),
   ];
@@ -92,15 +92,15 @@ export default function ScanSession({
                 <small>
                   {last.cardData.setName} · {last.cardData.collectorNumber} · {price}
                   {' · '}
-                  {ownedN > 0 ? tx('tu en as {n}', { n: ownedN }) : <span className="up">{tx('nouvelle !')}</span>}
+                  {ownedN > 0 ? t('scanner.tu_en_as', { n: ownedN }) : <span className="up">{t('scanner.nouvelle_2')}</span>}
                 </small>
               </div>
               <div className="acts">
                 <button className="btn" onClick={() => setSearching(true)}>
-                  <AlertTriangle className="w-4 h-4" /> {tx('Pas la bonne carte')}
+                  <AlertTriangle className="w-4 h-4" /> {t('scanner.pas_la_bonne_carte')}
                 </button>
                 <button className={`btn ${last.foil ? 'on' : ''}`} style={last.foil ? { borderColor: 'var(--g4)', color: 'var(--g4)' } : undefined} onClick={() => setLast({ foil: !last.foil })} aria-pressed={!!last.foil}>
-                  <Sparkles className="w-4 h-4" /> ✦ {tx('Foil')}
+                  <Sparkles className="w-4 h-4" /> ✦ {t('cartes.foil')}
                 </button>
                 <span className="lng" style={{ gap: 4 }}>
                   {LANGUAGES.map(l => (
@@ -108,13 +108,13 @@ export default function ScanSession({
                   ))}
                 </span>
                 {!handsFree?.enabled && (
-                  <button className="btn p" onClick={onSnapScan}><Search className="w-4 h-4" /> {tx('Scanner la suivante')} ▶</button>
+                  <button className="btn p" onClick={onSnapScan}><Search className="w-4 h-4" /> {t('scanner.scanner_la_suivante')} ▶</button>
                 )}
               </div>
             </>
           ) : (
             <p style={{ color: 'var(--r5)', fontSize: 14, textAlign: 'center', padding: '0 24px' }}>
-              {tx('Scannez une carte : elle se pose ici, en grand, sur la pile.')}
+              {t('scanner.scannez_une_carte_elle_se_pose')}
             </p>
           )}
         </div>
@@ -129,7 +129,7 @@ export default function ScanSession({
 
       <aside className="sside">
         <div>
-          <div className="cap">{tx('Langue des cartes')}</div>
+          <div className="cap">{t('scanner.langue_des_cartes')}</div>
           <div className="lng">
             {LANGUAGES.map(l => (
               <button key={l.value} className={batchDefaults.language === l.value ? 'on' : ''}
@@ -137,32 +137,32 @@ export default function ScanSession({
             ))}
           </div>
         </div>
-        <div className="optrow"><span>{tx('Scan automatique')}</span><button className={`tg ${autoScanEnabled ? 'on' : ''}`} onClick={onToggleAutoScan} aria-label={tx('Scan automatique')} aria-pressed={autoScanEnabled} /></div>
+        <div className="optrow"><span>{t('scanner.scan_automatique')}</span><button className={`tg ${autoScanEnabled ? 'on' : ''}`} onClick={onToggleAutoScan} aria-label={t('scanner.scan_automatique')} aria-pressed={autoScanEnabled} /></div>
         {handsFree && (
-          <div className="optrow"><span>{tx('Mains libres (la carte suivante se scanne seule)')}</span><button className={`tg ${handsFree.enabled ? 'on' : ''}`} onClick={handsFree.toggle} aria-label={tx('Mains libres')} aria-pressed={handsFree.enabled} /></div>
+          <div className="optrow"><span>{t('scanner.mains_libres_la_carte_suivante_se')}</span><button className={`tg ${handsFree.enabled ? 'on' : ''}`} onClick={handsFree.toggle} aria-label={t('scanner.mains_libres')} aria-pressed={handsFree.enabled} /></div>
         )}
-        <div className="optrow"><span>{tx('Sons du scan')}</span><button className={`tg ${scanSounds ? 'on' : ''}`} onClick={onToggleSounds} aria-label={tx('Sons du scan')} aria-pressed={scanSounds}>{scanSounds ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}</button></div>
+        <div className="optrow"><span>{t('scanner.sons_du_scan')}</span><button className={`tg ${scanSounds ? 'on' : ''}`} onClick={onToggleSounds} aria-label={t('scanner.sons_du_scan')} aria-pressed={scanSounds}>{scanSounds ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}</button></div>
         <div>
-          <div className="cap">{tx('Ranger les cartes scannées dans')}</div>
+          <div className="cap">{t('scanner.ranger_les_cartes_scannees_dans')}</div>
           <select className="sel" style={{ width: '100%' }} value={batchDefaults.target || ''} onChange={e => onUpdateDefaults({ ...batchDefaults, target: e.target.value })}>
             {placeOptions.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
           </select>
         </div>
         <div className="panel">
-          <div className="cap" style={{ marginBottom: 6 }}>{tx('Session')}</div>
+          <div className="cap" style={{ marginBottom: 6 }}>{t('scanner.session')}</div>
           <div style={{ fontSize: 13, color: 'var(--r4)', lineHeight: 1.7 }}>
-            {pendingCards.length} {tx('reconnues')} · {s.corrected} {tx('corrigées')} · {s.undone} {tx('annulées')}<br />
-            {tx('dont')} <b className="up">{newCards} {tx('nouvelles cartes')}</b>
+            {pendingCards.length} {t('scanner.reconnues')} · {s.corrected} {t('scanner.corrigees')} · {s.undone} {t('scanner.annulees')}<br />
+            {t('scanner.dont')} <b className="up">{newCards} {t('scanner.nouvelles_cartes')}</b>
           </div>
         </div>
         <button className="btn p" style={{ justifyContent: 'center', height: 44 }} onClick={onConfirmAll} disabled={!pendingCards.length}>
-          {tx('Terminer et ajouter ({n})', { n: pendingCards.reduce((n, c) => n + c.quantity, 0) })}
+          {t('scanner.terminer_et_ajouter', { n: pendingCards.reduce((n, c) => n + c.quantity, 0) })}
         </button>
-        <button className="btn sm" style={{ justifyContent: 'center' }} onClick={onManualAdd}>{tx('Ajouter une carte à la main')}</button>
+        <button className="btn sm" style={{ justifyContent: 'center' }} onClick={onManualAdd}>{t('scanner.ajouter_une_carte_a_la_main')}</button>
       </aside>
       {searching && last && (
         <CardPicker
-          title={tx('Quelle est la bonne carte ?')}
+          title={t('scanner.quelle_est_la_bonne_carte')}
           initialQuery={last.cardData.name}
           ownedByCard={new Map()}
           onPick={(c) => { setSearching(false); onUpdatePending(pendingCards.length - 1, { cardData: c, similarity: 1 }); }}

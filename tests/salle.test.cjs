@@ -87,9 +87,12 @@ test('saisie des scores : Bo3 uniquement, seulement un joueur du match ou l’h�
   assert.throws(() => S.reportScore(t, { match: 0, score: '2-0', by: P4 + 'x' }), /pas un joueur/);
   assert.throws(() => S.reportScore(t, { match: 99, score: '2-0', by: m0.a }), /inconnu/);
   t = S.reportScore(t, { match: 0, score: '2-1', by: m0.a }, 3000);
+  assert.deepEqual([t.pairs[0].score, t.pairs[0].pending], [null, '2-1']); // à confirmer
+  t = S.confirmScore(t, { match: 0, by: m0.b }, 3100);
   assert.equal(t.pairs[0].score, '2-1');
   assert.throws(() => S.nextRound(t, 3500), /manquants/); // le match 1 n'a pas de score
-  t = S.reportScore(t, { match: 1, score: '0-2', by: t.pairs[1].b }, 3600); // l'hôte peut saisir aussi
+  t = S.reportScore(t, { match: 1, score: '0-2', by: t.pairs[1].b }, 3600);
+  t = S.confirmScore(t, { match: 1, by: t.hostId }, 3700); // l'hôte peut valider à la place de l'adversaire
   t = S.nextRound(t, 4000);
   assert.equal(t.round, 1);
   assert.ok(t.pairs.every(p => p.score === null));
@@ -103,6 +106,7 @@ test('classement + clôture + matchs pour org.matches (id déterministe, pas de 
   let t = S.startRound(lobby(), 2000);
   t = S.reportScore(t, { match: 0, score: '2-0', by: t.pairs[0].a }, 3000);
   t = S.reportScore(t, { match: 1, score: '2-1', by: t.pairs[1].a }, 3100);
+  t = S.confirmScore(t, { match: 0, by: t.pairs[0].b }, 3200);
   const st = S.standingsOf(t);
   assert.equal(st.length, 4);
   assert.equal(st[0].pts, 3);
@@ -163,7 +167,12 @@ test('routes HTTP /api/salle/* : créer → rejoindre → démarrer → résulta
     const m0 = d.json.salle.pairs[0];
     const by = m0.a === H ? m0.b : m0.a;
     const r = await post('resultat', { code, by, match: 0, score: '2-1' });
-    assert.equal(r.json.salle.pairs[0].score, '2-1');
+    assert.equal(r.json.salle.pairs[0].pending, '2-1');
+    // appel arbitre puis « J'y vais », et confirmation par l'adversaire
+    const call = await post('appel', { code, by });
+    assert.equal(call.json.salle.calls.length, 1);
+    assert.equal((await post('appel-fin', { code, by: H, match: 0 })).json.salle.calls.length, 0);
+    assert.equal((await post('confirmer', { code, by: H, match: 0 })).json.salle.pairs[0].score, '2-1');
     // score invalide → 409
     const bad = await post('resultat', { code, by, match: 1, score: '7-7' });
     assert.equal(bad.status, 409);
@@ -171,6 +180,7 @@ test('routes HTTP /api/salle/* : créer → rejoindre → démarrer → résulta
     assert.equal(d.json.salle.pairs.length, 2);
     assert.equal((await post('ronde', { code, hostId: H })).status, 409);
     await post('resultat', { code, by: H, match: 1, score: '0-2' });
+    await post('confirmer', { code, by: H, match: 1 }); // sans effet (409) si le résultat était déjà définitif
     const n = await post('ronde', { code, hostId: H });
     assert.equal(n.json.salle.round, 1);
     // terminer → résultats pour org.matches

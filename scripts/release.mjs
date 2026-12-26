@@ -98,6 +98,13 @@ function assemble(out, publicPackage) {
   const crlf = (s) => s.replace(/\r?\n/g, '\r\n');
   copyFileSync(resolve('release', `RiftMancer Setup ${version}.exe`), join(out, `RiftMancer-Setup-${version}.exe`));
   copyFileSync(resolve('release', 'RiftMancer.apk'), join(out, `RiftMancer-${version}.apk`));
+  if (publicPackage) {
+    // Mise à jour automatique (electron-updater) : latest.yml et .blockmap, aux noms des fichiers de la release GitHub.
+    const yml = resolve('release', 'latest.yml'), map = resolve('release', `RiftMancer Setup ${version}.exe.blockmap`);
+    if (!existsSync(yml) || !existsSync(map)) throw new Error('latest.yml ou .blockmap absent de release/ (npm run desktop:exe -- --public).');
+    writeFileSync(join(out, 'latest.yml'), readFileSync(yml, 'utf8').replaceAll(`RiftMancer Setup ${version}.exe`, `RiftMancer-Setup-${version}.exe`));
+    copyFileSync(map, join(out, `RiftMancer-Setup-${version}.exe.blockmap`));
+  }
   writeFileSync(join(out, 'NOUVEAUTES.txt'), crlf(notes));
   writeFileSync(join(out, 'WHATS-NEW.txt'), crlf(notesEn));
   writeFileSync(join(out, 'LISEZ-MOI-AMIS.txt'), crlf(readFileSync('docs/LISEZ-MOI-AMIS.md', 'utf8')));

@@ -1,3 +1,4 @@
+// @ts-check
 import { groupKey } from './cardsBrowser.js';
 import { getMatcher } from './cardMatcher.js';
 
@@ -46,11 +47,28 @@ export function recentDistinct(copies, getCardData = (id) => getMatcher().getCar
   return out;
 }
 
+export const SEUIL_LAST_KEY = 'rf_seuil_last';
+
+/** Jour local AAAA-MM-JJ. */
+export function dayKey(d = new Date()) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+export function readLastShown(storage = globalThis.localStorage) {
+  try { return storage?.getItem(SEUIL_LAST_KEY) || null; } catch { return null; }
+}
+
+export function markShownToday(storage = globalThis.localStorage, today = dayKey()) {
+  try { storage?.setItem(SEUIL_LAST_KEY, today); } catch { /* ignore */ }
+}
+
 /**
  * Faut-il montrer l'écran de choix au démarrage ? Non si la case est cochée,
- * s'il n'y a aucune carte (Welcome / NoCards passent avant), ou si l'app est
- * ouverte par une demande précise (navRequest, lien interne…).
+ * s'il n'y a aucune carte (Welcome / NoCards passent avant), si l'app est
+ * ouverte par une demande précise (navRequest, lien interne…), ou s'il a déjà
+ * été affiché aujourd'hui (lastShown === today : une fois par jour).
  */
-export function shouldShowThreshold({ skip = false, hasCards = false, pendingNav = false } = {}) {
+export function shouldShowThreshold({ skip = false, hasCards = false, pendingNav = false, lastShown = null, today = null } = {}) {
+  if (lastShown && today && lastShown === today) return false;
   return !skip && hasCards && !pendingNav;
 }

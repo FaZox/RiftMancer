@@ -1,11 +1,11 @@
-import { tx } from './i18n.js';
+// @ts-check
+import { t } from './i18n.js';
 /**
  * Méta « Mon Cercle » (PLAN-jeux-pages.md § 7) : calculée localement, sans
  * réseau, à partir des matchs enregistrés (les siens + ceux des sceaux du
  * Cercle). Pour chaque Légende : présence, victoires, tendance, matchups et
  * la liste type (le deck le plus joué avec cette Légende dans le Cercle).
- * Le volet « Monde » branche une source en ligne étudiée à part (§ 2 du plan) ;
- * tant qu'il n'y en a pas, il affiche « Source à venir ».
+ * Le volet « Monde » a ses propres sources en ligne (worldSources.js).
  *
  * Pur : testé sous Node (tests/metaStats.test.mjs).
  */
@@ -99,7 +99,5 @@ export function listTypeFor(legendId, decks, matches) {
 
 /** Libellé de la source, comme dans la maquette. */
 export function circleSourceLabel(n) {
-  return tx('Source : tes matchs + ceux du Cercle (sceaux reçus) · {n} parties', { n });
+  return t('meta.source_tes_matchs_ceux_du_cercle', { n });
 }
-
-export const mondePlaceholder = () => tx('Source à venir : l’étude des sources en ligne (PLAN § 2) décidera de la méta Monde.');

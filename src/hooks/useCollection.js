@@ -10,9 +10,11 @@
 
 import { useState, useRef, useMemo, useCallback, useEffect } from 'react';
 import { placePatch } from '../lib/binder.js';
+import { gradeKey, normalizeGrade } from '../lib/grading.js';
 import { getMatcher } from '../lib/cardMatcher.js';
 import { loadCopies, putCopies, makeCopy, migrateLegacyCollection, onExternalChange } from '../lib/collectionDB.js';
 import { migrateCopies } from '../lib/conditions.js';
+import { movedLoans } from '../lib/bourse.js';
 
 /**
  * Copies still on the American condition scale (made before lot 1.3, or just
@@ -32,7 +34,7 @@ async function withCardmarketConditions(copies) {
 export function stackKey(c) {
   // Copies in different places (box, deck, loan) are separate stacks.
   // Copies bought at different prices are separate stacks too.
-  return `${c.cardId}|${c.language}|${c.foil ? 1 : 0}|${c.promo ? 1 : 0}|${c.condition}|${c.boxId || ''}|${c.deckId || ''}|${c.loanId || ''}|${c.paid || ''}|${c.paidAt || ''}`;
+  return `${c.cardId}|${c.language}|${c.foil ? 1 : 0}|${c.promo ? 1 : 0}|${c.condition}|${c.boxId || ''}|${c.deckId || ''}|${c.loanId || ''}|${c.paid || ''}|${c.paidAt || ''}|${gradeKey(c.grade)}`;
 }
 
 export default function useCollection() {
@@ -40,7 +42,14 @@ export default function useCollection() {
   const [ready, setReady] = useState(false);
   const copiesRef = useRef(copies);
 
+  // Prêts touchés par un geste local (jamais par le chargement ou la synchro).
+  const movedRef = useRef([]);
+  const [loanTick, setLoanTick] = useState(0);
+  const takeLoanMoves = useCallback(() => movedRef.current.splice(0), []);
+
   const commit = useCallback((next, changed) => {
+    const moved = movedLoans(copiesRef.current, next);
+    if (moved.length) { movedRef.current.push(...moved); setLoanTick(n => n + 1); }
     copiesRef.current = next;
     setCopiesState(next);
     putCopies(changed).catch(err => console.error('[Collection] Save failed:', err));
@@ -95,6 +104,7 @@ export default function useCollection() {
           loanId: c.loanId || null,
           paid: c.paid || null,
           paidAt: c.paidAt || null,
+          grade: c.grade || null,
           scanTimestamp: c.createdAt,
           copyIds: [],
           slots: [], // [[page, pocket]] in a binder (binder.js)
@@ -143,6 +153,7 @@ export default function useCollection() {
       loanId: stack.loanId || null,
       paid: (next.paid !== undefined ? next.paid : stack.paid) || null,
       paidAt: (next.paidAt !== undefined ? next.paidAt : stack.paidAt) || null,
+      grade: normalizeGrade(next.grade !== undefined ? next.grade : stack.grade),
     };
     const targetQty = Math.max(0, (next.quantity ?? stack.quantity) | 0);
 
@@ -151,7 +162,7 @@ export default function useCollection() {
     const attrsChanged = members.some(c =>
       c.cardId !== attrs.cardId || c.language !== attrs.language || c.foil !== attrs.foil
       || c.promo !== attrs.promo || c.condition !== attrs.condition || (c.paid || null) !== attrs.paid
-      || (c.paidAt || null) !== attrs.paidAt);
+      || (c.paidAt || null) !== attrs.paidAt || gradeKey(c.grade) !== gradeKey(attrs.grade));
 
     // Keep the oldest copies, delete the newest ones when reducing.
     const keep = new Set(members.slice(0, targetQty).map(c => c.id));
@@ -248,6 +259,6 @@ export default function useCollection() {
 
   return {
     ready, load, copies, stacks, totalCopies, addEntries, updateStack, removeStack, clearAll,
-    patchCopies, moveStack, clearLocation, deleteCopies, restoreCopies,
+    patchCopies, moveStack, clearLocation, deleteCopies, restoreCopies, loanTick, takeLoanMoves,
   };
 }

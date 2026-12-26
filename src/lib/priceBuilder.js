@@ -1,4 +1,5 @@
-import { tx } from './i18n.js';
+// @ts-check
+import { t } from './i18n.js';
 import { RIFTHUNT_CARDS_URL, rifthuntCardIndex } from './rifthunt.js';
 /**
  * Builds the Cardmarket price table from the public Cardmarket files, on the
@@ -11,6 +12,7 @@ import { RIFTHUNT_CARDS_URL, rifthuntCardIndex } from './rifthunt.js';
  */
 export const CM_PRODUCTS = 'https://downloads.s3.cardmarket.com/productCatalog/productList/products_singles_22.json';
 export const CM_PRICES = 'https://downloads.s3.cardmarket.com/productCatalog/priceGuide/price_guide_22.json';
+export const CM_SEALED = 'https://downloads.s3.cardmarket.com/productCatalog/productList/products_nonsingles_22.json';
 export const RIFTCODEX = 'https://api.riftcodex.com/cards';
 const DAILY_DAYS = 31; // price history: one column per day for the last month, then one per week
 const SERIES = ['cards', 'foil', 'avg7', 'avg7Foil', 'low', 'lowFoil'];
@@ -103,7 +105,7 @@ const dayNumber = (d) => Math.floor(Date.parse(`${d}T00:00:00Z`) / 86400000);
  * the history does without growing too much for the sync with the phone.
  * Same as thinHistory in electron/prices.cjs.
  */
-export function thinHistory(h) {
+export function thinHistory(h, series = SERIES) {
   const days = h?.days || [];
   const last = days.length ? dayNumber(days[days.length - 1]) : 0;
   const daily = [];
@@ -115,7 +117,7 @@ export function thinHistory(h) {
   });
   const idx = [...lastOfWeek.values(), ...daily].sort((a, b) => a - b);
   const out = { days: idx.map(i => days[i]) };
-  for (const key of SERIES) {
+  for (const key of series) {
     const rows = {};
     for (const [id, row] of Object.entries(h?.[key] || {})) {
       const kept = idx.map(i => row[i] ?? null);
@@ -132,11 +134,11 @@ export function thinHistory(h) {
  * taken from `b` (a Set of card ids; all when null). Then thinned
  * (thinHistory). Same as mergeHistory in electron/prices.cjs.
  */
-export function mergeHistory(a, b, only = null) {
+export function mergeHistory(a, b, only = null, series = SERIES) {
   const days = [...new Set([...(a?.days || []), ...(b?.days || [])])].sort();
   const pos = new Map(days.map((d, i) => [d, i]));
   const out = { days };
-  for (const key of SERIES) {
+  for (const key of series) {
     const rows = {};
     for (const [h, own] of [[b, false], [a, true]]) { // a written last: it wins
       for (const [id, row] of Object.entries(h?.[key] || {})) {
@@ -147,7 +149,7 @@ export function mergeHistory(a, b, only = null) {
     }
     out[key] = rows;
   }
-  return thinHistory(out);
+  return thinHistory(out, series);
 }
 
 const PICK = {
@@ -172,6 +174,40 @@ export function updateHistory(prev, day, cards) {
     }
   }
   return mergeHistory(today, prev);
+}
+
+const SEALED_SERIES = ['sealed'];
+
+/**
+ * Sealed products' prices: { <idProduct>: [trend, low, avg7, avg30] } for the
+ * products of Cardmarket's non-singles list, except the « RB Set » lots
+ * (« Common Set »…). trend falls back on avg; a product without any price is left out.
+ * Same as buildSealedPrices in electron/prices.cjs.
+ */
+export function buildSealedPrices(nonsingles, guideById) {
+  const out = {};
+  for (const p of nonsingles?.products || []) {
+    if (p.categoryName === 'RB Set') continue;
+    const g = guideById.get(p.idProduct);
+    if (!g) continue;
+    const trend = g.trend || g.avg || null;
+    if (trend == null) continue;
+    out[p.idProduct] = [r2(trend), r2(g.low), r2(g.avg7), r2(g.avg30)];
+  }
+  return out;
+}
+
+/**
+ * Sealed history: same columns as hist.cards (thinHistory), one series
+ * « sealed » = the trend. Same as updateSealedHistory in electron/prices.cjs.
+ */
+export function updateSealedHistory(prev, day, sealed) {
+  const today = { days: [day], sealed: {} };
+  for (const [id, p] of Object.entries(sealed || {})) {
+    const v = r2(p[0]);
+    if (v != null) today.sealed[id] = [v];
+  }
+  return mergeHistory(today, prev, null, SEALED_SERIES);
 }
 
 const median = (xs) => {
@@ -428,9 +464,9 @@ export async function fetchRiftcodexNames(getJSON) {
 /** Full price table (same shape as the PC's). */
 // Price table format: raised when the links or the card ↔ product matching change,
 // so a table built the former way is rebuilt at once instead of waiting a day.
-export const PRICE_FORMAT = 2;
+export const PRICE_FORMAT = 3;
 
-export function buildPriceTable(catalog, products, guide, rcNames, prev) {
+export function buildPriceTable(catalog, products, guide, rcNames, prev, nonsingles = null) {
   // Manual additions (model/manual-cards/): no price
   const mapping = buildMapping(catalog.filter(c => !c.manual), products.products || [], rcNames);
   const guideById = new Map((guide.priceGuides || []).map(g => [g.idProduct, g]));
@@ -444,16 +480,22 @@ export function buildPriceTable(catalog, products, guide, rcNames, prev) {
     cards[cardId] = [r2(trend), r2(trendFoil), idProduct, r2(g.avg7), r2(g.avg30), r2(g.low), r2(g['low-foil']), r2(g['avg7-foil'])];
   }
   const day = String(guide.createdAt || new Date().toISOString()).slice(0, 10);
+  // Sealed products: a failed download (nonsingles null) keeps the former table
+  const sealed = nonsingles ? buildSealedPrices(nonsingles, guideById) : (prev?.sealed || {});
+  const known = new Set([...(prev?.sealedKnown || []), ...Object.keys(sealed)]);
   return {
     format: PRICE_FORMAT,
     updatedAt: Date.now(),
     priceDate: guide.createdAt || null,
-    source: tx('Cardmarket (prix tendance)'),
+    source: t('valeur.cardmarket_prix_tendance'),
     matched: Object.keys(cards).length,
     total: catalog.length,
     cards,
     promo: buildPromoPrices(withoutPromos(catalog, mapping), products.products || [], guideById),
     links: buildLinks(catalog, mapping, products.products || [], rcNames?.paths),
     hist: updateHistory(prev?.hist, day, cards),
+    sealed,
+    sealedHist: nonsingles ? updateSealedHistory(prev?.sealedHist, day, sealed) : (prev?.sealedHist || null),
+    sealedKnown: [...known].sort(),
   };
 }

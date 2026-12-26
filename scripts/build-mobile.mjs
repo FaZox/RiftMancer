@@ -27,7 +27,11 @@ if (!publicBuild && (count < 100 || !existsSync(join(cardsDir, 'thumbs')))) {
   process.exit(1);
 }
 
-run('npx vite build --outDir dist-mobile --emptyOutDir');
+execSync('npx vite build --outDir dist-mobile --emptyOutDir', {
+  cwd: root,
+  stdio: 'inherit',
+  env: { ...process.env, RF_SITUATION: !publicBuild && process.argv.includes('--test') ? process.env.RF_SITUATION : '0' },
+});
 if (publicBuild) console.log(`[build-mobile] Version publique : ${stripCardContent(out)} fichiers des cartes retirés`);
 
 // Trial models (public/models/*-test.onnx, git-ignored): only in a test build

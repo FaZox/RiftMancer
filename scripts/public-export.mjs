@@ -39,6 +39,11 @@ export function personalTraces(text) {
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const dest = resolve(process.argv.slice(2).find(a => !a.startsWith('--')) || join(root, '..', 'riftmancer-public'));
+  const assets = join(root, 'dist', 'assets');
+  if (existsSync(assets) && readdirSync(assets).some(name => name.startsWith('situationViews-'))) {
+    console.error('Reconstruisez dist/ sans RF_SITUATION avant l’export public.');
+    process.exit(1);
+  }
   if (dest.startsWith(resolve(root))) { console.error('Le dossier public doit être hors de ce dépôt.'); process.exit(1); }
   if (existsSync(dest) && readdirSync(dest).length) { console.error(`${dest} n’est pas vide : choisissez un autre dossier ou videz-le.`); process.exit(1); }
   const tracked = execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8' }).split('\0').filter(Boolean);

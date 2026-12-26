@@ -67,7 +67,7 @@ test('refused: made for another recognition model, older than the content in pla
   assert.throws(() => P.readPack(signed, { publicKeyPem: keys.publicKey, current: { model: { ...model, modelSha256: 'z'.repeat(64) }, layers: {} } }), /autre modèle de reconnaissance/);
   const pack = P.readPack(signed, { publicKeyPem: keys.publicKey, current: current(b) });
   b.importLayers(pack.layers, pack.newer);
-  assert.throws(() => P.readPack(signed, { publicKeyPem: keys.publicKey, current: current(b) }), /plus ancien que votre contenu/, 'same pack again');
+  assert.throws(() => P.readPack(signed, { publicKeyPem: keys.publicKey, current: current(b) }), /plus ancien que ton contenu/, 'same pack again');
   const older = P.signPack(exported('2026-11-17T12:00:00.000Z'), keys.privateKey);
   assert.throws(() => P.readPack(older, { publicKeyPem: keys.publicKey, current: current(b) }), /plus ancien/);
 });

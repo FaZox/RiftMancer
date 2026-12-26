@@ -1,4 +1,5 @@
-import { tx } from './i18n.js';
+// @ts-check
+import { t } from './i18n.js';
 /**
  * The app's last errors on this device (lot 5 of AMELIORATIONS-APPLI.md):
  * uncaught errors, refused promises, the screens that crashed (ErrorBoundary)
@@ -57,8 +58,8 @@ let installed = false;
 export function installErrorLog() {
   if (installed || typeof window === 'undefined') return;
   installed = true;
-  window.addEventListener('error', (ev) => { if (ev.error || ev.message) logError(ev.error || ev.message, tx('erreur non gérée')); });
-  window.addEventListener('unhandledrejection', (ev) => logError(ev.reason, tx('promesse rejetée')));
+  window.addEventListener('error', (ev) => { if (ev.error || ev.message) logError(ev.error || ev.message, t('reglages.erreur_non_geree')); });
+  window.addEventListener('unhandledrejection', (ev) => logError(ev.reason, t('reglages.promesse_rejetee')));
 }
 
 const SPEED_KEY = 'rb.lastSpeed';

@@ -153,6 +153,9 @@ test('mondeRows : représentation + win rate joints par legendKey, source du tau
   const ornn = rows.find(r => /ornn/i.test(r.name));
   assert.equal(ornn.winrate, 0.75);
   assert.equal(ornn.winSrc, 'ort');
+  assert.equal(ornn.winGames, 60);
+  assert.equal(ornn.winPlayers, 20);
+  assert.equal(kaisa.winGames, null);
 });
 
 // ─── PLAN-tournois-monde § 5.1 : fenêtre, variation, historique (tests 14-17) ──

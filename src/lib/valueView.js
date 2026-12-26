@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Pure logic of the « Valeur · Vitrine des cotes » page (PC and phone): the six
  * « Afficher » choices, the accent-free search, the sorts, the counts shown next
@@ -8,28 +9,28 @@
  * unit, estimated, ch, paid, paidN, gain }.
  */
 
-import { tx } from './i18n.js';
+import { t } from './i18n.js';
 
 /** The six « Afficher » choices (one active at a time). */
 export const VALUE_FILTERS = [
-  { id: 'all', label: tx('Toutes mes cartes'), match: () => true },
-  { id: 'up', label: tx('En hausse · 7 j'), match: (r) => r.ch > 2 },
-  { id: 'down', label: tx('En baisse · 7 j'), match: (r) => r.ch < -2 },
-  { id: 'paid', label: tx('Avec prix payé'), match: (r) => r.paid != null },
-  { id: 'foil', label: tx('Foils'), match: (r) => r.foil === true },
-  { id: 'none', label: tx('Sans prix'), match: (r) => r.unit == null },
+  { id: 'all', label: t('valeur.toutes_mes_cartes'), match: () => true },
+  { id: 'up', label: t('valeur.en_hausse_7_j'), match: (r) => r.ch > 2 },
+  { id: 'down', label: t('valeur.en_baisse_7_j'), match: (r) => r.ch < -2 },
+  { id: 'paid', label: t('valeur.avec_prix_paye'), match: (r) => r.paid != null },
+  { id: 'foil', label: t('valeur.foils'), match: (r) => r.foil === true },
+  { id: 'none', label: t('valeur.sans_prix'), match: (r) => r.unit == null },
 ];
 
 export const matchShow = (row, id) => (VALUE_FILTERS.find(f => f.id === id) || VALUE_FILTERS[0]).match(row);
 
 /** The sorts of the results bar. */
 export const VALUE_SORTS = [
-  { id: 'v', label: tx('Valeur totale') },
-  { id: 'unit', label: tx('Prix unitaire') },
-  { id: 'ch', label: tx('Variation 7 j') },
-  { id: 'gain', label: tx('Plus-value') },
-  { id: 'name', label: tx('Nom') },
-  { id: 'num', label: tx('Extension et numéro') },
+  { id: 'v', label: t('valeur.valeur_totale') },
+  { id: 'unit', label: t('valeur.prix_unitaire') },
+  { id: 'ch', label: t('valeur.variation_7_j') },
+  { id: 'gain', label: t('valeur.plus_value') },
+  { id: 'name', label: t('cartes.nom') },
+  { id: 'num', label: t('cartes.extension_et_numero') },
 ];
 
 /** Accent-free, lower-case text (search and name sort). */

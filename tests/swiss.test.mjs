@@ -18,8 +18,8 @@ test('parseBo3 / bo3Result', () => {
   assert.deepEqual(BO3, ['2-0', '2-1', '1-2', '0-2']);
 });
 
-test('proposeRounds : 3 rondes jusqu’à 8 joueurs, 4 jusqu’à 16', () => {
-  assert.equal(proposeRounds(2), 3);
+test('proposeRounds : 1 ronde à deux, 3 rondes jusqu’à 8 joueurs, 4 jusqu’à 16', () => {
+  assert.equal(proposeRounds(2), 1);
   assert.equal(proposeRounds(8), 3);
   assert.equal(proposeRounds(9), 4);
   assert.equal(proposeRounds(16), 4);

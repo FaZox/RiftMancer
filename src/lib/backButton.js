@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Android back button.
  *

@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadCatalog } from './helpers.mjs';
 
-const { boxKind, unplacedCopies, groupCopies, boxSummary, BINDER_COLORS } = await import('../src/lib/boxes.js');
+const { boxKind, unplacedCopies, groupCopies, boxSummary, BINDER_COLORS, movableCopies, cardMatches, whereIs, moveCopies } = await import('../src/lib/boxes.js');
 
 await loadCatalog();
 const { getMatcher } = await import('../src/lib/cardMatcher.js');
@@ -77,4 +77,28 @@ test('boxSummary: per box (n, value, sets, top-3 preview by price) + unplaced', 
   assert.equal(s0.items[0].value, 0);
   assert.equal(s0.items[0].n, 4);
   assert.deepEqual(s0.items[0].preview.map(c => c.id), [C[0].id, C[1].id, C[2].id], 'preview = first cards when no price');
+});
+
+test('movableCopies: copies from elsewhere, never the ones in a deck or lent', () => {
+  const cs = [copy({ id: 'a' }), copy({ id: 'b', boxId: 'b2' }), copy({ id: 'c', boxId: 'b1' }), copy({ id: 'd', deckId: 'd1' }), copy({ id: 'e', loanId: 'l1' }), copy({ id: 'f', deleted: true })];
+  assert.deepEqual(movableCopies(cs, 'b1').map(c => c.id), ['a', 'b']);
+});
+
+test('« Where is my card? »: by name or number, box by box', () => {
+  assert.equal(cardMatches({ name: 'Jinx', collectorNumber: '202' }, 'jIn'), true);
+  assert.equal(cardMatches({ name: 'Jinx', collectorNumber: '202' }, '20'), true);
+  assert.equal(cardMatches({ name: 'Jinx', collectorNumber: '202' }, 'ahri'), false);
+  const cs = [copy({ boxId: 'b1' }), copy({ boxId: 'b1' }), copy({ boxId: 'b2', cardId: C[1].id }), copy({}), copy({ boxId: 'b2', deleted: true })];
+  const found = whereIs(cs, card => card.id === C[0].id);
+  assert.deepEqual([...found].map(([box, list]) => [box, list.length]), [['b1', 2]]);
+});
+
+test('moveCopies: undo puts each card back in its box, page and pocket', () => {
+  let cs = [copy({ id: 'a', boxId: 'b1', binderPage: 2, binderSlot: 5, binderCols: 3 }), copy({ id: 'b' })];
+  const collection = { patchCopies: (ids, p) => { cs = cs.map(c => (ids.includes(c.id) ? { ...c, ...('boxId' in p ? { binderPage: null, binderSlot: null, binderCols: null } : {}), ...p } : c)); } };
+  const undo = moveCopies(collection, cs, ['a', 'b'], 'b2');
+  assert.deepEqual(cs.map(c => c.boxId), ['b2', 'b2']);
+  undo();
+  assert.deepEqual(cs.map(c => c.boxId), ['b1', null]);
+  assert.deepEqual([cs[0].binderPage, cs[0].binderSlot, cs[0].binderCols], [2, 5, 3]);
 });

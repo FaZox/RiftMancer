@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Collection storage — one record per physical card copy.
  *
@@ -25,9 +26,10 @@
 
 import { openDB } from 'idb';
 import { toCardmarket } from './conditions.js';
+import { normalizeGrade } from './grading.js';
 
 const DB_NAME = 'riftbound-collection';
-const DB_VERSION = 8;
+const DB_VERSION = 10;
 const COPIES = 'copies';
 const META = 'meta';
 const WISHLIST = 'wishlist';
@@ -52,14 +54,21 @@ const MATCHES = 'matches';
 const LEARNED = 'learned';
 
 // Planche de deck (PLAN-planche-deck.md § 3.1) — annotations par deck, synchronisées:
-//   boards  { id: "deck:<id deck>" | "world:<slug rfr>", ref: { kind, id|slug }, v: 1,
+//   boards  { id: "deck:<id deck>" | "world:<slug rfr>" | "meta:<id légende>", ref: { kind, id|slug }, v: 1,
 //             items: [{ t, c, w, p|a|b, s }], layoutKey, createdAt, updatedAt, deleted }
 export const BOARDS = 'boards';
+// Produits scellés (sealed.js) :
+//   sealed  { id, kind, set, name, qty, paid, paidAt, value, sealedNote, cmProductId, lang, condition, location, fees,
+//             status, deposit, dueAt, targetPrice, wanted, createdAt, updatedAt, deleted }
+export const SEALED = 'sealed';
+// Sorties de stock des scellés :
+//   sealed_exits { id, sealedId, cmProductId, name, kind: vendu|echange|offert|ouvert, qty, price, fees, paidUnit, at, note, ... }
+export const SEALED_EXITS = 'sealed_exits';
 
 const LEGACY_STORAGE_KEY = 'riftbound_scanned_cards';
 
 /** Collections synced between devices (future: boxes, decks, loans, people). */
-export const SYNCED_COLLECTIONS = [COPIES, WISHLIST, ...ORGANISATION, TRADES, MATCHES, LEARNED, BOARDS];
+export const SYNCED_COLLECTIONS = [COPIES, WISHLIST, ...ORGANISATION, TRADES, MATCHES, LEARNED, BOARDS, SEALED, SEALED_EXITS];
 
 const desktop = typeof window !== 'undefined' ? window.riftboundDesktop : undefined;
 export const isDesktop = !!desktop;
@@ -143,11 +152,17 @@ function getDB() {
         if (oldVersion < 8) {
           db.createObjectStore(BOARDS, { keyPath: 'id' }).createIndex('by_dirty', 'dirty');
         }
+        if (oldVersion < 9) {
+          db.createObjectStore(SEALED, { keyPath: 'id' }).createIndex('by_dirty', 'dirty');
+        }
+        if (oldVersion < 10) {
+          db.createObjectStore(SEALED_EXITS, { keyPath: 'id' }).createIndex('by_dirty', 'dirty');
+        }
       },
       // Another tab (browser version) runs a newer app and needs to upgrade
       // the database: release it instead of blocking that tab, then reload.
       blocking(_cur, _next, event) {
-        event.target.close();
+        /** @type {any} */ (event.target).close();
         dbPromise = null;
         if (typeof location !== 'undefined') location.reload();
       },
@@ -173,7 +188,7 @@ export function newId() {
 }
 
 /** Build a new copy record. */
-export function makeCopy({ cardId, language, foil, promo, condition, boxId, deckId, loanId, paid, paidAt, binderPage, binderSlot, binderCols, source }, now = Date.now()) {
+export function makeCopy({ cardId, language, foil, promo, condition, boxId, deckId, loanId, paid, paidAt, grade, binderPage, binderSlot, binderCols, source }, now = Date.now()) {
   return {
     id: newId(),
     cardId,
@@ -186,10 +201,12 @@ export function makeCopy({ cardId, language, foil, promo, condition, boxId, deck
     loanId: loanId || null,
     paid: paid > 0 ? paid : null, // purchase price of this copy (€), optional
     paidAt: /^\d{4}-\d{2}-\d{2}$/.test(paidAt || '') ? paidAt : null, // purchase date (YYYY-MM-DD), optional
+    // graded copy { company, score, cert, value? } (grading.js), optional: the field travels with the copy
+    ...(normalizeGrade(grade) ? { grade: normalizeGrade(grade) } : {}),
     // page and pocket in a binder (binder.js), only in a box
     ...(boxId && binderPage > 0 ? { binderPage, binderSlot: binderSlot > 0 ? binderSlot : null, binderCols: binderCols > 0 ? binderCols : null } : {}),
     // where the copy came from: 'scan' | 'manual' | 'trade' | 'import' (older copies: none) — shown in the Chronique
-    ...(['scan', 'manual', 'trade', 'import'].includes(source) ? { source } : {}),
+    ...(['scan', 'manual', 'trade', 'import'].includes(source) || (typeof source === 'string' && source.startsWith('ouverture de ')) ? { source: source.slice(0, 100) } : {}),
     createdAt: now,
     updatedAt: now,
     deleted: false,

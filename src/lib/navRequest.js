@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * « Go there and open that » from the global search (lot 6 e): a deck, a box,
  * a settings section. The page that can open it takes the request when it

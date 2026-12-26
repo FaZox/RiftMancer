@@ -2,7 +2,7 @@
  * Bench of the printing pick (REPRODUIRE-SCANNER-OPENRIFT.md, phase C):
  * for every artwork printed several times in the catalog (runes of each set,
  * « ★ » legends, reprinted tokens…), photos of each printing — simulated from
- * its picture, and real ones — are given to src/lib/printingPick.js with all the
+ * its picture, and real ones — are given to scripts/lib/printingPick.js with all the
  * printings of the artwork. Counted: right, WRONG, left to the user.
  *
  *   node scripts/eval-printings.mjs [--aug 4] [--seed 7] [--real <dir>]
@@ -15,8 +15,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { mulberry32, simulatePhoto, realPhoto } from './lib/simulate.mjs';
-import { printingSignature, registeredPrintingSignature, resolvePrinting, printingIdentity, unanimousPick, pickByCodeSearch } from '../src/lib/printingPick.js';
-import { alignedSignature, alignedScore } from '../src/lib/alignedVerify.js';
+import { printingSignature, registeredPrintingSignature, resolvePrinting, printingIdentity, unanimousPick, pickByCodeSearch } from './lib/printingPick.js';
+import { alignedSignature, alignedScore } from './lib/alignedVerify.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (name, def) => (process.argv.includes(`--${name}`) ? process.argv[process.argv.indexOf(`--${name}`) + 1] : def);

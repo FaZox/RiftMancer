@@ -1,0 +1,41 @@
+/* Coach de deck (L5). Jetons de tokens.css uniquement. */
+.coach { width: 100%; max-width: 980px; max-height: 100dvh; overflow-y: auto; padding: var(--space-4) var(--space-4) var(--space-6); display: flex; flex-direction: column; gap: var(--space-5); background: var(--c-surface); border: 1px solid var(--c-border); color: var(--c-text); font-size: var(--fs-md); }
+@media (min-width: 640px) { .coach { max-height: 92vh; padding: var(--space-6) var(--space-7) var(--space-7); } }
+@media (min-width: 2000px) { .coach { max-width: 1240px; font-size: var(--fs-lg); } }
+.coach > * { flex-shrink: 0; }
+.coach button { cursor: pointer; }
+.coach-head { display: flex; align-items: center; gap: var(--space-2); }
+.coach-head h2 { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-display), serif; color: var(--c-accent); }
+.coach-head button { min-width: 44px; min-height: 44px; display: grid; place-items: center; }
+.coach h3 { margin-bottom: var(--space-3); font-family: var(--font-display), serif; color: var(--c-accent); }
+.coach-verdict { font-family: var(--font-display), serif; font-size: clamp(22px, 4vw, 34px); line-height: 1.25; font-variant-numeric: tabular-nums; text-wrap: balance; }
+.coach-muted, .coach-note { color: var(--c-text-muted); }
+.coach-note { font-size: var(--fs-sm); max-width: 75ch; }
+.coach-warn { color: var(--c-warning); }
+.coach-trying { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+
+.coach-frieze { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-3); text-align: center; font-variant-numeric: tabular-nums; }
+.coach-frieze li { display: flex; flex-direction: column; gap: 2px; }
+.coach-frieze span { font-size: var(--fs-sm); }
+.coach-bar { height: 160px; display: flex; align-items: flex-end; justify-content: center; margin-bottom: var(--space-2); }
+.coach-cap { position: relative; width: 100%; max-width: 72px; border: 2px solid var(--c-accent); }
+.coach-fill { position: absolute; inset: 0; background: var(--c-accent); transform-origin: bottom; transition: transform .3s cubic-bezier(.23, 1, .32, 1); }
+.rf-calm .coach-fill { transition: none; }
+@media (prefers-reduced-motion: reduce) { .coach-fill { transition: none; } }
+
+.coach-art { width: 90px; height: 126px; object-fit: cover; border-radius: var(--radius-sm); }
+.coach-stuck { display: flex; flex-wrap: wrap; gap: var(--space-5); }
+.coach-stuck li { width: 150px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.coach-stuck span { font-size: var(--fs-sm); color: var(--c-warning); }
+
+.coach-swaps { display: flex; flex-direction: column; gap: var(--space-4); }
+.coach-swaps li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4); padding-bottom: var(--space-4); border-bottom: 1px solid var(--c-border); }
+.coach-swaps figure { width: 110px; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; font-size: var(--fs-sm); }
+.coach-swaps p { flex: 1 1 180px; font-variant-numeric: tabular-nums; }
+.coach-arrow { color: var(--c-text-muted); }
+.coach-actions { display: flex; gap: var(--space-2); margin-left: auto; }
+.coach-btn { min-height: 44px; padding: 0 var(--space-4); border: 1px solid var(--c-accent); border-radius: var(--radius-sm); color: var(--c-accent); font-weight: 700; }
+.coach-btn.main, .coach-btn[aria-pressed="true"] { background: var(--c-accent); color: var(--c-accent-text); }
+.coach-btn:active { transform: scale(.97); }
+.coach-btn:focus-visible, .coach-head button:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+@media (max-width: 480px) { .coach-frieze { gap: var(--space-1); } .coach-frieze span { font-size: 12px; } .coach-swaps figure { width: 96px; } }

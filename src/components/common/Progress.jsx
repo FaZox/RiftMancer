@@ -1,5 +1,5 @@
 import React from 'react';
-import { tx } from '../../lib/i18n.js';
+import { t } from '../../lib/i18n.js';
 
 /**
  * Operation in steps (B.2): diamonds joined by a line — done (solid gold), current
@@ -7,7 +7,7 @@ import { tx } from '../../lib/i18n.js';
  */
 export function Stepper({ steps, current }) {
   return (
-    <ol className="flex items-start" aria-label={tx('Étapes')}>
+    <ol className="flex items-start" aria-label={t('tournois.etapes')}>
       {steps.map((label, i) => {
         const state = i < current ? 'done' : i === current ? 'current' : 'todo';
         return (
@@ -16,7 +16,7 @@ export function Stepper({ steps, current }) {
             <span aria-hidden="true"
               className={`relative w-[14px] h-[14px] rotate-45 mt-[3px] ${state === 'done' ? 'bg-gold-500' : state === 'current' ? 'border-2 border-gold-400 bg-rift-800 motion-safe:animate-pulse' : 'border-2 border-rift-600 bg-rift-800'}`} />
             <span className={`mt-2 text-[12px] text-center ${state === 'current' ? 'text-gold-400 font-semibold' : 'text-rift-400'}`}>
-              {label}{state === 'done' && <span className="sr-only"> {tx('(fait)')}</span>}
+              {label}{state === 'done' && <span className="sr-only"> {t('commun.fait')}</span>}
             </span>
           </li>
         );
@@ -29,7 +29,7 @@ export function Stepper({ steps, current }) {
  * Download progress (B.2): 4 px gold bar on rift-700, « 34 / 120 images », « Annuler » button.
  * `total` null: length unknown (a page being read) — moving bar, the text alone.
  */
-export function ProgressRow({ done, total, unit = '', onCancel, cancelLabel = tx('Annuler') }) {
+export function ProgressRow({ done, total, unit = '', onCancel, cancelLabel = t('collection.annuler') }) {
   const unknown = total == null;
   const pct = !unknown && total > 0 ? Math.min(100, (100 * done) / total) : 0;
   return (

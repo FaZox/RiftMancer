@@ -55,8 +55,8 @@ test('reading order: rows top to bottom, then left to right, even slightly crook
 
 test('texts: hint while aiming and the session line', () => {
   assert.match(gridHint('few', 1), /au moins 2/);
-  assert.equal(gridHint('settling', 9), '9 cartes · ne bougez plus');
-  assert.equal(gridHint('seen'), 'Page prise : tournez la page');
+  assert.equal(gridHint('settling', 9), '9 cartes · ne bouge plus');
+  assert.equal(gridHint('seen'), 'Page prise : tourne la page');
   assert.equal(sessionLine({ pages: 0, cards: 0 }), 'Page 1');
   assert.equal(sessionLine({ pages: 2, cards: 1 }), 'Page 3 · 1 carte ajoutée');
   assert.equal(sessionLine({ pages: 3, cards: 27 }), 'Page 4 · 27 cartes ajoutées');
@@ -98,16 +98,16 @@ test('fixed grid, hole in the middle of the first row: L1·C2', () => {
   assert.equal(gridHint('missing', 8, { expected: EXPECTED, holes: r.holes, settled: true }), '8 / 9 — il manque une carte en L1·C2 : le scan attend');
 });
 
-test('fixed grid while aiming: « 7 / 9 cartes trouvées · cadrez toute la page »', () => {
+test('fixed grid while aiming: « 7 / 9 cartes trouvées · cadre toute la page »', () => {
   const w = createGridWatcher({ expected: EXPECTED });
   const r = w.step({ boxes: pageWithHole(4), sig: sig(50), W, H });
   assert.equal(r.state, 'missing');
   assert.equal(r.settled, false);
-  assert.equal(gridHint('missing', 8, r), '8 / 9 cartes trouvées · cadrez toute la page');
+  assert.equal(gridHint('missing', 8, r), '8 / 9 cartes trouvées · cadre toute la page');
   const full = w.step({ boxes: page(), sig: sig(50), W, H });
   const ok = w.step({ boxes: page(2, 2), sig: sig(50), W, H });
   assert.equal(ok.state, 'settling');
-  assert.equal(gridHint(ok.state, ok.count, ok), '9 / 9 · ne bougez plus');
+  assert.equal(gridHint(ok.state, ok.count, ok), '9 / 9 · ne bouge plus');
   assert.ok(full.expected);
 });
 

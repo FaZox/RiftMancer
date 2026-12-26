@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Recognition « engines »: they turn a straightened card image (RGBA, w × h)
  * into vectors that MatchIndex compares with the catalog's.

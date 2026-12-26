@@ -173,3 +173,12 @@ test('weekly copy: a failed write is reported (never silent) and tried again lat
   assert.equal(A.shouldPublicCopy({ now: t0 + 3600000, last: state, stamp: '1:1' }), false, 'not again within the day');
   assert.equal(A.shouldPublicCopy({ now: t0 + 86400000, last: state, stamp: '1:1' }), true, 'tried again the next day');
 });
+
+test('S11: empty, loading, error and offline are told apart; data already present stays shown', async () => {
+  const { viewState } = await import('../src/lib/viewState.js');
+  assert.equal(viewState({}), 'empty');
+  assert.equal(viewState({ loading: true }), 'loading');
+  assert.equal(viewState({ error: new Error('x'), offline: true }), 'error');
+  assert.equal(viewState({ offline: true }), 'offline');
+  assert.equal(viewState({ offline: true, error: 1, count: 2 }), 'ready');
+});

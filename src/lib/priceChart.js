@@ -1,5 +1,6 @@
+// @ts-check
 /**
- * Price curves (card sheet, Value): the period shown (1, 3, 6 months or all)
+ * Price curves (card sheet, Value): the period shown (1 month, 3 months, 1 year or all)
  * and the line, on a time scale — the history has a point a day for the last
  * month and one a week before (priceBuilder.js thinHistory), so points are
  * placed by date, not one after the other. Pure functions (tests/priceChart.test.mjs);
@@ -7,8 +8,12 @@
  */
 const DAY = 86400000;
 
-/** Periods of the curve: key, days (null = all of it). Labels in PriceChart.jsx. */
-export const CHART_RANGES = [['1m', 31], ['3m', 92], ['6m', 183], ['all', null]];
+/**
+ * Periods of the curve: key, days (null = all of it). Labels in PriceChart.jsx.
+ * The weekly points of the old history are NEVER deleted (thinHistory keeps one
+ * point a day for 31 days, then the last of each week, with no age limit): « Depuis le début » shows them all.
+ */
+export const CHART_RANGES = [['1m', 31], ['3m', 92], ['1y', 365], ['all', null]];
 
 const time = (d) => Date.parse(`${d}T00:00:00Z`);
 
@@ -17,7 +22,7 @@ export function rangePoints(points, range, today = Date.now()) {
   const days = CHART_RANGES.find(([k]) => k === range)?.[1];
   const list = (points || []).filter(p => p?.v != null);
   if (!days) return list;
-  const from = new Date(today - (days - 1) * DAY).toISOString().slice(0, 10);
+  const from = new Date(+today - (+days - 1) * DAY).toISOString().slice(0, 10);
   return list.filter(p => p.d >= from);
 }
 
@@ -25,7 +30,7 @@ export function rangePoints(points, range, today = Date.now()) {
 export function rangeFull(points, range, today = Date.now()) {
   const days = CHART_RANGES.find(([k]) => k === range)?.[1];
   if (!days || !points?.length) return true;
-  return time(points[0].d) <= today - (days - 1) * DAY;
+  return time(points[0].d) <= +today - (+days - 1) * DAY;
 }
 
 /**

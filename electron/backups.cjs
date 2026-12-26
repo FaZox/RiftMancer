@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Backup files of the PC app (collection-<date>.sqlite in the backups folder).
  * Kept apart from main.cjs so it can be tested without Electron.

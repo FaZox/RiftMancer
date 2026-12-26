@@ -1,16 +1,17 @@
+// @ts-check
 /**
  * Durations of the loading screen (B.6.13), as a plan.
  *
- * SPLASH (since 20/11/2026, the user's choice): a fixed time, so that the
- * whole animation always plays — shown at once, kept `minShown` ms (the intro
- * ends at 1.05 s, one sweep of the beam lasts 2.4 s), longer only if the app
- * needs it, then `exit` ms to leave.
+ * SPLASH (since 25/12/2026, the user's choice: the app opens as soon as it is
+ * ready): shown at once, kept only `minShown` ms (no flash), longer only if
+ * the app needs it, then `exit` ms to fade out. Before: 2.4 s, so that the
+ * whole animation always played.
  * SPLASH_CALM (« Réduire les animations » / prefers-reduced-motion): the
- * former rule — nothing if ready in under 300 ms, else at least 900 ms.
+ * former rule — nothing if ready in under 300 ms, else at least 500 ms.
  * useSplashGate (ForgeSplash.jsx) applies the same rule in real time.
  */
-export const SPLASH = { delay: 0, minShown: 2400, exit: 300 };
-export const SPLASH_CALM = { delay: 300, minShown: 900, exit: 300 };
+export const SPLASH = { delay: 0, minShown: 500, exit: 300 };
+export const SPLASH_CALM = { delay: 300, minShown: 500, exit: 300 };
 
 /**
  * The gold gauge (not calm): it must stay smooth on a phone busy loading the
@@ -21,7 +22,7 @@ export const SPLASH_CALM = { delay: 300, minShown: 900, exit: 300 };
  *   - else it stops at `hold`, creeps slowly to `creepTo`, and once the app is
  *     ready it ends in `finishMs` — never a jump, never full before ready.
  */
-export const GAUGE = { hold: 0.92, creepTo: 0.98, creepMs: 15000, finishMs: 350 };
+export const GAUGE = { hold: 0.92, creepTo: 0.98, creepMs: 15000, finishMs: 200 };
 
 /** Time (ms since the screen appeared) after which the app's readiness no longer lets the gauge end at `minShown`. */
 const holdAt = ({ minShown } = SPLASH, g = GAUGE) => g.hold * minShown;
@@ -50,7 +51,7 @@ export function arcProgress(progress, elapsedMs, { minShown } = SPLASH) {
 
 // ─── The gauge's path: points { t (ms since shown), p (0–1) }, linear between ───
 export function gaugeStart({ minShown } = SPLASH, g = GAUGE) {
-  const h = holdAt({ minShown }, g);
+  const h = holdAt(/** @type {any} */ ({ minShown }), g);
   return [{ t: 0, p: 0 }, { t: h, p: g.hold }, { t: h + g.creepMs, p: g.creepTo }];
 }
 
@@ -66,7 +67,7 @@ export function gaugeAt(points, t) {
 /** The app is ready at `t`: from where the gauge is, full at `minShown` (same pace) or in `finishMs`. */
 export function gaugeFinish(points, t, { minShown } = SPLASH, g = GAUGE) {
   const p = gaugeAt(points, t);
-  const end = t < holdAt({ minShown }, g) ? minShown : t + g.finishMs;
+  const end = t < holdAt(/** @type {any} */ ({ minShown }), g) ? minShown : t + g.finishMs;
   return [{ t, p }, { t: end, p: 1 }];
 }
 

@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Vignettes des actus (PLAN-actus.md § 4.5) : image source (Uint8Array) → data URL
  * WebP de THUMB_W px de large, recadrage centré au-delà de 200 px de haut,

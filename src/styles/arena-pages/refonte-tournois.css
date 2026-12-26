@@ -1,0 +1,9 @@
+/* Refonte ergonomie Arène — lot « tournois » (maquette archive/maquettes/jeux/ergonomie-arene.html). */
+[data-universe="jeux"] .rt-tour { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+[data-universe="jeux"] .rt-tour > .rt-main { min-width: 0; }
+[data-universe="jeux"] .rt-tour > .rt-hist { min-width: 0; border-left: 1px solid rgb(var(--ar-acc-rgb, 22 224 255) / .18); padding-left: 12px; }
+[data-universe="jeux"] .rt-tour .jp-tabs button.on { color: rgb(var(--p-carbon-900)); border-color: rgb(var(--ar-acc-rgb, 22 224 255)); }
+@media (max-width: 800px) {
+  [data-universe="jeux"] .rt-tour { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; overflow-y: auto; }
+  [data-universe="jeux"] .rt-tour > .rt-hist { border-left: 0; padding-left: 0; border-top: 1px solid rgb(var(--ar-acc-rgb, 22 224 255) / .18); padding-top: 10px; order: 3; }
+}

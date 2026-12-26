@@ -1,4 +1,5 @@
-import { tx } from './i18n.js';
+// @ts-check
+import { t } from './i18n.js';
 /**
  * « Mettre à jour les cartes bannies » (lot 4.4 of AMELIORATIONS-APPLI.md).
  * Pure functions (tested in tests/banUpdate.test.mjs), the page itself is
@@ -20,7 +21,7 @@ export const RULES_URL = 'https://playriftbound.com/en-us/news/organizedplay/rif
 export const ANNOUNCEMENT_URL = /^https:\/\/playriftbound\.com\/[a-z]{2}-[a-z]{2}\/news\/[a-z0-9-]+\/[a-z0-9-]+\/?$/;
 
 export class PageReadError extends Error {}
-const UNREADABLE = tx('La page a changé et n’a pas pu être lue. Rien n’a été modifié.');
+const UNREADABLE = t('meta.la_page_a_change_et_n');
 
 const MONTHS = { january: 1, february: 2, march: 3, april: 4, may: 5, june: 6, july: 7, august: 8, september: 9, october: 10, november: 11, december: 12 };
 /** « September 18, 2026 » → « 2026-09-18 » (null if not a date). */
@@ -66,7 +67,7 @@ export function parseRulesPage(html) {
   for (const b of bl) {
     const t = b.text;
     if (b.tag === 'h3' || b.tag === 'h4' || b.tag === 'h2') {
-      const f = FORMAT_HEADING.find(([re]) => re.test(t));
+      const f = FORMAT_HEADING.find(([re]) => /** @type {RegExp} */ (re).test(t));
       if (f) { format = f[1]; formats[format] = { cards: [], battlefields: [], legends: [] }; kind = null; continue; }
       if (format && KIND[t.toLowerCase()]) { kind = KIND[t.toLowerCase()]; continue; }
       if (format) { format = null; kind = null; } // next section of the page
@@ -176,8 +177,8 @@ export function buildBanList(current, rules, announcement, cards) {
   }
   const sources = [...(current?.sources || [])];
   const addSource = (s) => { if (!sources.some(x => x.url === s.url && x.date === s.date)) sources.push(s); };
-  addSource({ date: rules.updatedAt, url: rules.source?.url || RULES_URL, label: rules.source?.label || tx('Règlement officiel des tournois (Constructed Format Legality)') });
-  if (announcement) addSource({ date: announcement.effective, url: announcement.url, label: announcement.title || tx('Annonce de bannissements') });
+  addSource({ date: rules.updatedAt, url: rules.source?.url || RULES_URL, label: rules.source?.label || t('meta.reglement_officiel_des_tournois') });
+  if (announcement) addSource({ date: announcement.effective, url: announcement.url, label: announcement.title || t('meta.annonce_de_bannissements') });
   const list = { ...current, version: 2, updatedAt: [current?.updatedAt, date].filter(Boolean).sort().at(-1), sources, formats };
   return { list, unknown: [...unknown], date };
 }
@@ -200,8 +201,8 @@ export function diffBans(current, next) {
 /** A reading that empties the list or halves it is an error, not lifted bans. */
 export function banListProblem(current, next) {
   const n = (l) => l?.formats?.standard?.banned?.length || 0;
-  if (!n(next)) return tx('La liste lue est vide : erreur de lecture probable, rien n’est modifié.');
-  if (n(current) && n(next) < n(current) / 2) return tx('La liste lue ({n} cartes) est moins de la moitié de l’actuelle ({n2}) : erreur de lecture probable, rien n’est modifié.', { n: n(next), n2: n(current) });
+  if (!n(next)) return t('meta.la_liste_lue_est_vide_erreur');
+  if (n(current) && n(next) < n(current) / 2) return t('meta.la_liste_lue_cartes_est_moins', { n: n(next), n2: n(current) });
   return null;
 }
 

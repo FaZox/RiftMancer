@@ -1,11 +1,12 @@
 // Lot 6 g: first launch, and a new install starts empty.
+import { untx } from './helpers.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import './helpers.mjs';
 
 const { shouldWelcome } = await import('../src/lib/welcome.js');
-const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
+const read = (p) => untx(readFileSync(new URL(`../${p}`, import.meta.url), 'utf8'));
 
 test('presentation for a new install only, never after an update with data', () => {
   assert.equal(shouldWelcome({ done: null, copies: 0, pending: 0, paired: false }), true);
@@ -15,11 +16,24 @@ test('presentation for a new install only, never after an update with data', () 
   assert.equal(shouldWelcome({ done: null, paired: true }), false);
 });
 
-test('texts of the mockups (vouvoiement), passable and replayable', () => {
+test('texts of the mockups (tutoiement), passable and replayable', () => {
   const w = read('src/components/common/Welcome.jsx');
-  for (const t of ['Scannez vos cartes', 'Rien n’est ajouté sans vous', 'Gardez vos données en sécurité', 'Appairer avec mon PC', 'Plus tard',
+  for (const t of ['Scanne tes cartes', 'Valide tes scans', 'Garde tes données en sécurité', 'Appairer avec mon PC', 'Plus tard',
     'Essayer avec des données de démonstration', 'Passer', 'Bienvenue dans RiftMancer', 'Réseaux privés']) assert.ok(w.includes(t), t);
   assert.match(read('src/components/settings/settingsSections.jsx'), /requestOpen\(\{ kind: 'welcome' \}\)/);
+});
+
+test('« Passer », « Continuer » jusqu’au bout et « Plus tard » enregistrent « vue » ; le rechargement la respecte', async () => {
+  const w = read('src/components/common/Welcome.jsx');
+  // every dismissal goes through done() → setPrefs({ onboardingDone: true }) (persisted in localStorage)
+  assert.match(w, /const done = \(\) => \{ setOpen\(false\); setPrefs\(\{ onboardingDone: true \}\); \};/);
+  assert.match(w, /onClick=\{onDone\}[^>]*>\{'Passer'\}/);
+  assert.match(w, /onClick=\{onDone\}[^>]*>\{'Plus tard'\}/);
+  // the reload path: a stored « vue » survives the prefs migration and skips the intro
+  const { migratePrefs } = await import('../src/lib/uiPrefs.js');
+  assert.equal(migratePrefs({ onboardingDone: true }).prefs.onboardingDone, true);
+  assert.equal(migratePrefs({ onboardingDone: true, prefsVersion: 6 }).prefs.onboardingDone, true);
+  assert.match(w, /if \(prefs\.onboardingDone\) return;/);
 });
 
 test('a new install starts empty: no record, no pairing, no learned example, developer mode off', async () => {

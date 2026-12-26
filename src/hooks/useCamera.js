@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback, useEffect } from 'react';import { tx } from '../lib/i18n.js';
+import { useState, useRef, useCallback, useEffect } from 'react';import { t } from '../lib/i18n.js';
 
 
 /**
@@ -127,9 +127,9 @@ export function useCamera() {
    */
   const takePhoto = useCallback(async () => {
     const track = streamRef.current?.getVideoTracks()[0];
-    if (!track) throw new Error(tx('La caméra n’est pas active.'));
+    if (!track) throw new Error(t('scanner.la_camera_n_est_pas_active'));
     const IC = globalThis.ImageCapture;
-    if (!IC) throw new Error(tx('Photo pleine résolution impossible ici : utilisez « Photo du téléphone ».'));
+    if (!IC) throw new Error(t('scanner.photo_pleine_resolution_impossible_ici'));
     const ic = new IC(track);
     let opts;
     try {
@@ -162,16 +162,16 @@ export function useCamera() {
 
 function getErrorMessage(err) {
   if (err.name === 'NotAllowedError') {
-    return tx('Accès à la caméra refusé. Autorisez la caméra dans les réglages du navigateur.');
+    return t('scanner.acces_a_la_camera_refuse_autorisez');
   }
   if (err.name === 'NotFoundError') {
-    return tx('Aucune caméra trouvée sur cet appareil.');
+    return t('scanner.aucune_camera_trouvee_sur_cet_appareil');
   }
   if (err.name === 'NotReadableError') {
-    return tx('La caméra est utilisée par une autre application.');
+    return t('scanner.la_camera_est_utilisee_par_une');
   }
   if (err.name === 'OverconstrainedError') {
-    return tx('La caméra ne prend pas en charge la résolution demandée.');
+    return t('scanner.la_camera_ne_prend_pas_en');
   }
-  return tx('Erreur caméra : {message}', { message: err.message });
+  return t('scanner.erreur_camera', { message: err.message });
 }

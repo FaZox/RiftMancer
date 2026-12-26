@@ -2,12 +2,13 @@
 // search, the 5 statuses with their counts, the boosters of the sets present in
 // the wishes, the 6 domains, the priority.
 import React from 'react';
+import DeckWishFilter from '../../components/collection/DeckWishFilter.jsx';
 import { Search } from 'lucide-react';
 import { WISH_STATUSES, wishSets, statusCounts } from '../../lib/wishlistView.js';
 import { domainIcon } from '../../lib/symbols.js';
 import { setImage } from '../../lib/setImages.js';
 import { DOMAIN_COLORS, domainLabel } from '../../data/sampleCards.js';
-import { tx } from '../../lib/i18n.js';
+import { t } from '../../lib/i18n.js';
 
 const DOMS = Object.keys(DOMAIN_COLORS).filter(d => d !== 'colorless');
 
@@ -15,26 +16,27 @@ const DOMS = Object.keys(DOMAIN_COLORS).filter(d => d !== 'colorless');
 function Block({ title, active, onClear, help, children }) {
   return (
     <section>
-      <h6>{title}{active ? <button type="button" onClick={onClear}>{tx('effacer')}</button> : null}</h6>
+      <h6>{title}{active ? <button type="button" onClick={onClear}>{t('valeur.effacer')}</button> : null}</h6>
       {children}
     </section>
   );
 }
 
-export default function WishlistFilters({ rows, view, setView, searchRef }) {
+export default function WishlistFilters({ scope, rows, view, setView, searchRef }) {
   const counts = statusCounts(rows);
   const sets = wishSets(rows);
   const toggle = (key, v) => setView(old => ({ [key]: old[key].includes(v) ? old[key].filter(x => x !== v) : [...old[key], v] }));
   return (
-    <aside className="fpan" aria-label={tx('Filtres')}>
+    <aside className="fpan" aria-label={t('collection.filtres')}>
       <div className="qbar">
         <Search aria-hidden="true" />
         <input ref={searchRef} type="text" value={view.query} spellCheck={false}
           onChange={e => setView({ query: e.target.value })}
-          placeholder={tx('Chercher un souhait…')} aria-label={tx('Chercher un souhait…')} />
+          placeholder={t('collection.chercher_un_souhait')} aria-label={t('collection.chercher_un_souhait')} />
       </div>
 
-      <Block title={tx('Statut')}>
+      <DeckWishFilter scope={scope} />
+      <Block title={t('collection.statut')}>
         <div className="stat3">
           {WISH_STATUSES.map(s => (
             <button key={s.id} type="button" className={view.status === s.id ? 'on' : ''} style={{ '--k': s.color }}
@@ -45,7 +47,7 @@ export default function WishlistFilters({ rows, view, setView, searchRef }) {
         </div>
       </Block>
 
-      <Block title={tx('Extensions')} active={view.sets.length > 0} onClear={() => setView({ sets: [] })}>
+      <Block title={t('collection.extensions')} active={view.sets.length > 0} onClear={() => setView({ sets: [] })}>
         <div className="sets6">
           {sets.map(s => {
             const img = setImage(s);
@@ -60,7 +62,7 @@ export default function WishlistFilters({ rows, view, setView, searchRef }) {
         </div>
       </Block>
 
-      <Block title={tx('Domaines')} active={view.domains.length > 0} onClear={() => setView({ domains: [] })}>
+      <Block title={t('collection.domaines')} active={view.domains.length > 0} onClear={() => setView({ domains: [] })}>
         <div className="dom6">
           {DOMS.map(d => {
             const ic = domainIcon(d);
@@ -74,7 +76,7 @@ export default function WishlistFilters({ rows, view, setView, searchRef }) {
         </div>
       </Block>
 
-      <Block title={tx('Priorité')}>
+      <Block title={t('souhaits.priorite')}>
         <div className="prio3">
           {[1, 2, 3].map(p => (
             <button key={p} type="button" className={view.priority === p ? 'on' : ''} aria-pressed={view.priority === p}

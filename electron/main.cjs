@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * RiftMancer — PC app (Electron).
  *
@@ -17,7 +18,9 @@ const { startMdns } = require('./mdns.cjs');
 const { takeOverOldData } = require('./dataFolder.cjs');
 const { etx, setMainLang } = require('./i18n.cjs');
 const { createContent } = require('./content.cjs');
+const { setupUpdater } = require('./updater.cjs');
 const { fetchContent, FETCH_MESSAGE } = require('./contentFetch.cjs');
+const { pdfLines } = require('./pdfText.cjs');
 const { buildPack, readPack, packKeys } = require('./pack.cjs');
 // Public key of the content packs (lot 4.5), written by `npm run pack:keygen`; none → every pack refused.
 // Public keys of the packs: a list (rotation, revocation), the former single key still read
@@ -29,7 +32,7 @@ const PACK_KEYS = (() => { try { return packKeys(require('./packPublicKey.json')
 //           pairing, so trying a new version never touches the real collection.
 // The variant is written into the packaged package.json (extraMetadata);
 // RB_VARIANT=test does the same with `npm run desktop`.
-const VARIANT = (process.env.RB_VARIANT || require('../package.json').variant) === 'test' ? 'test' : 'daily';
+const VARIANT = (process.env.RB_VARIANT || /** @type {any} */ (require('../package.json')).variant) === 'test' ? 'test' : 'daily';
 // Data folder named after the app (%APPDATA%\riftmancer, riftmancer-test): on the first launch the
 // folder of « Riftbound Scanner » is copied into it, the old one kept as it was (dataFolder.cjs).
 if (!process.env.RIFTBOUND_DATA_DIR) {
@@ -131,6 +134,7 @@ function syncInfo() {
     lanSync: lanEnabled(),
     appVersion: app.getVersion(),
     lastBackup,
+    schema: store.schemaStatus(),
     phoneOffer: store.getMeta('phoneOffer', null),
   };
 }
@@ -155,6 +159,9 @@ async function start() {
   // language chosen in the app (src/lib/i18n.js): dialogs and messages of this process follow it
   ipcMain.on('app:lang', (_e, lang) => setMainLang(lang));
   ipcMain.handle('db:load', (_e, collection) => store.load(collection));
+  // Fixed addresses only: the renderer cannot choose what is opened.
+  ipcMain.handle('discord:open', () => shell.openExternal(
+    app.getApplicationNameForProtocol('discord://') ? 'discord://' : 'https://discord.com/app'));
   ipcMain.handle('display:setTextScale', (_e, scale) => {
     textScale = Math.max(0.8, Math.min(1.6, Number(scale) || 1));
     autoZoom = null;
@@ -193,7 +200,7 @@ async function start() {
       properties: ['openDirectory', 'createDirectory'],
     });
     if (r.canceled || !r.filePaths[0]) return syncInfo();
-    if (!validExtraDir(r.filePaths[0], backupsDir())) throw new Error('Choisissez un autre dossier que celui des sauvegardes de ce PC.');
+    if (!validExtraDir(r.filePaths[0], backupsDir())) throw new Error('Choisis un autre dossier que celui des sauvegardes de ce PC.');
     store.setMeta('extraBackupDir', r.filePaths[0]);
     backup('extra-folder'); // a first copy there at once
     return syncInfo();
@@ -218,6 +225,8 @@ async function start() {
   // Content updated from the PC (lot 4.1): layers over the catalog shipped with the app.
   const content = createContent({ dir: path.join(app.getPath('userData'), 'catalogue'), distDir });
   try { content.rebuild(); } catch (err) { console.error('[content] layers not applied:', err); }
+  // Mise à jour GitHub (electron/updater.cjs) : « Amis » (cartes dans resources/) = notification seulement.
+  try { setupUpdater({ app, ipcMain, shell, notify, variant: VARIANT, hasBaseCards: fs.existsSync(path.join(distDir, 'card-hashes.json')) }); } catch (err) { console.error('[updater]', err); }
   const contentStatus = () => { try { return content.status(); } catch (err) { return { error: err.message }; } };
   const contentChanged = (s) => { notify('content:changed'); return s; };
   ipcMain.handle('content:status', () => contentStatus());
@@ -227,6 +236,12 @@ async function start() {
   ipcMain.handle('content:fetch', async (_e, url) => {
     const r = await fetchContent(url, { version: app.getVersion() });
     return r.ok ? { ok: true, text: r.text, status: r.status } : { ok: false, reason: r.reason, status: r.status, message: FETCH_MESSAGE[r.reason] };
+  });
+  // Codex « Règles » : le PDF officiel, lu ici en lignes positionnées (src/lib/regles.js les découpe)
+  ipcMain.handle('content:rulesPdf', async (_e, url) => {
+    const r = await fetchContent(url, { version: app.getVersion(), binary: true });
+    if (!r.ok) return { ok: false, reason: r.reason, status: r.status, message: FETCH_MESSAGE[r.reason] };
+    try { return { ok: true, lines: pdfLines(r.bytes) }; } catch { return { ok: false, reason: 'unreadable' }; }
   });
   // Weekly check (lot 4.2 / 4.3): at most once a week, at startup, if on (default). Conditional
   // requests (ETag / Last-Modified) once the user has the content; a failure is not retried
@@ -306,7 +321,7 @@ async function start() {
   ipcMain.handle('pack:export', async () => {
     const buf = buildPack({ layers: content.exportLayers(), model: modelOf(), appVersion: app.getVersion() });
     const r = await dialog.showSaveDialog(mainWindow, {
-      title: 'Exporter mon contenu', defaultPath: `contenu-${new Date().toISOString().slice(0, 10)}.rbpack`,
+      title: etx('Exporter mon contenu'), defaultPath: `contenu-${new Date().toISOString().slice(0, 10)}.rbpack`,
       filters: [{ name: 'Pack de contenu Riftbound', extensions: ['rbpack'] }],
     });
     if (r.canceled || !r.filePath) return null;
@@ -315,7 +330,7 @@ async function start() {
   });
   let pendingPack = null;
   ipcMain.handle('pack:open', async () => {
-    const r = await dialog.showOpenDialog(mainWindow, { title: 'Importer un pack', properties: ['openFile'], filters: [{ name: 'Pack de contenu Riftbound', extensions: ['rbpack'] }] });
+    const r = await dialog.showOpenDialog(mainWindow, { title: etx('Importer un pack'), properties: ['openFile'], filters: [{ name: etx('Pack de contenu Riftbound'), extensions: ['rbpack'] }] });
     if (r.canceled || !r.filePaths[0]) return null;
     const file = r.filePaths[0];
     if (fs.statSync(file).size > 600 * 1024 * 1024) throw new Error(etx('Pack refusé : fichier trop gros.'));
@@ -338,7 +353,7 @@ async function start() {
   // Translations and banned cards: the layer built on screen after the user's « Installer » (checked again here).
   ipcMain.handle('content:install', (_e, kind, layer) => {
     // 'monde' too: the Jeux pages' world sources (riftatlas, riftboundfrance, openrift…) install their layer here
-    if (kind !== 'bannies' && kind !== 'traductions' && kind !== 'rulings' && kind !== 'monde') throw new Error(etx('Type de contenu refusé.'));
+    if (kind !== 'bannies' && kind !== 'traductions' && kind !== 'rulings' && kind !== 'monde' && kind !== 'regles') throw new Error(etx('Type de contenu refusé.'));
     const s = contentChanged(content.install(kind, layer));
     // New English rulings without a French translation yet: tell the user so they can be translated (rulings-fr.json)
     if (kind === 'rulings') {
@@ -406,7 +421,7 @@ async function start() {
     dialog.showErrorBox(
       'RiftMancer',
       err.code === 'EADDRINUSE'
-        ? etx('Le port {port} est déjà utilisé. L’application est peut-être déjà ouverte (ou l’ancienne « Riftbound Scanner » : fermez-la).', { port: PORT })
+        ? etx('Le port {port} est déjà utilisé. L’application est peut-être déjà ouverte (ou l’ancienne « Riftbound Scanner » : ferme-la).', { port: PORT })
         : etx('Impossible de démarrer le serveur de synchronisation : {message}', { message: err.message }),
     );
     app.quit();

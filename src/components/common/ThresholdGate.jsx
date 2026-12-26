@@ -1,20 +1,21 @@
+import { readPlayStyle } from '../../lib/playStyle.js';
 import React, { useEffect, useMemo, useState } from 'react';
 
 import UniverseThreshold from './UniverseThreshold.jsx';
 
-import { readSkip, writeSkip, recentDistinct, shouldShowThreshold } from '../../lib/threshold.js';
+import { readSkip, writeSkip, recentDistinct, shouldShowThreshold, readLastShown, markShownToday, dayKey } from '../../lib/threshold.js';
 
 import { peekRequest } from '../../lib/navRequest.js';
 
 import { openingDeckSession, readPinnedDeck, writePinnedDeck, readNextEvent, nextEventLabel } from '../../lib/arena.js';
 
-import { collectionSummary, localDay } from '../../lib/collectionStats.js';
+import { collectionSummary, valueOnDay, lastDays } from '../../lib/collectionStats.js';
 
 import { allCards } from '../../lib/catalog.js';
 
 import { legendReferences } from '../../lib/legends.js';
 
-import { usePrices, stacksValue, valueHistory } from '../../lib/prices.js';
+import { estimateText, usePrices, stacksValue, valueHistory } from '../../lib/prices.js';
 
 import { computeStats } from '../../lib/matchStats.js';
 
@@ -51,20 +52,24 @@ export default function ThresholdGate({ c, mobile = false, onNavigate }) {
 
   useEffect(() => {
     if (!ready || show !== null) return;
-    setShow(shouldShowThreshold({ skip: readSkip(), hasCards: totalCopies > 0, pendingNav: !!peekRequest() }));
+    const today = dayKey();
+    const visible = shouldShowThreshold({ skip: readSkip(), hasCards: totalCopies > 0, pendingNav: !!peekRequest(), lastShown: readLastShown(), today });
+    if (visible) markShownToday(undefined, today);
+    setShow(visible);
   }, [ready, show, totalCopies]);
 
   const catalog = useMemo(() => (ready ? allCards() : []), [ready]);
   const legendRefs = useMemo(() => [...legendReferences(catalog.filter((x) => x.type === 'legend')).values()], [catalog]);
 
-  const pts = useMemo(() => valueHistory(history).slice(-30), [history]);
-  const value = useMemo(() => (prices ? stacksValue(prices, c.scannedCards).value : 0), [prices, c.scannedCards]);
+  const pts = useMemo(() => lastDays(valueHistory(history), 30), [history]);
+  const coverage = useMemo(() => (prices ? stacksValue(prices, c.scannedCards) : null), [prices, c.scannedCards]);
+  const value = coverage?.priced ? coverage.value : null;
   const summary = useMemo(() => collectionSummary(c.scannedCards, {
     catalogSize: catalog.length,
     value,
     copies: c.collection.copies,
     valueAt: pts.length
-      ? (t) => { const day = localDay(t); let v = null; for (const p of pts) if (p.d <= day) v = p.v; return v; }
+      ? (t) => valueOnDay(pts, t)
       : null,
   }), [c.scannedCards, catalog.length, value, c.collection.copies, pts]);
 
@@ -93,13 +98,13 @@ export default function ThresholdGate({ c, mobile = false, onNavigate }) {
     <UniverseThreshold
       mobile={mobile}
       lastUniverse={c.universeRef.current === 'jeux' ? 'jeux' : 'collection'}
-      summary={summary}
+      summary={{ ...summary, valueText: estimateText(coverage) }}
       recent={recent}
       opening={opening}
       openingLegendLabel={opening.legendId ? legendName(opening.legendId) : ''}
       pinnedId={readPinnedDeck()}
       deckOptions={deckOptions}
-      nextEventLabel={nextEventLabel(readNextEvent(), Date.now())}
+      nextEventLabel={nextEventLabel(readNextEvent(undefined, readPlayStyle()), Date.now())}
       onChoose={(u, { remember }) => { writeSkip(remember); onNavigate(u); }}
       onPin={(v) => { writePinnedDeck(v); setPinTick((n) => n + 1); }}
       onDone={() => setShow(false)}

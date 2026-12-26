@@ -50,16 +50,23 @@ test('parseSceau ignore les entrées invalides', () => {
 });
 
 test('mergeMatches dédoublonne (même id, ou même date+joueurs+résultat)', () => {
-  const mine = [{ id: 'm1', date: 100, me: 'moi', opp: 'hugo', result: 'win' }];
+  const mine = [{ id: 'm1', date: 100, me: 'moi', opp: 'hugo', result: 'win' }, { id: 'm2', date: 200, me: 'moi', opp: 'hugo', result: 'loss' }];
   const theirs = [
     { id: 'm1', date: 100, me: 'moi', opp: 'hugo', result: 'win' }, // même id → doublon
-    { date: 100, me: 'hugo', opp: 'moi', result: 'loss' },          // même match vu par l'autre → doublon (clé triée)
+    { date: 200, me: 'hugo', opp: 'moi', result: 'win' },           // même match vu par l'autre → doublon
     { id: 'm9', date: 50, me: 'moi', opp: 'lea', result: 'loss' },
   ];
   const merged = mergeMatches(mine, theirs);
-  assert.equal(merged.length, 2);
-  assert.deepEqual(merged.map(m => m.id || m.result), ['m9', 'm1']);
-  assert.equal(matchDedupKey({ date: 1, me: 'a', opp: 'b', result: 'win' }), matchDedupKey({ date: 1, me: 'b', opp: 'a', result: 'win' }));
+  assert.deepEqual(merged.map(m => m.id || m.result), ['m9', 'm1', 'm2']);
+  assert.equal(matchDedupKey({ date: 1, me: 'a', opp: 'b', result: 'win' }), matchDedupKey({ date: 1, me: 'b', opp: 'a', result: 'loss' }), 'même vainqueur');
+  assert.notEqual(matchDedupKey({ date: 1, me: 'a', opp: 'b', result: 'win' }), matchDedupKey({ date: 1, me: 'b', opp: 'a', result: 'win' }), 'vainqueurs différents');
+});
+
+test('mergeMatches : plusieurs défaites le même jour contre le même ami comptent toutes', () => {
+  const day = [1, 2, 3].map(i => ({ id: `d${i}`, date: 100, me: 'moi', opp: 'hugo', result: 'loss' }));
+  assert.equal(mergeMatches(day, []).length, 3);
+  const seen = [1, 2, 3].map(() => ({ date: 100, me: 'hugo', opp: 'moi', result: 'win' }));
+  assert.equal(mergeMatches(day, seen).length, 3, 'la vue de l’ami ne les double pas');
 });
 
 test('sceauFileName : sceau-<slug>-<date>.rmsceau', () => {

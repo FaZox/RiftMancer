@@ -1,8 +1,7 @@
-# Light continuous integration (lot 11.4, chosen 20/11/2026): lint, tests,
-# build and audit, WITHOUT the Git LFS files (card images, models) — the free
-# LFS quota (1 GB/month) would not last. The tests that need those files skip
-# and say so (tests/helpers.mjs, NO_LFS); the build skips the thumbnails.
-# The full checks stay local: npm test, npm run build, npm run test:e2e.
+# Continuous integration: lint, tests with coverage (≥ 80 % of the lines of
+# src/lib and electron, npm run coverage), build and audit. Git LFS files are
+# fetched (lot L18): the conditional skips (card images, models) then RUN here.
+# The release gates (E2E, axe-core, evals, Android) stay local: npm run release:check.
 name: CI
 
 on:
@@ -29,7 +28,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          lfs: false
+          lfs: true
       - uses: actions/setup-node@v5
         with:
           node-version: 24
@@ -37,10 +36,14 @@ jobs:
       - run: npm ci
       - name: Lint
         run: npm run lint
-      - name: Tests (those needing the LFS files skip)
-        run: npm test
-      - name: Build (without the thumbnails, made from the LFS images)
+      - name: Typage (fichiers // @ts-check)
+        run: npm run typecheck
+      - name: Tests avec couverture (≥ 80 % des lignes de src/lib et electron)
+        run: npm run coverage
+      - name: Build
         run: node scripts/copy-ort.mjs && npx vite build
+      - name: Budget du bundle
+        run: node scripts/bundle-budget.mjs
       # Full audit: Electron is a devDependency (needed by electron-builder) but it is shipped in the PC app,
       # so --omit=dev would not see it. High and critical block; moderate ones are only shown.
       - name: Audit (high and critical block)

@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Riftmana deckbuilder import format.
  *

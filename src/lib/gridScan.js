@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * « Grille » mode of the scanner: a binder page (9 or 12 pockets) or cards
  * laid on a table. The camera watches; when the same cards stay in the same
@@ -8,8 +9,13 @@
  * on a phone — far too slow for every frame. Only the detection (where the
  * cards are, are they sharp) runs live.
  */
-import { changedShare } from './handsFree.js';import { tx } from './i18n.js';
+import { changedShare } from './handsFree.js';
+import { t } from './i18n.js';
 
+
+/** Largest page the grid mode accepts. */
+export const GRID_MAX_ROWS = 5;
+export const GRID_MAX_COLS = 6;
 
 export const GRID = {
   interval: 250,     // ms between two looks (plus the detection itself, ≈ 0.5 s on the phone)
@@ -55,7 +61,7 @@ export function sameLayout(a, b, W, H, move = GRID.move) {
  * shape). Fixed: the photo is taken only when count === rows × cols AND the
  * cards form that grid (gridSlots bands).
  */
-export function createGridWatcher(opts = {}) {
+export function createGridWatcher(opts = /** @type {any} */ ({})) {
   const o = { ...GRID, ...opts };
   const expected = o.expected && o.expected.rows > 0 && o.expected.cols > 0 ? o.expected : null;
   const want = expected ? expected.rows * expected.cols : 0;
@@ -124,28 +130,28 @@ export function gridHint(state, count = 0, fx = null) {
   const expected = fx?.expected || null;
   const n = expected ? expected.rows * expected.cols : 0;
   switch (state) {
-    case 'empty': return tx('Visez une page de classeur ou des cartes posées à plat');
-    case 'few': return tx('{count} carte trouvée : cadrez-en au moins 2 (une seule carte : mode Caméra)', { count });
-    case 'seen': return tx('Page prise : tournez la page');
+    case 'empty': return t('scanner.visez_une_page_de_classeur_ou');
+    case 'few': return t('scanner.carte_trouvee_cadrez_en_au_moins', { count });
+    case 'seen': return t('scanner.page_prise_tournez_la_page');
     case 'fire': return 'Photo…';
     case 'missing':
-      if (expected && fx?.settled && fx?.holes?.length) return tx('{count} / {n} — il manque une carte en {cell} : le scan attend', { count, n, cell: cellLabel(fx.holes[0], expected.cols) });
-      if (expected) return tx('{count} / {n} cartes trouvées · cadrez toute la page', { count, n });
-      return tx('{count} carte{s} trouvée{s} · cadrez toute la page', { count, s: s(count) });
+      if (expected && fx?.settled && fx?.holes?.length) return t('scanner.il_manque_une_carte_en_le', { count, n, cell: cellLabel(fx.holes[0], expected.cols) });
+      if (expected) return t('scanner.cartes_trouvees_cadrez_toute_la_page', { count, n });
+      return t('scanner.carte_trouvee_cadrez_toute_la_page', { n: count });
     case 'toomany':
-      return tx('{count} cartes pour {n} cases : vérifie la grille', { count, n });
+      return t('scanner.cartes_pour_cases_verifie_la_grille', { count, n });
     case 'aiming':
     case 'settling':
-      if (expected) return count >= n ? tx('{count} / {n} · ne bougez plus', { count: n, n }) : tx('{count} / {n} cartes trouvées · cadrez toute la page', { count, n });
-      return `${count} carte${s(count)} · ne bougez plus`;
-    default: return tx('Chargement de l’IA…');
+      if (expected) return count >= n ? t('scanner.ne_bougez_plus', { count: n, n }) : t('scanner.cartes_trouvees_cadrez_toute_la_page', { count, n });
+      return `${count} carte${s(count)} · ne bouge plus`;
+    default: return t('scanner.chargement_de_l_ia');
   }
 }
 
 /** The session so far: « Page 3 · 21 cartes ajoutées » (page = the one being taken). */
-export function sessionLine({ pages = 0, cards = 0 } = {}) {
+export function sessionLine({ pages = 0, cards = 0 } = /** @type {any} */ ({})) {
   const page = `Page ${pages + 1}`;
-  return cards ? tx('{page} · {cards} carte{s} ajoutée{s2}', { page, cards, s: s(cards), s2: s(cards) }) : page;
+  return cards ? t('scanner.carte_ajoutee', { page, n: cards }) : page;
 }
 
 /** Groups of close values (gap ≤ tol), in ascending order → group index of each value and the number of groups. */

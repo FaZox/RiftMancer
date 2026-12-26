@@ -45,7 +45,7 @@ export default {
         },
       },
       fontFamily: {
-        display: ['var(--font-display)', 'serif'],
+        display: ['var(--font-display)', 'Georgia', 'serif'],
         body: ['"Source Sans 3"', 'sans-serif'],
         mono: ['"JetBrains Mono"', 'monospace'],
       },

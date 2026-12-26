@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * First launch (lot 6 g): the presentation is for a NEW install only — never
  * for someone who already has cards, a « À ajouter » list or a paired device

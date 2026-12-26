@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Links to Cardmarket (no account link: Cardmarket's API is for professional
  * sellers only). Card pages open with the filters chosen in Réglages; wants
@@ -48,7 +49,7 @@ export function openExternal(url) {
   a.remove();
 }
 
-async function copy(text) {
+export async function copyText(text) {
   try { await navigator.clipboard.writeText(text); return true; } catch { /* fallback below */ }
   const t = document.createElement('textarea');
   t.value = text; t.style.position = 'fixed'; t.style.opacity = '0';
@@ -72,7 +73,7 @@ export async function sendToCardmarketWants(items) {
     byName.set(n, (byName.get(n) || 0) + quantity);
   }
   const text = [...byName].map(([n, q]) => `${q} ${n}`).join('\n');
-  const copied = text ? await copy(text) : false;
+  const copied = text ? await copyText(text) : false;
   if (text) openExternal(WANTS_URL);
   return { lines: byName.size, copied, text };
 }

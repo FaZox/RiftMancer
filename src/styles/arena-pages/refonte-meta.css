@@ -1,0 +1,44 @@
+/* Refonte ergonomie Arène — lot « meta » (maquette archive/maquettes/jeux/ergonomie-arene.html). */
+[data-universe="jeux"] .jp-meta { grid-template-rows: auto auto minmax(0, 1fr); align-content: stretch; }
+[data-universe="jeux"] .jp-meta .tiers, [data-universe="jeux"] .jp-meta .jp-side { min-height: 0; overflow: auto; }
+[data-universe="jeux"] .meta-filters { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+[data-universe="jeux"] .meta-filters .meta-format { min-height: 32px; padding: 2px 8px; background: rgb(var(--p-c-11151c)); color: rgb(var(--p-c-e8ecf3)); border: 1px solid rgb(var(--p-c-ffffff) / 0.133); font: 600 13px "Barlow Condensed", sans-serif; }
+[data-universe="jeux"] .meta-band { grid-column: 1 / -1; display: grid; gap: 6px; max-height: none; overflow: visible; align-content: start; align-self: start; width: 100%; }
+[data-universe="jeux"] .meta-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; }
+[data-universe="jeux"] .meta-facts > div { padding: 8px 12px; }
+[data-universe="jeux"] .meta-facts dt { font: 700 12px "Barlow Condensed", sans-serif; letter-spacing: .14em; text-transform: uppercase; color: rgb(var(--p-carbon-500)); }
+[data-universe="jeux"] .meta-facts dd { margin: 2px 0 0; }
+[data-universe="jeux"] .meta-facts dd b { font: italic 700 26px "Barlow Condensed", sans-serif; color: rgb(var(--ar-acc-rgb, 22 224 255)); }
+[data-universe="jeux"][data-play-style="amis"] .meta-facts dd b { color: rgb(var(--p-gold-400)); }
+[data-universe="jeux"] .meta-coverage-list > summary { cursor: pointer; font: 600 12px "Barlow Condensed", sans-serif; letter-spacing: .1em; text-transform: uppercase; color: rgb(var(--p-c-9aa1ad)); }
+[data-universe="jeux"] .meta-coverage-list[open] .meta-coverage-content { max-height: min(230px, 30vh); overflow-y: auto; margin-top: 6px; }
+[data-universe="jeux"] .meta-coverage-personal .meta-coverage-list[open] .meta-coverage-content { max-height: none; }
+@media (max-width: 720px) {
+  [data-universe="jeux"] .meta-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  [data-universe="jeux"] .meta-filters { padding: 0 2px; }
+}
+
+/* Téléphone : une seule page qui défile (la liste des tournois n'est plus une petite fenêtre en bas),
+   chiffres clés sur une ligne et filtres qui glissent, pour voir les tournois dès l'ouverture. */
+[data-universe="jeux"] .mapp .jp.cols > * { flex-shrink: 0; }
+[data-universe="jeux"] .mapp .jp.cols .wm-wrap, [data-universe="jeux"] .mapp .jp.cols .wt-mobile, [data-universe="jeux"] .mapp .jp.cols .wt-scroll { display: block; min-height: auto; overflow: visible; }
+[data-universe="jeux"] .mapp .meta-facts { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+[data-universe="jeux"] .mapp .meta-facts > div { padding: 6px 7px; min-width: 0; }
+[data-universe="jeux"] .mapp .meta-facts dt { font-size: 12px; letter-spacing: .03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+[data-universe="jeux"] .mapp .meta-facts dd b { font-size: 18px; white-space: nowrap; }
+[data-universe="jeux"] .mapp .wm-sub { gap: 6px 10px; }
+[data-universe="jeux"] .mapp .wm-sub .jp-src { font-size: 12px; letter-spacing: .06em; }
+[data-universe="jeux"] .mapp .wt-filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 4px 0 10px; }
+[data-universe="jeux"] .mapp .wt-filters::-webkit-scrollbar { display: none; }
+[data-universe="jeux"] .mapp .wt-filters .wt-fch { flex-shrink: 0; }
+[data-universe="jeux"] .mapp .wt-row { width: 100%; }
+[data-universe="jeux"] .mapp .wt-row .t1 span { white-space: normal; }
+/* tournoi ou deck ouvert : la place va à ce tournoi */
+[data-universe="jeux"] .mapp .jp.cols:has(.wt-mobile:not([data-screen="list"])) > :is(.jp-tabs, .meta-filters, .meta-band),
+[data-universe="jeux"] .mapp .wm-wrap:has(.wt-mobile:not([data-screen="list"])) > .wm-header { display: none; }
+/* decks publiés : joueur et prix sur une ligne, cartes manquantes dessous */
+[data-universe="jeux"] .mapp .wt-dk.m { min-height: 52px; }
+[data-universe="jeux"] .mapp .wt-dk.m :is(.pl, .wt-miss) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-universe="jeux"] .mapp .wt-banner .a-btn.ghost { background-color: rgb(var(--p-carbon-900) / 0.851); }
+/* métagame : des barres lisibles */
+[data-universe="jeux"] .mapp .wt-mrow { grid-template-columns: 26px 80px minmax(0, 1fr) 52px 44px 44px; }

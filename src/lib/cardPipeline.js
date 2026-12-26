@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * « Rechercher de nouvelles cartes » (lot 4.2), part 2: what the former
  * Python chain made for each card, now in the PC app (browser APIs, no Python):
@@ -82,7 +83,7 @@ export function paritySample(cards, n = PARITY.samples) {
  * app: cardFeatures on the card's shipped image).
  * Returns { ok, cards, worstByte, exact, minCosine, failures: [id] }.
  */
-export async function checkParity(sample, compute, onProgress = () => {}) {
+export async function checkParity(sample, compute, onProgress = (...args) => {}) {
   let worstByte = 0, exactBytes = 0, totalBytes = 0, minCos = 1;
   const failures = [];
   for (let i = 0; i < sample.length; i++) {

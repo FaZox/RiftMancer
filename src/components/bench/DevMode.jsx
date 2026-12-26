@@ -1,8 +1,9 @@
+import { toastMsg as setMsg } from '../../lib/notify.js';
 import React, { useRef, useState, lazy, Suspense } from 'react';
 import { Wrench, Camera, ChevronRight } from 'lucide-react';
 import { usePrefs } from '../../lib/uiPrefs.js';
 import { APP_VERSION, buildDateLabel } from '../../lib/appVersion.js';
-import { tx } from '../../lib/i18n.js';
+import { t } from '../../lib/i18n.js';
 
 const BenchCollect = lazy(() => import('./BenchCollect.jsx'));
 
@@ -15,9 +16,8 @@ const TAPS = 7;
 export function VersionTapper({ className = '' }) {
   const [prefs, setPrefs] = usePrefs();
   const count = useRef({ n: 0, at: 0 });
-  const [msg, setMsg] = useState('');
   const tap = () => {
-    if (prefs.devMode) { setMsg(tx('Le mode développeur est déjà activé.')); return; }
+    if (prefs.devMode) { setMsg(t('scanner.le_mode_developpeur_est_deja_active')); return; }
     const now = Date.now();
     if (now - count.current.at > 2000) count.current.n = 0;
     count.current.at = now;
@@ -26,9 +26,9 @@ export function VersionTapper({ className = '' }) {
     if (left <= 0) {
       count.current.n = 0;
       setPrefs({ devMode: true });
-      setMsg(tx('Mode développeur activé : voir la section « Développeur ».'));
+      setMsg(t('scanner.mode_developpeur_active_voir_la_section'));
     } else if (left <= 3) {
-      setMsg(tx('Encore {left} appui{v1} pour activer le mode développeur.', { left, v1: left > 1 ? 's' : '' }));
+      setMsg(t('scanner.encore_appui_pour_activer_le_mode', { n: left }));
     }
   };
   return (
@@ -37,7 +37,6 @@ export function VersionTapper({ className = '' }) {
         <span className="font-mono">v{APP_VERSION}</span>
         {buildDateLabel() && <span> · {buildDateLabel()}</span>}
       </button>
-      {msg && <span role="status" className="block text-[11px] text-gold-400 mt-0.5">{msg}</span>}
     </span>
   );
 }
@@ -56,22 +55,22 @@ export function DevSection({ bare = false }) {
         className="w-full flex items-center gap-3 px-3 min-h-[56px] border border-rift-600/60 bg-rift-800/40 hover:border-gold-500/50 text-left">
         <Camera className="w-5 h-5 text-gold-400 flex-shrink-0" />
         <span className="flex-1 min-w-0">
-          <span className="block text-[15px] font-semibold text-rift-100">{tx('Collecte banc d’essai')}</span>
-          <span className="block text-xs text-rift-400">{tx('Photos de test étiquetées et confirmées, exportées au format du banc')}</span>
+          <span className="block text-[15px] font-semibold text-rift-100">{t('scanner.collecte_banc_d_essai')}</span>
+          <span className="block text-xs text-rift-400">{t('scanner.photos_de_test_etiquetees_et_confirmees')}</span>
         </span>
         <ChevronRight className="w-5 h-5 text-rift-500" />
       </button>
       <label className="flex items-start gap-2 text-sm text-rift-200 cursor-pointer">
         <input type="checkbox" checked={!!prefs.benchKeepHesitant} onChange={e => setPrefs({ benchKeepHesitant: e.target.checked })} className="mt-0.5 rounded" />
         <span>
-          {tx('Proposer de garder les scans hésitants pour le banc')}
-          <span className="block text-[11px] text-rift-500">{tx('Quand le scanner demande « laquelle est-ce ? », un appui garde l’image dans la collecte ; la carte que vous choisissez lui sert d’étiquette.')}</span>
+          {t('scanner.proposer_de_garder_les_scans_hesitants')}
+          <span className="block text-[12px] text-rift-500">{t('scanner.quand_le_scanner_demande_laquelle_est')}</span>
         </span>
       </label>
       <button onClick={() => setPrefs({ devMode: false, benchKeepHesitant: false })} className="btn-ghost w-full text-xs text-rift-400">
-        {tx('Désactiver le mode développeur')}
+        {t('scanner.desactiver_le_mode_developpeur')}
       </button>
-      <p className="text-[11px] text-rift-500">{tx('La collecte déjà prise reste sur l’appareil.')}</p>
+      <p className="text-[12px] text-rift-500">{t('scanner.la_collecte_deja_prise_reste_sur')}</p>
     </div>
   );
   return (
@@ -80,7 +79,7 @@ export function DevSection({ bare = false }) {
         <section className="rounded-2xl bg-rift-800/60 border border-rift-600/20 p-5 space-y-3">
           <h2 className="text-sm font-semibold text-rift-100 flex items-center gap-2">
             <Wrench className="w-4 h-4 text-gold-400" />
-            {tx('Développeur')}
+            {t('scanner.developpeur')}
           </h2>
           {body}
         </section>

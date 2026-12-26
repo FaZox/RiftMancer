@@ -1,12 +1,12 @@
+// @ts-check
 /**
  * Card catalog helpers for the collection views (sets, progress, sorting).
  */
 import { getMatcher } from './cardMatcher.js';
-import { tx } from './i18n.js';
 
 
 export { setRank, compareCollector } from './catalogOrder.js';
-import { compareCollector, setRank } from './catalogOrder.js';
+import { setRank } from './catalogOrder.js';
 
 /**
  * "Base" card of a set = the numbered cards of the main list, e.g.
@@ -45,19 +45,6 @@ export function catalogSets() {
   });
 }
 
-const RARITY_RANK = { common: 0, uncommon: 1, rare: 2, epic: 3, showcase: 4 };
-
-export const SORTS = [
-  { value: 'collector', label: tx('Extension et numéro') },
-  { value: 'name', label: tx('Nom') },
-  { value: 'rarity', label: tx('Rareté') },
-  { value: 'quantity', label: tx('Quantité') },
-  { value: 'recent', label: tx('Ajout récent') },
-  { value: 'price', label: tx('Prix : le plus cher d’abord') },
-  { value: 'priceAsc', label: tx('Prix : le moins cher d’abord') },
-  { value: 'value', label: tx('Valeur du lot (prix × quantité)') },
-];
-
 /**
  * Price sorts of the collection: 'price' (unit price, most expensive first),
  * 'priceAsc' (cheapest first), 'value' (price × quantity). Cards without a
@@ -72,7 +59,7 @@ export function priceComparator(sort, unitOf, nameOf) {
   if (!['price', 'priceAsc', 'value'].includes(sort)) return null;
   return (a, b) => {
     const pa = get(a); const pb = get(b);
-    if (pa == null || pb == null) return (pa == null) - (pb == null);
+    if (pa == null || pb == null) return +(pa == null) - +(pb == null);
     const diff = dir * (pa - pb);
     if (diff !== 0) return diff;
     // Ensure names are strings to avoid localeCompare on undefined
@@ -82,18 +69,3 @@ export function priceComparator(sort, unitOf, nameOf) {
   };
 }
 
-/** Comparator for collection stacks. `nameOf(stack)` gives the displayed name. */
-export function stackComparator(sort, nameOf) {
-  switch (sort) {
-    case 'name':
-      return (a, b) => {
-        const nameA = nameOf(a) || '';
-        const nameB = nameOf(b) || '';
-        return nameA.localeCompare(nameB, 'fr');
-      };
-    case 'rarity': return (a, b) => (RARITY_RANK[b.cardData.rarity] ?? -1) - (RARITY_RANK[a.cardData.rarity] ?? -1) || compareCollector(a.cardData, b.cardData);
-    case 'quantity': return (a, b) => b.quantity - a.quantity || compareCollector(a.cardData, b.cardData);
-    case 'recent': return (a, b) => b.scanTimestamp - a.scanTimestamp;
-    default: return (a, b) => compareCollector(a.cardData, b.cardData);
-  }
-}

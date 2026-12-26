@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Cardmarket prices in the app (trend price, EUR, no FR/EN distinction).
  *
@@ -19,9 +20,10 @@ import { useEffect, useState } from 'react';
 import { Capacitor, CapacitorHttp } from '@capacitor/core';
 import { isDesktop, getMeta, setMeta } from './collectionDB.js';
 import { getMatcher } from './cardMatcher.js';
-import { buildPriceTable, fetchCardIndex, mergeHistory, CM_PRODUCTS, CM_PRICES, PRICE_FORMAT } from './priceBuilder.js';
+import { buildPriceTable, fetchCardIndex, mergeHistory, CM_PRODUCTS, CM_PRICES, CM_SEALED, PRICE_FORMAT } from './priceBuilder.js';
 import { getPrefs } from './uiPrefs.js';
-import { tx, locale } from './i18n.js';
+import { t } from './i18n.js';
+import { money, setRates } from './currency.js';
 
 
 const REFRESH_EVERY = 20 * 60 * 60 * 1000; // ~ daily
@@ -31,6 +33,7 @@ let state = { prices: null, history: [] };
 const subs = new Set();
 function set(next) {
   state = { prices: next.prices || null, history: next.history || [] };
+  setRates(state.prices?.fx);
   for (const fn of subs) fn(state);
 }
 
@@ -64,6 +67,13 @@ export async function savePrices(payload) {
   const cur = mine?.updatedAt || 0;
   const merge = mine?.hist && theirs?.hist && !mine.demo && !theirs.demo;
   if (cur && !mine?.demo && (theirs?.updatedAt || 0) <= cur) {
+    const fxNext = theirs?.fx && (theirs.fx.at || 0) > (mine?.fx?.at || 0) ? theirs.fx : null;
+    if (fxNext) {
+      const next = { ...state, prices: { ...mine, fx: fxNext, ...(merge ? { hist: mergeHistory(mine.hist, theirs.hist) } : {}) } };
+      await setMeta('prices', next);
+      set(next);
+      return;
+    }
     if (!merge) return;
     const hist = mergeHistory(mine.hist, theirs.hist);
     if (JSON.stringify(hist) === JSON.stringify(mine.hist)) return;
@@ -116,8 +126,11 @@ export function refreshPrices(force = false) {
   running = (async () => {
     const catalog = getMatcher().cards;
     if (!catalog?.length) return false;
-    const [products, guide, names] = await Promise.all([getJSON(CM_PRODUCTS), getJSON(CM_PRICES), cardIndex()]);
-    const table = buildPriceTable(catalog, products, guide, names, cur?.demo ? null : cur);
+    const [products, guide, names, nonsingles] = await Promise.all([
+      getJSON(CM_PRODUCTS), getJSON(CM_PRICES), cardIndex(),
+      getJSON(CM_SEALED).catch(() => null), // sealed products: never breaks the cards' prices
+    ]);
+    const table = buildPriceTable(catalog, products, guide, names, cur?.demo ? null : cur, nonsingles);
     const payload = { prices: table, history: state.history };
     await setMeta('prices', payload);
     set(payload);
@@ -142,7 +155,7 @@ export function usePrices() {
 // Promo table: prices.promo = { cardId: [trend, trendFoil, n] }, n = number of
 // Cardmarket promo products of that card (1: its own price; more: median, estimated).
 const REF_INDEX = { trend: [0, 1], avg7: [3, 7], low: [5, 6] };
-export const PRICE_REF_LABEL = { trend: tx('prix tendance'), avg7: tx('moyenne 7 jours'), low: tx('prix le plus bas') };
+export const PRICE_REF_LABEL = { trend: t('valeur.prix_tendance'), avg7: t('valeur.moyenne_7_jours'), low: t('valeur.prix_le_plus_bas') };
 
 /** Reference price chosen in the settings (« Prix de référence »). */
 export function priceRef() {
@@ -151,10 +164,10 @@ export function priceRef() {
 
 /** Help line of an estimated price (« ≈ »), by reason. */
 export const ESTIMATE_LABEL = {
-  'from-normal': tx('Estimé d’après la version non foil'),
-  'from-foil': tx('Estimé d’après la version foil'),
-  'promo-several': tx('Estimé : plusieurs promos de cette carte sur Cardmarket'),
-  'promo-none': tx('Estimé d’après la carte normale (pas de promo sur Cardmarket)'),
+  'from-normal': t('valeur.estime_d_apres_la_version_non'),
+  'from-foil': t('valeur.estime_d_apres_la_version_foil'),
+  'promo-several': t('valeur.estime_plusieurs_promos_de_cette_carte'),
+  'promo-none': t('valeur.estime_d_apres_la_carte_normale'),
 };
 
 /**
@@ -347,11 +360,43 @@ export function priceAlerts(prices, wishItems) {
   return wishItems.filter(i => i.maxPrice > 0 && (unitPrice(prices, i.cardId) ?? Infinity) <= i.maxPrice);
 }
 
-const fmt = new Intl.NumberFormat(locale(), { style: 'currency', currency: 'EUR' });
+/** An amount (stored in euros) in the display currency of Réglages (currency.js; the euro by default). */
 export function euro(v) {
-  return v == null ? '—' : fmt.format(v);
+  return money(v);
 }
 
 /** Cardmarket search page for a card (English name, as Cardmarket lists it). */
 // Card page on Cardmarket, with the filters chosen in Réglages (see cardmarket.js)
 export { cardmarketUrl } from './cardmarket.js';
+
+// Keep coverage separate from the sum, including when a known price is zero.
+export function priceEstimate(rows, price, quantity = r => r.quantity) {
+  let value = 0, priced = 0, unpriced = 0;
+  for (const row of rows || []) {
+    const n = quantity(row);
+    if (!(n > 0)) continue;
+    const unit = price(row);
+    if (!Number.isFinite(unit) || unit < 0) unpriced += n;
+    else { priced += n; value += unit * n; }
+  }
+  return { value: priced ? value : null, priced, unpriced };
+}
+
+export function estimateText(summary) {
+  if (!summary?.priced) return '—';
+  return (summary.unpriced ? '≥ ' : '') + euro(summary.value);
+}
+
+export function deckPriceText(prices, deck) {
+  const rows = [...(deck.cards || [])];
+  if (deck.legendId) rows.push({ cardId: deck.legendId, quantity: 1 });
+  return estimateText(priceEstimate(rows, r => unitPrice(prices, r.cardId)));
+}
+
+export function shortageText(sum) {
+  if (!sum?.cards) return '—';
+  if (!sum.missing && !sum.unknown) return euro(0);
+  const estimate = priceEstimate(sum.cards, c => c.unit, c => c.missing);
+  estimate.unpriced += sum.unknown || 0;
+  return estimateText(estimate);
+}

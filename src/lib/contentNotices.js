@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Content updates waiting for a click (lot 4.2 / 4.3): the PC app checks at
  * most once a week, at startup, and says « N traductions nouvelles ou
@@ -9,13 +10,12 @@ import { useEffect, useState } from 'react';
 import { getMatcher } from './cardMatcher.js';
 import { FR_URLS, buildTranslations, readFrFile, translationChanges } from './frTranslations.js';
 import { GALLERY_URL } from './galleryCards.js';
-import { RIFTHUNT_CARDS_URL, cardSourceChanges } from './rifthunt.js';import { tx } from './i18n.js';
+import { RIFTHUNT_CARDS_URL, cardSourceChanges } from './rifthunt.js';import { t } from './i18n.js';
 
 
 let notices = {}; // cartes: { count, added, page, validators } · traductions: { count, files, validators } · reminder: { kind, text }
 const subs = new Set();
 const set = (patch) => { notices = { ...notices, ...patch }; for (const fn of subs) fn(notices); };
-export const getNotices = () => notices;
 export function useContentNotices() {
   const [n, setN] = useState(notices);
   useEffect(() => { subs.add(setN); return () => subs.delete(setN); }, []);
@@ -26,7 +26,7 @@ export function clearNotice(kind) { set({ [kind]: null, ...(notices.reminder?.ki
 /** French translations of the two files, compared with the catalog in use. */
 export function translationsFrom(texts) {
   const files = Object.fromEntries(texts.map(t => { const f = readFrFile(t); return [f.kind, f.data]; }));
-  if (!files.repertoire || !files.textes) throw new Error(tx('Il faut les deux fichiers : repertoire-cartes.json et textes-cartes.json.'));
+  if (!files.repertoire || !files.textes) throw new Error(t('meta.il_faut_les_deux_fichiers_repertoire'));
   const cards = getMatcher().cards;
   const tr = buildTranslations(files.repertoire, files.textes, cards);
   return { tr, changes: translationChanges(tr, cards) };
@@ -65,7 +65,7 @@ export async function runWeeklyChecks(api = window.riftboundDesktop) {
       if (changes.count) set({ traductions: { count: changes.count, files: r.texts, validators: r.validators } });
       else await api.content.saveValidators('traductions', r.validators); // nothing new: next time, a 304
     } else if (r.failed && r.remind) {
-      set({ reminder: { kind: 'traductions', text: tx('Pensez à mettre à jour les traductions françaises : le site n’a pas pu être lu automatiquement.') } });
+      set({ reminder: { kind: 'traductions', text: t('meta.pensez_a_mettre_a_jour_les') } });
     }
   } catch (err) {
     console.warn('[content] weekly check:', err);

@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Data folder of the PC app, named after the app (RiftMancer, 21/11/2026,
  * LICENCE-ET-PUBLICATION.md 2.2). On the first launch, the folder of the

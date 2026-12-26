@@ -1,7 +1,8 @@
+// @ts-check
 /**
  * The printing chosen for an artwork printed several times (runes of every
  * set, « signée » legends, reprinted tokens): the scanner cannot read the set
- * on the photo (docs/AI-MODELS-REPORT.md § 10), so it asks — and remembers the
+ * on the photo, so it asks — and remembers the
  * answer on this device, per artwork, for every scan mode (camera, photos,
  * grid, auto) and the next sessions: a pile of runes of one set is chosen once.
  */

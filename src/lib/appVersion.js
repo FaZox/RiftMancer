@@ -1,4 +1,5 @@
-import { locale, tx } from './i18n.js';
+// @ts-check
+import { t, locale } from './i18n.js';
 /**
  * Version of the app, from package.json only (lot 2.2: one source, injected by
  * vite.config.js), and the build date. Shown in Réglages → À propos, written
@@ -11,5 +12,5 @@ export const BUILD_TIME = typeof __BUILD_TIME__ === 'number' ? __BUILD_TIME__ : 
 /** « construite le 17 novembre 2026 », or '' without a build date (tests). */
 export function buildDateLabel(time = BUILD_TIME) {
   if (!Number.isFinite(time)) return '';
-  return tx('construite le {date}', { date: new Date(time).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' }) });
+  return t('reglages.construite_le', { date: new Date(time).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' }) });
 }

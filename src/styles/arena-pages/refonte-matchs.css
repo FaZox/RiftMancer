@@ -1,0 +1,22 @@
+/* Refonte ergonomie Arène — lot « matchs » (maquette archive/maquettes/jeux/ergonomie-arene.html). */
+.mt-more summary { cursor: pointer; font-size: 13px; opacity: .85; min-height: 36px; }
+.mt-more-body { display: grid; gap: 10px; padding-top: 8px; }
+.mt-picker { padding: 10px; }
+.mt-picker-head { display: flex; gap: 8px; margin-bottom: 8px; }
+.mt-picker-head input { flex: 1; min-width: 0; height: 36px; padding: 0 8px; background: transparent; color: inherit; border: 1px solid rgba(255,255,255,.25); }
+.mt-picker-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; max-height: 340px; overflow: auto; }
+.mt-pick { display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: 1px solid transparent; color: inherit; cursor: pointer; padding: 4px; }
+.mt-pick[aria-pressed="true"], .mt-pick:hover { border-color: rgb(var(--ar-acc-rgb, 22 224 255)); }
+.mt-pick-name { font-family: 'Barlow Condensed', sans-serif; font-size: 13px; text-align: center; }
+.mt-empty { grid-column: 1 / -1; opacity: .7; }
+
+/* Univers Collection : mêmes briques, couleurs or / bleu (jp-pp, a-card et a-btn n'existent que dans Jeux). */
+[data-universe="collection"] .mt-play .jp-pp { display: inline-block; width: 120px; height: 150px; background: var(--a) 50% 22% / 220% auto; clip-path: polygon(16% 0, 100% 0, 84% 100%, 0 100%); }
+[data-universe="collection"] .mt-picker { background: rgb(var(--p-night-900)); border: 1px solid rgba(232,201,115,.35); }
+[data-universe="collection"] .mt-picker .a-btn, [data-universe="collection"] .mt-more .a-btn { height: 36px; padding: 0 10px; background: transparent; color: inherit; border: 1px solid rgba(232,201,115,.4); cursor: pointer; }
+[data-universe="collection"] .mt-picker .jp-pp { width: 90px; height: 112px; }
+[data-universe="collection"] .mt-pick[aria-pressed="true"], [data-universe="collection"] .mt-pick:hover { border-color: rgb(var(--p-gold-400)); }
+[data-universe="collection"] .mt-picker-head input { border-color: rgba(232,201,115,.35); }
+[data-universe="jeux"] .mh-art { flex: none; width: 40px; height: 52px; }
+.mh-lg { display: flex; align-items: center; gap: 8px; }
+[data-universe="jeux"] .mh-lg-art { flex: none; width: 28px; height: 34px; }

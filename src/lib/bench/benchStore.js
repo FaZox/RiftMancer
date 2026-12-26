@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * « Ma collecte » (MODULE-BANC.md 3): the bench photos kept on this device.
  *

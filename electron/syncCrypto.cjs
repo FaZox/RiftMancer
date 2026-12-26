@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Sync protocol v3 — PC side (node:crypto). Phone side: src/lib/syncProtocol.js.
  *

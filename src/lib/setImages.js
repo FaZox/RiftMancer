@@ -1,10 +1,15 @@
+// @ts-check
 /**
- * Booster pictures of the sets (public/sets/<code>.webp). Like the card pictures
+ * Booster pictures of the sets (public/sets/<code>.webp); a set sold without booster
+ * (Proving Grounds, Secret Garden, K/DA, bundles) shows its box. Like the card pictures
  * they stay out of the public repository: setImage() answers null for a set
  * whose file is missing (the screens then draw the hexagonal emblem with the code).
  * Probed once at startup (initSetImages), like src/lib/symbols.js.
  */
-export const SET_IMAGE_CODES = ['ogn', 'rad', 'sfd', 'unl', 'ven'];
+export const SET_IMAGE_CODES = ['ogn', 'rad', 'sfd', 'unl', 'ven', 'lgc', 'ogs', 'sgn', 'kda', 'rwb', 'grft'];
+
+/** The three newest openable boosters (booster card of the games home): kept here so that it does not load boosters.js. */
+export const LATEST_BOOSTERS = ['UNL', 'VEN', 'RAD'];
 
 const available = new Set();
 let checking = null;

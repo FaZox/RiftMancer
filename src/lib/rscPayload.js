@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Utilitaire RSC (React Server Components) pour riftboundfrance.fr — SPEC-sources-monde.md § 2.1.
  *

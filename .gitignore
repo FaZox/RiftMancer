@@ -81,3 +81,8 @@ test-results/
 
 # User instruction files (CORRECTIONS, AMELIORATIONS…) and their progress notes: local only
 docs/claude/
+
+# Sorties de tests et exports locaux (jamais lus par les recherches)
+test-results/
+ruling_assistant_export/
+coverage/

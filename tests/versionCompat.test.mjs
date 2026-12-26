@@ -9,8 +9,8 @@ const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
 test('protocol different: the side with the lower protocol is told to update', () => {
   assert.deepEqual(V.phoneCompat({ myProto: 4, pcProto: 3, myVersion: '2.2.0' }),
-    { tone: 'bad', update: 'pc', text: 'L’appli du PC est plus ancienne. Mettez-la à jour pour synchroniser.' });
-  assert.equal(V.phoneCompat({ myProto: 4, pcProto: 3, pcVersion: '2.1.0' }).text, 'L’appli du PC est plus ancienne (2.1.0). Mettez-la à jour pour synchroniser.');
+    { tone: 'bad', update: 'pc', text: 'L’appli du PC est plus ancienne. Mets-la à jour pour synchroniser.' });
+  assert.equal(V.phoneCompat({ myProto: 4, pcProto: 3, pcVersion: '2.1.0' }).text, 'L’appli du PC est plus ancienne (2.1.0). Mets-la à jour pour synchroniser.');
   assert.equal(V.phoneCompat({ myProto: 3, pcProto: 4 }).update, 'phone');
 });
 
@@ -18,9 +18,9 @@ test('app versions different (seen at the last sync): a warning naming what to u
   assert.equal(V.phoneCompat({ myProto: 3, pcProto: null, myVersion: '2.1.0', pcVersion: '2.1.0' }), null);
   assert.equal(V.phoneCompat({ myVersion: '2.1.0-test', pcVersion: '2.1.0' }), null, 'test build suffix ignored');
   assert.deepEqual(V.phoneCompat({ myVersion: '2.2.0', pcVersion: '2.1.0' }),
-    { tone: 'warn', update: 'pc', text: 'L’appli du PC est plus ancienne (2.1.0). Mettez-la à jour : les deux appareils doivent avoir la même version.' });
+    { tone: 'warn', update: 'pc', text: 'L’appli du PC est plus ancienne (2.1.0). Mets-la à jour : les deux appareils doivent avoir la même version.' });
   assert.equal(V.phoneCompat({ myVersion: '2.1.0', pcVersion: '2.10.0' }).update, 'phone', '2.10 is newer than 2.1');
-  assert.equal(V.pcCompat({ myVersion: '2.2.0', phoneVersion: '2.1.0', phoneName: 'Pixel 7' }).text, 'L’appli de « Pixel 7 » est plus ancienne (2.1.0). Mettez-la à jour.');
+  assert.equal(V.pcCompat({ myVersion: '2.2.0', phoneVersion: '2.1.0', phoneName: 'Pixel 7' }).text, 'L’appli de « Pixel 7 » est plus ancienne (2.1.0). Mets-la à jour.');
   assert.equal(V.pcCompat({ myVersion: '2.2.0', phoneVersion: null }), null, 'never synced since: nothing said');
 });
 
@@ -42,6 +42,6 @@ test('lighter APK: no full-size images, the phone downloads them all from the PC
   assert.match(read('scripts/build-mobile.mjs'), /grandes images retirées de l'APK/);
   const assets = read('src/lib/nativeAssets.js');
   assert.match(assets, /if \(full && !haveFull\.has\(name\)\)/, 'full images downloaded even for the cards of the catalog shipped with the app');
-  assert.match(assets, /if \(isNative\) return downloadedImageSrc\(cardId\)/);
-  assert.match(read('src/components/collection/CardZoom.jsx'), /Image en haute définition après la première synchro/);
+  assert.match(assets, /best === 'bundled' \? thumbSrc\(cardId\) : localSrc\(/, 'the image from the PC when it is there, else the thumbnail');
+  assert.match(read('src/components/collection/CardReliquary.jsx'), /collection.image_en_haute_definition_apres_la/);
 });

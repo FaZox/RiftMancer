@@ -1,4 +1,4 @@
-import { tx } from './i18n.js';
+// @ts-check
 /**
  * Elo du Cercle (PLAN-jeux-pages.md § 4) : classement calculé de façon
  * déterministe et identique sur chaque appareil, à partir des matchs joués
@@ -114,5 +114,3 @@ export function sparkPoints(hist, w = 60, h = 20) {
   return list.map((v, i) => `${((i / (list.length - 1)) * w).toFixed(1)},${(h - 2 - ((v - mn) / (mx - mn || 1)) * (h - 4)).toFixed(1)}`).join(' ');
 }
 
-/** Message de la remise à zéro (bouton du Cercle). */
-export const eloResetLabel = () => tx('↺ Remettre l’Elo à zéro');

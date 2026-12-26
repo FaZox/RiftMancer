@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Pure logic of the « Souhaits · Grand livre » page (PC and phone): the wish
  * rows with their status, the five statuses of the filter panel, the filters,
@@ -10,8 +11,8 @@
  * ch7 }.
  */
 
-import { tx } from './i18n.js';
-import { unitPrice, priceChange, priceRef } from './prices.js';
+import { t } from './i18n.js';
+import { priceEstimate, unitPrice, priceChange, priceRef } from './prices.js';
 import { compareCollector, setRank } from './catalogOrder.js';
 import { cardmarketName } from './cardmarket.js';
 import { normText } from './valueView.js';
@@ -24,7 +25,13 @@ export const priorityOf = (item) => (item?.priority === 1 || item?.priority === 
  * `unit` (Cardmarket reference price), `ch7` (7-day change, %): null without
  * prices. `hit`: left to buy, alert set and price at or below the alert.
  */
-export function wishRows(items, { ownedByCard = null, prices = null, getCardData } = {}) {
+export function wishRows(items, { copies = [], ownedByCard = null, prices = null, getCardData } = /** @type {any} */ ({})) {
+  const purchases = new Map();
+  for (const c of copies) {
+    if (c.deleted) continue;
+    if (!purchases.has(c.cardId)) purchases.set(c.cardId, []);
+    purchases.get(c.cardId).push(c);
+  }
   const out = [];
   for (const it of items || []) {
     if (it.deleted) continue;
@@ -45,6 +52,7 @@ export function wishRows(items, { ownedByCard = null, prices = null, getCardData
       unit, cost: unit != null ? unit * missing : null,
       maxPrice, hit, near, ratio, priority: priorityOf(it),
       createdAt: it.createdAt || 0, ch7,
+      savings: wishSavings(purchases.get(it.cardId), it.createdAt, maxPrice, Math.min(owned, want)),
     });
   }
   return out;
@@ -52,11 +60,11 @@ export function wishRows(items, { ownedByCard = null, prices = null, getCardData
 
 /** The five statuses of the filter panel (one active at a time). */
 export const WISH_STATUSES = [
-  { id: 'todo', label: tx('À obtenir'), color: '#ff8a80', match: (r) => r.missing > 0 },
-  { id: 'hit', label: tx('Sous mon prix'), color: 'var(--ok)', match: (r) => r.hit },
-  { id: 'noal', label: tx('Sans alerte'), color: 'var(--r5)', match: (r) => r.missing > 0 && r.maxPrice == null },
-  { id: 'done', label: tx('Obtenues'), color: 'var(--g4)', match: (r) => r.done },
-  { id: 'all', label: tx('Tout'), color: 'var(--r4)', match: () => true },
+  { id: 'todo', label: t('souhaits.a_obtenir'), color: '#ff8a80', match: (r) => r.missing > 0 },
+  { id: 'hit', label: t('souhaits.sous_mon_prix'), color: 'var(--ok)', match: (r) => r.hit },
+  { id: 'noal', label: t('souhaits.sans_alerte'), color: 'var(--r5)', match: (r) => r.missing > 0 && r.maxPrice == null },
+  { id: 'done', label: t('souhaits.obtenues'), color: 'var(--g4)', match: (r) => r.done },
+  { id: 'all', label: t('meta.tout'), color: 'var(--r4)', match: () => true },
 ];
 
 export const matchStatus = (row, id) => (WISH_STATUSES.find(s => s.id === id) || WISH_STATUSES[0]).match(row);
@@ -75,7 +83,7 @@ const defaultNameOf = (r) => r.cardData?.name || '';
  * the search on the full name (FR and EN), the set and the collector number,
  * without accents.
  */
-export function filterWishRows(rows, { status = 'todo', sets = [], domains = [], priority = 0, query = '', nameOf = defaultNameOf } = {}) {
+export function filterWishRows(rows, { status = 'todo', sets = [], domains = [], priority = 0, query = '', nameOf = defaultNameOf } = /** @type {any} */ ({})) {
   const q = normText(query).trim();
   const setSel = sets?.length ? new Set(sets) : null;
   const domSel = domains?.length ? new Set(domains) : null;
@@ -99,11 +107,11 @@ export function filterWishRows(rows, { status = 'todo', sets = [], domains = [],
 
 /** The sorts of the results bar (« sans valeur » at the end). */
 export const WISH_SORTS = [
-  { id: 'prio', label: tx('Priorité'), cmp: (a, b) => (b.priority - a.priority) || ((b.unit ?? -1) - (a.unit ?? -1)) },
-  { id: 'near', label: tx('Plus proche de l’alerte'), cmp: (a, b) => (a.ratio ?? Infinity) - (b.ratio ?? Infinity) },
-  { id: 'price', label: tx('Prix décroissant'), cmp: (a, b) => (b.unit ?? -1) - (a.unit ?? -1) },
-  { id: 'num', label: tx('Numéro'), cmp: (a, b) => compareCollector(a.cardData, b.cardData) },
-  { id: 'added', label: tx('Ajout récent'), cmp: (a, b) => (b.createdAt - a.createdAt) },
+  { id: 'prio', label: t('souhaits.priorite'), cmp: (a, b) => (b.priority - a.priority) || ((b.unit ?? -1) - (a.unit ?? -1)) },
+  { id: 'near', label: t('souhaits.plus_proche_de_l_alerte'), cmp: (a, b) => (a.ratio ?? Infinity) - (b.ratio ?? Infinity) },
+  { id: 'price', label: t('souhaits.prix_decroissant'), cmp: (a, b) => (b.unit ?? -1) - (a.unit ?? -1) },
+  { id: 'num', label: t('cartes.numero'), cmp: (a, b) => compareCollector(a.cardData, b.cardData) },
+  { id: 'added', label: t('cartes.ajout_recent'), cmp: (a, b) => (b.createdAt - a.createdAt) },
 ];
 
 export function sortWishRows(rows, id = 'prio') {
@@ -120,14 +128,15 @@ export function wishSets(rows) {
 /** The basket of the visible rows: what is left to buy ({ count, total, items }). */
 export function wishBasket(rows) {
   const items = [];
-  let count = 0; let total = 0;
+  let count = 0;
   for (const r of rows || []) {
     if (r.done || r.missing <= 0) continue;
     count += r.missing;
-    total += r.cost || 0;
+
     items.push({ cardData: r.cardData, quantity: r.missing });
   }
-  return { count, total, items };
+  const estimate = priceEstimate(rows, r => r.unit, r => r.missing);
+  return { count, total: estimate.value, items, ...estimate };
 }
 
 /**
@@ -189,4 +198,19 @@ export function saveWishView(v) {
       status: v.status, sets: v.sets, domains: v.domains, priority: v.priority, query: v.query, sort: v.sort,
     }));
   } catch { /* private mode */ }
+}
+
+export function wishSavings(copies, since, target, limit) {
+  if (!copies?.length || !since || !(target > 0) || !limit) return null;
+  const start = new Date(since);
+  const day = new Date(start).setHours(0, 0, 0, 0);
+  const entries = copies.map(c => ({
+    time: c.paidAt ? Date.parse(c.paidAt + 'T00:00:00') : +new Date(c.createdAt || 0),
+    dated: !!c.paidAt, paid: c.paid,
+  })).sort((a, b) => a.time - b.time).slice(0, limit);
+  let cents = 0;
+  for (const e of entries) {
+    if (e.time >= (e.dated ? day : +start) && e.paid > 0) cents += Math.round(target * 100) - Math.round(e.paid * 100);
+  }
+  return cents > 0 ? cents / 100 : null;
 }

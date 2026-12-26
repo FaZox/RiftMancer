@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * « Voir dans Tournois › » (carte grand tournoi d'Actus, PLAN-actus.md § 6.4) :
  * demande d'ouverture de Méta › Monde › Tournois sur un tournoi précis.

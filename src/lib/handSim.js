@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Opening hand simulator (deck editor « Main de départ »).
  * Shuffles the main deck, draws the opening hand, applies the mulligan rule

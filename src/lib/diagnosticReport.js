@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Gathers what the diagnostic report says (lot 5.3) and saves it as a file
  * (Documents/Riftbound on the phone, a download on the PC). No network.

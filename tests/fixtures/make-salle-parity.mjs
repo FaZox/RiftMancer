@@ -45,6 +45,7 @@ const join = (send, ids) => ids.forEach((id, i) => send('POST', '/api/salle/rejo
 const score = (send, state, match, sc) => {
   const p = state().pairs[match];
   send('POST', '/api/salle/resultat', { body: { code: '{CODE}', match, score: sc, by: p.a } });
+  send('POST', '/api/salle/confirmer', { body: { code: '{CODE}', match, by: p.b, ok: true } });
 };
 
 scenario('4 joueurs, 2 rondes, erreurs de droits et de statut', (t) => {
@@ -61,6 +62,11 @@ scenario('4 joueurs, 2 rondes, erreurs de droits et de statut', (t) => {
   t.send('POST', '/api/salle/resultat', { body: { code: '{CODE}', match: 7, score: '2-0', by: H } }); // no-match
   const p1 = t.state().pairs[1];
   t.send('POST', '/api/salle/resultat', { body: { code: '{CODE}', match: 1, score: '1-2', by: p1.b } });
+  t.send('POST', '/api/salle/ronde', { body: { code: '{CODE}', hostId: H } }); // pending (à confirmer)
+  t.send('POST', '/api/salle/confirmer', { body: { code: '{CODE}', match: 1, by: p1.b } }); // pas à soi
+  t.send('POST', '/api/salle/confirmer', { body: { code: '{CODE}', match: 1, by: p1.a } });
+  t.send('POST', '/api/salle/confirmer', { body: { code: '{CODE}', match: 1, by: p1.a } }); // nothing
+  t.send('POST', '/api/salle/resultat', { body: { code: '{CODE}', match: 1, score: '2-0', by: p1.a === H ? p1.b : p1.a } }); // done
   t.send('POST', '/api/salle/ronde', { body: { code: '{CODE}', hostId: H } }); // round 2
   t.send('GET', '/api/salle/etat', { query: 'code={CODE}&joueur=' + J[1] });
   t.send('POST', '/api/salle/ronde', { body: { code: '{CODE}', hostId: H } }); // pending (ronde 2 non notée)
@@ -116,6 +122,31 @@ scenario('erreurs d’entrée', (t) => {
   t.send('POST', '/api/salle/rejoindre', { body: { code: '{CODE}', id: 'court' } }); // bad-id
   t.send('POST', '/api/salle/rejoindre', { body: { code: 'ZZZZZZ', id: J[0] } });
   t.send('DELETE', '/api/salle/tout');
+});
+
+scenario('appels arbitre, contestation, validation par l’hôte, clôture', (t) => {
+  t.send('POST', '/api/salle/creer', { body: { hostId: H, hostName: 'Léo', name: 'Appels' } });
+  join(t.send, J.slice(0, 3));
+  t.send('POST', '/api/salle/appel', { body: { code: '{CODE}', by: H } }); // pas de ronde
+  t.send('POST', '/api/salle/demarrer', { body: { code: '{CODE}', hostId: H } });
+  const [p0, p1] = t.state().pairs;
+  const guest = (p) => (p.a === H ? p.b : p.a);
+  t.send('POST', '/api/salle/appel', { body: { code: '{CODE}', by: guest(p0) } });
+  t.send('POST', '/api/salle/appel', { body: { code: '{CODE}', by: guest(p0) } }); // idempotent
+  t.send('POST', '/api/salle/appel', { body: { code: '{CODE}', by: 'joueur-inconnu-1' } }); // no-match
+  t.send('POST', '/api/salle/appel-fin', { body: { code: '{CODE}', match: 0, by: 'joueur-inconnu-1' } });
+  t.send('POST', '/api/salle/appel-fin', { body: { code: '{CODE}', match: 0, by: H } });
+  t.send('POST', '/api/salle/appel-fin', { body: { code: '{CODE}', by: H } }); // sans match
+  t.send('POST', '/api/salle/resultat', { body: { code: '{CODE}', match: 0, score: '2-1', by: p0.a } });
+  t.send('POST', '/api/salle/confirmer', { body: { code: '{CODE}', match: 0, by: p0.b, ok: false } }); // contesté
+  t.send('GET', '/api/salle/etat', { query: 'code={CODE}&joueur=x' });
+  t.send('POST', '/api/salle/resultat', { body: { code: '{CODE}', match: 0, score: '1-2', by: p0.b } });
+  t.send('POST', '/api/salle/confirmer', { body: { code: '{CODE}', match: 0, by: H } }); // l'hôte valide
+  t.send('POST', '/api/salle/resultat', { body: { code: '{CODE}', match: 1, score: '2-0', by: p1.a } });
+  t.send('POST', '/api/salle/confirmer', { body: { code: '{CODE}', match: 1, by: H, ok: false } }); // l'hôte efface
+  t.send('POST', '/api/salle/resultat', { body: { code: '{CODE}', match: 1, score: '0-2', by: p1.b } });
+  t.send('POST', '/api/salle/appel', { body: { code: '{CODE}', by: p1.a } });
+  t.send('POST', '/api/salle/terminer', { body: { code: '{CODE}', hostId: H } }); // le résultat en attente compte
 });
 
 const out = { note: 'généré par tests/fixtures/make-salle-parity.mjs — ne pas éditer à la main', scenarios };

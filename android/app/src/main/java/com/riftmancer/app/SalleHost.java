@@ -85,6 +85,7 @@ public final class SalleHost {
         final String a;
         final String b; // null = bye
         String score;
+        String pending; // saisi par un joueur, en attente de confirmation
         String by;
 
         Pair(String a, String b) {
@@ -109,6 +110,21 @@ public final class SalleHost {
         }
     }
 
+    /** Appel arbitre de la ronde en cours. */
+    static final class Call {
+        final int match;
+        final String by;
+        final long at;
+        final String reason; // call | dispute
+
+        Call(int match, String by, long at, String reason) {
+            this.match = match;
+            this.by = by;
+            this.at = at;
+            this.reason = reason;
+        }
+    }
+
     static final class Salle {
         String code;
         String name;
@@ -120,6 +136,7 @@ public final class SalleHost {
         int round = -1;
         final List<Pair> pairs = new ArrayList<>();
         final List<Result> history = new ArrayList<>();
+        final List<Call> calls = new ArrayList<>();
         Long timerEndsAt;
         long createdAt;
         long updatedAt;
@@ -156,6 +173,7 @@ public final class SalleHost {
 
     static int proposeRounds(int n) {
         n = Math.max(2, n);
+        if (n == 2) return 1; // comme swiss.js : deux joueurs, un seul match
         if (n <= 8) return 3;
         if (n <= 16) return 4;
         return (int) Math.ceil(Math.log(n) / Math.log(2));
@@ -344,9 +362,12 @@ public final class SalleHost {
             pm.put("a", p.a);
             pm.put("b", p.b);
             pm.put("score", p.score);
+            pm.put("pending", p.pending);
+            pm.put("by", p.by);
             pairs.add(pm);
         }
         m.put("pairs", pairs);
+        m.put("calls", callMaps(s.calls));
         m.put("results", resultMaps(resultsOf(s)));
         List<Object> st = new ArrayList<>();
         for (Row r : standings(s.players, resultsOf(s))) st.add(rowMap(r));
@@ -479,6 +500,18 @@ public final class SalleHost {
                 reportScore(salle, body.get("match"), str(body, "score"), str(body, "by"), now);
                 return ok(snapshot(salle, now));
             }
+            if ("/api/salle/confirmer".equals(path)) {
+                confirmScore(salle, body.get("match"), str(body, "by"), !Boolean.FALSE.equals(body.get("ok")), now);
+                return ok(snapshot(salle, now));
+            }
+            if ("/api/salle/appel".equals(path)) {
+                callJudge(salle, str(body, "by"), now);
+                return ok(snapshot(salle, now));
+            }
+            if ("/api/salle/appel-fin".equals(path)) {
+                endCall(salle, body.get("match"), str(body, "by"), now);
+                return ok(snapshot(salle, now));
+            }
             if ("/api/salle/terminer".equals(path)) {
                 if (!hostOnly) return refused();
                 closeSalle(salle, now);
@@ -502,6 +535,105 @@ public final class SalleHost {
             out.put("message", e.getMessage());
             return new Response(409, out);
         }
+    }
+
+    // ── sauvegarde (la salle survit à un arrêt du processus, comme sur PC) ─────
+
+    /** La salle en JSON, ou null s'il n'y en a pas. */
+    public synchronized String serialize() {
+        if (salle == null) return null;
+        Salle s = salle;
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("code", s.code);
+        m.put("name", s.name);
+        m.put("hostId", s.hostId);
+        m.put("seed", s.seed);
+        m.put("status", s.status);
+        List<Object> players = new ArrayList<>();
+        for (Player p : s.players) players.add(playerMap(p));
+        m.put("players", players);
+        m.put("rounds", s.rounds);
+        m.put("round", s.round);
+        List<Object> pairs = new ArrayList<>();
+        for (Pair p : s.pairs) {
+            Map<String, Object> pm = new LinkedHashMap<>();
+            pm.put("a", p.a);
+            pm.put("b", p.b);
+            pm.put("score", p.score);
+            pm.put("pending", p.pending);
+            pm.put("by", p.by);
+            pairs.add(pm);
+        }
+        m.put("pairs", pairs);
+        m.put("calls", callMaps(s.calls));
+        m.put("history", resultMaps(s.history));
+        m.put("timerEndsAt", s.timerEndsAt);
+        m.put("createdAt", s.createdAt);
+        m.put("updatedAt", s.updatedAt);
+        m.put("closedAt", s.closedAt);
+        return Json.write(m);
+    }
+
+    /**
+     * Reprend une salle sauvegardée. Texte illisible ou salle terminée : pas de salle
+     * (comme electron/server.cjs). Retourne true si une salle est reprise.
+     */
+    public synchronized boolean restore(String text) {
+        salle = null;
+        try {
+            Map<String, Object> m = Json.parseObject(text);
+            if (m == null || !isValidCode(m.get("code")) || !isValidId(m.get("hostId"))) return false;
+            String status = str(m, "status");
+            if (!"lobby".equals(status) && !"running".equals(status)) return false;
+            Salle s = new Salle();
+            s.code = (String) m.get("code");
+            s.name = str(m, "name");
+            s.hostId = (String) m.get("hostId");
+            s.seed = str(m, "seed");
+            s.status = status;
+            for (Map<?, ?> p : maps(m.get("players"), MAX_PLAYERS)) {
+                s.players.add(new Player((String) p.get("id"), (String) p.get("name"),
+                        Boolean.TRUE.equals(p.get("host")), num(p.get("joinedAt"))));
+            }
+            if (s.players.isEmpty()) return false;
+            s.rounds = (int) num(m.get("rounds"));
+            s.round = (int) num(m.get("round"));
+            for (Map<?, ?> p : maps(m.get("pairs"), MAX_PLAYERS)) {
+                Pair pair = new Pair((String) p.get("a"), (String) p.get("b"));
+                pair.score = (String) p.get("score");
+                pair.pending = (String) p.get("pending");
+                pair.by = (String) p.get("by");
+                s.pairs.add(pair);
+            }
+            if (m.get("calls") != null) { // absent des sauvegardes d'avant les appels arbitre
+                for (Map<?, ?> c : maps(m.get("calls"), MAX_PLAYERS)) {
+                    s.calls.add(new Call((int) num(c.get("match")), (String) c.get("by"), num(c.get("at")), (String) c.get("reason")));
+                }
+            }
+            for (Map<?, ?> r : maps(m.get("history"), 500)) {
+                s.history.add(new Result((int) num(r.get("i")), (int) num(r.get("round")),
+                        (String) r.get("a"), (String) r.get("b"), (String) r.get("score")));
+            }
+            s.timerEndsAt = m.get("timerEndsAt") == null ? null : num(m.get("timerEndsAt"));
+            s.createdAt = num(m.get("createdAt"));
+            s.updatedAt = num(m.get("updatedAt"));
+            salle = s;
+            return true;
+        } catch (RuntimeException e) {
+            return false; // sauvegarde abîmée : on repart sans salle
+        }
+    }
+
+    private static long num(Object o) {
+        return ((Number) o).longValue();
+    }
+
+    private static List<Map<?, ?>> maps(Object o, int max) {
+        List<?> list = (List<?>) o;
+        if (list.size() > max) throw new IllegalArgumentException("trop long");
+        List<Map<?, ?>> out = new ArrayList<>();
+        for (Object e : list) out.add((Map<?, ?>) e);
+        return out;
     }
 
     /** Efface la salle (arrêt du serveur). */
@@ -577,22 +709,102 @@ public final class SalleHost {
         s.round = 0;
         s.pairs.clear();
         s.pairs.addAll(pairs);
+        s.calls.clear();
         s.timerEndsAt = now + ROUND_MS;
         s.updatedAt = now;
     }
 
     void reportScore(Salle s, Object match, String score, String by, long now) {
-        if (!"running".equals(s.status)) throw new HostError("locked", "pas de ronde en cours");
-        int i = indexOf(match, s.pairs.size());
-        Pair p = i < 0 ? null : s.pairs.get(i);
-        if (p == null || p.b == null) throw new HostError("no-match", "match inconnu");
+        int i = matchOf(s, match);
+        Pair p = s.pairs.get(i);
         if (score == null || !BO3.contains(score)) throw new HostError("bad-score", "score Bo3 attendu");
-        if (!(by != null && (by.equals(p.a) || by.equals(p.b) || by.equals(s.hostId)))) {
-            throw new HostError("not-in-match", "pas un joueur de ce match");
+        boolean host = s.hostId.equals(by);
+        if (!inMatch(p, by) && !host) throw new HostError("not-in-match", "pas un joueur de ce match");
+        if (p.score != null && !host) throw new HostError("done", "résultat déjà confirmé");
+        if (inMatch(p, by) && !(host && p.score != null)) { // à confirmer par l'adversaire
+            p.score = null;
+            p.pending = score;
+        } else {
+            p.score = score;
+            p.pending = null;
+            dropCalls(s, i, true);
         }
-        p.score = score;
         p.by = by;
         s.updatedAt = now;
+    }
+
+    void confirmScore(Salle s, Object match, String by, boolean accept, long now) {
+        int i = matchOf(s, match);
+        Pair p = s.pairs.get(i);
+        if (p.pending == null) throw new HostError("nothing", "aucun résultat à confirmer");
+        boolean host = s.hostId.equals(by);
+        if (!host && !(inMatch(p, by) && !by.equals(p.by))) throw new HostError("not-in-match", "à l’adversaire de confirmer");
+        if (accept) {
+            p.score = p.pending;
+            p.pending = null;
+            dropCalls(s, i, true);
+        } else {
+            p.pending = null;
+            p.by = null;
+            if (host) dropCalls(s, i, true);
+            else {
+                dropCalls(s, i, false);
+                s.calls.add(new Call(i, by, now, "dispute"));
+            }
+        }
+        s.updatedAt = now;
+    }
+
+    void callJudge(Salle s, String by, long now) {
+        if (!"running".equals(s.status)) throw new HostError("locked", "pas de ronde en cours");
+        int i = -1;
+        for (int k = 0; k < s.pairs.size(); k++) {
+            if (s.pairs.get(k).b != null && inMatch(s.pairs.get(k), by)) { i = k; break; }
+        }
+        if (i < 0) throw new HostError("no-match", "match inconnu");
+        for (Call c : s.calls) if (c.match == i) return;
+        s.calls.add(new Call(i, by, now, "call"));
+        s.updatedAt = now;
+    }
+
+    void endCall(Salle s, Object match, String by, long now) {
+        int i = matchOf(s, match);
+        if (!inMatch(s.pairs.get(i), by) && !s.hostId.equals(by)) throw new HostError("not-in-match", "pas un joueur de ce match");
+        dropCalls(s, i, false);
+        s.updatedAt = now;
+    }
+
+    /** Index de la paire n° `match` de la ronde en cours (hors bye). */
+    private static int matchOf(Salle s, Object match) {
+        if (!"running".equals(s.status)) throw new HostError("locked", "pas de ronde en cours");
+        int i = indexOf(match, s.pairs.size());
+        if (i < 0 || s.pairs.get(i).b == null) throw new HostError("no-match", "match inconnu");
+        return i;
+    }
+
+    private static boolean inMatch(Pair p, String id) {
+        return id != null && (id.equals(p.a) || id.equals(p.b));
+    }
+
+    /** Retire les appels de la table (`disputesOnly` : seulement la contestation). */
+    private static void dropCalls(Salle s, int match, boolean disputesOnly) {
+        for (int k = s.calls.size() - 1; k >= 0; k--) {
+            Call c = s.calls.get(k);
+            if (c.match == match && (!disputesOnly || "dispute".equals(c.reason))) s.calls.remove(k);
+        }
+    }
+
+    static List<Object> callMaps(List<Call> calls) {
+        List<Object> out = new ArrayList<>();
+        for (Call c : calls) {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("match", c.match);
+            m.put("by", c.by);
+            m.put("at", c.at);
+            m.put("reason", c.reason);
+            out.add(m);
+        }
+        return out;
     }
 
     /** Index entier valide (nombre ou chaîne numérique), sinon -1. */
@@ -623,11 +835,20 @@ public final class SalleHost {
         s.round = s.round + 1;
         s.pairs.clear();
         s.pairs.addAll(pairs);
+        s.calls.clear();
         s.timerEndsAt = now + ROUND_MS;
         s.updatedAt = now;
     }
 
     void closeSalle(Salle s, long now) {
+        // Les résultats saisis et jamais contestés sont comptés.
+        for (Pair p : s.pairs) {
+            if (p.pending != null) {
+                p.score = p.pending;
+                p.pending = null;
+            }
+        }
+        s.calls.clear();
         s.status = "done";
         s.closedAt = now;
         s.updatedAt = now;

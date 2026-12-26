@@ -1,4 +1,5 @@
 // Lot 5: rescue screen, start-up errors, diagnostic report (on the demo database).
+import { untx } from './helpers.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -11,7 +12,7 @@ globalThis.localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null)
 const { scrub, logError, getErrors, clearErrors, MAX_ERRORS, rememberSpeed, lastSpeed } = await import('../src/lib/errorLog.js');
 const { buildReport, leaks, platformOf, reportName } = await import('../src/lib/diagnostic.js');
 const { demoRecords } = await import('../src/lib/demoData.js');
-const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
+const read = (p) => untx(readFileSync(new URL(`../${p}`, import.meta.url), 'utf8'));
 
 test('scrub: no IP, user folder, secret, key or query string; names masked', () => {
   const s = scrub('fetch http://192.168.1.20:47321/api/sync?token=abc failed for C:\\Users\\Camille\\AppData token=s3cr3t key: 9f8e7d6c5b4a39281706f5e4d3c2b1a0 Alex', ['Alex']); // gitleaks:allow (invented key: the test checks it is masked)
@@ -72,7 +73,8 @@ test('error barriers at the root of both interfaces and around each page; start-
   assert.match(read('src/App.jsx'), /<ErrorBoundary key=\{activeTab\} where=\{activeTab\} page>/);
   assert.match(read('src/desktop/DesktopApp.jsx'), /<ErrorBoundary key=\{page\} where=\{page\} page>/);
   const ctrl = read('src/hooks/app/useStartup.js'); // the start-up, split out of useAppController.js (lot 11.5)
-  assert.match(read('src/hooks/useAppController.js'), /useStartup\(\{ initDetector, loadCollection \}\)/);
+  assert.match(read('src/hooks/useAppController.js'), /useStartup\(\{ loadCollection \}\)/);
+  assert.doesNotMatch(ctrl, /initDetector|getDetector\(\)\.initialize/, 'the scanner is prepared when it opens, not at launch');
   assert.match(ctrl, /setStartupError\(\{ stage, error \}\)/);
   assert.match(ctrl, /stage = 'catalog'/);
   assert.match(ctrl, /stage = 'db'/);

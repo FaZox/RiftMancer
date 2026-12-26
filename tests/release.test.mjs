@@ -1,4 +1,5 @@
 // Lot 2 (AMELIORATIONS-APPLI.md): signing and distribution package.
+import { untx } from './helpers.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
@@ -12,7 +13,7 @@ import './helpers.mjs';
 const R = await import('../scripts/lib/release.mjs');
 const { APP_VERSION, buildDateLabel } = await import('../src/lib/appVersion.js');
 const root = new URL('../', import.meta.url);
-const read = (p) => readFileSync(new URL(p, root), 'utf8');
+const read = (p) => untx(readFileSync(new URL(p, root), 'utf8'));
 const pkg = JSON.parse(read('package.json'));
 
 test('one version: package.json, shown in À propos with the build date', () => {
@@ -288,13 +289,15 @@ test('public package (GitHub release): no card picture nor catalog in the APK an
   const pc = mkdtempSync(join(tmpdir(), 'rb-public-win-'));
   try {
     const put = (name, content) => writeFileSync(join(dir, name), content);
-    const sums = () => put('EMPREINTES.txt', R.checksumsText(['RiftMancer-2.2.0.apk', 'RiftMancer-Setup-2.2.0.exe', 'LICENSE.txt', 'NOTICE.txt', 'THIRD_PARTY_LICENSES.txt']
+    const sums = () => put('EMPREINTES.txt', R.checksumsText(['RiftMancer-2.2.0.apk', 'RiftMancer-Setup-2.2.0.exe', 'latest.yml', 'RiftMancer-Setup-2.2.0.exe.blockmap', 'LICENSE.txt', 'NOTICE.txt', 'THIRD_PARTY_LICENSES.txt']
       .filter(f => existsSync(join(dir, f))).map(name => ({ name, sha256: R.sha256(readFileSync(join(dir, name))) }))));
     const lic = [['assets/public/LICENSE.txt', 'l', false], ['assets/public/NOTICE.txt', 'n', false]];
     put('LICENSE.txt', `${R.APP_LICENCE_TITLE}\r\n`);
     put('NOTICE.txt', `${R.ORIGIN_COPYRIGHT}\r\n`);
     put('THIRD_PARTY_LICENSES.txt', 't');
     put('RiftMancer-Setup-2.2.0.exe', 'MZ');
+    put('latest.yml', 'version: 2.2.0\n');
+    put('RiftMancer-Setup-2.2.0.exe.blockmap', 'b');
     const res = join(pc, 'resources');
     mkdirSync(res, { recursive: true });
     writeFileSync(join(res, 'LICENSE.txt'), 'l');
@@ -331,17 +334,18 @@ test('public package (GitHub release): no card picture nor catalog in the APK an
     mkdirSync(join(built, 'cards', 'thumbs'), { recursive: true });
     writeFileSync(join(built, 'cards', 'a.webp'), 'w');
     writeFileSync(join(built, 'cards', 'thumbs', 'a.webp'), 'w');
-    writeFileSync(join(built, 'card-hashes.json'), '{}');
+    for (const f of ['card-hashes.json', 'card-texts-fr.json', 'rulings-fr.json']) writeFileSync(join(built, f), '{}');
     writeFileSync(join(built, 'index.html'), 'x');
     assert.throws(() => stripCardContent(built), /catalog-base\.json absent/);
     writeFileSync(join(built, 'catalog-base.json'), '{}');
     assert.ok(existsSync(join(built, 'card-hashes.json')), 'nothing removed when refused');
-    assert.equal(stripCardContent(built), 3);
+    assert.equal(stripCardContent(built), 5);
+    assert.ok(!existsSync(join(built, 'card-texts-fr.json')) && !existsSync(join(built, 'rulings-fr.json')));
     assert.ok(!existsSync(join(built, 'cards')) && existsSync(join(built, 'index.html')) && existsSync(join(built, 'catalog-base.json')));
   } finally {
     rmSync(built, { recursive: true, force: true });
   }
-  assert.deepEqual(cardContentIn(['dist/cards/x.webp', 'dist/card-hashes.json', 'dist/catalog-base.json', 'dist/cardsX.js', 'dist/sym/might.svg'], 'dist/'), ['dist/cards/x.webp', 'dist/card-hashes.json', 'dist/sym/might.svg']);
+  assert.deepEqual(cardContentIn(['dist/cards/x.webp', 'dist/card-hashes.json', 'dist/catalog-base.json', 'dist/cardsX.js', 'dist/sym/might.svg'], 'dist/'), ['dist/cards/x.webp', 'dist/card-hashes.json']);
   // npm run release builds both packages
   const rel = read('scripts/release.mjs');
   assert.match(rel, /desktop-exe\.mjs --public/);

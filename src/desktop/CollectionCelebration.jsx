@@ -3,7 +3,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { allCards } from '../lib/catalog.js';
 import { setProgress, newlyCompleted, completedCodes } from '../lib/collectionStats.js';
 import { motionOk } from '../lib/motion.js';
-import { tx } from '../lib/i18n.js';
+import { t } from '../lib/i18n.js';
 
 /**
  * Réactions de l'univers Collection aux ajouts (PLAN-collection-ecrin.md § 4.8 / § 4.9) :
@@ -64,7 +64,7 @@ export default function CollectionCelebration({ scannedCards, totalCopies, ready
   if (!done) return null;
   const moving = motionOk();
   return (
-    <div className="ccele" onClick={() => setDone(null)} role="status" aria-live="polite">
+    <div className="ccele" onClick={() => setDone(null)} role="status" aria-live="polite" onKeyDown={(e) => { if (e.key === 'Escape') setDone(null); }}>
       {moving && (
         <div className="ccele-rain" aria-hidden="true">
           {RAIN.map((d, i) => <i key={i} style={{ left: `${d.left}%`, animationDuration: `${d.dur}s`, animationDelay: `${d.delay}s`, transform: `scale(${d.scale})` }} />)}
@@ -72,8 +72,8 @@ export default function CollectionCelebration({ scannedCards, totalCopies, ready
       )}
       <div className="ccele-box">
         <div className="ccele-hx">100%</div>
-        <b className="rf-foil">{tx('{name} complète !', { name: done.name })}</b>
-        <small>{tx('{owned} / {total} cartes', { owned: done.owned, total: done.total })}</small>
+        <b className="rf-foil">{t('collection.complete_3', { name: done.name })}</b>
+        <small>{t('collection.cartes_3', { owned: done.owned, total: done.total })}</small>
       </div>
     </div>
   );

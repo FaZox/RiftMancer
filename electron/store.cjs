@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * PC data store (SQLite, built into Electron's Node — no native module).
  *
@@ -11,28 +12,34 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const { DatabaseSync } = require('node:sqlite');
 
+const { MIGRATIONS, NEWER_MESSAGE } = require('./migrations.cjs');
+
 const MAX_BACKUPS = 30;
 
 class Store {
-  constructor(file) {
+  /**
+   * @param {string} file
+   * @param {{ migrations?: Array<{version:number, up:Function}>, backupsDir?: string }} [opts]
+   */
+  constructor(file, opts = {}) {
     this.file = file;
-    this.db = new DatabaseSync(file);
-    this.db.exec(`
-      PRAGMA journal_mode = WAL;
-      CREATE TABLE IF NOT EXISTS records (
-        collection TEXT NOT NULL,
-        id TEXT NOT NULL,
-        data TEXT NOT NULL,
-        updatedAt INTEGER NOT NULL,
-        deleted INTEGER NOT NULL DEFAULT 0,
-        seq INTEGER NOT NULL,
-        origin TEXT,
-        PRIMARY KEY (collection, id)
-      );
-      CREATE INDEX IF NOT EXISTS records_seq ON records (seq);
-      CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
-    `);
-    this.q = {
+    this.db = /** @type {any} */ (new DatabaseSync(file));
+    this.readOnly = false;
+    this.readOnlyMessage = null;
+    const migrations = opts.migrations || MIGRATIONS;
+    const latest = migrations.length ? migrations[migrations.length - 1].version : 0;
+    this.db.exec('PRAGMA journal_mode = WAL;');
+    const current = this.db.prepare('PRAGMA user_version').get().user_version;
+    if (current > latest) {
+      // Base venant d'une version plus récente : lecture seule, rien n'est modifié.
+      this.readOnly = true;
+      this.readOnlyMessage = NEWER_MESSAGE;
+      this.db.exec('PRAGMA query_only = ON;');
+    } else if (current < latest) {
+      this._migrate(current, latest, migrations, opts.backupsDir || path.join(path.dirname(file), 'backups'));
+    }
+    this.schemaVersion = this.db.prepare('PRAGMA user_version').get().user_version;
+    this.q = /** @type {Record<string, any>} */ ({
       load: this.db.prepare('SELECT data FROM records WHERE collection = ? AND deleted = 0'),
       get: this.db.prepare('SELECT updatedAt, seq, origin, data FROM records WHERE collection = ? AND id = ?'),
       upsert: this.db.prepare(`
@@ -49,8 +56,37 @@ class Store {
       getMeta: this.db.prepare('SELECT value FROM meta WHERE key = ?'),
       setMeta: this.db.prepare(`INSERT INTO meta (key, value) VALUES (?, ?)
         ON CONFLICT (key) DO UPDATE SET value = excluded.value`),
-    };
+    });
     this.seq = this.q.maxSeq.get().s;
+  }
+
+  /** Applique les migrations manquantes, après une sauvegarde si la base contient déjà des tables. */
+  _migrate(from, to, migrations, backupsDir) {
+    const hasData = this.db.prepare("SELECT COUNT(*) AS n FROM sqlite_master WHERE type = 'table' AND name = 'records'").get().n > 0;
+    if (hasData) {
+      fs.mkdirSync(backupsDir, { recursive: true });
+      const target = path.join(backupsDir, `collection-avant-migration-v${to}.sqlite`);
+      fs.rmSync(target, { force: true });
+      this.db.exec(`VACUUM INTO '${target.replace(/'/g, "''")}'`);
+    }
+    this.db.exec('BEGIN');
+    try {
+      for (const m of migrations) if (m.version > from) m.up(this.db);
+      this.db.exec(`PRAGMA user_version = ${to}`);
+      this.db.exec('COMMIT');
+    } catch (err) {
+      this.db.exec('ROLLBACK');
+      throw err;
+    }
+  }
+
+  /** État du schéma, pour l'afficher au rendu. */
+  schemaStatus() {
+    return { version: this.schemaVersion, readOnly: this.readOnly, message: this.readOnlyMessage };
+  }
+
+  _assertWritable() {
+    if (this.readOnly) throw new Error(this.readOnlyMessage);
   }
 
   getMeta(key, fallback = null) {
@@ -59,6 +95,7 @@ class Store {
   }
 
   setMeta(key, value) {
+    this._assertWritable();
     this.q.setMeta.run(key, JSON.stringify(value));
   }
 
@@ -91,6 +128,7 @@ class Store {
   }
 
   _tx(fn) {
+    this._assertWritable();
     this.db.exec('BEGIN');
     try {
       const out = fn();
@@ -167,7 +205,7 @@ class Store {
  * the restored state at its next sync like any other change.
  * Returns the number of live records restored.
  */
-Store.prototype.restoreFrom = function restoreFrom(file) {
+/** @type {any} */ (Store.prototype).restoreFrom = function restoreFrom(file) {
   const src = new DatabaseSync(file, { readOnly: true });
   let rows;
   try {

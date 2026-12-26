@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Deck share code: a short text (« RB1.… ») to paste in a message, imported by
  * « Importer une liste » (deckList.parseDeckList recognises it).

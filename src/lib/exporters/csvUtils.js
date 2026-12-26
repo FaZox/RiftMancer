@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Shared CSV helpers used by every export format.
  */
@@ -30,7 +31,7 @@ export function titleCase(value) {
 /**
  * Shape of a scanned card passed to a format's `generate(cards)`:
  *
- * @typedef {Object} ScannedCard
+ * @typedef {Record<string, any>} ScannedCard
  * @property {{ name: string, collectorNumber: string, set: string, setName?: string,
  *             domain?: string, domains?: string[], type?: string, rarity?: string }} cardData
  * @property {number} quantity
@@ -43,7 +44,7 @@ export function titleCase(value) {
 /**
  * Shape every format module must default-export:
  *
- * @typedef {Object} ExportFormat
+ * @typedef {Record<string, any>} ExportFormat
  * @property {string} id              Stable identifier (e.g. "riftmana").
  * @property {string} label           Human-readable name shown in the export menu.
  * @property {string} description     Short column hint shown under the label.

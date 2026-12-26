@@ -7,14 +7,14 @@ import { Stepper, ProgressRow } from '../common/Progress.jsx';
 import { getMatcher } from '../../lib/cardMatcher.js';
 import { FR_URLS, changesText, translationLayer } from '../../lib/frTranslations.js';
 import { clearNotice, translationsFrom } from '../../lib/contentNotices.js';
-import { tx } from '../../lib/i18n.js';
+import { t } from '../../lib/i18n.js';
 
 /**
  * « Mettre à jour les traductions françaises » (lot 4.3) in the B.6.2 flow.
  * `mode`: 'download' (simple download, honest), 'import' (the two files
  * downloaded by the user), or `files` already fetched by the weekly check.
  */
-const STEPS = ['Recherche', tx('Résumé'), 'Installation', tx('Terminé')];
+const STEPS = ['Recherche', t('reglages.resume'), 'Installation', t('echanges.termine')];
 
 export default function TranslationsSheet({ open, onClose, mode = 'download', files = null, validators = null }) {
   const api = window.riftboundDesktop;
@@ -86,17 +86,17 @@ export default function TranslationsSheet({ open, onClose, mode = 'download', fi
   }, [result]);
 
   return (
-    <Sheet open={open} onClose={onClose} title={tx('Traductions françaises')}>
+    <Sheet open={open} onClose={onClose} title={t('reglages.traductions_francaises')}>
       <div className="space-y-4">
         <Stepper steps={STEPS} current={step} />
-        {step === 0 && how === 'download' && !error && <ProgressRow done={0} total={null} unit={tx('Téléchargement depuis riftboundfr.fr…')} />}
+        {step === 0 && how === 'download' && !error && <ProgressRow done={0} total={null} unit={t('reglages.telechargement_depuis_riftboundfr_fr')} />}
         {step === 0 && how === 'import' && (
           <label onDragOver={e => { e.preventDefault(); setDragOver(true); }} onDragLeave={() => setDragOver(false)}
             onDrop={e => { e.preventDefault(); setDragOver(false); importFiles(e.dataTransfer.files); }}
             className={`block border border-dashed p-6 text-center cursor-pointer ${dragOver ? 'border-gold-400 bg-gold-400/5' : 'border-rift-600'}`}>
             <FileUp className="mx-auto text-gold-400" size={28} />
-            <span className="block text-[14px] text-rift-100 mt-2">{tx('Choisissez ou déposez les deux fichiers')}</span>
-            <span className="block text-[13px] text-rift-400">{tx('repertoire-cartes.json et textes-cartes.json')}</span>
+            <span className="block text-[14px] text-rift-100 mt-2">{t('reglages.choisissez_ou_deposez_les_deux_fichiers')}</span>
+            <span className="block text-[13px] text-rift-400">{t('reglages.repertoire_cartes_json_et_textes_cartes')}</span>
             <input type="file" accept=".json,application/json" multiple className="hidden" onChange={e => importFiles(e.target.files)} />
           </label>
         )}
@@ -104,11 +104,11 @@ export default function TranslationsSheet({ open, onClose, mode = 'download', fi
           <Banner tone="bad">
             {error.text}
             <span className="flex flex-wrap gap-2 mt-2">
-              {error.reason === 'offline' && <button onClick={download} className="btn-secondary text-[13px] py-1.5 px-3"><RefreshCw className="w-4 h-4" /> {tx('Réessayer')}</button>}
+              {error.reason === 'offline' && <button onClick={download} className="btn-secondary text-[13px] py-1.5 px-3"><RefreshCw className="w-4 h-4" /> {t('scanner.reessayer')}</button>}
               {['refused', 'unavailable', 'http'].includes(error.reason) && (
-                <button onClick={() => FR_URLS.forEach(u => window.open(u, '_blank'))} className="btn-secondary text-[13px] py-1.5 px-3"><ExternalLink className="w-4 h-4" /> {tx('Ouvrir les deux fichiers dans mon navigateur')}</button>
+                <button onClick={() => FR_URLS.forEach(u => window.open(u, '_blank'))} className="btn-secondary text-[13px] py-1.5 px-3"><ExternalLink className="w-4 h-4" /> {t('reglages.ouvrir_les_deux_fichiers_dans_mon')}</button>
               )}
-              {how !== 'import' && <button onClick={() => { setHow('import'); setError(null); }} className="btn-ghost text-[13px] py-1.5 px-3"><FileUp className="w-4 h-4" /> {tx('Importer des fichiers…')}</button>}
+              {how !== 'import' && <button onClick={() => { setHow('import'); setError(null); }} className="btn-ghost text-[13px] py-1.5 px-3"><FileUp className="w-4 h-4" /> {t('reglages.importer_des_fichiers')}</button>}
             </span>
           </Banner>
         )}
@@ -116,21 +116,21 @@ export default function TranslationsSheet({ open, onClose, mode = 'download', fi
           <>
             <p className="text-[15px] text-rift-100">{changesText(result.changes)}</p>
             {items.length > 0 && <DiffList items={items} />}
-            {result.tr.unknown > 0 && <p className="text-[13px] text-rift-400">{result.tr.unknown} {tx('entrées du site ignorées : cartes absentes du catalogue (promos, extension pas encore installée).')}</p>}
-            <p className="text-[13px] text-rift-400">{tx('Traductions de la communauté riftboundfr.fr, merci à eux.')}</p>
+            {result.tr.unknown > 0 && <p className="text-[13px] text-rift-400">{result.tr.unknown} {t('reglages.entrees_du_site_ignorees_cartes_absentes')}</p>}
+            <p className="text-[13px] text-rift-400">{t('reglages.traductions_de_la_communaute_riftboundfr')}</p>
             <div className="flex justify-end gap-2 pt-2">
-              <button onClick={onClose} className="btn-ghost text-[14px] py-2 px-4">{items.length ? tx('Annuler') : tx('Fermer')}</button>
-              {items.length > 0 && <button onClick={install} className="btn-primary text-[14px] py-2 px-4">{tx('Installer')}</button>}
+              <button onClick={onClose} className="btn-ghost text-[14px] py-2 px-4">{items.length ? t('collection.annuler') : t('collection.fermer')}</button>
+              {items.length > 0 && <button onClick={install} className="btn-primary text-[14px] py-2 px-4">{t('reglages.installer')}</button>}
             </div>
           </>
         )}
-        {step === 2 && <ProgressRow done={0} total={null} unit={tx('Installation… Ne fermez pas l’appli.')} />}
+        {step === 2 && <ProgressRow done={0} total={null} unit={t('reglages.installation_ne_fermez_pas_l_appli')} />}
         {step === 3 && (
           <div className="text-center py-4 space-y-3">
             <span className="hex-cut inline-flex w-14 h-14 items-center justify-center bg-gold-400/15 text-gold-400"><CheckCircle2 size={28} /></span>
-            <p className="text-[15px] text-rift-100">{tx('Traductions mises à jour.')}</p>
-            <p className="text-[13px] text-rift-400">{tx('Le téléphone recevra ces changements à la prochaine synchro.')}</p>
-            <button onClick={onClose} className="btn-primary text-[14px] py-2 px-4">{tx('Fermer')}</button>
+            <p className="text-[15px] text-rift-100">{t('reglages.traductions_mises_a_jour')}</p>
+            <p className="text-[13px] text-rift-400">{t('reglages.le_telephone_recevra_ces_changements_a')}</p>
+            <button onClick={onClose} className="btn-primary text-[14px] py-2 px-4">{t('collection.fermer')}</button>
           </div>
         )}
       </div>

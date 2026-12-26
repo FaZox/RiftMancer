@@ -1,4 +1,5 @@
-import { tx } from './i18n.js';
+// @ts-check
+import { t } from './i18n.js';
 /**
  * Le Cercle (PLAN-jeux-pages.md § 4) : les personnes du Cercle sont les mêmes
  * que celles d'« Échanges et amis » (org.people), plus « moi » et les
@@ -34,9 +35,20 @@ export function readPlayerName(storage = globalThis.localStorage) {
   try { return (storage?.getItem(PLAYER_NAME_KEY) || '').trim(); } catch { return ''; }
 }
 
+const SHOW_ELO_KEY = 'rf_show_elo';
+
+/** « Afficher mon Elo » : activé par défaut. */
+export function readShowElo(storage = globalThis.localStorage) {
+  try { return storage?.getItem(SHOW_ELO_KEY) !== '0'; } catch { return true; }
+}
+
+export function writeShowElo(show, storage = globalThis.localStorage) {
+  try { storage?.setItem(SHOW_ELO_KEY, show ? '1' : '0'); } catch { /* ignore */ }
+}
+
 /** Moi : id fixe 'me', nom lu dans rb.playerName, avatar cyan. */
 export function mePlayer(storage = globalThis.localStorage) {
-  return { id: ME_ID, name: readPlayerName(storage) || tx('Toi'), col: '#16e0ff' };
+  return { id: ME_ID, name: readPlayerName(storage) || t('cercle.toi'), col: '#16e0ff' };
 }
 
 /** Les sceaux reçus (localStorage) : [{ id, name, exportedAt, matches, decks, doubles, wishes, eloReset }]. */
@@ -63,9 +75,9 @@ export function upsertSceau(seal, storage = globalThis.localStorage) {
  * Les joueurs du Cercle : moi, les personnes d'« Échanges et amis », et un
  * « invité » par adversaire nommé rencontré dans les matchs.
  */
-export function circlePlayers({ people = [], matches = [], playerName = null } = {}) {
+export function circlePlayers({ people = [], matches = [], seals = [], playerName = null, myName = '', selfId = null } = {}) {
   const map = new Map();
-  const me = { id: ME_ID, name: playerName || tx('Toi'), col: '#16e0ff' };
+  const me = { id: ME_ID, name: playerName || t('cercle.toi'), col: '#16e0ff' };
   map.set(me.id, me);
   for (const p of people) {
     if (!p || p.deleted || !p.name) continue;
@@ -76,6 +88,17 @@ export function circlePlayers({ people = [], matches = [], playerName = null } =
     if ([...map.values()].some(p => p.id !== ME_ID && normName(p.name) === normName(m.oppName))) continue;
     const id = `guest:${normName(m.oppName)}`;
     if (!map.has(id)) map.set(id, { id, name: m.oppName, col: colorOf({ id, name: m.oppName }) });
+  }
+  // les propriétaires des sceaux et leurs adversaires
+  for (const s of seals || []) {
+    if (!s || (selfId && s.id === selfId)) continue;
+    const names = [s.name, ...(s.matches || []).flatMap(m => [sideName(s, m, 'me'), sideName(s, m, 'opp')])];
+    for (const name of names) {
+      const n = normName(name);
+      if (!n || n === normName(myName) || [...map.values()].some(p => p.id !== ME_ID && normName(p.name) === n)) continue;
+      const id = `guest:${n}`;
+      map.set(id, { id, name, col: colorOf({ id, name }) });
+    }
   }
   return [...map.values()];
 }
@@ -105,13 +128,50 @@ export function circleMatches(matches, players) {
       result: matchResult(m),
       eventName: m.eventName || null,
       round: m.round || null,
+      rounds: m.rounds || null,
     }))
     .filter(m => m.opp);
 }
 
+const capitalize = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
+
+/**
+ * Le nom d'un côté d'un match de sceau : « me » est le propriétaire du sceau,
+ * les autres identifiants n'ont de sens que sur son appareil (on lit le nom).
+ */
+function sideName(seal, m, side) {
+  const id = String(m?.[side] || '');
+  if (id === ME_ID) return seal.name || null;
+  const named = side === 'me' ? m.meName : m.oppName;
+  if (named) return named;
+  return id.startsWith('guest:') ? capitalize(id.slice(6)) : null; // sceau ancien
+}
+
+/** L'id d'ici d'un nom : moi, la personne ou l'invité du même nom. */
+export function localIdOf(name, players, myName = '') {
+  if (!name) return null;
+  return myName && normName(name) === normName(myName) ? ME_ID : oppIdOf(name, players);
+}
+
+/** Les matchs d'un sceau traduits avec les identifiants de cet appareil. */
+export function sealMatches(seal, players, myName = '') {
+  return (seal?.matches || []).map(m => {
+    const me = localIdOf(sideName(seal, m, 'me'), players, myName);
+    const opp = localIdOf(sideName(seal, m, 'opp'), players, myName);
+    return me && opp && me !== opp ? { ...m, me, opp } : null;
+  }).filter(Boolean);
+}
+
 /** Tous les matchs du Cercle : les miens + ceux des sceaux reçus, dédoublonnés. */
-export function allCircleMatches(matches, seals, players) {
-  return mergeMatches(circleMatches(matches, players), ...(seals || []).map(s => s.matches || []));
+export function allCircleMatches(matches, seals, players, { myName = '', selfId = null } = {}) {
+  const others = (seals || []).filter(s => s && !(selfId && s.id === selfId));
+  return mergeMatches(circleMatches(matches, players), ...others.map(s => sealMatches(s, players, myName)));
+}
+
+/** Les matchs à mettre dans mon sceau : ceux où je joue, avec les noms. */
+export function exportMatches(all, byId, myName = '') {
+  const nameOf = (id) => (id === ME_ID ? myName : byId.get(id)?.name) || null;
+  return (all || []).filter(m => m.me === ME_ID || m.opp === ME_ID).map(m => ({ ...m, meName: nameOf(m.me), oppName: nameOf(m.opp) }));
 }
 
 /** La remise à zéro de l'Elo la plus récente (la mienne ou celle d'un sceau). */

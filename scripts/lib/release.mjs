@@ -227,8 +227,14 @@ export function checkReleaseDir(dir, { version, winUnpacked, publicPackage = fal
   const files = listFiles(dir);
   bad(forbiddenIn(files));
   problems.push(...licenceProblems(dir, files));
+  if (publicPackage) {
+    // Aucune image ni catalogue de carte dans le dossier lui-même ; de quoi alimenter la mise à jour automatique.
+    for (const f of files) if (/(^|\/)(cards|sym|sets)\//i.test(f) || /(^|\/)card-hashes\.json$/i.test(f)) problems.push(`${f} : contenu des cartes de Riot Games dans un paquet public`);
+    if (!files.includes('latest.yml')) problems.push('latest.yml absent (mise à jour automatique)');
+    if (!files.some(f => f.endsWith('.exe.blockmap'))) problems.push('.blockmap absent (mise à jour automatique)');
+  }
   for (const f of files) {
-    if (/test/i.test(f)) problems.push(`${f} : version de test (jamais dans un paquet)`);
+    if (/test/i.test(f) && f !== 'latest.yml') problems.push(`${f} : version de test (jamais dans un paquet)`);
     if (f.toLowerCase().endsWith('.apk')) {
       const buf = readFileSync(join(dir, f));
       const names = zipEntries(buf).map(e => e.name);

@@ -2,7 +2,7 @@ import React from 'react';
 import { AlertTriangle } from 'lucide-react';
 import { usePrefs } from '../../lib/uiPrefs.js';
 import { useAIStatus, retryRecognition } from '../../lib/recognition.js';
-import { shouldShowAIBanner } from './aiBanner.js';import { tx } from '../../lib/i18n.js';
+import { shouldShowAIBanner } from './aiBanner.js';import { t } from '../../lib/i18n.js';
 
 
 /**
@@ -16,8 +16,8 @@ export default function AIStatusBanner({ className = '' }) {
   return (
     <div role="status" className={`flex items-center gap-2 px-3 py-2 text-xs bg-amber-500/15 border border-amber-500/40 text-amber-200 ${className}`}>
       <AlertTriangle className="w-4 h-4 shrink-0" />
-      <span className="flex-1" title={status.error || ''}>{tx('Reconnaissance IA indisponible, mode léger utilisé.')}</span>
-      <button onClick={() => retryRecognition()} className="btn-ghost text-xs py-1 px-2.5">{tx('Réessayer')}</button>
+      <span className="flex-1" title={status.error || ''}>{t('scanner.reconnaissance_ia_indisponible_mode')}</span>
+      <button onClick={() => retryRecognition()} className="btn-ghost text-xs py-1 px-2.5">{t('scanner.reessayer')}</button>
     </div>
   );
 }

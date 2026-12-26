@@ -2,7 +2,7 @@ import React from 'react';
 
 import { thumbSrc, handleImageError } from '../../lib/nativeAssets.js';
 
-import { tx } from '../../lib/i18n.js';
+import { t } from '../../lib/i18n.js';
 
 const SPECIAL = new Set(['showcase', 'epic']);
 
@@ -31,11 +31,11 @@ export default function CardTileMobile({ card, name, owned = 0, wished = false, 
             )}
           </span>
         </button>
-        {owned > 0 && <span className="mq" aria-label={tx('{n} exemplaire(s)', { n: owned })}>{owned}</span>}
-        {wished && <span className="wm" aria-label={tx('Dans les souhaits')}>♥</span>}
+        {owned > 0 && <span className="mq" aria-label={t('cartes.exemplaire_s', { n: owned })}>{owned}</span>}
+        {wished && <span className="wm" aria-label={t('valeur.dans_les_souhaits')}>♥</span>}
         {missing && onAdd && (
           <button type="button" className="addm" onClick={(e) => { e.stopPropagation(); onAdd(card.id); }}
-            aria-label={tx('Ajouter à ma collection')} title={tx('Ajouter à ma collection')}>＋</button>
+            aria-label={t('collection.ajouter_a_ma_collection')} title={t('collection.ajouter_a_ma_collection')}>＋</button>
         )}
       </div>
       {label && (missing ? (

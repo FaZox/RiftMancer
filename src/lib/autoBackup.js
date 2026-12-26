@@ -1,4 +1,5 @@
-import { tx } from './i18n.js';
+// @ts-check
+import { t } from './i18n.js';
 /**
  * Automatic backups of the phone (lot 3.1 of AMELIORATIONS-APPLI.md).
  *   - at most one a day, and only when something changed since the last one;
@@ -17,10 +18,10 @@ const DAY = 24 * 60 * 60 * 1000;
 
 /** Why a backup was made: shown in the list. */
 export const REASON_LABEL = {
-  quotidienne: tx('Automatique'),
-  manuelle: tx('Manuelle'),
-  migration: tx('Avant une mise à jour des données'),
-  restauration: tx('Avant une restauration'),
+  quotidienne: t('reglages.automatique'),
+  manuelle: t('reglages.manuelle'),
+  migration: t('reglages.avant_une_mise_a_jour_des'),
+  restauration: t('reglages.avant_une_restauration'),
 };
 
 /** « What the data looks like »: number of records and most recent change, every collection. */
@@ -79,7 +80,7 @@ export function backupText(collections, at, reason) {
  * shouldAutoBackup), 'manuelle', 'migration', 'restauration' (always, unless
  * there is no data at all). Returns { name, copies } or null when none was made.
  */
-export async function makeAutoBackup(io, { reason = 'quotidienne', now = Date.now(), collections } = {}) {
+export async function makeAutoBackup(io, { reason = 'quotidienne', now = Date.now(), collections } = /** @type {any} */ ({})) {
   const data = collections || await io.loadCollections();
   const stamp = dataStamp(data);
   if (stamp.startsWith('0:')) return null;
@@ -105,7 +106,7 @@ export async function listAutoBackups(io) {
 /** Checked content of a backup file. */
 export function parseBackupText(text) {
   const j = JSON.parse(text);
-  if (j?.app !== BACKUP_APP || !j.collections) throw new Error(tx('Ce fichier n’est pas une sauvegarde RiftMancer.'));
+  if (j?.app !== BACKUP_APP || !j.collections) throw new Error(t('reglages.ce_fichier_n_est_pas_une'));
   return { at: j.at, copies: (j.collections.copies || []).filter(c => c && !c.deleted).length, collections: j.collections };
 }
 
@@ -114,14 +115,12 @@ export function parseBackupText(text) {
  * restored in turn), then `restore(parsed)` replaces the data.
  */
 export async function restoreAutoBackup(io, name, restore, now = Date.now()) {
-  if (!parseBackupName(name)) throw new Error(tx('Sauvegarde introuvable.'));
+  if (!parseBackupName(name)) throw new Error(t('reglages.sauvegarde_introuvable'));
   const parsed = parseBackupText(await io.files.read(name));
   await makeAutoBackup(io, { reason: 'restauration', now });
   await restore(parsed);
   return parsed;
 }
-
-export const DAY_MS = DAY;
 
 // ─── Weekly copy in Documents/Riftbound (CORRECTIONS-v3 D) ─────────────────
 // The automatic backups live in the app's private folder: uninstalling the
@@ -160,7 +159,7 @@ export const publicName = (at, copies) => backupName(at, 'x', copies).replace(/^
  * Returns { name, where } when a copy was made, { error } when writing failed
  * (shown in Réglages → Sauvegardes, never silent), null when none was needed.
  */
-export async function makePublicCopy(io, { now = Date.now(), collections, force = false } = {}) {
+export async function makePublicCopy(io, { now = Date.now(), collections, force = false } = /** @type {any} */ ({})) {
   const data = collections || await io.loadCollections();
   const stamp = dataStamp(data);
   const last = await io.publicState.get();
@@ -177,7 +176,7 @@ export async function makePublicCopy(io, { now = Date.now(), collections, force 
     await io.publicState.set({ at: now, okAt: now, stamp, where, error: null });
     return { name, where };
   } catch (err) {
-    const error = err?.message || tx('écriture impossible');
+    const error = err?.message || t('reglages.ecriture_impossible');
     // `okAt` / `where`: the last copy that worked, still shown
     await io.publicState.set({ at: now, okAt: last?.okAt ?? null, stamp: last?.stamp ?? null, where: last?.where ?? null, error });
     return { error };

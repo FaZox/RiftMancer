@@ -5,6 +5,22 @@ Texte pour les utilisateurs de l’appli, une section par version distribuée
 docs/WHATS-NEW.md). `npm run release -- <version>` en tire `NOUVEAUTES.txt` et refuse
 de construire un paquet tant que la section de la version n’est pas écrite, dans les deux fichiers.
 
+## 2.5.0 — l’univers Jeux, les quêtes et les produits scellés
+
+- **Deux univers** : Collection et Jeux, à choisir au démarrage. Jeux réunit les decks, les matchs, les soirées, le Cercle, la méta et les règles, en mode « Entre amis » ou « Compétition ».
+- **Quêtes** : des objectifs pour avancer dans une extension, un champion, un illustrateur ou une finition, avec votre budget et la liste des cartes à acheter.
+- **Produits scellés** : vos boosters, displays, coffrets et decks avec leur prix, les précommandes et l’historique de ce que vous ouvrez, vendez ou échangez.
+- **Coach de deck** : la courbe, les chances de jouer à chaque tour et des échanges proposés avec vos cartes. Aussi : 1 000 mains simulées, proxys à imprimer et planche de deck à enregistrer en image.
+- **Decks à votre portée** : ceux que vous pouvez monter, les cartes qui manquent et un plan d’achat. « J’ai ce starter » ajoute d’un coup l’un des 7 decks de démarrage connus.
+- **Soirées et tournois** : rondes suisses, minuteur et classement, sur un seul appareil ou chacun sur son téléphone en Wi-Fi.
+- **Le Cercle** : classement entre amis, saisons, défis, prêts et récit de vos soirées, par simples fichiers et sans serveur.
+- **Méta, Légendes et actus** : tournois et decks publiés, fiches pour jouer une Légende ou jouer contre elle, actualités et cartes bannies.
+- **Règles en français** : le règlement officiel avec sa recherche, et les noms français des mots-clés. À charger une fois sur le PC : Règles → « Lire les règles officielles ».
+- **Moments** : boosters virtuels et deck scellé d’entraînement, carte mystère du jour, rétrospective de l’année et visite de votre collection en plein écran.
+- **Scanner** : le mode rafale ne s’arrête plus sur un doute, les cartes hésitantes se vérifient à la fin, puis un résumé montre les nouveautés et les souhaits comblés.
+- **Prix** : affichage en euro, dollar, livre ou dollar canadien, cartes gradées et alerte quand un souhait atteint votre prix.
+- **Plus rapide et plus lisible** : démarrage raccourci, textes agrandis, meilleure utilisation au clavier et sur grand écran.
+
 ## 2.4.3 — graphique des prix
 
 - **Graphique des prix** : dans la fiche d’une carte et dans Valeur, la courbe sur 1 mois, 3 mois, 6 mois ou tout, avec le prix d’un jour sous le doigt.

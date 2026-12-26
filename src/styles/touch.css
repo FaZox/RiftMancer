@@ -1,0 +1,31 @@
+/* S04 : cibles tactiles ≥ 44 px pour les commandes principales sur écran tactile */
+@media (pointer: coarse) {
+  .btn-ghost, .btn-secondary, .btn-primary, .a-btn { min-height: 44px; }
+  /* Petites commandes de l'en-tête et de la barre du bas : zone tactile agrandie sans changer la mise en page */
+  .utop-ic, .utop-jeux, .tabbar > button:not([class]), button.link { position: relative; }
+  .utop-ic::after, .utop-jeux::after, .tabbar > button:not([class])::after, button.link::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 44px; min-width: 44px; transform: translateY(-50%); }
+  .utop-ic::after { left: -6px; right: -6px; }
+}
+
+/* L14 : version téléphone — tout bouton fait au moins 44 × 44 px (WCAG 2.5.5).
+   Les barres (.tabbar, .chips) défilent ou se répartissent en grille : elles ne débordent pas. */
+.mapp button { min-width: 44px; min-height: 44px; }
+.mapp .tabbar { min-width: 0; }
+.mapp .tabbar > button { min-width: 0; }
+.mapp .chips, .mapp [role="tablist"] { overflow-x: auto; flex-wrap: nowrap; flex-shrink: 0; }
+/* min-width: 44px autoriserait un onglet à rétrécir sous la largeur de son texte */
+.mapp .tabsm > button { flex-shrink: 0; }
+/* La poignée des feuilles reste fine ; sa zone tactile est agrandie autour d'elle */
+.mapp .sheet button.grab { min-height: 5px; position: relative; }
+.mapp .sheet button.grab::after { content: ''; position: absolute; left: -40px; right: -40px; top: -12px; bottom: -28px; }
+.btn-reset { background: none; border: 0; padding: 0; margin: 0; font: inherit; color: inherit; text-align: inherit; cursor: pointer; }
+.dt-peek-bg { position: absolute; inset: 0; }
+.btn-reset:focus-visible { outline: 2px solid var(--c-focus); outline-offset: 2px; }
+/* L7a : l'élément au focus, amené à l'écran, ne reste pas sous une barre collée (WCAG 2.4.11) */
+:where(button, a, input, select, textarea, [tabindex]) { scroll-margin-block: 72px; }
+/* L7b : règles plus précises que la règle générale, vues sous 44 px à 390 × 844 */
+@media (pointer: coarse) {
+  :root:root .mapp .utop-tick button { min-height: 44px; margin-block: -9px; }
+  :root:root .mapp :is(.sd-seg button, .rm-controls button, .rm-controls select, .rm-star) { min-height: 44px; }
+  :root:root .mapp .rm-star { min-width: 44px; }
+}

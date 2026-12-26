@@ -5,7 +5,7 @@ import TranslationsSheet from '../settings/TranslationsUpdate.jsx';
 import Banner from './Banner.jsx';
 import { getMatcher } from '../../lib/cardMatcher.js';
 import { isDesktop } from '../../lib/collectionDB.js';
-import { tx, getLang } from '../../lib/i18n.js';
+import { t, getLang } from '../../lib/i18n.js';
 
 /**
  * First launch without cards: the app is built without the card content of
@@ -40,7 +40,7 @@ export default function NoCards({ onSync }) {
     setError(null); setBusy(true);
     try {
       const s = await api.content.importFolder();
-      if (s?.imported) setDone(tx('{cards} cartes importées.', { cards: s.imported.cards.toLocaleString() }));
+      if (s?.imported) setDone(t('scanner.cartes_importees', { cards: s.imported.cards.toLocaleString() }));
     } catch (err) {
       setError(err.message.replace(/^Error invoking remote method '[^']+': (Error: )?/, ''));
     } finally {
@@ -69,21 +69,21 @@ export default function NoCards({ onSync }) {
   }
   if (!isDesktop) {
     return (
-      <Banner tone="info" icon={Layers} className="m-3" action={onSync ? { label: tx('Synchroniser'), onClick: onSync } : null}>
-        {tx('Aucune carte pour l’instant : synchronisez avec l’appli PC pour les recevoir.')}
+      <Banner tone="info" icon={Layers} className="m-3" action={onSync ? { label: t('scanner.synchroniser'), onClick: onSync } : null}>
+        {t('scanner.aucune_carte_pour_l_instant_synchronisez')}
       </Banner>
     );
   }
   return (
     <div role="status" className="m-4 p-4 bg-rift-800 border border-rift-700 border-l-[3px] border-l-gold-400">
-      <h2 className="font-display text-[17px] font-bold text-gold-400 flex items-center gap-2"><Layers size={18} strokeWidth={1.8} aria-hidden="true" /> {tx('Récupérez les cartes')}</h2>
+      <h2 className="font-display text-[17px] font-bold text-gold-400 flex items-center gap-2"><Layers size={18} strokeWidth={1.8} aria-hidden="true" /> {t('reglages.recuperez_les_cartes')}</h2>
       <p className="text-[14px] text-rift-200 mt-1.5 max-w-[640px]">
-        {tx('Les cartes (images, noms, textes) appartiennent à Riot Games : elles ne sont pas livrées avec l’appli. Téléchargez-les depuis la galerie officielle (environ 170 Mo, une dizaine de minutes), ou importez un dossier de cartes déjà téléchargées.')}
+        {t('scanner.les_cartes_images_noms_textes')}
       </p>
       {error && <Banner tone="bad" className="mt-3">{error}</Banner>}
       <div className="flex flex-wrap gap-2 mt-3">
-        <button onClick={() => setSheet('cards')} disabled={busy} className="btn-primary text-[14px] py-2 px-3"><Download className="w-4 h-4" /> {tx('Télécharger les cartes')}</button>
-        <button onClick={importFolder} disabled={busy} className="btn-secondary text-[14px] py-2 px-3"><FolderInput className="w-4 h-4" /> {busy ? tx('Import en cours…') : tx('Importer un dossier…')}</button>
+        <button onClick={() => setSheet('cards')} disabled={busy} className="btn-primary text-[14px] py-2 px-3"><Download className="w-4 h-4" /> {t('reglages.telecharger_les_cartes')}</button>
+        <button onClick={importFolder} disabled={busy} className="btn-secondary text-[14px] py-2 px-3"><FolderInput className="w-4 h-4" /> {busy ? t('scanner.import_en_cours') : t('reglages.importer_un_dossier')}</button>
       </div>
       {sheets}
     </div>

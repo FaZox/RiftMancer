@@ -4,9 +4,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
 const {
-  circlePlayers, circleMatches, allCircleMatches, oppIdOf, normName, colorOf, mePlayer,
+  circlePlayers, circleMatches, allCircleMatches, exportMatches, oppIdOf, normName, colorOf, mePlayer,
   readSceaux, upsertSceau, latestEloReset, ME_ID, SCEAUX_KEY,
 } = await import('../src/lib/cercle.js');
+const { buildSceau, parseSceau } = await import('../src/lib/sceau.js');
 
 const storage = () => {
   const store = new Map();
@@ -54,10 +55,10 @@ test('circleMatches : duels 1v1 avec adversaire nommé, au format Elo', () => {
 });
 
 test('allCircleMatches : fusion avec les sceaux, dédoublonnée', () => {
-  const players = circlePlayers({ people: [{ id: 'p1', name: 'Hugo' }] });
   const mine = [{ id: 'm1', date: new Date('2026-11-29T20:00:00').getTime(), oppName: 'Hugo', result: 'win' }];
-  const seals = [{ id: 's1', matches: [{ date: new Date('2026-11-29T20:00:00').getTime(), me: 'p1', opp: ME_ID, result: 'loss' }, { id: 'm9', date: 1, me: 'p1', opp: 'x', result: 'win' }] }];
-  const all = allCircleMatches(mine, seals, players);
+  // le sceau de Hugo : « me » = Hugo, « guest:bob » = moi
+  const seals = [{ id: 's1', name: 'Hugo', matches: [{ date: new Date('2026-11-29T20:00:00').getTime(), me: ME_ID, opp: 'guest:bob', result: 'loss' }, { id: 'm9', date: 1, me: ME_ID, opp: 'uuid-1', oppName: 'Marc', result: 'win' }] }];
+  const all = allCircleMatches(mine, seals, circlePlayers({ people: [{ id: 'p1', name: 'Hugo' }], seals, myName: 'Bob' }), { myName: 'Bob' });
   assert.equal(all.length, 2, 'le match du sceau vu par Hugo est le même que le mien');
 });
 
@@ -77,4 +78,43 @@ test('latestEloReset : la plus récente (la mienne ou celle d’un sceau)', () =
   assert.equal(latestEloReset(null, []), null);
   assert.equal(latestEloReset(100, [{ eloReset: { at: 50 } }]), 100);
   assert.equal(latestEloReset(100, [{ eloReset: { at: 200 } }]), 200);
+});
+
+test('sceau reçu d’un autre appareil : ses matchs comptent sous les bons noms', () => {
+  // chez Nina : elle bat Alex, puis perd contre Sam
+  const hers = [
+    { id: 'n1', date: 1000, mode: '1v1', oppName: 'Alex', result: 'win' },
+    { id: 'n2', date: 2000, mode: '1v1', oppName: 'Sam', result: 'loss' },
+  ];
+  const herPlayers = circlePlayers({ matches: hers, playerName: 'Nina' });
+  const out = exportMatches(circleMatches(hers, herPlayers), new Map(herPlayers.map(p => [p.id, p])), 'Nina');
+  const seal = parseSceau(JSON.stringify(buildSceau({ id: 'nina', name: 'Nina', matches: out, badges: { '2026-12': ['regular', 'X!'], nope: ['a'] }, hideElo: true })));
+  assert.deepEqual(seal.badges, { '2026-12': ['regular'] });
+  assert.equal(seal.hideElo, true);
+  // chez Alex, qui n'a rien saisi
+  const players = circlePlayers({ people: [{ id: 'p-nina', name: 'nina' }], seals: [seal], myName: 'Alex', playerName: 'Alex' });
+  const all = allCircleMatches([], [seal], players, { myName: 'Alex' });
+  assert.deepEqual(all.map(m => [m.me, m.opp, m.result]), [['p-nina', ME_ID, 'win'], ['p-nina', 'guest:sam', 'loss']]);
+  // mon propre sceau est ignoré
+  assert.equal(allCircleMatches([], [seal], players, { selfId: 'nina' }).length, 0);
+});
+
+test('ancien sceau sans noms : « me » et « guest: » suffisent, un identifiant inconnu est ignoré', () => {
+  const seal = { id: 'a', name: 'Nina', matches: [{ date: 1, me: ME_ID, opp: 'guest:alex', result: 'win' }, { date: 2, me: ME_ID, opp: '5f0c-uuid', result: 'win' }] };
+  const players = circlePlayers({ seals: [seal], myName: 'Alex' });
+  assert.deepEqual(players.map(p => p.name), ['Toi', 'Nina']);
+  assert.deepEqual(allCircleMatches([], [seal], players, { myName: 'Alex' }).map(m => [m.me, m.opp]), [['guest:nina', ME_ID]]);
+});
+
+test('S14: head-to-head per friend, with period and sample size', async () => {
+  const { friendDuels } = await import('../src/lib/friendDuels.js');
+  const now = 100 * 864e5;
+  const mk = (id, opp, result, daysAgo, extra = {}) => ({ id, me: 'me', opp, result, date: now - daysAgo * 864e5, ...extra });
+  const all = [mk('1', 'a', 'win', 1), mk('2', 'a', 'loss', 2), mk('3', 'a', 'draw', 50), mk('4', 'b', 'win', 3),
+    mk('5', 'b', 'win', 4, { deleted: true }), { id: '6', me: 'a', opp: 'me', result: 'win', date: now - 5 * 864e5 }];
+  const all30 = friendDuels(all, { days: 30, now });
+  assert.deepEqual(all30.map(r => [r.opp, r.n, r.win, r.loss, r.draw]), [['a', 3, 1, 2, 0], ['b', 1, 1, 0, 0]]);
+  assert.ok(all30.every(r => r.small));
+  assert.equal(friendDuels(all, { now }).find(r => r.opp === 'a').draw, 1);
+  assert.deepEqual(friendDuels([], { now }), []);
 });

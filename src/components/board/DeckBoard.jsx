@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { LayoutGrid } from 'lucide-react';
 import { createPortal } from 'react-dom';
 
-import { tx } from '../../lib/i18n.js';
+import { t } from '../../lib/i18n.js';
 import { getMatcher } from '../../lib/cardMatcher.js';
 import { largeImageSources } from '../../lib/nativeAssets.js';
 import { useBackHandler } from '../../lib/backButton.js';
@@ -9,8 +10,10 @@ import { layoutBoard, boardOwnership, DOMAIN_HEX } from '../../lib/deckBoard.js'
 import { ANN_COLORS, ANN_WIDTHS, simplifyPath, hitTest, toSvg } from '../../lib/boardAnnotations.js';
 import { paintBoard, loadBoardImages, boardToPngBlob, boardPngName } from '../../lib/boardPaint.js';
 import { saveBlobFile } from '../../lib/saveText.js';
+import { shareBoardToDiscord } from '../../lib/shareDiscord.js';
 import useBoard from '../../hooks/useBoard.js';
 import { useDialog } from '../common/Dialog.jsx';
+import { navLabelNow } from '../../lib/navLabels.js';
 
 /**
  * Planche de deck (PLAN-planche-deck.md § 7) — calque plein écran par-dessus la
@@ -23,12 +26,12 @@ import { useDialog } from '../common/Dialog.jsx';
  */
 
 const TOOLS = [
-  ['pan', '✋', () => tx('Déplacer')],
-  ['pen', '✎', () => tx('Stylo')],
-  ['arrow', '➜', () => tx('Flèche')],
-  ['ell', '◯', () => tx('Cercle')],
-  ['text', 'T', () => tx('Texte')],
-  ['erase', '⌫', () => tx('Gomme')],
+  ['pan', '✋', () => t('decks.deplacer')],
+  ['pen', '✎', () => t('decks.stylo')],
+  ['arrow', '➜', () => t('decks.fleche')],
+  ['ell', '◯', () => t('nav.cercle')],
+  ['text', 'T', () => t('cartes.texte')],
+  ['erase', '⌫', () => t('decks.gomme')],
 ];
 
 // Couches CSS empilées : si la grande image manque (téléphone jamais synchronisé), la vignette dessous se voit.
@@ -71,9 +74,11 @@ export default function DeckBoard({ open, deck, boardId, title = '', subtitle, f
   // Annotations chargées (et après une synchro) → état local.
   useEffect(() => { if (open) { setItems(board.items); setUndoStack([]); setBannerOff(false); } }, [open, board.items]);
 
-  const showToast = useCallback((s) => {
+  const toastTimer = useRef(null);
+  const showToast = useCallback((s, ms = 1800) => {
+    clearTimeout(toastTimer.current); // un message récent n'est pas effacé par le précédent
     setToast(s);
-    setTimeout(() => setToast(null), 1800);
+    toastTimer.current = setTimeout(() => setToast(null), ms);
   }, []);
 
   // Sauvegarde différée (750 ms) à chaque modification.
@@ -258,7 +263,7 @@ export default function DeckBoard({ open, deck, boardId, title = '', subtitle, f
 
   const clearAll = async () => {
     askingRef.current = true;
-    const ok = await ask({ title: tx('Effacer les annotations'), message: tx('Effacer toutes les annotations de ce deck ?'), confirmLabel: tx('Effacer les annotations'), destructive: true });
+    const ok = await ask({ title: t('decks.effacer_les_annotations'), message: t('decks.effacer_toutes_les_annotations_de_ce'), confirmLabel: t('decks.effacer_les_annotations'), destructive: true });
     askingRef.current = false;
     if (ok) commit([], pushUndo(items));
   };
@@ -269,9 +274,9 @@ export default function DeckBoard({ open, deck, boardId, title = '', subtitle, f
     try {
       const blob = await boardToPngBlob(lay, { width: w, items, missing });
       const path = await saveBlobFile(boardPngName(title), blob);
-      showToast(tx('Image enregistrée : {path}', { path }));
+      showToast(t('meta.image_enregistree', { path }));
     } catch {
-      showToast(tx('Enregistrement impossible'));
+      showToast(t('reglages.enregistrement_impossible'));
     }
   };
   const copyImage = async () => {
@@ -279,12 +284,22 @@ export default function DeckBoard({ open, deck, boardId, title = '', subtitle, f
     try {
       const blob = await boardToPngBlob(lay, { width: lay.W, items, missing });
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-      showToast(tx('Image copiée.'));
+      showToast(t('decks.image_copiee'));
     } catch {
-      showToast(tx('Copie impossible.'));
+      showToast(t('valeur.copie_impossible'));
     }
   };
 
+  const toDiscord = async () => {
+    setMenu(false);
+    try {
+      const r = await shareBoardToDiscord(boardPngName(title), (w) => boardToPngBlob(lay, { width: w, items, missing }));
+      if (r === 'copied') showToast(t('meta.image_copiee_collez_la_dans_discord'), 8000); // visible au retour de Discord
+      else if (r === 'chooser') showToast(t('meta.discord_n_est_pas_installe_choisissez'));
+    } catch {
+      showToast(t('decks.partage_impossible'));
+    }
+  };
   // ─── Mini-carte (peinte avec paintBoard + vignettes) ───────────────────────
   useEffect(() => {
     if (!open) return;
@@ -317,61 +332,62 @@ export default function DeckBoard({ open, deck, boardId, title = '', subtitle, f
   if (!open || !deck) return null;
 
   const hint = tool === 'pan'
-    ? (layout === 'mobile' ? tx('Pincer pour zoomer · glisser : déplacer') : tx('Molette : zoom · glisser : déplacer · double-clic sur une carte : zoom'))
+    ? (layout === 'mobile' ? t('decks.pincer_pour_zoomer_glisser_deplacer') : t('decks.molette_zoom_glisser_deplacer_double'))
     : tool === 'erase'
-      ? tx('Clic sur une annotation pour l’effacer')
+      ? t('decks.clic_sur_une_annotation_pour_l')
       : tool === 'text'
-        ? tx('Clic à l’endroit du texte')
+        ? t('decks.clic_a_l_endroit_du_texte')
         : layout === 'mobile'
-          ? tx('Pincer pour zoomer') + ' · ' + tx('Glisser pour dessiner')
-          : tx('Glisser pour dessiner · clic molette : déplacer');
+          ? t('decks.pincer_pour_zoomer') + ' · ' + t('decks.glisser_pour_dessiner')
+          : t('decks.glisser_pour_dessiner_clic_molette');
 
   const svgItems = [...items, ...(draft ? [draft] : [])];
 
   return createPortal(
-    <div className="pl-viewer" role="dialog" aria-label={tx('Planche')}>
+    <div className="pl-viewer" role="dialog" aria-label={navLabelNow('planche')}>
       <div className="pl-bar">
-        <span className="pl-ttl" title={title}>▦ {title}</span>
-        <div className="pl-grp" role="group" aria-label={tx('Outils')}>
+        <span className="pl-ttl" title={title}><LayoutGrid className="w-4 h-4" aria-hidden="true" /> {title}</span>
+        <div className="pl-grp" role="group" aria-label={t('decks.outils')}>
           {TOOLS.map(([k, ico, label]) => (
             <button key={k} type="button" className={`pl-tb${tool === k ? ' on' : ''}`} title={label()} onClick={() => setToolState(k)}>
               <span className="pl-ico">{ico}</span>{tool === k ? label() : ''}
             </button>
           ))}
         </div>
-        <div className="pl-grp" role="group" aria-label={tx('Couleurs')}>
+        <div className="pl-grp" role="group" aria-label={t('decks.couleurs')}>
           {ANN_COLORS.map(c => (
             <button key={c} type="button" className={`pl-sw${c === color ? ' on' : ''}`} style={{ background: c }} aria-label={c} onClick={() => setColor(c)} />
           ))}
-          <button type="button" className="pl-tb" title={tx('Épaisseur')} onClick={() => setWidth(ANN_WIDTHS[(ANN_WIDTHS.indexOf(width) + 1) % ANN_WIDTHS.length])}>{width}px</button>
+          <button type="button" className="pl-tb" title={t('decks.epaisseur')} onClick={() => setWidth(ANN_WIDTHS[(ANN_WIDTHS.indexOf(width) + 1) % ANN_WIDTHS.length])}>{width}px</button>
         </div>
         <div className="pl-grp">
-          <button type="button" className="pl-tb" title={tx('Annuler') + ' (Ctrl+Z)'} onClick={undo} disabled={!undoStack.length}><span className="pl-ico">↶</span></button>
-          <button type="button" className="pl-tb" title={tx('Effacer les annotations')} onClick={clearAll}><span className="pl-ico">🗑</span></button>
+          <button type="button" className="pl-tb" title={t('collection.annuler') + ' (Ctrl+Z)'} onClick={undo} disabled={!undoStack.length}><span className="pl-ico">↶</span></button>
+          <button type="button" className="pl-tb" title={t('decks.effacer_les_annotations')} onClick={clearAll}><span className="pl-ico">🗑</span></button>
         </div>
         <span className="pl-grow" />
         <div className="pl-grp">
-          <button type="button" className={`pl-tb${owned ? ' on' : ''}`} aria-pressed={owned} onClick={() => setOwned(!owned)}>{owned ? '◉' : '○'} {tx('Voir possédés')}</button>
+          <button type="button" className={`pl-tb${owned ? ' on' : ''}`} aria-pressed={owned} onClick={() => setOwned(!owned)}>{owned ? '◉' : '○'} {t('meta.voir_possedes')}</button>
         </div>
         <div className="pl-grp">
-          <button type="button" className="pl-tb" onClick={() => { const r = stageRef.current?.getBoundingClientRect(); if (r) zoomAt(1 / 1.25, r.width / 2, r.height / 2); }}>−</button>
+          <button type="button" className="pl-tb" onClick={() => { const r = stageRef.current?.getBoundingClientRect(); if (r) zoomAt(1 / 1.25, r.width / 2, r.height / 2); }} aria-label={t('commun.dezoomer')}>−</button>
           <span className="pl-zoomv">{Math.round(zoom.sc * 100)} %</span>
-          <button type="button" className="pl-tb" onClick={() => { const r = stageRef.current?.getBoundingClientRect(); if (r) zoomAt(1.25, r.width / 2, r.height / 2); }}>+</button>
-          <button type="button" className="pl-tb" title={tx('Ajuster')} onClick={fit}>⤢ {tx('Ajuster')}</button>
+          <button type="button" className="pl-tb" onClick={() => { const r = stageRef.current?.getBoundingClientRect(); if (r) zoomAt(1.25, r.width / 2, r.height / 2); }} aria-label={t('commun.zoomer')}>+</button>
+          <button type="button" className="pl-tb" title={t('decks.ajuster')} onClick={fit}>⤢ {t('decks.ajuster')}</button>
         </div>
         <div className="pl-grp">
+          <button type="button" className="pl-tb" title={t('decks.envoyer_sur_discord')} onClick={toDiscord}>➤ Discord</button>
           <div className="pl-export">
-            <button type="button" className="pl-tb pk" onClick={() => setMenu(!menu)}>⤓ {tx('Exporter PNG')} ▾</button>
+            <button type="button" className="pl-tb pk" onClick={() => setMenu(!menu)}>⤓ {t('decks.exporter_png')} ▾</button>
             {menu && (
               <div className="pl-menu" role="menu">
-                <button type="button" role="menuitem" onClick={() => exportPng(2000)}>{tx('PNG 2000 px')}</button>
-                <button type="button" role="menuitem" onClick={() => exportPng(1500)}>{tx('PNG léger 1500 px')}</button>
-                {layout === 'pc' && <button type="button" role="menuitem" onClick={() => exportPng(8000)}>{tx('PNG HD 8000 px (textes lisibles)')}</button>}
-                {layout === 'pc' && <button type="button" role="menuitem" onClick={copyImage}>{tx('Copier l’image')}</button>}
+                <button type="button" role="menuitem" onClick={() => exportPng(2000)}>{t('decks.png_2000_px')}</button>
+                <button type="button" role="menuitem" onClick={() => exportPng(1500)}>{t('decks.png_leger_1500_px')}</button>
+                {layout === 'pc' && <button type="button" role="menuitem" onClick={() => exportPng(8000)}>{t('decks.png_hd_8000_px_textes_lisibles')}</button>}
+                {layout === 'pc' && <button type="button" role="menuitem" onClick={copyImage}>{t('decks.copier_l_image')}</button>}
               </div>
             )}
           </div>
-          <button type="button" className="pl-tb" title={tx('Fermer') + ' (Échap)'} onClick={onClose}>✕</button>
+          <button type="button" className="pl-tb" title={t('collection.fermer') + ' (Échap)'} onClick={onClose}>✕</button>
         </div>
       </div>
       <div
@@ -421,17 +437,17 @@ export default function DeckBoard({ open, deck, boardId, title = '', subtitle, f
           {lay.runes.map(r => (
             <div key={r.cardId} className="pl-rune" style={{ left: r.x, top: r.y }}>
               <span className="pl-dm" style={{ background: DOMAIN_HEX[r.domain] || DOMAIN_HEX.colorless }}>{r.label.slice(0, 2).toUpperCase()}</span>
-              {tx('{domain} x{n}', { domain: r.label, n: r.qty })}
+              {t('decks.x', { domain: r.label, n: r.qty })}
             </div>
           ))}
           {lay.sep && (
             <>
               <div className="pl-sep" style={{ left: 420, top: lay.sep.y, width: lay.W - 420 - 40 }} />
-              <div className="pl-sepl" style={{ left: 420 + (lay.W - 420 - 40) / 2, top: lay.sep.y - 16 }}>{tx('RÉSERVE')}</div>
+              <div className="pl-sepl" style={{ left: 420 + (lay.W - 420 - 40) / 2, top: lay.sep.y - 16 }}>{t('decks.reserve')}</div>
             </>
           )}
           <div className="pl-wm" style={{ left: lay.footer.x, top: lay.footer.y, transform: 'translateX(-100%)' }}>
-            {[lay.footer.text, lay.unknown ? tx('{n} cartes non reconnues', { n: lay.unknown }) : ''].filter(Boolean).join(' · ')}
+            {[lay.footer.text, lay.unknown ? t('decks.cartes_non_reconnues_2', { n: lay.unknown }) : ''].filter(Boolean).join(' · ')}
           </div>
           <svg className="pl-ann" width={lay.W} height={lay.H} viewBox={`0 0 ${lay.W} ${lay.H}`}>
             {svgItems.map((x, i) => (
@@ -452,15 +468,15 @@ export default function DeckBoard({ open, deck, boardId, title = '', subtitle, f
                 } else if (e.key === 'Escape') setTextbox(null);
               }}
               onBlur={() => setTextbox(null)}
-              aria-label={tx('Texte')}
+              aria-label={t('cartes.texte')}
             />
           )}
         </div>
         {changed && !bannerOff && (
           <div className="pl-banner">
-            {tx('Le deck a changé depuis tes annotations.')}
-            <button type="button" onClick={() => { commit([], pushUndo(items)); setBannerOff(true); }}>{tx('Effacer les annotations')}</button>
-            <button type="button" onClick={() => setBannerOff(true)}>{tx('Garder')}</button>
+            {t('decks.le_deck_a_change_depuis_tes')}
+            <button type="button" onClick={() => { commit([], pushUndo(items)); setBannerOff(true); }}>{t('decks.effacer_les_annotations')}</button>
+            <button type="button" onClick={() => setBannerOff(true)}>{t('collection.garder')}</button>
           </div>
         )}
         <div className="pl-hint">{hint}</div>

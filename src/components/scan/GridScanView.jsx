@@ -1,37 +1,39 @@
 /**
- * « Grille » mode screen (maquette scanner.html #d4 PC, mobile.html S4) : the
- * camera with a frame on every card found — green when recognised, orange
- * dashed for the cases still empty of the expected grid — the hint, the setup
- * panel « Détection des cartes » (Auto / Lignes × colonnes) and, once the page
- * is taken, the photo mode's checking screen (PhotoScanView). Logic: useGridScan.js
+ * « Scanner une page de classeur » (PC et téléphone) : on règle la page (PageSetup), la
+ * caméra encadre les cartes et prend la photo quand rien ne bouge — ou on choisit une photo
+ * déjà prise —, puis on vérifie et on range (PageReview). Logic: useGridScan.js
  * + src/lib/gridScan.js (expected grid: no photo until every case is filled).
  */
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 
-import { Camera, Zap, LayoutGrid, Check, RotateCcw } from 'lucide-react';
+import { Camera, ChevronLeft, ImagePlus, X, Zap } from 'lucide-react';
 
-import PhotoScanView from './PhotoScanView.jsx';
+import PageReview from './PageReview.jsx';
 
-import GridSetup from './GridSetup.jsx';
+import PageSetup, { PageNumber } from './PageSetup.jsx';
 
 import useGridScan from './useGridScan.js';
 
-import { gridHint, sessionLine, gridSlots, cellLabel } from '../../lib/gridScan.js';
+import { gridHint, sessionLine, gridSlots } from '../../lib/gridScan.js';
 
 import { useBackHandler } from '../../lib/backButton.js';
 
 import { usePrefs } from '../../lib/uiPrefs.js';
 
-import { tx } from '../../lib/i18n.js';
+import { requestOpen } from '../../lib/navRequest.js';
 
-import { isDesktop } from '../../lib/collectionDB.js';
+import { t } from '../../lib/i18n.js';
+
+import { usePcInterface } from '../../lib/pcInterface.js';
+import '../../styles/scanner-page.css';
 
 const GREEN = '#7fd6a4';
 const ORANGE = '#ffb84d';
 const RED = '#ff8a80';
 
-export default function GridScanView({ camera, photo, header, language, detectorState, showNotification, batchDefaults, onUpdateDefaults, org, copies }) {
+export default function GridScanView({ camera, photo, onExit = null, detectorState, showNotification, batchDefaults, onUpdateDefaults, org, copies }) {
   const [prefs, setPrefs] = usePrefs();
+  const fileRef = useRef(null);
   // Binder (step 3): « Ranger dans » a box → each card also gets its page and pocket
   const target = batchDefaults?.target || '';
   const box = target.startsWith('box:') ? org?.boxes.byId.get(target.slice(4)) : null;
@@ -81,24 +83,26 @@ export default function GridScanView({ camera, photo, header, language, detector
   }, [boxes, holes, fixed, expected, W]);
 
   const boxColor = state === 'toomany' ? RED : GREEN;
-  const hint = ready ? gridHint(state, count, { expected, holes, settled }) : tx('Chargement de l’IA…');
+  const hint = ready ? gridHint(state, count, { expected, holes, settled }) : t('scanner.chargement_de_l_ia');
   const hudCls = state === 'fire' ? 'ok' : 'wait';
 
-  const placeOptions = [
-    { value: '', label: tx('Aucun emplacement') },
-    ...(org?.boxes.items || []).map(b => ({ value: `box:${b.id}`, label: b.name })),
-    ...(org?.decks.items || []).map(d => ({ value: `deck:${d.id}`, label: d.name })),
-  ];
+  // un classeur sans taille de page prend celle qu'on vient de scanner
+  const keepSize = () => {
+    if (binderOn && grid.expected && !(box.pageRows > 0 && box.pageCols > 0)) org.boxes.save({ ...box, kind: 'binder', pageRows: grid.expected.rows, pageCols: grid.expected.cols });
+  };
+  const finishBox = () => {
+    keepSize();
+    g.done();
+    if (box) requestOpen(usePcInterface ? { kind: 'box', id: box.id } : { kind: 'more', id: 'boxes', box: box.id });
+  };
+  const chooseBox = (id) => {
+    onUpdateDefaults?.({ ...batchDefaults, target: id ? `box:${id}` : '' });
+    const b = id && org.boxes.byId.get(id);
+    if (b?.pageRows > 0 && b?.pageCols > 0) setPrefs({ gridMode: 'fixed', gridRows: b.pageRows, gridCols: b.pageCols });
+  };
 
   if (g.phase === 'review') {
-    return (
-      <PhotoScanView
-        photo={photo}
-        header={header}
-        language={language}
-        grid={{ title: sessionLine(g.session), onNext: g.next, onRetake: g.retake, expected, binder: g.binder && { ...g.binder, name: box.name } }}
-      />
-    );
+    return <PageReview photo={photo} box={box} binder={g.binder} expected={expected || grid.expected} onNext={() => { keepSize(); g.next(); }} onDone={finishBox} onRetake={g.retake} />;
   }
 
   // ─── Visée ───
@@ -135,7 +139,7 @@ export default function GridScanView({ camera, photo, header, language, detector
                 opacity={settled ? 1 : 0.75}
               />
               <text x={h.cx - h.w / 2} y={h.cy - h.h / 2 - 6} fill={ORANGE} fontSize={Math.max(11, W / 55)} fontWeight="800">
-                {cellLabel(h.slot, expected.cols)}
+                {h.slot}
               </text>
             </g>
           ))}
@@ -144,160 +148,84 @@ export default function GridScanView({ camera, photo, header, language, detector
     </>
   );
 
-  const shutterBtn = (
-    <button
-      onClick={onShutter}
-      disabled={!ready || g.phase !== 'aim' || count === 0}
-      aria-label={arm ? tx('Prendre quand même ?') : tx('Prendre la page maintenant')}
-      title={arm ? tx('Prendre quand même ?') : tx('Prendre la page maintenant')}
-      className="w-16 h-16 flex-shrink-0 rounded-full border-4 border-gold-400 bg-rift-900/70 flex items-center justify-center text-gold-400 disabled:opacity-40"
-    >
-      <Check className="w-7 h-7" />
-    </button>
+  const shotLabel = arm ? t('scanner.prendre_quand_meme') : t('scanner.prendre_la_photo');
+  const setup = (
+    <PageSetup grid={grid} boxes={org?.boxes.items || []} copies={copies || []} boxId={box?.id || null} onBox={chooseBox}
+      keep={binderOn} onKeep={v => setPrefs({ gridBinder: v })} />
+  );
+  const fileInput = <input ref={fileRef} type="file" accept="image/*" hidden onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; g.importFile(f); }} />;
+  const pickFile = <button type="button" className="btn-secondary" disabled={!ready} onClick={() => fileRef.current?.click()}><ImagePlus className="w-4 h-4" /> {t('scanner.choisir_une_photo')}</button>;
+  const openCamera = <button type="button" className="btn-primary" onClick={camera.startCamera}><Camera className="w-4 h-4" /> {t('scanner.ouvrir_la_camera')}</button>;
+  const shot = <button type="button" className="btn-primary" disabled={!ready || g.phase !== 'aim' || count === 0} onClick={onShutter}><Camera className="w-4 h-4" /> {shotLabel}</button>;
+  const taking = g.phase === 'capture' && <div className="pg-taking" role="status">{t('scanner.photo_de_la_page')}</div>;
+  const series = g.session.pages > 0 && (
+    <p className="pg-series">{sessionLine(g.session)} <button type="button" className="btn-ghost" onClick={g.finish}>{t('scanner.terminer_la_serie')}</button></p>
+  );
+  const missingNote = missing && (
+    <p className="pg-miss">{hint} <button type="button" className="btn-ghost" onClick={grid.passAuto}>{t('scanner.passer_en_auto_pour_cette_page')}</button></p>
   );
 
-  // ═══ PC (maquette d4) ═══
-  if (isDesktop) {
+  // ═══ PC : la caméra à gauche, les réglages à droite ═══
+  if (usePcInterface) {
     return (
-      <div key="grid" className="flex-1 min-h-0 flex flex-col">
-        {header}
-        <div className="gr">
-          <div className="gview">
-            <div className="camview">
-              {videoBlock}
-              {camera.isActive ? (
-                <div className={`hud ${hudCls}`}>{hint}</div>
-              ) : (
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 px-8 text-center bg-rift-900 z-10">
-                  <span className="hexagon w-16 h-16 bg-rift-800 flex items-center justify-center"><LayoutGrid className="w-7 h-7 text-gold-400" /></span>
-                  <h2 className="h-title text-[19px]">{tx('Scanner une page entière')}</h2>
-                  <p className="text-[14px] text-rift-300 max-w-[340px]">
-                    {tx('Une page de classeur ou des cartes posées à plat, sans qu’elles se touchent. Placez-les sous la webcam : la photo est prise toute seule quand rien ne bouge, puis vous vérifiez chaque carte.')}
-                  </p>
-                  {sessionLine(g.session) !== 'Page 1' && <p className="text-[14px] font-bold text-gold-400">{sessionLine(g.session)}</p>}
-                  <button onClick={camera.startCamera} className="btn p" style={{ height: 44, padding: '0 20px' }}><Camera className="w-5 h-5" /> {tx('Activer la caméra')}</button>
-                  {camera.error && <p className="text-[13px] text-[#ff8a80] max-w-[340px]">{camera.error}</p>}
-                </div>
-              )}
-              {g.phase === 'capture' && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/50 z-10">
-                  <span className="w-12 h-12 border-[3px] border-gold-400 border-t-transparent rounded-full animate-spin" />
-                  <span className="px-3 py-1 bg-rift-900/90 text-sm font-bold text-gold-400">{tx('Photo de la page…')}</span>
-                </div>
-              )}
+      <div className="pg">
+        {fileInput}
+        <div className="pg-view">
+          {videoBlock}
+          {camera.isActive ? <div className={`pg-hud ${hudCls}`} role="status">{hint}</div> : (
+            <div className="pg-idle">
+              <span className="pg-ghost" style={{ '--c': grid.cols }} aria-hidden="true">{Array.from({ length: grid.rows * grid.cols }, (_, i) => <i key={i}>{i + 1}</i>)}</span>
+              <p>{t('scanner.mets_la_page_a_plat')}</p>
+              {camera.error && <p className="warn">{camera.error}</p>}
             </div>
-            <div className="cam" style={{ flex: 0 }}>
-              <div className="bar">
-                <span className="optrow" style={{ flex: '0 0 auto' }}>
-                  <span>{sessionLine(g.session)}</span>
-                  {g.session.pages > 0 && (
-                    <button className="btn sm" onClick={g.finish}>{tx('Terminer la série')}</button>
-                  )}
-                </span>
-                <span className="grow" />
-                {missing && (
-                  <button className="btn" onClick={grid.passAuto}>{tx('Passer en auto pour cette page')}</button>
-                )}
-                <button className="btn" onClick={g.retake} disabled={g.phase !== 'aim'}>
-                  <RotateCcw className="w-4 h-4" /> {tx('Rescanner la page')}
-                </button>
-                {camera.hasTorch && (
-                  <button onClick={camera.toggleTorch} aria-label={tx('Lampe')} aria-pressed={camera.torchOn}
-                    className={`btn ${camera.torchOn ? 'on' : ''}`} style={camera.torchOn ? { borderColor: 'var(--g4)', color: 'var(--g4)' } : undefined}>
-                    <Zap className="w-4 h-4" />
-                  </button>
-                )}
-                {arm && missing ? (
-                  <button className="btn p" onClick={onShutter}>{tx('Prendre quand même ?')} ({count}/{expected.rows * expected.cols})</button>
-                ) : shutterBtn}
-              </div>
-            </div>
-          </div>
-          <aside className="gside">
-            <GridSetup mode={grid.mode} rows={grid.rows} cols={grid.cols} onMode={grid.setMode} onSize={grid.setSize} view={g.view} />
-            {box && (
-              <label className="optrow">
-                <input type="checkbox" checked={binderOn} onChange={e => setPrefs({ gridBinder: e.target.checked })} className="w-4 h-4 accent-[#c8aa6e]" />
-                <span>{binderOn ? tx('Noter la page et la pochette (« {name} »)', { name: box.name }) : tx('Classeur « {name} » non noté', { name: box.name })}</span>
-              </label>
-            )}
-            <div>
-              <div className="cap">{tx('Ranger dans')}</div>
-              <select className="sel" style={{ width: '100%' }} value={target} onChange={e => onUpdateDefaults?.({ ...batchDefaults, target: e.target.value })}>
-                {placeOptions.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
-              </select>
-            </div>
-            {arm && missing && (
-              <p className="text-[12.5px] leading-snug" style={{ color: ORANGE }}>
-                {tx('Il manque {n} carte{s} sur {total}. Prendre quand même ?', { n: expected.rows * expected.cols - count, s: expected.rows * expected.cols - count > 1 ? 's' : '', total: expected.rows * expected.cols })}
-              </p>
-            )}
-          </aside>
+          )}
+          {taking}
         </div>
+        <aside className="pg-side">
+          <h2>{t('scanner.scanner_une_page_de_classeur')}</h2>
+          {setup}
+          {series}{missingNote}
+          <footer>
+            {g.binder && <PageNumber binder={g.binder} />}
+            <span className="grow" />
+            {camera.hasTorch && camera.isActive && <button type="button" className="btn-secondary" aria-label={t('scanner.lampe')} aria-pressed={camera.torchOn} onClick={camera.toggleTorch}><Zap className="w-4 h-4" /></button>}
+            {pickFile}
+            {camera.isActive ? shot : openCamera}
+          </footer>
+        </aside>
       </div>
     );
   }
 
-  // ═══ Téléphone (maquette S4) ═══
+  // ═══ Téléphone : les réglages d'abord, puis la caméra en grand ═══
+  if (!camera.isActive) {
+    return (
+      <div className="pg mob">
+        {fileInput}
+        <video ref={camera.videoRef} hidden playsInline muted />
+        <div className="pg-side">
+          <header>
+            {onExit && <button type="button" className="btn-ghost" aria-label={t('scanner.retour_au_scanner')} onClick={onExit}><ChevronLeft /></button>}
+            <h2>{t('scanner.scanner_une_page')}</h2>
+          </header>
+          {setup}
+          {g.binder && <PageNumber binder={g.binder} />}
+          {series}
+          {camera.error && <p className="warn">{camera.error}</p>}
+          <footer>{pickFile}{openCamera}</footer>
+        </div>
+      </div>
+    );
+  }
   return (
-    <div key="grid" className="flex-1 min-h-0 relative overflow-hidden">
-      <div className="cam">
-        {videoBlock}
-        {camera.isActive ? (
-          <div className={`ghud ${hudCls}`} style={fixed ? { top: '49%' } : undefined}>{hint}</div>
-        ) : (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 px-8 text-center bg-rift-900 z-10">
-            <span className="hexagon w-16 h-16 bg-rift-800 flex items-center justify-center"><LayoutGrid className="w-7 h-7 text-gold-400" /></span>
-            <h2 className="h-title text-[19px]">{tx('Scanner une page entière')}</h2>
-            <p className="text-[14px] text-rift-300 max-w-[320px]">
-              {tx('Une page de classeur ou des cartes posées à plat, sans qu’elles se touchent. Tenez le téléphone au-dessus : la photo est prise toute seule quand rien ne bouge, puis vous vérifiez chaque carte.')}
-            </p>
-            <button onClick={camera.startCamera} className="btn p" style={{ height: 44, padding: '0 20px' }}><Camera className="w-5 h-5" /> {tx('Activer la caméra')}</button>
-            {camera.error && <p className="text-[13px] text-[#ff8a80] max-w-[320px]">{camera.error}</p>}
-          </div>
-        )}
-        {g.phase === 'capture' && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/50 z-10">
-            <span className="w-12 h-12 border-[3px] border-gold-400 border-t-transparent rounded-full animate-spin" />
-            <span className="px-3 py-1 bg-rift-900/90 text-sm font-bold text-gold-400">{tx('Photo de la page…')}</span>
-          </div>
-        )}
-      </div>
-
-      <div className="camtop">
-        <button className="x" onClick={camera.stopCamera} aria-label={tx('Arrêter le scan')}>✕</button>
-        <div className="seg" role="tablist" aria-label={tx('Détection des cartes')}>
-          <button className={grid.mode === 'auto' ? 'on' : ''} onClick={() => grid.setMode('auto')}>{tx('Auto')}</button>
-          <button className={grid.mode === 'fixed' ? 'on' : ''} onClick={() => grid.setMode('fixed')}>{tx('Lignes × col.')}</button>
-        </div>
-        <span className="ai"><i />{tx('Grille')}</span>
-      </div>
-
-      {camera.isActive && (
-        <div className="sheet" style={{ position: 'absolute', maxHeight: fixed ? '46%' : '34%' }}>
-          <div className="grab" />
-          <h5>{fixed ? tx('Grille attendue') : tx('Détection auto')}<a onClick={g.retake}>⟳ {tx('Rescanner')}</a></h5>
-          <div className="sb">
-            <GridSetup mode={grid.mode} rows={grid.rows} cols={grid.cols} onMode={grid.setMode} onSize={grid.setSize} view={g.view} mobile showMode={false} />
-            {box && (
-              <label className="optrow" style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 13, color: 'var(--r3)', marginTop: 10 }}>
-                <input type="checkbox" checked={binderOn} onChange={e => setPrefs({ gridBinder: e.target.checked })} className="w-4 h-4 accent-[#c8aa6e]" />
-                <span>{tx('Noter page et pochette (« {name} »)', { name: box.name })}</span>
-              </label>
-            )}
-          </div>
-          <div className="sf">
-            {missing && <button className="sec2" onClick={grid.passAuto}>{tx('Passer en auto')}</button>}
-            <button
-              className="go"
-              disabled={!ready || g.phase !== 'aim' || count === 0 || blocked}
-              onClick={onShutter}
-            >
-              {arm && missing ? tx('Prendre quand même ?') : tx('Prendre la page maintenant')}
-            </button>
-          </div>
-        </div>
-      )}
+    <div className="pg mob live">
+      <header>
+        <button type="button" className="btn-ghost" aria-label={t('scanner.arreter_le_scan')} onClick={camera.stopCamera}><X /></button>
+        <div><h2>{t('scanner.scanner_une_page')}</h2><p>{box ? `${box.name}${g.binder ? ` · ${t('boites.page_n', { n: g.binder.page })}` : ''}` : sessionLine(g.session)}</p></div>
+        {camera.hasTorch && <button type="button" className="btn-secondary" aria-label={t('scanner.lampe')} aria-pressed={camera.torchOn} onClick={camera.toggleTorch}><Zap className="w-4 h-4" /></button>}
+      </header>
+      <div className="pg-view">{videoBlock}<div className={`pg-hud ${hudCls}`} role="status">{hint}</div>{taking}</div>
+      <footer><button type="button" className="btn-secondary" onClick={camera.stopCamera}>{t('scanner.regler_la_page')}</button>{shot}</footer>
     </div>
   );
 }

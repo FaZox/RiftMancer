@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Les deux univers de l'app (PLAN-jeux-arene.md, lot 1) : « collection »
  * (design actuel, or + bleu nuit) et « jeux » (identité Arène, carbone + cyan).
@@ -12,13 +13,11 @@
 export const UNIVERSE_KEY = 'rf_universe';
 export const LAST_TAB_KEY = { collection: 'rf_last_tab_collection', jeux: 'rf_last_tab_jeux' };
 
-export const UNIVERSES = ['collection', 'jeux'];
-
 /** Onglets de chaque univers, PC (la barre latérale / la barre Arène). */
 export const TABS_PC = {
-  collection: ['cards', 'collection', 'wishlist', 'value', 'scan', 'boxes', 'loans', 'trades', 'settings'],
+  collection: ['cards', 'collection', 'wishlist', 'value', 'scan', 'boxes', 'sealed', 'loans', 'trades', 'settings'],
   // PLAN-jeux-pages.md § 1 : QG · Decks · Matchs + les 5 pages des maquettes (arene-pages.html)
-  jeux: ['qg', 'decks', 'matches', 'tournois', 'meta', 'actus', 'codex', 'cercle'],
+  jeux: ['qg', 'decks', 'legendes', 'matches', 'tournois', 'meta', 'actus', 'codex', 'cercle', 'compet'],
 };
 
 /**
@@ -30,6 +29,22 @@ export const TABS_MOBILE = {
   collection: ['collection', 'cards', 'scan', 'value', 'more'],
   jeux: ['qg', 'decks', 'table', 'matches', 'more'],
 };
+/**
+ * Barre principale selon l'univers, le style de jeu et le support (5 entrées au plus,
+ * hors « Plus » ; PLAN-10-SUR-10 L2). `TABS_PC` / `TABS_MOBILE` ci-dessus restent
+ * la liste COMPLÈTE des onglets de chaque univers (appartenance, voir `tabUniverse`).
+ *  - Collection : PC Collection · Cartes · Souhaits · Valeur · Échanges (Boîtes dans « Plus »,
+ *    Scanner à part) ; téléphone inchangé.
+ *  - Jeux, dans les deux modes : PC Accueil · Jouer · Decks · Cercle · Méta ;
+ *    téléphone Accueil · Decks · Table (au centre) · Jouer · Méta.
+ */
+export function tabsFor(universe, style, mobile = false) {
+  if (normalizeUniverse(universe) === 'collection') {
+    return mobile ? TABS_MOBILE.collection.slice() : ['collection', 'cards', 'wishlist', 'value', 'loans'];
+  }
+  return mobile ? ['qg', 'decks', 'table', 'jouer', 'meta'] : ['qg', 'jouer', 'decks', 'cercle', 'meta'];
+}
+
 /** Onglets présents dans les deux univers (n'entraînent jamais de bascule). */
 export const SHARED_TABS = ['more', 'settings'];
 
@@ -48,10 +63,15 @@ export function writeUniverse(u, storage = globalThis.localStorage) {
 
 /** Dernier onglet mémorisé d'un univers (null si jamais vu). */
 export function readLastTab(universe, storage = globalThis.localStorage) {
-  try { return storage?.getItem(LAST_TAB_KEY[normalizeUniverse(universe)]) || null; } catch { return null; }
+  try {
+    const tab = storage?.getItem(LAST_TAB_KEY[normalizeUniverse(universe)]) || null;
+    if (tab === 'table') return null; // le compteur plein écran n'est pas une page de retour
+    return tab === 'matchs' ? 'matches' : tab; // ancien identifiant de la barre Arène
+  } catch { return null; }
 }
 
 export function writeLastTab(universe, tab, storage = globalThis.localStorage) {
+  if (tab === 'table') return; // on en sort vers la page d'avant
   try { storage?.setItem(LAST_TAB_KEY[normalizeUniverse(universe)], String(tab)); } catch { /* ignore */ }
 }
 
@@ -66,7 +86,3 @@ export function tabUniverse(tab) {
   return null;
 }
 
-/** Le premier onglet d'un univers (où l'on arrive en basculant). */
-export function defaultTab(universe, { mobile = false } = {}) {
-  return (mobile ? TABS_MOBILE : TABS_PC)[normalizeUniverse(universe)][0];
-}

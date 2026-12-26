@@ -141,7 +141,7 @@ test('deckCollectionSummary : collection vide → missing = total ; complète �
   assert.equal(empty.complete, false);
   assert.equal(empty.unpriced, 66, 'sans cache de prix : tout est sans prix');
   // collection complète → complete (chaque carte en quantité suffisante)
-  const full = new Map(empty.cards.map(c => [c.cardId, c.quantity]));
+  const full = empty.cards.reduce((stock,c) => stock.set(c.cardId,(stock.get(c.cardId)||0)+c.quantity), new Map());
   const done = T.deckCollectionSummary(deck, full, {}, getCard);
   assert.equal(done.missing, 0);
   assert.equal(done.complete, true);
@@ -213,4 +213,32 @@ test('deckCollectionSummary : une impression variante de la liste est tarifée c
   assert.equal(sum.cards[0].unit, 5, 'prix de la carte normale, pas 42 € (illu alt.) ni 99 € (promo)');
   assert.equal(sum.price, 10);
   assert.equal(sum.unpriced, 0);
+});
+
+test('defaultTournament : le plus récent avec des decks lus, sinon avec des listes, sinon le premier', () => {
+  const row = (id, decks, top8 = []) => ({ event: { id, top8 }, detail: decks ? { decks } : null, published: decks?.length || 0 });
+  const bare = row('bare', null, [{ rank: 1, player: 'A' }]);
+  const listed = row('top8', null, [{ rank: 1, player: 'B', deckSlug: 'deck-12345' }]);
+  const read = row('read', [{ placementNum: 1, playerName: 'C', slug: 'deck-67890' }]);
+  assert.equal(T.hasDecklists(bare), false);
+  assert.equal(T.hasDecklists(listed), true);
+  assert.equal(T.defaultTournament([bare, listed, read]).event.id, 'read');
+  assert.equal(T.defaultTournament([bare, listed]).event.id, 'top8');
+  assert.equal(T.defaultTournament([bare]).event.id, 'bare');
+  assert.equal(T.defaultTournament([]), null);
+});
+
+test('deckCollectionSummary consumes main/side stock once across admissible impressions', () => {
+  const deck={code:'M:ogn-066-298.2|S:ogn-066-298.1'};
+  const summary=T.deckCollectionSummary(deck,new Map([['ogn-066-298',2]]),{},getCard);
+  assert.equal(summary.total,3);
+  assert.equal(summary.missing,1);
+  assert.equal(summary.cards.reduce((n,c)=>n+c.owned,0),2);
+  assert.equal(T.deckCollectionSummary(deck,new Map([['ogn-066-298',2]]),{},getCard,{includeSide:false}).missing,0);
+  const variants={code:'M:ogn-166-298.2|S:ogn-166a-298.1'};
+  const stocks=ownedByOracle([{cardData:getCard('ogn-166-298'),quantity:1},{cardData:getCard('ogn-166a-298'),quantity:1}]);
+  const sum=T.deckCollectionSummary(variants,id=>stocks.get(groupKey(getCard(id)))||0,{},getCard);
+  assert.equal(sum.total,3);
+  assert.equal(sum.missing,1);
+  assert.equal(sum.cards.reduce((n,c)=>n+c.owned,0),2);
 });

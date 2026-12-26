@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * Minimal mDNS / DNS-SD responder (no dependency): announces the PC app as
  * `_riftbound._tcp.local` so the phone finds it when its IP address changed,
@@ -32,7 +33,7 @@ function encodeName(name) {
   return Buffer.concat([...bufs, Buffer.from([0])]);
 }
 
-function record(name, type, rdata, { flush = false, ttl = TTL } = {}) {
+function record(name, type, rdata, { flush = false, ttl = TTL } = /** @type {any} */ ({})) {
   const head = Buffer.alloc(10);
   head.writeUInt16BE(type, 0);
   head.writeUInt16BE(flush ? 0x8001 : 0x0001, 2);
@@ -111,7 +112,7 @@ function localNetworks(ifaces = os.networkInterfaces()) {
   const out = [];
   for (const list of Object.values(ifaces)) {
     for (const a of list || []) {
-      if (a.family !== 'IPv4' && a.family !== 4) continue;
+      if (a.family !== 'IPv4' && /** @type {any} */ (a.family) !== 4) continue;
       out.push({ addr: ipNum(a.address), mask: ipNum(a.netmask) });
     }
   }
@@ -134,9 +135,9 @@ function isLocalSource(address, nets = localNetworks()) {
 /**
  * Starts answering. `getInfo()` → { hash, port, addresses } is called for each
  * answer (the fingerprint changes with « Régénérer la clé »).
- * @returns {{ stop(): void }}
+ * @returns {{ stop(): void, announce: Function }}
  */
-function startMdns(getInfo, log = () => {}) {
+function startMdns(getInfo, log = (...args) => {}) {
   const sock = dgram.createSocket({ type: 'udp4', reuseAddr: true });
   let closed = false;
 

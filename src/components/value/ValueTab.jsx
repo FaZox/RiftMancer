@@ -1,17 +1,15 @@
 import React, { useCallback, useState } from 'react';
-import { PieChart, RefreshCw } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
 import { ValueView, usePriceRefresh } from '../collection/ValueView.jsx';
-import StatsView from '../collection/StatsView.jsx';
-import CardZoom from '../collection/CardZoom.jsx';
-import { tx } from '../../lib/i18n.js';
+import CardReliquary from '../collection/CardReliquary.jsx';
+import { t } from '../../lib/i18n.js';
 
 /**
  * Onglet « Valeur » du téléphone — « Vitrine des cotes » (maquette mobile.html V1/V2) :
- * en-tête « Valeur » + ◔ Statistiques + ⟳ mettre à jour, puis la grille avec les prix.
+ * en-tête « Valeur » + ⟳ mettre à jour, puis la grille avec les prix.
  * Le zoom carte est le « Reliquaire » mobile, avec la liste affichée (±30 cartes).
  */
 export default function ValueTab({ scannedCards, wishlist, onAddCopy, onAddCopies, onRemoveCopy, onUpdateCard, org, defaultLanguage }) {
-  const [view, setView] = useState('value');
   const [zoom, setZoom] = useState(null); // { cardId, list }
   const { busy, refresh } = usePriceRefresh();
   const openCard = useCallback((cardId, list = null) => setZoom({ cardId, list }), []);
@@ -19,21 +17,15 @@ export default function ValueTab({ scannedCards, wishlist, onAddCopy, onAddCopie
   return (
     <div className="relative flex-1 min-h-0 flex flex-col">
       <div className="mh flex-shrink-0">
-        <h2>{tx('Valeur')}</h2>
-        <button type="button" className="ib" onClick={() => setView(v => (v === 'value' ? 'stats' : 'value'))}
-          title={tx('Statistiques')} aria-label={tx('Statistiques')} aria-pressed={view === 'stats'}>
-          <PieChart size={17} aria-hidden="true" />
-        </button>
+        <h2>{t('nav.valeur')}</h2>
         <button type="button" className="ib" onClick={refresh} disabled={busy}
-          title={tx('Mettre à jour les prix')} aria-label={tx('Mettre à jour les prix')}>
+          title={t('valeur.mettre_a_jour_les_prix')} aria-label={t('valeur.mettre_a_jour_les_prix')}>
           <RefreshCw size={16} className={busy ? 'animate-spin' : ''} aria-hidden="true" />
         </button>
       </div>
-      {view === 'value'
-        ? <ValueView scannedCards={scannedCards} wishItems={wishlist.items} onOpen={openCard} />
-        : <div className="flex-1 min-h-0 overflow-y-auto"><StatsView scannedCards={scannedCards} /></div>}
+      <ValueView scannedCards={scannedCards} wishItems={wishlist.items} onOpen={openCard} />
       {zoom && (
-        <CardZoom
+        <CardReliquary
           cardId={zoom.cardId}
           list={zoom.list}
           stacks={scannedCards}

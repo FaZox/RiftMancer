@@ -1,3 +1,4 @@
+// @ts-check
 /**
  * rifthunt.com (api.rifthunt.com): the first source of the cards, the banned
  * cards and the Cardmarket links (asked on 21/11/2026). Free, no key, any use
@@ -9,7 +10,7 @@
  */
 import { PageReadError } from './banUpdate.js';
 import { artBottomOf, catalogChanges, extractGalleryCards, galleryChanges } from './galleryCards.js';
-import { tx } from './i18n.js';
+import { t } from './i18n.js';
 
 export const RIFTHUNT_SITE = 'https://rifthunt.com/';
 export const RIFTHUNT_CARDS_URL = 'https://api.rifthunt.com/bulk/cards';
@@ -17,7 +18,7 @@ const SEARCH = 'https://api.rifthunt.com/cards/search?q=banned%3A';
 export const RIFTHUNT_BAN_URLS = { standard: `${SEARCH}standard`, '2v2': `${SEARCH}2v2`, upcoming: `${SEARCH}upcoming` };
 // Promo and special sets (« Impressions et promos »): their printings are « promo » when rifthunt gives no kind
 export const PROMO_SETS = new Set(['PR', 'OPP', 'JDG', 'RWB', 'SGN', 'KDA']);
-const UNREADABLE = tx('Les données de rifthunt n’ont pas pu être lues.');
+const UNREADABLE = t('meta.les_donnees_de_rifthunt_n_ont');
 const ID = /^[a-z0-9][a-z0-9-]{1,60}$/;
 const RIOT_IMAGE = /^https:\/\/cmsassets\.rgpub\.io\/[\w./%-]+\.(png|jpe?g|webp)(\?[\w=&%-]*)?$/i;
 /** Kinds of printing (card field `variant`); « promo »: printings of the promo sets. */
@@ -209,5 +210,5 @@ export function rifthuntBanRules(texts) {
     }
   }
   if (!formats.standard.cards.length && !formats.standard.battlefields.length) throw new PageReadError(UNREADABLE);
-  return { updatedAt: updatedAt || today, formats, source: { url: RIFTHUNT_SITE, label: tx('rifthunt.com (listes officielles de Riot)') } };
+  return { updatedAt: updatedAt || today, formats, source: { url: RIFTHUNT_SITE, label: t('meta.rifthunt_com_listes_officielles_de_riot') } };
 }

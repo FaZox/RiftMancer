@@ -6,7 +6,7 @@ import notesEn from '../../../docs/WHATS-NEW.md?raw';
 import { APP_VERSION } from '../../lib/appVersion.js';
 import { usePrefs } from '../../lib/uiPrefs.js';
 import { shouldShowWhatsNew, whatsNew } from '../../lib/versionCompat.js';
-import { tx, getLang } from '../../lib/i18n.js';
+import { t, getLang } from '../../lib/i18n.js';
 
 /** The notes of this version in the app's language (docs/WHATS-NEW.md, docs/NOUVEAUTES.md: written for the users). */
 export const currentNotes = () => whatsNew(getLang() === 'fr' ? notesFr : notesEn, APP_VERSION) || whatsNew(notesFr, APP_VERSION);
@@ -44,11 +44,11 @@ export default function WhatsNew() {
   const close = () => { setOpen(false); setPrefs({ lastSeenVersion: APP_VERSION }); };
   if (!open || !notes) return null;
   return (
-    <Sheet open title={tx('Nouveautés')} onClose={close}>
+    <Sheet open title={t('reglages.nouveautes')} onClose={close}>
       <div className="space-y-4 pb-2">
-        <p className="text-[13px] text-rift-400">{tx('Version')} {notes.title}</p>
+        <p className="text-[13px] text-rift-400">{t('meta.version')} {notes.title}</p>
         <WhatsNewList notes={notes} />
-        <button onClick={close} className="btn-primary w-full text-[15px] py-2.5">{tx('Continuer')}</button>
+        <button onClick={close} className="btn-primary w-full text-[15px] py-2.5">{t('commun.continuer')}</button>
       </div>
     </Sheet>
   );
