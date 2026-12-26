@@ -28,6 +28,7 @@
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.json",
     "coverage": "c8 --all --include \"src/lib/**\" --include \"electron/**\" --check-coverage --lines 80 --reporter=text-summary --reporter=html node scripts/run-tests.mjs",
+    "coverage:public": "c8 --all --include \"src/lib/**\" --include \"electron/**\" --check-coverage --lines 65 --reporter=text-summary --reporter=html node scripts/run-tests.mjs",
     "bundle:budget": "node scripts/bundle-budget.mjs",
     "release": "node scripts/release.mjs",
     "release:check": "node scripts/release-check.mjs",

@@ -1,5 +1,5 @@
-# Continuous integration: lint, tests with coverage (≥ 80 % of the lines of
-# src/lib and electron, npm run coverage), build and audit. Git LFS files are
+# Continuous integration: lint, tests with coverage (≥ 65 % of the lines of
+# src/lib and electron, npm run coverage:public: 30 test files need the card content, absent here; 80 % stays the local floor), build and audit. Git LFS files are
 # fetched (lot L18): the conditional skips (card images, models) then RUN here.
 # The release gates (E2E, axe-core, evals, Android) stay local: npm run release:check.
 name: CI
@@ -38,8 +38,8 @@ jobs:
         run: npm run lint
       - name: Typage (fichiers // @ts-check)
         run: npm run typecheck
-      - name: Tests avec couverture (≥ 80 % des lignes de src/lib et electron)
-        run: npm run coverage
+      - name: Tests avec couverture (≥ 65 % des lignes de src/lib et electron)
+        run: npm run coverage:public
       - name: Build
         run: node scripts/copy-ort.mjs && npx vite build
       - name: Budget du bundle
