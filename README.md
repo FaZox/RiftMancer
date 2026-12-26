@@ -7,8 +7,6 @@
 
 ---
 
-🔹 **Pour les développeurs** : Voir [DEV_NOTES.md](DEV_NOTES.md) pour les détails techniques (architecture, build, modèles IA, sync).
-
 ---
 
 ## 🎯 À quoi ça sert ?

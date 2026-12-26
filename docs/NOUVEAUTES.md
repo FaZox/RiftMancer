@@ -5,6 +5,10 @@ Texte pour les utilisateurs de l’appli, une section par version distribuée
 docs/WHATS-NEW.md). `npm run release -- <version>` en tire `NOUVEAUTES.txt` et refuse
 de construire un paquet tant que la section de la version n’est pas écrite, dans les deux fichiers.
 
+## 2.5.1 — téléchargement des cartes réparé
+
+- **Téléchargement des cartes** : les images s’installent de nouveau. Le site de Riot avait changé leurs adresses, et l’application affichait « Adresse non autorisée ».
+
 ## 2.5.0 — l’univers Jeux, les quêtes et les produits scellés
 
 - **Deux univers** : Collection et Jeux, à choisir au démarrage. Jeux réunit les decks, les matchs, les soirées, le Cercle, la méta et les règles, en mode « Entre amis » ou « Compétition ».

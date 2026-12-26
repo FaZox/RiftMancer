@@ -12,7 +12,7 @@ Deux applications qui partagent les mêmes données et se synchronisent entre el
 
 Reconnaissance des cartes par intelligence artificielle (YOLO11 + empreintes couleur, puis DINOv2), hors ligne, sans compte.
 
-**Documentation** : [sécurité](SECURITY.md) · [guide pour les amis](docs/LISEZ-MOI-AMIS.md) ([anglais](docs/FRIENDS-GUIDE.md)) (installer, appairer, synchroniser, mettre à jour) · [nouveautés par version](docs/NOUVEAUTES.md) ([anglais](docs/WHATS-NEW.md)) · [journal des changements](CHANGELOG.md) · [données et base de données](docs/BASE-DE-DONNEES.md).
+**Documentation** : [sécurité](SECURITY.md) · [guide pour les amis](docs/LISEZ-MOI-AMIS.md) ([anglais](docs/FRIENDS-GUIDE.md)) (installer, appairer, synchroniser, mettre à jour) · [nouveautés par version](docs/NOUVEAUTES.md) ([anglais](docs/WHATS-NEW.md)).
 
 ## Télécharger
 
@@ -336,7 +336,7 @@ tests/                   tests Node (npm test)
 
 ## Données et stockage
 
-Chaque donnée est un enregistrement JSON dans une collection, les mêmes sur les deux applis ; description complète (champs, liens, synchro, sauvegardes, fichiers) : **[docs/BASE-DE-DONNEES.md](docs/BASE-DE-DONNEES.md)**.
+Chaque donnée est un enregistrement JSON dans une collection, les mêmes sur les deux applis.
 
 - **PC** : SQLite (`node:sqlite`), `%APPDATA%\riftmancer\collection.sqlite` : une table `records (collection, id, data JSON, updatedAt, deleted, seq, origin)` + `meta` ; serveur de synchronisation local (port 47321) ; 30 sauvegardes dans `backups\`.
 - **Téléphone / navigateur** : IndexedDB `riftbound-collection` (version 7), un magasin par collection, marque `dirty` pour les changements pas encore envoyés.

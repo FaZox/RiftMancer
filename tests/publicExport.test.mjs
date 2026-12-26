@@ -1,7 +1,7 @@
 // The public repository: no card content of Riot Games / riftboundfr.fr, no image of unknown licence, every test run.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { splitFiles, personalTraces } from '../scripts/public-export.mjs';
 import { excludedReason, needsCardContent } from '../scripts/lib/content.mjs';
 import { TEST_FILES } from '../scripts/run-tests.mjs';
@@ -53,7 +53,7 @@ test('the symbols, boosters and sealed photos are published (decided, 26/12/2026
   assert.match(readFileSync(new URL('../src/lib/cardLocale.js', import.meta.url), 'utf8'), /key === 'might' && symbolsReady\(\)\) return mask/);
 });
 
-test('the published notes do not describe the private situation simulator', () => {
+test('the published notes do not describe the private situation simulator', { skip: !existsSync(new URL('../DEV_NOTES.md', import.meta.url)) }, () => {
   const notes = readFileSync(new URL('../DEV_NOTES.md', import.meta.url), 'utf8');
   assert.doesNotMatch(notes, /RF_SITUATION|situationViews|Codex › Situation|lib\/situation/);
 });

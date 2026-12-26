@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
-const { fetchContent, MAX_BYTES } = require('../electron/contentFetch.cjs');
+const { fetchContent, allowed, MAX_BYTES } = require('../electron/contentFetch.cjs');
 
 const START = 'https://riftboundfr.fr/textes-cartes.json';
 const OTHER = 'https://riftboundfr.fr/repertoire-cartes.json';
@@ -69,4 +69,11 @@ test('a body without length that goes over 30 MB is stopped while reading', asyn
   const small = async () => new Response(new Uint8Array(5000), { status: 200, headers: { 'content-type': 'image/webp' } });
   const ok = await fetchContent('https://cmsassets.rgpub.io/x/card.webp', { binary: true, fetchImpl: small });
   assert.equal(ok.bytes.length, 5000);
+});
+
+test('card pictures keep working with the « ?accountingTag=RB » Riot adds; any other query is refused', () => {
+  const base = 'https://cmsassets.rgpub.io/sanity/images/dsfx7636/game_data_live/15ed971e-744x1039.png';
+  assert.equal(allowed(base), true);
+  assert.equal(allowed(`${base}?accountingTag=RB`), true);
+  for (const bad of ['?accountingTag=RB&next=https://x.test', '?accountingTag=', '?w=1200', '?accountingTag=RB#x']) assert.equal(allowed(base + bad), false, bad);
 });

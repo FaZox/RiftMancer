@@ -6,6 +6,10 @@ version is docs/NOUVEAUTES.md). `npm run release -- <version>` takes
 `WHATS-NEW.txt` from it and refuses to build a package until the section of the
 version is written, in both files.
 
+## 2.5.1 — card download fixed
+
+- **Card download**: the pictures install again. Riot's site had changed their addresses, and the app answered “Address not allowed”.
+
 ## 2.5.0 — the Games universe, quests and sealed products
 
 - **Two universes**: Collection and Games, chosen at start. Games brings together decks, matches, game nights, the Circle, the meta and the rules, in “Friends” or “Competition” mode.
