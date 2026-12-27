@@ -5,6 +5,10 @@ Texte pour les utilisateurs de l’appli, une section par version distribuée
 docs/WHATS-NEW.md). `npm run release -- <version>` en tire `NOUVEAUTES.txt` et refuse
 de construire un paquet tant que la section de la version n’est pas écrite, dans les deux fichiers.
 
+## 2.5.2 — correctifs de sécurité
+
+- **Sécurité** : le moteur de l’application PC (Electron) passe à la version 45.8.2, avec ses derniers correctifs. Rien ne change à l’écran.
+
 ## 2.5.1 — téléchargement des cartes réparé
 
 - **Téléchargement des cartes** : les images s’installent de nouveau. Le site de Riot avait changé leurs adresses, et l’application affichait « Adresse non autorisée ».

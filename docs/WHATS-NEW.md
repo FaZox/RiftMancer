@@ -6,6 +6,10 @@ version is docs/NOUVEAUTES.md). `npm run release -- <version>` takes
 `WHATS-NEW.txt` from it and refuses to build a package until the section of the
 version is written, in both files.
 
+## 2.5.2 — security fixes
+
+- **Security**: the engine of the PC app (Electron) moves to version 45.8.2, with its latest fixes. Nothing changes on screen.
+
 ## 2.5.1 — card download fixed
 
 - **Card download**: the pictures install again. Riot's site had changed their addresses, and the app answered “Address not allowed”.
