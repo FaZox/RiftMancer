@@ -7,9 +7,9 @@
  * et pied « Terminer et ajouter (n) ». Activée d'office avec « Mains libres ».
  * Données : la liste « À ajouter » (pendingCards) + les stats du scanner.
  */
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
-import { Volume2, VolumeX, Search, AlertTriangle, Sparkles } from 'lucide-react';
+import { Volume2, VolumeX, Search, AlertTriangle, Sparkles, Camera } from 'lucide-react';
 
 import CardImage from '../common/CardImage.jsx';
 
@@ -48,15 +48,11 @@ export default function ScanSession({
   const s = stats.session;
   const newCards = pendingCards.filter(c => !(owned.get(c.cardData.id)?.quantity > 0)).length;
 
-  // Petite vignette caméra en haut à droite (PC) : même flux que la caméra principale
-  const miniRef = useRef(null);
-  useEffect(() => {
-    const main = camera?.videoRef?.current;
-    const mini = miniRef.current;
-    if (!main || !mini) return undefined;
-    mini.srcObject = main.srcObject;
-    return () => { mini.srcObject = null; };
-  }, [camera?.videoRef, camera?.isActive, lastKey]);
+  // Petite vignette caméra en haut à droite (PC) : on branche directement le
+  // videoRef partagé du hook — c'est lui que captureFrame()/auto-scan lisent,
+  // donc la preview et la détection restent vivantes en vue Session.
+  // (une copie srcObject vers une ref locale laissait videoRef.current à null
+  // quand ScannerCamera est démonté → plus de preview, plus de scan)
 
   const lang = displayLanguage(batchDefaults.language);
   const setLast = (patch) => { if (last) onUpdatePending(pendingCards.length - 1, patch); };
@@ -75,10 +71,17 @@ export default function ScanSession({
     <div className="pile">
       <div style={{ display: 'flex', flexDirection: 'column', minHeight: 0 }}>
         <div className="stage" style={{ '--dc': dc }}>
-          {camera?.isActive && (
-            <video ref={miniRef} playsInline muted autoPlay
+          {camera && (
+            <video ref={camera.videoRef} playsInline muted autoPlay
               aria-hidden="true"
-              style={{ position: 'absolute', top: 12, right: 12, width: 96, aspectRatio: '3/4', objectFit: 'cover', border: '1px solid #c8a84e55', zIndex: 6, background: '#000' }} />
+              style={{ position: 'absolute', top: 12, right: 12, width: 96, aspectRatio: '3/4', objectFit: 'cover', border: '1px solid #c8a84e55', zIndex: 6, background: '#000', visibility: camera.isActive ? 'visible' : 'hidden' }} />
+          )}
+          {camera && !camera.isActive && !camera.error && (
+            <button type="button" onClick={camera.startCamera}
+              aria-label={t('scanner.activer_la_camera')}
+              style={{ position: 'absolute', top: 12, right: 12, zIndex: 7, width: 96, aspectRatio: '3/4', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6, background: '#000a', border: '1px solid #c8a84e55', color: '#e8c973', fontSize: 11, fontWeight: 700, cursor: 'pointer' }}>
+              <Camera className="w-5 h-5" /> {t('scanner.activer_la_camera')}
+            </button>
           )}
           {last ? (
             <>
